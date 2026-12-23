@@ -6,7 +6,7 @@ export default function Signup() {
   const router = useRouter();
   
   useEffect(() => {
-    router.push('/login');
+    router.replace('/login');
   }, [router]);
   
   return null;

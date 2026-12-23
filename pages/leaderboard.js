@@ -1,37 +1,43 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { auth } from '../lib/firebase';
+import { auth, isFirebaseInitialized } from '../lib/firebase';
 import { ArrowLeft, Trophy, Medal, Flame, Crown } from 'lucide-react';
-import axios from 'axios';
+import { apiGet } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
 
-const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000/api/v1";
 
 const LeaderboardPage = () => {
     const router = useRouter();
     const [user, setUser] = useState(null);
     const [leaderboard, setLeaderboard] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth));
+    const [loadError, setLoadError] = useState(() => (!isFirebaseInitialized || !auth)
+        ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so the leaderboard cannot load.'
+        : '');
+
+    const fetchLeaderboard = useCallback(async () => {
+        setLoading(true); setLoadError('');
+        try {
+            const res = await apiGet(`${API_BASE_URL}/users/leaderboard?limit=25`);
+            setLeaderboard(res.data.leaderboard);
+        } catch (err) {
+            console.error("Leaderboard fetch error:", err);
+            setLoadError('Could not load the leaderboard. Please check your connection and try again.');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
+        if (!isFirebaseInitialized || !auth) return undefined;
         const unsub = auth.onAuthStateChanged((u) => {
             if (u) { setUser(u); fetchLeaderboard(); }
             else router.push('/login');
         });
         return () => unsub();
-    }, []);
-
-    const fetchLeaderboard = async () => {
-        try {
-            const res = await axios.get(`${API_URL}/users/leaderboard?limit=25`);
-            setLeaderboard(res.data.leaderboard);
-        } catch (err) {
-            console.error("Leaderboard fetch error:", err);
-        } finally {
-            setLoading(false);
-        }
-    };
+    }, [fetchLeaderboard, router]);
 
     useEffect(() => {
         if (!loading && leaderboard.length > 0) {
@@ -43,14 +49,13 @@ const LeaderboardPage = () => {
         if (rank === 1) return <Crown size={24} color="#fbbf24" />;
         if (rank === 2) return <Medal size={24} color="#c0c0c0" />;
         if (rank === 3) return <Medal size={24} color="#cd7f32" />;
-        return <span style={{ color: '#64748b', fontWeight: 700, fontSize: '1.1rem' }}>#{rank}</span>;
+        return <span style={{ color: '#94a3b8', fontWeight: 700, fontSize: '1.1rem' }}>#{rank}</span>;
     };
 
     return (
         <>
             <Head>
                 <title>Leaderboard | JEE Solver</title>
-                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
                 <style>{`
                     body { margin: 0; background: #020617; color: white; font-family: 'Inter', sans-serif; }
                     .lb-container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
@@ -59,7 +64,7 @@ const LeaderboardPage = () => {
                     .btn-back:hover { color: white; }
                     .lb-title { text-align: center; }
                     .lb-title h1 { font-size: 2.5rem; font-weight: 900; margin: 0; background: linear-gradient(to right, #fbbf24, #f59e0b); -webkit-background-clip: text; color: transparent; }
-                    .lb-title p { color: #64748b; margin-top: 5px; }
+                    .lb-title p { color: #94a3b8; margin-top: 5px; }
                     .lb-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
                     .lb-row { background: rgba(30,41,59,0.6); border-radius: 12px; }
                     .lb-row td { padding: 16px 20px; }
@@ -71,7 +76,7 @@ const LeaderboardPage = () => {
                     .player-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; }
                     .coins-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f59e0b, #fbbf24); padding: 6px 14px; border-radius: 20px; color: #78350f; font-weight: 900; font-size: 0.95rem; }
                     .streak-badge { display: inline-flex; align-items: center; gap: 4px; color: #f97316; font-weight: 700; font-size: 0.9rem; margin-left: 10px; }
-                    .loading-box { text-align: center; padding: 80px 20px; color: #64748b; font-size: 1.2rem; }
+                    .loading-box { text-align: center; padding: 80px 20px; color: #94a3b8; font-size: 1.2rem; }
                 `}</style>
             </Head>
 
@@ -88,14 +93,19 @@ const LeaderboardPage = () => {
                 </div>
 
                 {loading ? (
-                    <div className="loading-box">Loading leaderboard...</div>
+                    <div className="loading-box" role="status">Loading leaderboard…</div>
+                ) : loadError ? (
+                    <div className="loading-box" role="alert">
+                        <p>{loadError}</p>
+                        <button type="button" onClick={fetchLeaderboard} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
+                    </div>
                 ) : leaderboard.length === 0 ? (
                     <div className="loading-box">No players yet. Be the first to earn JEE Coins!</div>
                 ) : (
-                    <table className="lb-table">
+                    <div style={{ overflowX: 'auto' }}><table className="lb-table"><caption className="sr-only">Leaderboard ranked by JEE Coins</caption>
                         <tbody>
                             {leaderboard.map((player) => (
-                                <tr key={player.uid} className={`lb-row ${user?.uid === player.uid ? 'me' : ''}`}>
+                                <tr key={player.rank} className={`lb-row ${player.isCurrentUser ? 'me' : ''}`}>
                                     <td>{getRankIcon(player.rank)}</td>
                                     <td>
                                         <div className="player-info">
@@ -104,9 +114,9 @@ const LeaderboardPage = () => {
                                             </div>
                                             <div>
                                                 <div style={{ fontWeight: 700 }}>
-                                                    {player.name} {user?.uid === player.uid && <span style={{ color: '#60a5fa', fontSize: '0.8rem' }}>(You)</span>}
+                                                    {player.name} {player.isCurrentUser && <span style={{ color: '#60a5fa', fontSize: '0.8rem' }}>(You)</span>}
                                                 </div>
-                                                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                                                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
                                                     {player.battleWins || 0} wins
                                                 </div>
                                             </div>
@@ -127,7 +137,7 @@ const LeaderboardPage = () => {
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </table></div>
                 )}
             </div>
         </>

@@ -1,5 +1,6 @@
 // pages/wellness.js
-import CosmicFocus from '../components/cosmicfocus';
+import dynamic from 'next/dynamic';
+const CosmicFocus = dynamic(() => import('../components/cosmicfocus'), { ssr: false, loading: () => <p role="status" style={{ color: '#cbd5e1', textAlign: 'center', padding: 48, fontFamily: "'Inter', sans-serif" }}>Loading Cosmic Focus…</p> });
 import Head from 'next/head';
 
 export default function WellnessPage() {
@@ -7,8 +8,6 @@ export default function WellnessPage() {
     <>
       <Head>
         <title>Cosmic Focus - Wellness</title>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
       </Head>
       <CosmicFocus />
     </>

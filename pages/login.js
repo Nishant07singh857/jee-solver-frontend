@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { Mail, Lock, User, AlertTriangle, ChevronRight } from 'lucide-react';
-import { auth } from '../lib/firebase';
+import { Mail, Lock, User, AlertTriangle, ChevronRight, Brain, CheckCircle2 } from 'lucide-react';
+import { auth, db, isFirebaseInitialized, isDemoMode, firebaseConfigError } from '../lib/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
@@ -31,14 +32,14 @@ const LoginPage = () => {
   // Check if user is already logged in
   
   useEffect(() => {
+    if (!isFirebaseInitialized || !auth) return undefined;
     const unsubscribe = auth.onAuthStateChanged(user => {
       if (user) {
-        console.log('User already logged in, redirecting to dashboard');
-        router.push('/login');
+        router.push('/dashboard');
       }
     });
     return () => unsubscribe();
-  }, []);
+  }, [router]);
 
   // Handle input changes
   const handleInputChange = (e) => {
@@ -115,6 +116,12 @@ const LoginPage = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if (!isFirebaseInitialized || !auth) {
+      setError(isDemoMode
+        ? 'Demo mode: there is no real account here, so sign-in is disabled in this local demo.'
+        : (firebaseConfigError || 'Sign-in is unavailable on this deployment.'));
+      return;
+    }
     
     if (!validateForm()) {
       gsap.from(formRef.current, {
@@ -132,8 +139,18 @@ const LoginPage = () => {
     try {
       if (isLoginView) {
         // Direct login call - no wrapper
-        console.log('Attempting login...');
-        await signInWithEmailAndPassword(auth, formData.email, formData.password);
+        const loginCredential = await signInWithEmailAndPassword(auth, formData.email, formData.password);
+        // Purane accounts (signup par doc nahi bana tha) ke liye displayName
+        // Firestore doc mein merge karo taaki leaderboard "Anonymous" na dikhaye.
+        // Coins/battleWins ko haath nahi lagta (merge sirf in fields ka hai).
+        try {
+          if (db) await setDoc(doc(db, 'users', loginCredential.user.uid), {
+            displayName: loginCredential.user.displayName || formData.email.split('@')[0],
+            email: loginCredential.user.email,
+          }, { merge: true });
+        } catch (docErr) {
+          console.error('User doc merge failed:', docErr);
+        }
         setSuccess('Welcome back! Redirecting to dashboard...');
         
         setTimeout(() => {
@@ -141,7 +158,6 @@ const LoginPage = () => {
         }, 1500);
       } else {
         // Direct signup call - no wrapper
-        console.log('Attempting signup...');
         const userCredential = await createUserWithEmailAndPassword(
           auth, 
           formData.email, 
@@ -153,6 +169,20 @@ const LoginPage = () => {
           await updateProfile(userCredential.user, {
             displayName: formData.fullName.trim()
           });
+        }
+
+        // Firestore user doc banao — leaderboard displayName yahin se
+        // padhta hai. jeeCoins/battleWins client nahi likhta:
+        // firestore.rules economy fields server-only rakhte hain, aur
+        // backend/leaderboard absent field ko 0 maanta hai.
+        try {
+          if (db) await setDoc(doc(db, 'users', userCredential.user.uid), {
+            displayName: formData.fullName.trim() || formData.email.split('@')[0],
+            email: userCredential.user.email,
+            createdAt: serverTimestamp(),
+          }, { merge: true });
+        } catch (docErr) {
+          console.error('User doc creation failed:', docErr);
         }
         
         setSuccess('Account created successfully! Redirecting to dashboard...');
@@ -211,6 +241,12 @@ const LoginPage = () => {
 
   // Handle password reset
   const handlePasswordReset = async () => {
+    if (!isFirebaseInitialized || !auth) {
+      setError(isDemoMode
+        ? 'Demo mode: password reset is unavailable in this local demo.'
+        : (firebaseConfigError || 'Sign-in is unavailable on this deployment.'));
+      return;
+    }
     if (!formData.email) {
       setError('Please enter your email address first');
       return;
@@ -347,7 +383,7 @@ const LoginPage = () => {
       >
         <div className="header">
           <div className="logo">
-            <i className="fas fa-brain"></i>
+            <Brain aria-hidden="true" />
             <span>JEE Solver</span>
           </div>
         </div>
@@ -359,18 +395,12 @@ const LoginPage = () => {
           </div>
           
           <div className="view-toggle">
-            <div 
-              className={`toggle-btn ${isLoginView ? 'active' : ''}`}
-              onClick={() => switchView('login')}
-            >
+            <button type="button" aria-pressed={isLoginView} className={`toggle-btn ${isLoginView ? 'active' : ''}`} onClick={() => switchView('login')}>
               Login
-            </div>
-            <div 
-              className={`toggle-btn ${!isLoginView ? 'active' : ''}`}
-              onClick={() => switchView('signup')}
-            >
+            </button>
+            <button type="button" aria-pressed={!isLoginView} className={`toggle-btn ${!isLoginView ? 'active' : ''}`} onClick={() => switchView('signup')}>
               Sign Up
-            </div>
+            </button>
           </div>
           
           <form onSubmit={handleSubmit}>
@@ -483,7 +513,7 @@ const LoginPage = () => {
           
           {success && (
             <div className="success-message">
-              <i className="fas fa-check-circle"></i>
+              <CheckCircle2 aria-hidden="true" />
               <span>{success}</span>
             </div>
           )}
@@ -639,7 +669,7 @@ const LoginPage = () => {
           left: 15px;
           top: 50%;
           transform: translateY(-50%);
-          color: #64748b;
+          color: #94a3b8;
         }
         
         .input-wrapper input {
@@ -661,7 +691,7 @@ const LoginPage = () => {
         
         .password-requirement {
           font-size: 0.75rem;
-          color: #64748b;
+          color: #94a3b8;
           margin-top: 5px;
         }
         
@@ -770,7 +800,7 @@ const LoginPage = () => {
           text-align: center;
           padding: 30px 0;
           margin-top: 50px;
-          color: #64748b;
+          color: #94a3b8;
           font-size: 0.9rem;
           width: 100%;
         }

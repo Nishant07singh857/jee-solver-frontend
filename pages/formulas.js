@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import { ArrowLeft, BookOpen, Search, Atom, FlaskConical, SquareRadical, ChevronDown, ChevronUp } from 'lucide-react';
 
 const FORMULAS = {
   Physics: [
@@ -291,23 +292,23 @@ const FormulasPage = () => {
       <Head>
         <title>Formula Library | JEE Solver</title>
         <meta name="description" content="Quick-reference formula cheat sheets for JEE Mains - Physics, Chemistry and Maths." />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
       </Head>
 
       <div className="page">
         {/* Header */}
         <div className="header">
           <button className="back-btn" onClick={() => router.push('/dashboard')}>
-            <i className="fas fa-arrow-left"></i> Dashboard
+            <ArrowLeft size={18} aria-hidden="true" /> Dashboard
           </button>
           <div className="header-center">
-            <i className="fas fa-book-open" style={{ color: '#f59e0b', marginRight: '0.5rem' }}></i>
+            <BookOpen size={22} style={{ color: '#f59e0b', marginRight: '0.5rem' }} aria-hidden="true" />
             <span className="title">Formula Library</span>
           </div>
           <div className="search-box">
-            <i className="fas fa-search"></i>
+            <Search size={18} aria-hidden="true" />
             <input
-              type="text"
+              type="search"
+              aria-label="Search formulas"
               placeholder="Search formulas..."
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -323,9 +324,9 @@ const FormulasPage = () => {
               className={`tab ${activeSubject === sub ? 'active' : ''}`}
               onClick={() => setActiveSubject(sub)}
             >
-              {sub === 'Physics' && <i className="fas fa-atom" style={{ marginRight: '0.4rem' }}></i>}
-              {sub === 'Chemistry' && <i className="fas fa-flask" style={{ marginRight: '0.4rem' }}></i>}
-              {sub === 'Maths' && <i className="fas fa-square-root-alt" style={{ marginRight: '0.4rem' }}></i>}
+              {sub === 'Physics' && <Atom size={16} style={{ marginRight: '0.4rem', verticalAlign: '-2px' }} aria-hidden="true" />}
+              {sub === 'Chemistry' && <FlaskConical size={16} style={{ marginRight: '0.4rem', verticalAlign: '-2px' }} aria-hidden="true" />}
+              {sub === 'Maths' && <SquareRadical size={16} style={{ marginRight: '0.4rem', verticalAlign: '-2px' }} aria-hidden="true" />}
               {sub}
             </button>
           ))}
@@ -341,7 +342,7 @@ const FormulasPage = () => {
                 style={{ color: section.color }}
               >
                 <span>{section.topic}</span>
-                <i className={`fas fa-chevron-${expandedTopics[section.topic] === false ? 'down' : 'up'}`}></i>
+                {expandedTopics[section.topic] === false ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
               </button>
 
               {expandedTopics[section.topic] !== false && (
@@ -360,8 +361,8 @@ const FormulasPage = () => {
           ))}
           {filtered.length === 0 && (
             <div className="empty">
-              <i className="fas fa-search" style={{ fontSize: '2rem', marginBottom: '1rem', opacity: 0.4 }}></i>
-              <p>No formulas found for "{search}"</p>
+              <Search size={32} style={{ marginBottom: '1rem', opacity: 0.4 }} aria-hidden="true" />
+              <p>No formulas found for &quot;{search}&quot;</p>
             </div>
           )}
         </div>
@@ -486,7 +487,7 @@ const FormulasPage = () => {
         .formula-item:hover { transform: translateY(-2px); }
         .formula-name {
           font-size: 0.78rem;
-          color: #64748b;
+          color: #94a3b8;
           text-transform: uppercase;
           letter-spacing: 0.05em;
           margin-bottom: 0.35rem;

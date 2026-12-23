@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, Loader, Sparkles, X } from 'lucide-react';
-import axios from 'axios';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
 import { auth } from '../lib/firebase';
+import { useUnlocks } from '../lib/useUnlocks';
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000/api/v1";
 
 const VoiceMentor = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -13,6 +14,12 @@ const VoiceMentor = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [transcript, setTranscript] = useState('');
     const [aiResponse, setAiResponse] = useState('');
+    // P2: premium_rag unlock state server se — unlock na ho toh
+    // feature band dikhta hai (asal context-size enforcement
+    // mentor endpoint par server-side hai).
+    const { itemState, isUnlocked } = useUnlocks({ redirectOnAuthRequired: false });
+    const premiumUnlocked = isUnlocked('premium_rag');
+    const premiumAvailable = itemState('premium_rag')?.status === 'available';
     
     const recognitionRef = useRef(null);
     const synthRef = useRef(null);
@@ -98,12 +105,12 @@ const VoiceMentor = () => {
         
         setIsProcessing(true);
         try {
-            const user = auth.currentUser;
+            const user = auth?.currentUser;
             const payload = { query };
             if (user) {
                 payload.uid = user.uid;
             }
-            const response = await axios.post(`${BACKEND_API_URL}/mentor/ask`, payload);
+            const response = await apiPost(`${API_BASE_URL}/mentor/ask`, payload);
             const replyText = response.data.response;
             setAiResponse(replyText);
             
@@ -127,17 +134,17 @@ const VoiceMentor = () => {
             }
         } catch (error) {
             console.error("Mentor Error:", error);
-            setAiResponse("Sorry, I'm having trouble connecting to my neural network.");
+            setAiResponse(error.code === 'AUTH_REQUIRED' ? error.message : "Sorry, I'm having trouble connecting to my neural network.");
         } finally {
             setIsProcessing(false);
             // Save to AI Memory in background (non-blocking)
-            const currentUser = auth.currentUser;
+            const currentUser = auth?.currentUser;
             if (currentUser && query.trim()) {
-                axios.post(`${BACKEND_API_URL}/users/save-memory`, {
+                apiPost(`${API_BASE_URL}/users/save-memory`, {
                     uid: currentUser.uid,
                     topic: query.trim(),
                     context: "Student asked JARVIS voice mentor about this topic"
-                }).catch(() => {}); // silent fail
+                }, {}, { redirectOnAuthRequired: false }).catch(() => {}); // silent fail
             }
         }
     };
@@ -179,6 +186,14 @@ const VoiceMentor = () => {
                         </button>
                     </div>
 
+                    <div style={{ fontSize: '0.78rem', color: premiumUnlocked ? '#4ade80' : '#94a3b8' }}>
+                        {premiumUnlocked
+                            ? '🔍 Premium RAG Search active'
+                            : premiumAvailable
+                              ? '🔒 Premium RAG Search locked — unlock it in the Rewards Store'
+                              : '🔒 Premium RAG Search — coming soon'}
+                    </div>
+
                     <div style={{ 
                         height: '150px', 
                         display: 'flex', 
@@ -194,7 +209,7 @@ const VoiceMentor = () => {
                             background: isSpeaking ? 'radial-gradient(circle at 30% 30%, #d8b4fe, #a855f7, #7e22ce)' : 
                                        isListening ? 'radial-gradient(circle at 30% 30%, #93c5fd, #3b82f6, #1d4ed8)' : 
                                        isProcessing ? 'radial-gradient(circle at 30% 30%, #fcd34d, #f59e0b, #b45309)' : 
-                                                      'radial-gradient(circle at 30% 30%, #cbd5e1, #64748b, #334155)',
+                                                      'radial-gradient(circle at 30% 30%, #cbd5e1, #94a3b8, #334155)',
                             display: 'flex',
                             justifyContent: 'center',
                             alignItems: 'center',
@@ -224,7 +239,7 @@ const VoiceMentor = () => {
                         ) : aiResponse ? (
                             <p>{aiResponse}</p>
                         ) : (
-                            <p style={{ color: '#94a3b8' }}>Tap the orb and ask me a question like "Explain Rotational Mechanics". Tap again to send.</p>
+                            <p style={{ color: '#94a3b8' }}>Tap the orb and ask me a question like &quot;Explain Rotational Mechanics&quot;. Tap again to send.</p>
                         )}
                     </div>
                 </div>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ArrowLeft, Home, ChevronLeft, ChevronRight, BookOpen, CheckCircle, XCircle, Lightbulb, Loader, WifiOff, Database, Shuffle } from 'lucide-react';
-import { db } from '../lib/firebase';
+import { db, isFirebaseInitialized } from '../lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import localQuestions from '../data/physicsQuestions.json';
 
@@ -52,6 +52,14 @@ const OfflineQuizPage = () => {
     // ── Fetch from Firebase on mount ──────────────────────────────────────
     useEffect(() => {
         const fetchFromFirebase = async () => {
+            if (!isFirebaseInitialized || !db) {
+                // Config missing/demo: imaandaar local fallback, crash nahi.
+                setFetchError('Sign-in/database is not configured on this deployment. Using the bundled local questions.');
+                setFirebaseQuestions(shuffleArray(getLocalFallback()));
+                setDataSource('local');
+                setStep('select');
+                return;
+            }
             try {
                 const snap = await getDocs(collection(db, 'questions'));
                 const docs = [];
@@ -236,7 +244,7 @@ const OfflineQuizPage = () => {
                 </div>
 
                 <div style={S.selectWrap}>
-                    <p style={S.subtitle}>We've divided the {subjectQs.length} questions into sets of {SET_SIZE} to make practicing easier.</p>
+                    <p style={S.subtitle}>We&apos;ve divided the {subjectQs.length} questions into sets of {SET_SIZE} to make practicing easier.</p>
                     
                     <div style={S.cardsGrid}>
                         <button style={{ ...S.subjectCard, background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.3)' }}
@@ -450,7 +458,7 @@ const S = {
     cardIcon: { fontSize: '2rem', marginBottom: '0.5rem' },
     cardTitle: { fontSize: '1.05rem', fontWeight: 700, color: '#93c5fd', marginBottom: '0.3rem' },
     cardCount: { fontSize: '0.9rem', color: '#4ade80', fontWeight: 600 },
-    cardMeta: { fontSize: '0.72rem', color: '#64748b', marginTop: '0.2rem' },
+    cardMeta: { fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.2rem' },
     progressWrap: { display: 'flex', alignItems: 'center', gap: '1rem', maxWidth: '750px', margin: '0 auto 1.5rem' },
     progressBar: { flex: 1, height: '8px', background: 'rgba(255,255,255,0.08)', borderRadius: '4px', overflow: 'hidden' },
     progressFill: { height: '100%', background: 'linear-gradient(to right,#6366f1,#a855f7)', borderRadius: '4px', transition: 'width 0.5s ease' },

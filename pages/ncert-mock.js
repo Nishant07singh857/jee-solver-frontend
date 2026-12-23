@@ -1,7 +1,9 @@
+import { useAuthGuard } from '../lib/useAuthGuard';
 import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
-import axios from 'axios';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 
 const PageLayout = ({ children }) => (
   <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
@@ -12,7 +14,7 @@ const PageLayout = ({ children }) => (
       </Link>
       <div style={{ display: 'flex', gap: '12px' }}>
         <Link href="/ncert-mock" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)' }}>📚 NCERT Mock</Link>
-        <Link href="/photo-solver" style={{ color: '#fbbf24', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)' }}>📸 Photo Solver</Link>
+        <Link href="/photo-ai?tab=ncert" style={{ color: '#fbbf24', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)' }}>📸 Photo Solver</Link>
         <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
       </div>
     </nav>
@@ -20,7 +22,6 @@ const PageLayout = ({ children }) => (
   </div>
 );
 
-const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000/api/v1';
 
 const SUBJECTS = {
   Physics: ['Kinematics', 'Laws of Motion', 'Rotational Motion', 'Thermodynamics', 'Electrostatics', 'Magnetism', 'Optics', 'Waves', 'Gravitation', 'Fluid Mechanics'],
@@ -29,6 +30,7 @@ const SUBJECTS = {
 };
 
 export default function NCERTMockTest() {
+  useAuthGuard(); // P3 auth guard
   const [subject, setSubject] = useState('Physics');
   const [chapter, setChapter] = useState('Thermodynamics');
   const [numQ, setNumQ] = useState(5);
@@ -46,14 +48,14 @@ export default function NCERTMockTest() {
     setSubmitted(false);
     setError('');
     try {
-      const res = await axios.post(`${BACKEND}/rag/generate-mock-test`, {
+      const res = await apiPost(`${API_BASE_URL}/rag/generate-mock-test`, {
         subject,
         chapter,
         num_questions: numQ,
       });
       setQuiz(res.data);
     } catch (e) {
-      setError(e.response?.data?.detail || 'Failed to generate test. Try again!');
+      setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Failed to generate test. Try again!'));
     } finally {
       setLoading(false);
     }
@@ -87,7 +89,7 @@ export default function NCERTMockTest() {
     }
     if (correct) return { background: 'linear-gradient(135deg, #065f46, #10b981)', color: '#fff', border: '2px solid #34d399' };
     if (selected && !correct) return { background: 'linear-gradient(135deg, #7f1d1d, #ef4444)', color: '#fff', border: '2px solid #f87171' };
-    return { background: 'rgba(255,255,255,0.03)', color: '#64748b', border: '1px solid rgba(255,255,255,0.05)' };
+    return { background: 'rgba(255,255,255,0.03)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.05)' };
   };
 
   const percent = quiz ? Math.round((score / quiz.questions.length) * 100) : 0;
@@ -135,19 +137,19 @@ export default function NCERTMockTest() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
               <div>
                 <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>SUBJECT</label>
-                <select value={subject} onChange={e => { setSubject(e.target.value); setChapter(Object.values(SUBJECTS)[Object.keys(SUBJECTS).indexOf(e.target.value)][0]); }} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', outline: 'none', cursor: 'pointer' }}>
+                <select aria-label="Subject" value={subject} onChange={e => { setSubject(e.target.value); setChapter(Object.values(SUBJECTS)[Object.keys(SUBJECTS).indexOf(e.target.value)][0]); }} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
                   {Object.keys(SUBJECTS).map(s => <option key={s} value={s} style={{ background: '#1e293b' }}>{s}</option>)}
                 </select>
               </div>
               <div>
                 <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>CHAPTER / TOPIC</label>
-                <select value={chapter} onChange={e => setChapter(e.target.value)} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', outline: 'none', cursor: 'pointer' }}>
+                <select aria-label="Chapter" value={chapter} onChange={e => setChapter(e.target.value)} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
                   {SUBJECTS[subject].map(c => <option key={c} value={c} style={{ background: '#1e293b' }}>{c}</option>)}
                 </select>
               </div>
               <div>
                 <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>NO. OF QUESTIONS</label>
-                <select value={numQ} onChange={e => setNumQ(parseInt(e.target.value))} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', outline: 'none', cursor: 'pointer' }}>
+                <select aria-label="Number of questions" value={numQ} onChange={e => setNumQ(parseInt(e.target.value))} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
                   {[3, 5, 8, 10].map(n => <option key={n} value={n} style={{ background: '#1e293b' }}>{n} Questions</option>)}
                 </select>
               </div>

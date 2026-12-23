@@ -1,69 +1,58 @@
-import React, { useEffect, useState } from 'react';
+import { useAuthGuard } from '../lib/useAuthGuard';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { Award, Target, TrendingUp, Home, Coins } from 'lucide-react';
-import { auth, db } from '../lib/firebase';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { Award, Target, Home, Coins } from 'lucide-react';
+
+// P2: result poora server se aata hai (POST /users/mock/submit ka
+// response sessionStorage mein rakha jata hai). Purana client-side
+// percentile/AIR predictor hata diya — woh 300-mark paper ke formula
+// se 29-sawal ke test par nakli percentile/rank dikhata tha, aur
+// cohort data hai hi nahi jisse asal percentile bane. Coins bhi
+// server submit par hi mil jaate hain; yahan koi claim call nahi hai.
+// sessionStorage ek external store hai — useSyncExternalStore se
+// padho taaki SSR/hydration sahi rahe aur effect mein setState na ho.
+let cachedRaw = null;
+let cachedResults = null;
+const subscribeMockResults = () => () => {};
+const getMockResultsSnapshot = () => {
+    const raw = sessionStorage.getItem('mockResults');
+    if (raw !== cachedRaw) {
+        cachedRaw = raw;
+        try {
+            cachedResults = raw ? JSON.parse(raw) : null;
+        } catch (err) {
+            console.error('Mock results parse failed:', err);
+            cachedResults = null;
+        }
+    }
+    return cachedResults;
+};
+const getMockResultsServerSnapshot = () => null;
 
 const MockResultsPage = () => {
+    useAuthGuard(); // P3 auth guard
     const router = useRouter();
-    const [results, setResults] = useState(null);
-    const [percentile, setPercentile] = useState(0);
-    const [air, setAir] = useState(0);
-
-    const [coinsEarned, setCoinsEarned] = useState(0);
-
-    // Realistic JEE Mains Score to Percentile approximation
-    const calculatePercentile = (score) => {
-        if (score >= 250) return 99.90 + ((score - 250) / 50) * 0.1;
-        if (score >= 200) return 99.00 + ((score - 200) / 50) * 0.9;
-        if (score >= 150) return 97.00 + ((score - 150) / 50) * 2.0;
-        if (score >= 100) return 93.00 + ((score - 100) / 50) * 4.0;
-        if (score >= 70) return 85.00 + ((score - 70) / 30) * 8.0;
-        if (score > 0) return (score / 70) * 85.00;
-        return 0;
-    };
+    const results = useSyncExternalStore(
+        subscribeMockResults,
+        getMockResultsSnapshot,
+        getMockResultsServerSnapshot
+    );
 
     useEffect(() => {
-        const stored = sessionStorage.getItem('mockResults');
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            setResults(parsed);
-            
-            const expectedPercentile = calculatePercentile(parsed.score);
-            
-            // Expected AIR (assume 12 lakh students)
-            const rank = Math.round((100 - expectedPercentile) / 100 * 1200000);
-            
-            setPercentile(Math.min(100, Math.max(0, expectedPercentile)).toFixed(2));
-            setAir(rank <= 0 ? 1 : rank);
-
-            // Reward JEE Coins based on score (e.g. 50 coins for attempting + 2 per correct answer)
-            const earned = 50 + (parsed.correct * 2);
-            setCoinsEarned(earned);
-
-            // Update Real Firebase Data
-            const unsubscribe = auth.onAuthStateChanged(async (user) => {
-                if (user) {
-                    const userRef = doc(db, 'users', user.uid);
-                    const userSnap = await getDoc(userRef);
-                    if (userSnap.exists()) {
-                        const data = userSnap.data();
-                        const currentCoins = data.stats?.jeeCoins || 0;
-                        await updateDoc(userRef, {
-                            'stats.jeeCoins': currentCoins + earned
-                        });
-                    }
-                }
-            });
-            
-            return () => unsubscribe();
-        } else {
+        if (!sessionStorage.getItem('mockResults')) {
             router.push('/dashboard');
         }
     }, [router]);
 
-    if (!results) return <div style={{color: 'white', textAlign: 'center', marginTop: '50px'}}>Loading Results...</div>;
+    if (!results) return <div style={{ color: 'white', textAlign: 'center', marginTop: '50px' }}>Loading Results...</div>;
+
+    const coinsAwarded = results.amountAwarded ?? results.coinsAwarded ?? 0;
+    const questionById = {};
+    (results.questions || []).forEach((q) => {
+        questionById[q.id] = q;
+    });
+    const review = results.results || [];
 
     return (
         <div className="results-container">
@@ -77,8 +66,6 @@ const MockResultsPage = () => {
                     .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; }
                     .score-text { font-size: 4rem; font-weight: 900; margin: 10px 0; color: #3b82f6; }
                     .stat-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1.1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
-                    .predictor-box { background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 16px; padding: 30px; margin-top: 30px; }
-                    .highlight { color: #f59e0b; font-size: 3rem; font-weight: 900; display: block; margin: 10px 0; }
                     .actions { margin-top: 40px; }
                     .btn-home { background: #3b82f6; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: transform 0.2s; }
                     .btn-home:hover { transform: scale(1.05); background: #2563eb; }
@@ -86,59 +73,93 @@ const MockResultsPage = () => {
             </Head>
 
             <div className="header">
-                <h1>Test Analysis & Predictor</h1>
-                <p style={{ color: '#94a3b8', fontSize: '1.2rem' }}>Detailed breakdown of your NTA Mock Test performance</p>
+                <h1>Test Analysis</h1>
+                <p style={{ color: '#94a3b8', fontSize: '1.2rem' }}>
+                    Server-scored result for your {results.total}-question mock test
+                </p>
             </div>
 
             <div className="grid">
                 <div className="card">
                     <Target size={40} color="#3b82f6" style={{ margin: '0 auto' }} />
                     <h2>Total Score</h2>
-                    <div className="score-text">{results.score} <span style={{fontSize: '1.5rem', color: '#64748b'}}>/ {results.maxScore}</span></div>
-                    {coinsEarned > 0 && (
+                    <div className="score-text">{results.score} <span style={{ fontSize: '1.5rem', color: '#94a3b8' }}>/ {results.maxScore}</span></div>
+                    {coinsAwarded > 0 && (
                         <div style={{ marginTop: '10px', background: 'linear-gradient(135deg, rgba(245,158,11,0.2), rgba(180,83,9,0.3))', padding: '10px', borderRadius: '12px', display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#fbbf24', fontWeight: 'bold' }}>
                             <Coins size={20} />
-                            +{coinsEarned} JEE Coins Earned!
+                            +{coinsAwarded} JEE Coins Earned!
+                        </div>
+                    )}
+                    {coinsAwarded === 0 && results.coinAwardEligible === false && (
+                        <div style={{ marginTop: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
+                            Mock-test coins are awarded once per day — today&apos;s were
+                            already earned. This attempt was still scored.
+                        </div>
+                    )}
+                    {results.alreadySubmitted && (
+                        <div style={{ marginTop: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
+                            This attempt was already submitted; showing the stored result.
                         </div>
                     )}
                 </div>
 
                 <div className="card" style={{ textAlign: 'left' }}>
-                    <h2 style={{ textAlign: 'center', marginBottom: '20px' }}><Award size={24} style={{verticalAlign: 'middle', marginRight: '10px'}}/> Performance Stats</h2>
+                    <h2 style={{ textAlign: 'center', marginBottom: '20px' }}><Award size={24} style={{ verticalAlign: 'middle', marginRight: '10px' }} /> Performance Stats</h2>
                     <div className="stat-row">
-                        <span style={{color: '#94a3b8'}}>Total Questions</span>
+                        <span style={{ color: '#94a3b8' }}>Total Questions</span>
                         <strong>{results.total}</strong>
                     </div>
                     <div className="stat-row">
-                        <span style={{color: '#22c55e'}}>Correct (+)</span>
-                        <strong style={{color: '#22c55e'}}>{results.correct}</strong>
+                        <span style={{ color: '#22c55e' }}>Correct (+4)</span>
+                        <strong style={{ color: '#22c55e' }}>{results.correct}</strong>
                     </div>
                     <div className="stat-row">
-                        <span style={{color: '#ef4444'}}>Incorrect (-)</span>
-                        <strong style={{color: '#ef4444'}}>{results.incorrect}</strong>
+                        <span style={{ color: '#ef4444' }}>Incorrect (−1)</span>
+                        <strong style={{ color: '#ef4444' }}>{results.incorrect}</strong>
                     </div>
-                    <div className="stat-row" style={{border: 'none'}}>
-                        <span style={{color: '#94a3b8'}}>Unattempted</span>
+                    <div className="stat-row" style={{ border: 'none' }}>
+                        <span style={{ color: '#94a3b8' }}>Unattempted</span>
                         <strong>{results.unattempted}</strong>
                     </div>
                 </div>
             </div>
 
-            <div className="predictor-box">
-                <h2 style={{ fontSize: '2rem', marginBottom: '10px' }}><TrendingUp size={30} style={{verticalAlign: 'middle'}}/> Percentile & AIR Predictor</h2>
-                <p style={{ color: '#cbd5e1', marginBottom: '30px' }}>Based on previous year cutoffs and paper difficulty level</p>
-                
-                <div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: '20px' }}>
-                    <div>
-                        <span style={{ fontSize: '1.2rem', color: '#fbbf24' }}>Expected Percentile</span>
-                        <span className="highlight">{percentile} %ile</span>
-                    </div>
-                    <div>
-                        <span style={{ fontSize: '1.2rem', color: '#fbbf24' }}>Expected All India Rank</span>
-                        <span className="highlight">~ {air.toLocaleString()}</span>
+            {review.length > 0 && (
+                <div style={{ marginTop: '40px', textAlign: 'left' }}>
+                    <h2 style={{ textAlign: 'center' }}>Question Review</h2>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '20px' }}>
+                        {review.map((r, i) => {
+                            const q = questionById[r.questionId];
+                            const yourAnswer =
+                                r.selectedIndex === null || r.selectedIndex === undefined
+                                    ? 'Not attempted'
+                                    : q?.options?.[r.selectedIndex] ?? '—';
+                            return (
+                                <div key={r.questionId} className="card" style={{ textAlign: 'left' }}>
+                                    <div style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '8px' }}>
+                                        Q{i + 1} · {r.subject}{r.topic ? ` · ${r.topic}` : ''} ·{' '}
+                                        <span style={{ color: r.isCorrect ? '#22c55e' : r.selectedIndex == null ? '#94a3b8' : '#ef4444', fontWeight: 700 }}>
+                                            {r.isCorrect ? 'Correct (+4)' : r.selectedIndex == null ? 'Unattempted (0)' : 'Incorrect (−1)'}
+                                        </span>
+                                    </div>
+                                    {q?.question && (
+                                        <p style={{ whiteSpace: 'pre-wrap', margin: '0 0 12px' }}>{q.question}</p>
+                                    )}
+                                    <p style={{ margin: '0 0 6px', color: '#cbd5e1' }}>
+                                        Your answer: <strong>{yourAnswer}</strong>
+                                    </p>
+                                    <p style={{ margin: '0 0 6px', color: '#22c55e' }}>
+                                        Correct answer: <strong>{r.correctAnswer}</strong>
+                                    </p>
+                                    {r.explanation && (
+                                        <p style={{ margin: 0, color: '#94a3b8', whiteSpace: 'pre-wrap' }}>{r.explanation}</p>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
-            </div>
+            )}
 
             <div className="actions">
                 <button className="btn-home" onClick={() => router.push('/dashboard')}>

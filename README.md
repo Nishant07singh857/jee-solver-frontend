@@ -1,67 +1,147 @@
-# 🎯 AI-Powered JEE Solver & Simulator
+# JEE Solver — Frontend
 
-A production-grade, highly scalable web platform designed to help students conquer the Joint Entrance Examination (JEE) Main and Advanced. This platform combines an authentic NTA-style mock test environment with advanced AI doubt solving, infinite question generation, and deep performance analytics.
+Next.js web app for JEE (Joint Entrance Examination) preparation:
+AI doubt solving, practice quizzes, a mock test, 1v1 battles, a
+Hinglish voice mentor, progress tracking, and a coins/rewards store.
+It talks to the separate backend repository (`jee-solver-backend`,
+FastAPI) and to Firebase (Auth + Firestore) directly for login and
+the student's own data.
 
+This README describes what the app actually does today, including
+the parts that are limited or not finished yet — see
+[Known limitations](#known-limitations).
 
-- **🎙️ JARVIS Voice Mentor (Hinglish):** A floating, glowing AI orb that listens to your voice and explains complex physics/math concepts in natural Hindi/English (Hinglish) audio. Powered by Gemini 2.5 Flash & Web Speech API.
-- **⚔️ 1v1 Real-Time Ranked Battles:** Matchmaking system where students compete live on the same 5 questions. Fast answers give more points. Includes real-time synced timers and leaderboards.
-- **🧠 AI Step-by-Step Examiner:** Upload your handwritten solution. Instead of just giving the answer, the AI acts like a strict teacher, finds the *exact step* you made a calculation or formula mistake, and explains why.
-- **💰 Gamification & JEE Coins:** Daily streaks, battle rewards, and a global leaderboard. Students earn "JEE Coins" for logging in and winning 1v1 battles.
-- **🔮 AI Vector Memory:** JARVIS remembers each student! The system automatically stores a profile of the student's weaknesses. The next time they ask a doubt, JARVIS reminds them of their past mistakes.
-- **📸 Photo Doubt Solver (Gemini Vision):** Snap a photo of any complex math, physics, or chemistry problem, and get an instant, step-by-step breakdown using Gemini 2.5 Flash Vision.
-- **♾️ Infinite Question Bank (AI Generated):** A backend cron job utilizes Groq (Llama 3) to continuously generate high-quality, syllabus-aligned questions directly into a custom JSONL dataset and Firebase.
-- **NTA Mock Test Simulator:** A pixel-perfect recreation of the official NTA JEE interface, complete with a strict timer, question status palette, and auto-submission.
-- **Smart Analytics & Mistake Bank:** Tracks accuracy, time-per-question, and automatically schedules missed questions using spaced repetition (3, 7, and 14-day intervals).
+## What it does
 
-## 🛠️ Technology Stack
+- **AI doubt solving**: type or photograph a question and get a
+  step-by-step solution (`/solve`, `/photo-ai`, `/photo-solver`);
+  upload a handwritten attempt and the examiner points at the step
+  that went wrong (`/examiner`).
+- **JARVIS voice mentor**: ask by voice, get a short spoken answer
+  in Hinglish (browser Web Speech APIs + backend AI).
+- **Practice**: AI-generated quizzes by subject/topic (`/quiz`,
+  `/practice`, `/questions`), an offline quiz from bundled questions
+  (`/offline-quiz`), formula sheets (`/formulas`), and revision
+  flashcards / mistake review with spaced repetition (`/revision`,
+  `/revision-shorts`).
+- **Mock test** (`/mock-test`): NTA-style interface with timer and
+  question palette. Questions and scoring are server-side: the
+  backend serves the paper without the answer key and scores the
+  submission (+4 / −1 / 0), awarding JEE Coins once per attempt and
+  once per day. The current bank is **29 questions** (Physics 13,
+  Chemistry 8, Maths 8) — not a full 75-question NTA paper yet, and
+  no percentile is shown because there is no cohort data behind one.
+- **1v1 battles** (`/battle`): server-matchmade and server-scored.
+  The backend picks 5 questions (answer key never reaches the
+  client), enforces a 30-second deadline per question, scores every
+  answer, decides the winner and awards coins exactly once
+  (win 50 / tie 25 / loss 10). This page only renders the public
+  battle document and sends answer indexes. There is no bot and no
+  rating system: matchmaking waits for a real player and the
+  waiting room expires after 60 seconds.
+- **Coins, store, leaderboard, streaks** (`/store`, `/leaderboard`,
+  dashboard): balances and unlocks are server-side. Avatar unlocks
+  work and are enforced by the backend; **Premium RAG** and
+  **Advanced Mock** store items are **Coming Soon** and cannot be
+  bought yet.
+- **Progress** (`/progress`, `/profile`): accuracy, subject/topic
+  breakdowns and weak areas computed from the student's real quiz
+  history. No data yet means an explicit empty state, and there is
+  no predicted rank/score.
+- **Assessment diagnostic** (`/assessment`): a server-scored
+  diagnostic on the same 29-question bank — subject-wise breakdown
+  and weak topics, no coins (paying for a diagnostic would reward
+  gaming the measurement) and no rank/percentile claim, because
+  there is no cohort data behind one.
 
-**Frontend:**
-- Next.js (React.js)
-- GSAP (Advanced Animations)
-- Three.js (3D Background Effects)
-- CSS Modules & Vanilla CSS (Tailored UI)
-- Firebase Auth (Authentication)
+## Tech stack
 
-**Backend:**
-- FastAPI (Python)
-- Firebase Firestore (NoSQL Database)
-- Groq API (Llama 3 70B) & Google Gemini API (AI capabilities)
+- Next.js (React), plain CSS / CSS modules, GSAP + Three.js for
+  landing/dashboard effects
+- Firebase Auth + Firestore (client SDK)
+- Backend API over HTTPS with the user's Firebase ID token
 
-## 🚀 Getting Started
+## Setup
 
-### Prerequisites
-- Node.js (v18+)
-- Python (3.10+)
-- Firebase Account & Service Account Key
-- API Keys for Groq and Gemini
+Prerequisites: Node.js 20+, a Firebase project (Auth + Firestore),
+and the backend running (locally or deployed) — most AI/coin
+features need it.
 
-### Backend Setup
-1. Navigate to the `backend/` directory: `cd backend`
-2. Create a virtual environment: `python -m venv venv`
-3. Activate the environment: `source venv/bin/activate` (Mac/Linux) or `venv\Scripts\activate` (Windows)
-4. Install dependencies: `pip install -r requirements.txt`
-5. Place your `serviceAccountKey.json` from Firebase into the backend root.
-6. Create a `.env` file and add your API keys:
-   ```env
-   GEMINI_API_KEY=your_gemini_key
-   GROQ_API_KEY=your_groq_key
-   ```
-7. Start the FastAPI server: `uvicorn main:app --reload --port 8000`
-
-### Frontend Setup
-1. Navigate to the `frontend/` directory: `cd frontend`
-2. Install dependencies: `npm install`
-3. Create a `.env.local` file with your Firebase config.
-4. Start the development server: `npm run dev`
-5. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## 🧠 Custom Dataset Generation
-To continuously generate new questions for your database and local fine-tuning:
 ```bash
-cd backend
-python cron_generate_groq.py
+# from this repository's root (there is no frontend/ subfolder here)
+npm ci
+cp .env.example .env.local      # then fill in your own values
+npm run dev
 ```
-This script handles rate limits elegantly and prepares data in `.jsonl` format.
 
-## 📄 License
-This project is for educational purposes. All JEE trademarks belong to the National Testing Agency (NTA).
+Open [http://localhost:3000](http://localhost:3000).
+
+Other scripts: `npm run build` (production build), `npm start`
+(serve the build), `npm run lint`.
+
+### Environment variables
+
+Copy `.env.example` to `.env.local` for local development, or set
+the same variables in your hosting provider. Never commit a filled
+`.env.local`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | in production | Backend API base URL **including `/api/v1`**, e.g. `https://your-backend.example.com/api/v1`. This is the only backend URL the frontend reads. If unset it falls back to `http://localhost:8000/api/v1` (local dev only — in production every visitor's browser would call their own localhost and fail) |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | yes | Firebase web config (Console → Project settings → Your apps) |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | yes | e.g. `your-project.firebaseapp.com` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | yes | Your Firebase project id |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | yes | e.g. `your-project.firebasestorage.app` |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | yes | From the same web config |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | yes | From the same web config |
+| `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | no | Analytics measurement id |
+| `NEXT_PUBLIC_FIREBASE_DEMO_MODE` | local dev only | `true` enables a fake demo login with no Firebase project. Ignored in production builds and deliberately not a Docker build arg — never set it in production |
+
+Use your **own** Firebase project values. The backend must be
+configured with the same Firebase project (its Admin credentials)
+and must allow this frontend's origin in its `ALLOWED_ORIGINS`, or
+API calls will fail CORS/auth.
+
+`NEXT_PUBLIC_*` values are inlined at **build time** — changing
+them requires a rebuild/redeploy. See [DEPLOYMENT.md](DEPLOYMENT.md)
+for the owner checklist, [CONTRIBUTING.md](CONTRIBUTING.md) for
+development gates, and [SECURITY.md](SECURITY.md) for reporting
+vulnerabilities.
+
+## Quality gates
+
+CI (`.github/workflows/ci.yml`) runs on every PR and on `main`:
+`npm ci`, `npm audit --audit-level=high`, unit tests (`npm test`,
+node:test on pure `lib/` helpers — sanitize/config/error-tracking),
+ESLint (0 problems), production build, and a Docker image build +
+smoke test. CodeQL runs alongside; Dependabot proposes weekly
+dependency, GitHub Actions and Docker base-image updates. Error
+tracking is env-gated: set `NEXT_PUBLIC_SENTRY_DSN` to enable the
+lazily-loaded Sentry browser SDK (PII-scrubbed); unset means off.
+
+## Known limitations
+
+- **Mock/assessment bank is 29 questions**, not 75, and there is no
+  percentile/rank prediction. The Advanced mock and Premium RAG
+  store items are Coming Soon (not purchasable).
+- **Textbook (RAG) grounding is off** unless the backend deployment
+  has a FAISS index built and installed; AI answers then come from
+  the model alone.
+- Battles need a real second player (no bot, no rating); if nobody
+  joins within 60 seconds the waiting room expires.
+- The 29-question bank ships in this bundle with answers
+  (`data/*Questions.json`) for client-scored practice/offline
+  modes. **Practice/offline award no coins or any other reward**
+  (no coin endpoint is called from those pages), so looking up an
+  answer there cannot earn anything. Mock, assessment and battle
+  are server-scored and their start responses carry no answer key,
+  but the same questions can be looked up in the bundle; a
+  server-only question set is future work.
+- Voice features depend on browser Web Speech support (best in
+  Chrome); some pages are heavy 3D/animation experiences and may be
+  slow on low-end devices.
+
+## License
+
+For educational purposes. JEE and NTA trademarks belong to the
+National Testing Agency (NTA).

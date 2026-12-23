@@ -1,64 +1,130 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useAuthGuard } from '../lib/useAuthGuard';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Clock, Info } from 'lucide-react';
-import physicsData from '../data/physicsQuestions.json';
-import chemistryData from '../data/chemistryQuestions.json';
-import mathsData from '../data/mathsQuestions.json';
+import { Clock, Lock } from 'lucide-react';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
+import { useUnlocks } from '../lib/useUnlocks';
 
-// Helper to extract random questions
-const getRandomQuestions = (data, count, subject) => {
-    let allQuestions = [];
-    Object.values(data).forEach(yearQuestions => {
-        allQuestions = [...allQuestions, ...yearQuestions.map(q => ({...q, subject}))];
-    });
-    // Shuffle and pick 'count'
-    const shuffled = allQuestions.sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, count);
-};
-
+// P2: mock test ab poora server-scored hai.
+// - POST /users/mock/start {difficulty} -> attemptId + sawal BINA
+//   answer key ke (pehle local JSON se sawal aate the jismein
+//   correctAnswer browser mein hi tha, aur "75 sawal" ka dawa tha
+//   jabki bank mein kul 29 hain — ab jitne sawal server deta hai
+//   utne hi dikhte hain).
+// - POST /users/mock/submit {attemptId, answers:[{questionId,
+//   selectedIndex}]} -> score/coins server tay karta hai.
+//   Client-asserted correct-count wala purana /users/mock-claim
+//   rasta frontend se hata diya gaya hai.
+// - Advanced mock hard_mock unlock ke peeche hai: unlock na ho toh
+//   button band (locked) dikhta hai, server bhi gate karta hai.
 const MockTestPage = () => {
+    useAuthGuard(); // P3 auth guard
     const router = useRouter();
+    const { itemState, isUnlocked } = useUnlocks();
+    const hardMock = itemState('hard_mock');
+    const hardMockUnlocked = isUnlocked('hard_mock');
+    const hardMockAvailable = hardMock?.status === 'available';
+
+    const [phase, setPhase] = useState('start'); // start | loading | test
+    const [startError, setStartError] = useState('');
+    const [attemptId, setAttemptId] = useState(null);
     const [questions, setQuestions] = useState([]);
     const [currentIdx, setCurrentIdx] = useState(0);
-    const [timeLeft, setTimeLeft] = useState(180 * 60); // 180 mins
-    const [answers, setAnswers] = useState({});
-    const [status, setStatus] = useState({}); // 'not_visited', 'not_answered', 'answered', 'review', 'answered_review'
-    const [loading, setLoading] = useState(true);
+    const [timeLeft, setTimeLeft] = useState(180 * 60);
+    const [answers, setAnswers] = useState({}); // idx -> selected option index
+    const [status, setStatus] = useState({});
+    const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState('');
+    const submittedRef = useRef(false);
+    const submitRef = useRef(null);
+
+    const startTest = async (difficulty) => {
+        setPhase('loading');
+        setStartError('');
+        try {
+            const res = await apiPost(`${API_BASE_URL}/users/mock/start`, { difficulty });
+            const data = res.data;
+            setAttemptId(data.attemptId);
+            setQuestions(data.questions || []);
+            setTimeLeft(data.durationSeconds || 180 * 60);
+            const initialStatus = {};
+            (data.questions || []).forEach((q, i) => {
+                initialStatus[i] = i === 0 ? 'not_answered' : 'not_visited';
+            });
+            setStatus(initialStatus);
+            setAnswers({});
+            setCurrentIdx(0);
+            submittedRef.current = false;
+            setPhase('test');
+        } catch (err) {
+            setStartError(
+                err.code === 'AUTH_REQUIRED'
+                    ? err.message
+                    : err.response?.data?.detail || 'Could not start the mock test. Please try again.'
+            );
+            setPhase('start');
+        }
+    };
+
+    const submitTest = useCallback(async () => {
+        if (submittedRef.current || !attemptId) return;
+        submittedRef.current = true;
+        setSubmitting(true);
+        setSubmitError('');
+        // Sirf Save/Mark kiye hue jawab evaluate hote hain (purana
+        // NTA behaviour); baaki unattempted jaate hain.
+        const payloadAnswers = questions.map((q, i) => ({
+            questionId: q.id,
+            selectedIndex:
+                (status[i] === 'answered' || status[i] === 'answered_review') &&
+                answers[i] !== undefined
+                    ? answers[i]
+                    : null,
+        }));
+        try {
+            const res = await apiPost(`${API_BASE_URL}/users/mock/submit`, {
+                attemptId,
+                answers: payloadAnswers,
+            });
+            // Server result + sawal (review ke liye) results page ko.
+            sessionStorage.setItem(
+                'mockResults',
+                JSON.stringify({ ...res.data, questions })
+            );
+            router.push('/mock-results');
+        } catch (err) {
+            submittedRef.current = false;
+            setSubmitting(false);
+            setSubmitError(
+                err.code === 'AUTH_REQUIRED'
+                    ? err.message
+                    : err.response?.data?.detail || 'Could not submit the mock test. Please try again.'
+            );
+        }
+    }, [attemptId, questions, answers, status, router]);
+
+    // Timer submitTest ke badalte identity par reset na ho, isliye ref.
+    useEffect(() => {
+        submitRef.current = submitTest;
+    }, [submitTest]);
 
     useEffect(() => {
-        // Load questions
-        const pQ = getRandomQuestions(physicsData, 25, 'Physics');
-        const cQ = getRandomQuestions(chemistryData, 25, 'Chemistry');
-        const mQ = getRandomQuestions(mathsData, 25, 'Maths');
-        const allQ = [...pQ, ...cQ, ...mQ];
-        
-        // Ensure we have exactly 75, or however many are available if less
-        setQuestions(allQ);
-        
-        // Init status
-        const initialStatus = {};
-        allQ.forEach((q, i) => {
-            initialStatus[i] = i === 0 ? 'not_answered' : 'not_visited';
-        });
-        setStatus(initialStatus);
-        setLoading(false);
-    }, []);
-
-    useEffect(() => {
-        if (loading) return;
+        if (phase !== 'test') return undefined;
         const timer = setInterval(() => {
-            setTimeLeft(prev => {
+            setTimeLeft((prev) => {
                 if (prev <= 1) {
                     clearInterval(timer);
-                    submitTest();
+                    if (submitRef.current) submitRef.current();
                     return 0;
                 }
                 return prev - 1;
             });
         }, 1000);
         return () => clearInterval(timer);
-    }, [loading]);
+    }, [phase]);
 
     const formatTime = (seconds) => {
         const h = Math.floor(seconds / 3600);
@@ -67,24 +133,18 @@ const MockTestPage = () => {
         return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     };
 
-    const handleOptionSelect = (option) => {
-        setAnswers(prev => ({ ...prev, [currentIdx]: option }));
+    const handleOptionSelect = (optionIndex) => {
+        setAnswers((prev) => ({ ...prev, [currentIdx]: optionIndex }));
     };
 
     const updateStatus = (idx, newStatus) => {
-        setStatus(prev => ({ ...prev, [idx]: newStatus }));
+        setStatus((prev) => ({ ...prev, [idx]: newStatus }));
     };
 
     const navigateTo = (idx) => {
-        // Current question status update if moving away without saving
         if (status[currentIdx] === 'not_visited' || status[currentIdx] === 'not_answered') {
-            if (answers[currentIdx]) {
-                 updateStatus(currentIdx, 'answered');
-            } else {
-                 updateStatus(currentIdx, 'not_answered');
-            }
+            updateStatus(currentIdx, answers[currentIdx] !== undefined ? 'answered' : 'not_answered');
         }
-        
         setCurrentIdx(idx);
         if (status[idx] === 'not_visited') {
             updateStatus(idx, 'not_answered');
@@ -92,11 +152,7 @@ const MockTestPage = () => {
     };
 
     const handleSaveAndNext = () => {
-        if (answers[currentIdx]) {
-            updateStatus(currentIdx, 'answered');
-        } else {
-            updateStatus(currentIdx, 'not_answered');
-        }
+        updateStatus(currentIdx, answers[currentIdx] !== undefined ? 'answered' : 'not_answered');
         if (currentIdx < questions.length - 1) navigateTo(currentIdx + 1);
     };
 
@@ -108,62 +164,78 @@ const MockTestPage = () => {
     };
 
     const handleMarkForReviewAndNext = () => {
-        if (answers[currentIdx]) {
-            updateStatus(currentIdx, 'answered_review');
-        } else {
-            updateStatus(currentIdx, 'review');
-        }
+        updateStatus(currentIdx, answers[currentIdx] !== undefined ? 'answered_review' : 'review');
         if (currentIdx < questions.length - 1) navigateTo(currentIdx + 1);
     };
 
-    const submitTest = () => {
-        // Calculate score
-        let correct = 0;
-        let incorrect = 0;
-        let unattempted = 0;
-
-        questions.forEach((q, i) => {
-            const ans = answers[i];
-            const stat = status[i];
-            
-            // Evaluated if answered or answered_review
-            if (stat === 'answered' || stat === 'answered_review') {
-                if (ans === q.correctAnswer) {
-                    correct++;
-                } else {
-                    incorrect++;
-                }
-            } else {
-                unattempted++;
-            }
-        });
-
-        const score = (correct * 4) - (incorrect * 1);
-        
-        const results = {
-            total: questions.length,
-            correct,
-            incorrect,
-            unattempted,
-            score,
-            maxScore: questions.length * 4
-        };
-
-        sessionStorage.setItem('mockResults', JSON.stringify(results));
-        router.push('/mock-results');
-    };
-
-    if (loading) return <div className="loading">Loading Full Test...</div>;
+    if (phase !== 'test') {
+        return (
+            <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif", color: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+                <Head>
+                    <title>JEE Mock Test | JEE Solver</title>
+                </Head>
+                <div style={{ maxWidth: '560px', width: '100%', textAlign: 'center' }}>
+                    <div style={{ fontSize: '3.5rem', marginBottom: '16px' }}>🎯</div>
+                    <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 12px' }}>NTA-Style Mock Test</h1>
+                    <p style={{ color: '#94a3b8', lineHeight: 1.7, margin: '0 0 8px' }}>
+                        Questions and scoring come from the server. The question bank
+                        is still growing, so this is not a full 75-question JEE Main
+                        paper yet — you will see exactly how many questions the test
+                        has when it starts. Scoring: +4 correct, −1 incorrect.
+                    </p>
+                    <p style={{ color: '#94a3b8', lineHeight: 1.7, margin: '0 0 28px' }}>
+                        Coins (50 + 2 per correct answer) are awarded by the server,
+                        once per day.
+                    </p>
+                    {startError && (
+                        <p style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '20px' }}>
+                            ❌ {startError}
+                        </p>
+                    )}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <button
+                            onClick={() => startTest('standard')}
+                            disabled={phase === 'loading'}
+                            style={{ padding: '16px', background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
+                        >
+                            {phase === 'loading' ? 'Starting…' : 'Start Mock Test'}
+                        </button>
+                        {hardMockAvailable && hardMockUnlocked ? (
+                            <button
+                                onClick={() => startTest('advanced')}
+                                disabled={phase === 'loading'}
+                                style={{ padding: '16px', background: 'linear-gradient(135deg, #dc2626, #ef4444)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
+                            >
+                                ☠️ Start Advanced Mock Test
+                            </button>
+                        ) : (
+                            <div style={{ padding: '16px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', color: '#94a3b8', fontWeight: 600 }}>
+                                <Lock size={16} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                                Advanced Mock Test — {hardMockAvailable ? 'locked, unlock it in the store' : 'coming soon'}
+                                {hardMockAvailable && (
+                                    <>
+                                        {' '}
+                                        <Link href="/store" style={{ color: '#fbbf24' }}>Open Store →</Link>
+                                    </>
+                                )}
+                            </div>
+                        )}
+                        <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 600 }}>
+                            ← Dashboard
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     const currentQ = questions[currentIdx];
-
-    // Status counts
     const counts = {
-        not_visited: Object.values(status).filter(s => s === 'not_visited').length,
-        not_answered: Object.values(status).filter(s => s === 'not_answered').length,
-        answered: Object.values(status).filter(s => s === 'answered').length,
-        review: Object.values(status).filter(s => s === 'review').length,
-        answered_review: Object.values(status).filter(s => s === 'answered_review').length,
+        not_visited: Object.values(status).filter((s) => s === 'not_visited').length,
+        not_answered: Object.values(status).filter((s) => s === 'not_answered').length,
+        answered: Object.values(status).filter((s) => s === 'answered').length,
+        review: Object.values(status).filter((s) => s === 'review').length,
+        answered_review: Object.values(status).filter((s) => s === 'answered_review').length,
     };
 
     return (
@@ -200,7 +272,7 @@ const MockTestPage = () => {
                     .b-answered_review::after { content: '✓'; position: absolute; bottom: -5px; right: -5px; background: #22c55e; border-radius: 50%; width: 15px; height: 15px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
                     .palette-section { padding: 15px; overflow-y: auto; flex: 1; }
                     .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-                    .palette-btn { width: 40px; height: 40px; border: none; cursor: pointer; font-weight: bold; display: flex; justify-content: center; align-items: center; }
+                    .palette-btn { width: 44px; height: 44px; border: none; cursor: pointer; font-weight: bold; display: flex; justify-content: center; align-items: center; }
                     .submit-section { padding: 15px; border-top: 1px solid #ccc; text-align: center; }
                     .btn-submit { background: #3b82f6; color: white; width: 100%; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 1.1rem; }
                     /* Responsive Layout */
@@ -224,18 +296,24 @@ const MockTestPage = () => {
             </Head>
 
             <div className="top-bar">
-                <h2>JEE Main - Full Mock Test</h2>
+                <h2>JEE Main - Mock Test ({questions.length} Questions)</h2>
                 <div className="timer-box">
                     <Clock size={24} />
                     {formatTime(timeLeft)}
                 </div>
             </div>
 
+            {submitError && (
+                <div style={{ background: '#fef2f2', color: '#b91c1c', padding: '12px 20px', fontWeight: 600 }}>
+                    ❌ {submitError} Your answers are still here — press Submit Test to retry.
+                </div>
+            )}
+
             <div className="main-content">
                 <div className="left-panel">
                     <div className="question-header">
-                        <span>Question {currentIdx + 1}</span>
-                        <span>{currentQ?.subject || 'Subject'}</span>
+                        <span>Question {currentIdx + 1} of {questions.length}</span>
+                        <span>{currentQ?.subject || 'Subject'}{currentQ?.topic ? ` · ${currentQ.topic}` : ''}</span>
                     </div>
                     <div className="question-body">
                         <div style={{ whiteSpace: 'pre-wrap', marginBottom: '20px' }}>
@@ -244,11 +322,11 @@ const MockTestPage = () => {
                         <div className="options-list">
                             {currentQ?.options?.map((opt, i) => (
                                 <label key={i} className="option-item">
-                                    <input 
-                                        type="radio" 
-                                        name="option" 
-                                        checked={answers[currentIdx] === opt}
-                                        onChange={() => handleOptionSelect(opt)}
+                                    <input
+                                        type="radio"
+                                        name="option"
+                                        checked={answers[currentIdx] === i}
+                                        onChange={() => handleOptionSelect(i)}
                                     />
                                     <span>{opt}</span>
                                 </label>
@@ -256,10 +334,10 @@ const MockTestPage = () => {
                         </div>
                     </div>
                     <div className="bottom-bar">
-                        <div style={{display: 'flex', gap: '10px'}}>
-                            <button className="btn btn-save" onClick={handleSaveAndNext}>Save & Next</button>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <button className="btn btn-save" onClick={handleSaveAndNext}>Save &amp; Next</button>
                             <button className="btn btn-clear" onClick={handleClearResponse}>Clear</button>
-                            <button className="btn btn-review" onClick={handleMarkForReviewAndNext}>Mark for Review & Next</button>
+                            <button className="btn btn-review" onClick={handleMarkForReviewAndNext}>Mark for Review &amp; Next</button>
                         </div>
                         <button className="btn btn-clear" onClick={() => navigateTo(Math.min(questions.length - 1, currentIdx + 1))}>Next &gt;&gt;</button>
                     </div>
@@ -269,22 +347,25 @@ const MockTestPage = () => {
                     <div className="profile-section">
                         <h3>Test Profile</h3>
                         <p>Total Questions: {questions.length}</p>
+                        <p>Max Score: {questions.length * 4}</p>
                     </div>
                     <div className="status-legend">
                         <div className="legend-item"><div className="badge b-not_visited">{counts.not_visited}</div> Not Visited</div>
                         <div className="legend-item"><div className="badge b-not_answered">{counts.not_answered}</div> Not Answered</div>
                         <div className="legend-item"><div className="badge b-answered">{counts.answered}</div> Answered</div>
                         <div className="legend-item"><div className="badge b-review">{counts.review}</div> Marked for Review</div>
-                        <div className="legend-item" style={{gridColumn: '1 / -1'}}><div className="badge b-answered_review">{counts.answered_review}</div> Answered & Marked for Review</div>
+                        <div className="legend-item" style={{ gridColumn: '1 / -1' }}><div className="badge b-answered_review">{counts.answered_review}</div> Answered &amp; Marked for Review</div>
                     </div>
                     <div className="palette-section">
                         <h4>Question Palette</h4>
                         <div className="palette-grid">
                             {questions.map((_, i) => (
-                                <button 
-                                    key={i} 
+                                <button
+                                    key={i}
                                     className={`palette-btn b-${status[i]}`}
                                     onClick={() => navigateTo(i)}
+                                    aria-label={`Go to question ${i + 1}, ${(status[i] || 'not visited').replace(/_/g, ' ')}`}
+                                    aria-current={currentIdx === i ? 'true' : undefined}
                                     style={{ border: currentIdx === i ? '2px solid black' : 'none' }}
                                 >
                                     {i + 1}
@@ -293,7 +374,9 @@ const MockTestPage = () => {
                         </div>
                     </div>
                     <div className="submit-section">
-                        <button className="btn-submit" onClick={submitTest}>Submit Test</button>
+                        <button className="btn-submit" onClick={submitTest} disabled={submitting}>
+                            {submitting ? 'Submitting…' : 'Submit Test'}
+                        </button>
                     </div>
                 </div>
             </div>

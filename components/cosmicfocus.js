@@ -1,6 +1,11 @@
 // components/CosmicFocus.js
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
+import {
+  ArrowLeft, Brain, Sun, Moon, Clock, Play, Pause, RotateCcw,
+  Wind, Square, Music, CloudRain, TreePine, Waves, Flame, Star,
+} from 'lucide-react';
 
 const SOUND_URLS = {
   rain: 'https://cdn.freesound.org/previews/174/174366_3226920-lq.mp3',
@@ -12,6 +17,7 @@ const SOUND_URLS = {
 };
 
 const CosmicFocus = () => {
+  const router = useRouter();
   const canvasRef = useRef(null);
   const audioRef = useRef(null);
   const completionAudioRef = useRef(null);
@@ -26,9 +32,12 @@ const CosmicFocus = () => {
   
   // Breathing State
   const [isBreathing, setIsBreathing] = useState(false);
-  const [breathText, setBreathText] = useState('Ready');
-  const [breathScale, setBreathScale] = useState(1);
-  const [breathColor, setBreathColor] = useState('var(--primary)');
+  const [breathPhase, setBreathPhase] = useState('ready'); // ready | inhale | exhale
+  const breathText = breathPhase === 'inhale' ? 'Inhale' : breathPhase === 'exhale' ? 'Exhale' : 'Ready';
+  const breathScale = breathPhase === 'inhale' ? 1.5 : 1;
+  const breathColor = breathPhase === 'exhale'
+    ? (isDarkMode ? 'var(--secondary)' : 'var(--primary)')
+    : (isDarkMode ? 'var(--primary)' : 'var(--secondary)');
   
   // Sound State
   const [activeSound, setActiveSound] = useState(null);
@@ -63,27 +72,29 @@ const CosmicFocus = () => {
     } else {
       audioRef.current.src = SOUND_URLS[soundKey];
       audioRef.current.volume = volume / 100;
-      audioRef.current.play().catch(e => console.log('Audio playback failed', e));
+      audioRef.current.play().catch(e => console.error('Audio playback failed', e));
       setActiveSound(soundKey);
     }
   };
 
-  // Timer Logic
+  // Timer Logic — finish wale side-effects interval callback mein
+  // hain, effect body mein synchronous setState nahi.
   useEffect(() => {
-    let interval;
-    if (isTimerRunning && remainingSeconds > 0) {
-      interval = setInterval(() => {
-        setRemainingSeconds(prev => prev - 1);
-      }, 1000);
-    } else if (isTimerRunning && remainingSeconds === 0) {
-      setIsTimerRunning(false);
-      setTimerPulse(true);
-      if (completionAudioRef.current) {
-        completionAudioRef.current.volume = 0.7;
-        completionAudioRef.current.play().catch(e => console.log(e));
+    if (!isTimerRunning || remainingSeconds <= 0) return undefined;
+    const interval = setInterval(() => {
+      if (remainingSeconds <= 1) {
+        setRemainingSeconds(0);
+        setIsTimerRunning(false);
+        setTimerPulse(true);
+        if (completionAudioRef.current) {
+          completionAudioRef.current.volume = 0.7;
+          completionAudioRef.current.play().catch(e => console.error('Completion audio failed', e));
+        }
+        setTimeout(() => setTimerPulse(false), 3000);
+      } else {
+        setRemainingSeconds(remainingSeconds - 1);
       }
-      setTimeout(() => setTimerPulse(false), 3000);
-    }
+    }, 1000);
     return () => clearInterval(interval);
   }, [isTimerRunning, remainingSeconds]);
 
@@ -105,37 +116,24 @@ const CosmicFocus = () => {
     setRemainingSeconds(mins * 60);
   };
 
-  // Breathing Logic
+  // Breathing Logic — phase interval se toggle hota hai, text/scale/
+  // color phase se derive hote hain (effect mein setState nahi).
   useEffect(() => {
-    let interval;
-    if (isBreathing) {
-      // Start immediately with Inhale
-      setBreathText('Inhale');
-      setBreathScale(1.5);
-      setBreathColor(isDarkMode ? 'var(--primary)' : 'var(--secondary)');
-      
-      let isExhaleNext = true;
-      
-      interval = setInterval(() => {
-        if (isExhaleNext) {
-          setBreathText('Exhale');
-          setBreathScale(1);
-          setBreathColor(isDarkMode ? 'var(--secondary)' : 'var(--primary)');
-        } else {
-          setBreathText('Inhale');
-          setBreathScale(1.5);
-          setBreathColor(isDarkMode ? 'var(--primary)' : 'var(--secondary)');
-        }
-        isExhaleNext = !isExhaleNext;
-      }, 4000);
-      
-    } else {
-      setBreathText('Ready');
-      setBreathScale(1);
-      setBreathColor(isDarkMode ? 'var(--primary)' : 'var(--secondary)');
-    }
+    if (!isBreathing) return undefined;
+    const interval = setInterval(() => {
+      setBreathPhase(prev => (prev === 'inhale' ? 'exhale' : 'inhale'));
+    }, 4000);
     return () => clearInterval(interval);
-  }, [isBreathing, isDarkMode]);
+  }, [isBreathing]);
+
+  const startBreathing = () => {
+    setBreathPhase('inhale');
+    setIsBreathing(true);
+  };
+  const stopBreathing = () => {
+    setIsBreathing(false);
+    setBreathPhase('ready');
+  };
 
   // 3D Canvas Background
   useEffect(() => {
@@ -205,7 +203,6 @@ const CosmicFocus = () => {
   return (
     <div className={`cosmic-container ${isDarkMode ? 'dark-mode' : 'light-mode'}`}>
       <Head>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
       </Head>
       
       <canvas ref={canvasRef} className="cosmic-canvas" />
@@ -213,16 +210,16 @@ const CosmicFocus = () => {
       <div className="container">
         <header>
           <div className="header-left">
-            <button className="back-btn" onClick={() => window.location.href = '/dashboard'}>
-              <i className="fas fa-arrow-left"></i> Back to Dashboard
+            <button className="back-btn" onClick={() => router.push('/dashboard')}>
+              <ArrowLeft size={18} aria-hidden="true" /> Back to Dashboard
             </button>
             <div className="logo">
-              <i className="fas fa-brain"></i>
+              <Brain aria-hidden="true" />
               <span>Cosmic Focus</span>
             </div>
           </div>
           <button className="theme-switcher" onClick={() => setIsDarkMode(!isDarkMode)}>
-            <i className={isDarkMode ? 'fas fa-sun' : 'fas fa-moon'}></i>
+            {isDarkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             {isDarkMode ? 'Light Mode' : 'Dark Mode'}
           </button>
         </header>
@@ -231,7 +228,7 @@ const CosmicFocus = () => {
           {/* Focus Timer */}
           <div className="card focus-card">
             <div className="card-header">
-              <i className="fas fa-clock"></i>
+              <Clock aria-hidden="true" />
               <h2>Deep Focus Timer</h2>
             </div>
             <p>Immerse yourself in distraction-free study sessions with our cosmic timer.</p>
@@ -247,15 +244,15 @@ const CosmicFocus = () => {
             <div className="timer-controls">
               {!isTimerRunning ? (
                 <button className="btn btn-primary" onClick={startTimer}>
-                  <i className="fas fa-play"></i> {remainingSeconds === totalSeconds ? 'Start Focus' : 'Resume'}
+                  <Play size={18} aria-hidden="true" /> {remainingSeconds === totalSeconds ? 'Start Focus' : 'Resume'}
                 </button>
               ) : (
                 <button className="btn btn-secondary" onClick={pauseTimer}>
-                  <i className="fas fa-pause"></i> Pause
+                  <Pause size={18} aria-hidden="true" /> Pause
                 </button>
               )}
               <button className="btn btn-danger" onClick={resetTimer}>
-                <i className="fas fa-redo"></i> Reset
+                <RotateCcw size={18} aria-hidden="true" /> Reset
               </button>
             </div>
             
@@ -269,7 +266,7 @@ const CosmicFocus = () => {
           {/* Breathing */}
           <div className="card breathing-card">
             <div className="card-header">
-              <i className="fas fa-wind"></i>
+              <Wind aria-hidden="true" />
               <h2>Cosmic Breathing</h2>
             </div>
             <p>Sync your breathing with the pulsating cosmic rhythm to center your mind.</p>
@@ -285,12 +282,12 @@ const CosmicFocus = () => {
             
             <div className="breathing-controls">
               {!isBreathing ? (
-                <button className="btn btn-success" onClick={() => setIsBreathing(true)}>
-                  <i className="fas fa-play"></i> Start Session
+                <button className="btn btn-success" onClick={startBreathing}>
+                  <Play size={18} aria-hidden="true" /> Start Session
                 </button>
               ) : (
-                <button className="btn btn-danger" onClick={() => setIsBreathing(false)}>
-                  <i className="fas fa-stop"></i> Stop
+                <button className="btn btn-danger" onClick={stopBreathing}>
+                  <Square size={18} aria-hidden="true" /> Stop
                 </button>
               )}
             </div>
@@ -299,25 +296,25 @@ const CosmicFocus = () => {
           {/* Sounds */}
           <div className="card sounds-card">
             <div className="card-header">
-              <i className="fas fa-music"></i>
+              <Music aria-hidden="true" />
               <h2>Ambient Soundscape</h2>
             </div>
             <p>Enhance your focus with immersive ambient sound environments.</p>
             
             <div className="sounds-grid">
               {[
-                { id: 'rain', icon: 'fa-cloud-rain', name: 'Cosmic Rain', desc: 'Ethereal rainfall' },
-                { id: 'forest', icon: 'fa-tree', name: 'Nebula Forest', desc: 'Mystical woodland' },
-                { id: 'waves', icon: 'fa-water', name: 'Stellar Waves', desc: 'Celestial ocean' },
-                { id: 'fire', icon: 'fa-fire', name: 'Solar Flare', desc: 'Cosmic energy' },
-                { id: 'space', icon: 'fa-star', name: 'Deep Space', desc: 'Ethereal ambience' }
+                { id: 'rain', icon: CloudRain, name: 'Cosmic Rain', desc: 'Ethereal rainfall' },
+                { id: 'forest', icon: TreePine, name: 'Nebula Forest', desc: 'Mystical woodland' },
+                { id: 'waves', icon: Waves, name: 'Stellar Waves', desc: 'Celestial ocean' },
+                { id: 'fire', icon: Flame, name: 'Solar Flare', desc: 'Cosmic energy' },
+                { id: 'space', icon: Star, name: 'Deep Space', desc: 'Ethereal ambience' }
               ].map(s => (
                 <div 
                   key={s.id} 
                   className={`sound-btn ${activeSound === s.id ? 'active' : ''}`} 
                   onClick={() => toggleSound(s.id)}
                 >
-                  <i className={`fas ${s.icon}`}></i>
+                  {React.createElement(s.icon, { size: 22, 'aria-hidden': true })}
                   <span className="sound-name">{s.name}</span>
                   <span className="sound-desc">{s.desc}</span>
                 </div>

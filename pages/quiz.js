@@ -1,15 +1,18 @@
+import { useAuthGuard } from '../lib/useAuthGuard';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ChevronRight, ChevronLeft, Clock, Lightbulb, Sparkles, Bookmark, Home, ArrowLeft, MessageCircle, X, Send, PenTool, Trash2 } from 'lucide-react';
 import SignatureCanvas from 'react-signature-canvas';
-import axios from 'axios';
+import { apiPost } from '../lib/apiAuth';
+import { sanitizeHtml } from '../lib/sanitize';
+import { API_BASE_URL } from '../lib/config';
 import { auth, db } from '../lib/firebase';
 import { collection, addDoc, serverTimestamp, doc, setDoc, getDoc } from 'firebase/firestore';
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000/api/v1";
 
 const QuizPage = () => {
+    useAuthGuard(); // P3 auth guard
     const [quizData, setQuizData] = useState(null);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [userAnswers, setUserAnswers] = useState({});
@@ -25,6 +28,12 @@ const QuizPage = () => {
     // ⏱️ Per-question time tracking
     const [questionTimings, setQuestionTimings] = useState({});
     const questionStartTimeRef = useRef(null);
+    // Prefetch effect ko latest answers/cache chahiye lekin unke badalne
+    // par effect dobara nahi chalna chahiye (loop) — isliye refs.
+    const userAnswersRef = useRef({});
+    const explanationCacheRef = useRef({});
+    useEffect(() => { userAnswersRef.current = userAnswers; }, [userAnswers]);
+    useEffect(() => { explanationCacheRef.current = explanationCache; }, [explanationCache]);
 
     // 🤖 AI Doubt Solver chatbot
     const [chatOpen, setChatOpen] = useState(false);
@@ -91,34 +100,32 @@ const QuizPage = () => {
         setShowHint(false);
         setChatMessages([]); // reset chat for new question
         
-        if (userAnswers[key]) {
-             const cached = explanationCache[key] || currentQ.explanation;
+        if (userAnswersRef.current[key]) {
+             const cached = explanationCacheRef.current[key] || currentQ.explanation;
              setExplanation(cached);
         } else {
             setExplanation(null);
         }
 
         // Note: Backend sends explanation: null initially
-        if (!explanationCache[key] && !currentQ.explanation) {
-            console.log(`⚡ Prefetching explanation for Q${currentQuestionIndex + 1}...`);
+        if (!explanationCacheRef.current[key] && !currentQ.explanation) {
             
-            axios.post(`${BACKEND_API_URL}/questions/generate-explanation`, {
+            apiPost(`${API_BASE_URL}/questions/generate-explanation`, {
                 question: currentQ.question,
                 options: currentQ.options,
                 correctAnswer: currentQ.correctAnswer,
                 userAnswer: "" 
-            })
+            }, {}, { redirectOnAuthRequired: false })
             .then(res => {
                 setExplanationCache(prev => ({
                     ...prev,
                     [key]: res.data.explanation 
                 }));
-                console.log("✅ Explanation cached in background");
             })
             .catch(err => console.error("Background fetch failed", err));
         }
 
-    }, [currentQuestionIndex, quizData]); // Removed 'userAnswers' to avoid loop
+    }, [currentQuestionIndex, quizData]);
 
     // 🤖 Auto-scroll chat to bottom
     useEffect(() => {
@@ -140,16 +147,16 @@ const QuizPage = () => {
 
         try {
             // Use dedicated /chat endpoint — no more "Missing required fields" error
-            const response = await axios.post(`${BACKEND_API_URL}/questions/chat`, {
+            const response = await apiPost(`${API_BASE_URL}/questions/chat`, {
                 doubt: userMsg,
                 question: currentQ.question,
                 options: currentQ.options || [],
                 correctAnswer: currentQ.correctAnswer || '',
-            });
+            }, {}, { redirectOnAuthRequired: false });
             const reply = response.data.reply || 'I could not generate a response. Please try again!';
             setChatMessages(prev => [...prev, { role: 'ai', text: reply }]);
         } catch (err) {
-            setChatMessages(prev => [...prev, { role: 'ai', text: '⏳ AI tutor is busy right now. Try again in a moment!' }]);
+            setChatMessages(prev => [...prev, { role: 'ai', text: err.code === 'AUTH_REQUIRED' ? '🔒 Please log in to use the AI tutor.' : '⏳ AI tutor is busy right now. Try again in a moment!' }]);
         } finally {
             setChatLoading(false);
         }
@@ -158,8 +165,8 @@ const QuizPage = () => {
     // Load bookmarks from Firebase
     const loadBookmarks = async () => {
         try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) return;
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
             
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
             const bookmarksDoc = await getDoc(bookmarksRef);
@@ -175,8 +182,8 @@ const QuizPage = () => {
     // 💥 MISTAKE BANK: Save wrong answers for spaced repetition
     const saveMistakeToBank = async (question, userAnswer, explanation) => {
         try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) return;
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
             const reviewDates = [
                 new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days
                 new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days
@@ -204,9 +211,8 @@ const QuizPage = () => {
 
     const saveQuizResultsToFirebase = async () => {
         try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) {
-                console.log("User not authenticated, skipping Firebase save");
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) {
                 return;
             }
 
@@ -258,7 +264,6 @@ const QuizPage = () => {
                 difficulty: quizData.difficulty || 'Medium'
             });
 
-            console.log("Quiz results saved to Firebase successfully");
             try {
                 for (const q of questionsData) {
                     const subject = q.subject || quizData.subject || 'General';
@@ -288,7 +293,6 @@ const QuizPage = () => {
                     await setDoc(progressRef, updated);
                 }
             
-                console.log("userProgress updated for subject/topic performance");
             } catch (err) {
                 console.error("Error updating userProgress:", err);
             }
@@ -300,8 +304,8 @@ const QuizPage = () => {
     // Save bookmarks to Firebase
     const saveBookmarksToFirebase = async (bookmarksData) => {
         try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) return;
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
             
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
             await setDoc(bookmarksRef, bookmarksData, { merge: true });
@@ -310,14 +314,26 @@ const QuizPage = () => {
         }
     };
 
-    const recordProgress = (questionId, isCorrect, isBookmarked) => {
-        // Backend ko progress save karne ke liye data bhejta hai
+    const recordProgress = (questionId, isCorrect, isBookmarked, question) => {
+        // Backend ko progress save karne ke liye data bhejta hai.
+        // subject/topic quiz ke asal context se jaate hain (backend
+        // defaults General/Unknown par nahi rukta); backend subject
+        // whitelist Physics/Chemistry/Maths/General hai, isliye
+        // 'Mathematics' ko 'Maths' aur anjaan subject ko 'General'
+        // par map karte hain, topic se '/' hata kar 100 chars cap.
         const safeId = questionId ?? 'unknown';
-        axios.post(`${BACKEND_API_URL}/questions/record-progress`, {
+        const rawSubject = question?.subject || quizData?.subject || 'General';
+        const subject = ['Physics', 'Chemistry', 'Maths', 'General'].includes(rawSubject)
+            ? rawSubject
+            : (rawSubject === 'Mathematics' ? 'Maths' : 'General');
+        const topic = String(question?.topic || 'Unknown').replace(/\//g, '-').slice(0, 100) || 'Unknown';
+        apiPost(`${API_BASE_URL}/questions/record-progress`, {
             questionId: String(safeId),
             isCorrect: Boolean(isCorrect),
-            isBookmarked: Boolean(isBookmarked)
-        }).catch(err => console.log("Failed to record progress:", err));
+            isBookmarked: Boolean(isBookmarked),
+            subject,
+            topic
+        }, {}, { redirectOnAuthRequired: false }).catch(err => console.error("Failed to record progress:", err));
     };
 
     const handleAnswerSelect = (questionId, option) => {
@@ -343,7 +359,7 @@ const QuizPage = () => {
             } 
         }));
         
-        recordProgress(activeId, isCorrect, Boolean(bookmarks[key]));
+        recordProgress(activeId, isCorrect, Boolean(bookmarks[key]), currentQuestion);
         
         const cachedExpl = explanationCache[key] || currentQuestion.explanation;
         if (cachedExpl) {
@@ -352,17 +368,17 @@ const QuizPage = () => {
         }
 
         setLoadingExplanation(true);
-        axios.post(`${BACKEND_API_URL}/questions/generate-explanation`, {
+        apiPost(`${API_BASE_URL}/questions/generate-explanation`, {
             question: currentQuestion.question,
             options: currentQuestion.options,
             correctAnswer: currentQuestion.correctAnswer,
             userAnswer: option
-        }).then(response => {
+        }, {}, { redirectOnAuthRequired: false }).then(response => {
             setExplanation(response.data.explanation);
             setExplanationCache(prev => ({...prev, [key]: response.data.explanation}));
         }).catch(err => {
             console.error("Explanation error:", err);
-            setExplanation("Could not load explanation. The AI service might be unavailable.");
+            setExplanation(err.code === 'AUTH_REQUIRED' ? "Please log in to see AI explanations." : "Could not load explanation. The AI service might be unavailable.");
         }).finally(() => {
             setLoadingExplanation(false);
         });
@@ -384,7 +400,7 @@ const QuizPage = () => {
         
         // If user has answered, record progress with updated bookmark status
         if (userAnswers[key]) {
-            recordProgress(key, userAnswers[key].isCorrect, newBookmarkState);
+            recordProgress(key, userAnswers[key].isCorrect, newBookmarkState, currentQuestion);
         }
         
         // Add question details to bookmark if it's being bookmarked
@@ -698,7 +714,7 @@ const QuizPage = () => {
                                 <div 
                                     className="explanation-content" 
                                     dangerouslySetInnerHTML={{ 
-                                        __html: explanation?.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />') || 'Explanation available shortly.' 
+                                        __html: sanitizeHtml(explanation?.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />') || 'Explanation available shortly.') 
                                     }}
                                 />
                             )}
@@ -745,7 +761,7 @@ const QuizPage = () => {
                         {chatMessages.length === 0 && (
                             <div className="chat-empty">
                                 <p>Ask me anything about this question! 🧠</p>
-                                <p style={{ fontSize: '0.75rem', marginTop: '0.4rem', opacity: 0.6 }}>e.g. "Why is option B wrong?" or "Explain the concept used here"</p>
+                                <p style={{ fontSize: '0.75rem', marginTop: '0.4rem', opacity: 0.6 }}>e.g. &quot;Why is option B wrong?&quot; or &quot;Explain the concept used here&quot;</p>
                             </div>
                         )}
                         {chatMessages.map((msg, i) => (
@@ -1268,7 +1284,7 @@ const QuizPage = () => {
                 }
                 .chat-empty {
                     text-align: center;
-                    color: #64748b;
+                    color: #94a3b8;
                     padding: 1rem;
                     font-size: 0.9rem;
                 }

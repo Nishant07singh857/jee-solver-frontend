@@ -1,6 +1,8 @@
 // pages/index.js
 import React, { useEffect, useRef } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/router';
 
 export default function Home() {
@@ -87,6 +89,7 @@ export default function Home() {
         if (hamburger && mobileNav) {
             const toggleMenu = () => {
                 mobileNav.classList.toggle('open');
+                hamburger.setAttribute('aria-expanded', mobileNav.classList.contains('open') ? 'true' : 'false');
                 const spans = hamburger.querySelectorAll('span');
                 if (mobileNav.classList.contains('open')) {
                     spans[0].style.transform = 'translateY(7px) rotate(45deg)';
@@ -281,9 +284,6 @@ export default function Home() {
             <Head>
                 <title>JEE Solver | Your AI-Powered Study Partner</title>
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
-                <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
             </Head>
 
             <div>
@@ -300,7 +300,7 @@ export default function Home() {
                 {/* ===== NAVBAR ===== */}
                 <header className="navbar" id="navbar" ref={navbarRef}>
                     <div className="nav-container">
-                        <div className="nav-logo" onClick={() => router.push('/')}>
+                        <Link href="/" className="nav-logo" aria-label="JEE Solver home">
                             <div className="logo-icon">
                                 <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="14" cy="14" r="3" fill="white"/>
@@ -310,33 +310,29 @@ export default function Home() {
                                 </svg>
                             </div>
                             <span className="logo-text">JEE Solver</span>
-                        </div>
+                        </Link>
 
                         <nav className="nav-links">
                             <a href="#features" className="nav-link">Features</a>
-                            <a href="#pricing" className="nav-link">Pricing</a>
-                            <a href="#about" className="nav-link">About</a>
-                            <a href="/login" className="nav-link">Login</a>
+                            <Link href="/login" className="nav-link">Login</Link>
                         </nav>
 
                         <div className="nav-actions">
-                            <a href="/signup" className="btn-signup">
+                            <Link href="/signup" className="btn-signup">
                                 <span>Get Started</span>
                                 <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                            </a>
+                            </Link>
                         </div>
 
-                        <button className="hamburger" id="hamburger" ref={hamburgerRef} aria-label="Menu">
+                        <button type="button" className="hamburger" id="hamburger" ref={hamburgerRef} aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNav">
                             <span></span><span></span><span></span>
                         </button>
                     </div>
 
                     <div className="mobile-nav" id="mobileNav" ref={mobileNavRef}>
                         <a href="#features" className="mobile-nav-link">Features</a>
-                        <a href="#pricing" className="mobile-nav-link">Pricing</a>
-                        <a href="#about" className="mobile-nav-link">About</a>
-                        <a href="/login" className="mobile-nav-link">Login</a>
-                        <a href="/signup" className="mobile-nav-link mobile-cta">Get Started →</a>
+                        <Link href="/login" className="mobile-nav-link">Login</Link>
+                        <Link href="/signup" className="mobile-nav-link mobile-cta">Get Started →</Link>
                     </div>
                 </header>
 
@@ -350,7 +346,7 @@ export default function Home() {
                         <div className="hero-left">
                             <div className="hero-badge" data-animate="fade-up" data-delay="0">
                                 <span className="badge-dot"></span>
-                                <span>AI-Powered for JEE 2025</span>
+                                <span>AI-Powered JEE Prep</span>
                             </div>
 
                             <h1 className="hero-title" data-animate="fade-up" data-delay="100">
@@ -363,10 +359,10 @@ export default function Home() {
                             </p>
 
                             <div className="hero-cta-group" data-animate="fade-up" data-delay="300">
-                                <a href="/login" className="btn-primary">
-                                    <span>Start Learning Free</span>
+                                <Link href="/login" className="btn-primary">
+                                    <span>Start Learning</span>
                                     <div className="btn-glow"></div>
-                                </a>
+                                </Link>
                                 <a href="#features" className="btn-ghost">
                                     <div className="play-icon">
                                         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 3l10 5-10 5V3z"/></svg>
@@ -377,18 +373,18 @@ export default function Home() {
 
                             <div className="hero-stats" data-animate="fade-up" data-delay="400">
                                 <div className="stat">
-                                    <span className="stat-num">50K+</span>
-                                    <span className="stat-label">Students</span>
+                                    <span className="stat-num">PCM</span>
+                                    <span className="stat-label">Physics · Chemistry · Maths</span>
                                 </div>
                                 <div className="stat-divider"></div>
                                 <div className="stat">
-                                    <span className="stat-num">2M+</span>
-                                    <span className="stat-label">Doubts Solved</span>
+                                    <span className="stat-num">AI</span>
+                                    <span className="stat-label">Photo Doubt Solving</span>
                                 </div>
                                 <div className="stat-divider"></div>
                                 <div className="stat">
-                                    <span className="stat-num">98%</span>
-                                    <span className="stat-label">Accuracy Rate</span>
+                                    <span className="stat-num">1v1</span>
+                                    <span className="stat-label">Quiz Battles</span>
                                 </div>
                             </div>
                         </div>
@@ -402,21 +398,21 @@ export default function Home() {
                                 <div className="float-card card-top-left">
                                     <div className="fcard-icon blue">📷</div>
                                     <div>
-                                        <div className="fcard-title">Doubt Solved!</div>
-                                        <div className="fcard-sub">Calculus · 2s ago</div>
+                                        <div className="fcard-title">Photo Solver</div>
+                                        <div className="fcard-sub">Upload a doubt, get steps</div>
                                     </div>
                                 </div>
 
                                 <div className="float-card card-bottom-right">
                                     <div className="fcard-icon green">📈</div>
                                     <div>
-                                        <div className="fcard-title">Score +18%</div>
-                                        <div className="fcard-sub">This week</div>
+                                        <div className="fcard-title">Progress Tracking</div>
+                                        <div className="fcard-sub">See your weak topics</div>
                                     </div>
                                 </div>
 
                                 <div className="hero-img-container">
-                                    <img src="/hero-illustration.jpeg" alt="Student Learning" className="hero-img" onError={(e) => {
+                                    <Image src="/hero-illustration.jpeg" alt="Illustration of a student studying for JEE" width={1024} height={1024} sizes="(max-width: 768px) 100vw, 50vw" priority className="hero-img" onError={(e) => {
                                         e.target.style.display = 'none';
                                         const fallback = document.getElementById('heroFallback');
                                         if (fallback) fallback.style.display = 'flex';
@@ -446,7 +442,7 @@ export default function Home() {
                         <span>Mock Tests</span><span className="dot">·</span>
                         <span>AI Mentor</span><span className="dot">·</span>
                         <span>Analytics</span><span className="dot">·</span>
-                        <span>Study Plans</span><span className="dot">·</span>
+                        <span>Mistake Bank</span><span className="dot">·</span>
                         <span>Physics</span><span className="dot">·</span>
                         <span>Chemistry</span><span className="dot">·</span>
                         <span>Mathematics</span><span className="dot">·</span>
@@ -454,7 +450,7 @@ export default function Home() {
                         <span>Mock Tests</span><span className="dot">·</span>
                         <span>AI Mentor</span><span className="dot">·</span>
                         <span>Analytics</span><span className="dot">·</span>
-                        <span>Study Plans</span><span className="dot">·</span>
+                        <span>Mistake Bank</span><span className="dot">·</span>
                     </div>
                 </div>
 
@@ -479,10 +475,10 @@ export default function Home() {
                                             <path d="M11 7V5M21 7V5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
                                         </svg>
                                     </div>
-                                    <div className="feature-tag blue">Instant</div>
+                                    <div className="feature-tag blue">Photo AI</div>
                                 </div>
                                 <h3 className="feature-title">Photo Doubt Solver</h3>
-                                <p className="feature-desc">Snap any question — from textbooks or handwritten notes — and receive instant step-by-step solutions with concept explanations.</p>
+                                <p className="feature-desc">Snap a question — from textbooks or handwritten notes — and receive step-by-step solutions with concept explanations.</p>
                                 <div className="feature-footer">
                                     <span>Works with any subject</span>
                                     <div className="feature-arrow">→</div>
@@ -503,7 +499,7 @@ export default function Home() {
                                     <div className="feature-tag orange">AI-Driven</div>
                                 </div>
                                 <h3 className="feature-title">Performance Analytics</h3>
-                                <p className="feature-desc">Deep-dive into your performance with chapter-wise accuracy, time-per-question analysis, and predictive rank forecasting powered by AI.</p>
+                                <p className="feature-desc">See chapter-wise accuracy and weak topics calculated from your own quiz attempts, so you know what to revise next.</p>
                                 <div className="mini-chart">
                                     <div className="chart-bar" style={{height: '40%'}} data-subject="P"></div>
                                     <div className="chart-bar" style={{height: '65%'}} data-subject="C"></div>
@@ -511,7 +507,7 @@ export default function Home() {
                                     <div className="chart-bar chart-bar--active" style={{height: '90%'}} data-subject="O"></div>
                                 </div>
                                 <div className="feature-footer">
-                                    <span>Track 30+ metrics</span>
+                                    <span>Based on your attempts</span>
                                     <div className="feature-arrow">→</div>
                                 </div>
                             </div>
@@ -527,12 +523,12 @@ export default function Home() {
                                             <path d="M18 23h10M23 18v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
                                         </svg>
                                     </div>
-                                    <div className="feature-tag purple">Personalized</div>
+                                    <div className="feature-tag purple">Revision</div>
                                 </div>
-                                <h3 className="feature-title">Personalized Programs</h3>
-                                <p className="feature-desc">Get custom study plans that adapt to your learning pace, target date, and weak areas — so every minute of study counts.</p>
+                                <h3 className="feature-title">Mistake Bank &amp; Revision</h3>
+                                <p className="feature-desc">Wrong answers from your quizzes are saved automatically and scheduled for revision, so the same mistake does not repeat in the exam.</p>
                                 <div className="feature-footer">
-                                    <span>Adapts daily</span>
+                                    <span>3 · 7 · 14 day reviews</span>
                                     <div className="feature-arrow">→</div>
                                 </div>
                             </div>
@@ -555,69 +551,21 @@ export default function Home() {
                                     <div className="step-num">01</div>
                                     <div className="step-body">
                                         <h4>Create Account</h4>
-                                        <p>Sign up free in under 60 seconds. No credit card needed.</p>
+                                        <p>Create your account with your name and email.</p>
                                     </div>
                                 </div>
                                 <div className="step" data-animate="fade-up" data-delay="150">
                                     <div className="step-num">02</div>
                                     <div className="step-body">
-                                        <h4>Set Your Goals</h4>
-                                        <p>Tell us your target rank, weak subjects, and exam date.</p>
+                                        <h4>Pick a Feature</h4>
+                                        <p>Start with practice quizzes, photo doubt solving, or a mock test.</p>
                                     </div>
                                 </div>
                                 <div className="step" data-animate="fade-up" data-delay="300">
                                     <div className="step-num">03</div>
                                     <div className="step-body">
                                         <h4>Study Smarter</h4>
-                                        <p>Solve doubts, track progress, and follow your AI plan daily.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* ===== TESTIMONIALS ===== */}
-                <section className="testimonials-section">
-                    <div className="section-container">
-                        <div className="section-header">
-                            <span className="section-tag" data-animate="fade-up">Student Stories</span>
-                            <h2 className="section-title" data-animate="fade-up" data-delay="100">Trusted by Future<br /><em>Engineers</em></h2>
-                        </div>
-
-                        <div className="testimonials-grid">
-                            <div className="tcard" data-animate="fade-up" data-delay="0">
-                                <div className="tcard-stars">★★★★★</div>
-                                <p className="tcard-text">"The Photo Doubt Solver changed my prep completely. I used to spend hours on a single problem — now I get a solution in seconds and actually understand the concept."</p>
-                                <div className="tcard-author">
-                                    <div className="tcard-avatar">AK</div>
-                                    <div>
-                                        <div className="tcard-name">Arjun K.</div>
-                                        <div className="tcard-meta">JEE Advanced 2024 · AIR 847</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="tcard tcard--featured" data-animate="fade-up" data-delay="150">
-                                <div className="tcard-stars">★★★★★</div>
-                                <p className="tcard-text">"The analytics showed me I was spending too much time on chapters I already knew. After switching focus, my mock test scores jumped by 40 marks in a month."</p>
-                                <div className="tcard-author">
-                                    <div className="tcard-avatar purple-av">PS</div>
-                                    <div>
-                                        <div className="tcard-name">Priya S.</div>
-                                        <div className="tcard-meta">JEE Main 2024 · 99.2 percentile</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="tcard" data-animate="fade-up" data-delay="300">
-                                <div className="tcard-stars">★★★★★</div>
-                                <p className="tcard-text">"Personalized study plans are no joke. The AI actually remembers what I struggle with and keeps revisiting it. It's like having a private tutor available 24/7."</p>
-                                <div className="tcard-author">
-                                    <div className="tcard-avatar green-av">RV</div>
-                                    <div>
-                                        <div className="tcard-name">Rahul V.</div>
-                                        <div className="tcard-meta">JEE Advanced 2024 · AIR 1243</div>
+                                        <p>Solve doubts, revise your mistakes, and track your progress.</p>
                                     </div>
                                 </div>
                             </div>
@@ -633,13 +581,13 @@ export default function Home() {
                         <div className="cta-box" data-animate="fade-up">
                             <span className="section-tag">Ready to Begin?</span>
                             <h2 className="cta-title">Your IIT dream starts<br /><em>right here.</em></h2>
-                            <p className="cta-desc">Join 50,000+ students who are already studying smarter. No credit card required.</p>
+                            <p className="cta-desc">Start practising with photo doubt solving, quizzes, mock tests, and revision tools built for JEE.</p>
                             <div className="cta-buttons">
-                                <a href="/signup" className="btn-primary btn-large">
-                                    <span>Create Free Account</span>
+                                <Link href="/signup" className="btn-primary btn-large">
+                                    <span>Create Account</span>
                                     <div className="btn-glow"></div>
-                                </a>
-                                <a href="/login" className="btn-text-link">Already have an account? Login →</a>
+                                </Link>
+                                <Link href="/login" className="btn-text-link">Already have an account? Login →</Link>
                             </div>
                         </div>
                     </div>
@@ -661,28 +609,21 @@ export default function Home() {
                                     </div>
                                     <span className="logo-text">JEE Solver</span>
                                 </div>
-                                <p className="footer-tagline">AI-powered preparation for India's most competitive engineering entrance exam.</p>
+                                <p className="footer-tagline">AI-powered preparation for India&apos;s most competitive engineering entrance exam.</p>
                             </div>
                             <div className="footer-links-group">
                                 <div className="footer-col">
                                     <h5>Product</h5>
-                                    <a href="#">Features</a>
-                                    <a href="#">Pricing</a>
-                                    <a href="#">Mock Tests</a>
-                                    <a href="#">Analytics</a>
+                                    <a href="#features">Features</a>
+                                    <Link href="/mock-test">Mock Tests</Link>
+                                    <Link href="/progress">Progress</Link>
+                                    <Link href="/formulas">Formulas</Link>
                                 </div>
                                 <div className="footer-col">
-                                    <h5>Company</h5>
-                                    <a href="#">About</a>
-                                    <a href="#">Blog</a>
-                                    <a href="#">Careers</a>
-                                    <a href="#">Contact</a>
-                                </div>
-                                <div className="footer-col">
-                                    <h5>Legal</h5>
-                                    <a href="#">Privacy</a>
-                                    <a href="#">Terms</a>
-                                    <a href="#">Cookies</a>
+                                    <h5>Account</h5>
+                                    <Link href="/login">Login</Link>
+                                    <Link href="/signup">Sign Up</Link>
+                                    <Link href="/dashboard">Dashboard</Link>
                                 </div>
                             </div>
                         </div>

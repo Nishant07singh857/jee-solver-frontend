@@ -1,0 +1,18 @@
+import Head from 'next/head';
+import Link from 'next/link';
+export default function ServerError() {
+  return (
+    <main style={{ minHeight: '100vh', background: '#0f172a', color: '#f1f5f9', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <Head><title>Something went wrong | JEE Solver</title></Head>
+      <div style={{ maxWidth: 520, textAlign: 'center' }} role="alert">
+        <p style={{ fontSize: '3rem', fontWeight: 900, margin: 0 }}>500</p>
+        <h1 style={{ fontSize: '1.6rem', margin: '8px 0 12px' }}>Something went wrong on our side</h1>
+        <p style={{ color: '#cbd5e1', lineHeight: 1.7 }}>Please try again in a moment. Your saved progress is not affected.</p>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 24 }}>
+          <button type="button" onClick={() => window.location.reload()} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#4f46e5,#7c3aed)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
+          <Link href="/dashboard" style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.2)', color: '#e2e8f0', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Go to Dashboard</Link>
+        </div>
+      </div>
+    </main>
+  );
+}

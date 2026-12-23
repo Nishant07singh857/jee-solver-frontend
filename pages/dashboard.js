@@ -1,12 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { auth, db } from '../lib/firebase';
+import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, query, where, getDocs, doc, getDoc, onSnapshot, orderBy } from 'firebase/firestore';
 import DashboardLayout from '../components/DashboardLayout';
+import { authFetch } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 import styles from '../styles/Dashboard.module.css';
 
 const DashboardPage = () => {
@@ -22,41 +23,14 @@ const DashboardPage = () => {
     const [quizDates, setQuizDates] = useState([]);
     const [dailyStreak, setDailyStreak] = useState(0);
     const [weaknesses, setWeaknesses] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
+    const [error, setError] = useState(() => (!isFirebaseInitialized || !auth || !db)
+        ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your dashboard data cannot load.'
+        : null);
     const animationInitialized = useRef(false);
 
-    useEffect(() => {
-        // Force loading to false after 3 seconds in case Firebase hangs
-        const loadingTimer = setTimeout(() => {
-            setLoading(false);
-        }, 3000);
-
-        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
-            if (currentUser) {
-                setUser(currentUser);
-                fetchUserData(currentUser);
-                // Update daily streak
-                fetch(`http://localhost:8000/api/v1/users/update-streak?uid=${currentUser.uid}`, { method: 'POST' })
-                    .then(r => r.json())
-                    .then(d => { if (d.streak) setDailyStreak(d.streak); })
-                    .catch(() => {});
-                // Realtime listener yahan start karein
-                const realtimeUnsub = setupRealtimeUpdates(currentUser);
-                return () => realtimeUnsub();
-            } else {
-                setLoading(false);
-                router.push('/login');
-            }
-        });
-
-        return () => {
-            clearTimeout(loadingTimer);
-            unsubscribe();
-        };
-    }, [router]);
-
-    const fetchUserData = async (currentUser) => {
+    const fetchUserData = useCallback(async (currentUser) => {
+        if (!db) { setLoading(false); return; }
         try {
             setLoading(true);
             const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
@@ -91,10 +65,10 @@ const DashboardPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     // 🔥 Helper Function: Stats calculate karne ke liye
-    const calculateStats = (snapshot) => {
+    const calculateStats = useCallback((snapshot) => {
         let totalQuestions = 0;
         let totalCorrect = 0;
         let totalTimeSeconds = 0;
@@ -161,10 +135,11 @@ const DashboardPage = () => {
         } else {
             setDailyStreak(0);
         }
-    };
+    }, []);
 
     // 🔥 Real-time Updates Setup
-    const setupRealtimeUpdates = (currentUser) => {
+    const setupRealtimeUpdates = useCallback((currentUser) => {
+        if (!db) return () => {};
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         
@@ -190,7 +165,40 @@ const DashboardPage = () => {
         );
 
         return unsubscribe;
-    };
+    }, [calculateStats]);
+
+    useEffect(() => {
+        // Force loading to false after 3 seconds in case Firebase hangs
+        const loadingTimer = setTimeout(() => {
+            setLoading(false);
+        }, 3000);
+
+        if (!isFirebaseInitialized || !auth || !db) {
+            return () => clearTimeout(loadingTimer);
+        }
+        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+            if (currentUser) {
+                setUser(currentUser);
+                fetchUserData(currentUser);
+                // Update daily streak
+                authFetch(`${API_BASE_URL}/users/update-streak?uid=${currentUser.uid}`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(d => { if (d.streak) setDailyStreak(d.streak); })
+                    .catch(() => {});
+                // Realtime listener yahan start karein
+                const realtimeUnsub = setupRealtimeUpdates(currentUser);
+                return () => realtimeUnsub();
+            } else {
+                setLoading(false);
+                router.push('/login');
+            }
+        });
+
+        return () => {
+            clearTimeout(loadingTimer);
+            unsubscribe();
+        };
+    }, [router, fetchUserData, setupRealtimeUpdates]);
 
     // Animation Code 
     useEffect(() => {
@@ -207,7 +215,8 @@ const DashboardPage = () => {
         
         initThreeJS();
         
-        function initThreeJS() {
+        const initThreeJS = async () => {
+            const THREE = await import('three');
             animationInitialized.current = true;
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -314,6 +323,7 @@ const DashboardPage = () => {
     };
     
     const handleLogout = () => {
+        if (!auth || !isFirebaseInitialized) { router.push('/login'); return; }
         signOut(auth).then(() => {
             router.push('/login');
         }).catch((error) => {
@@ -337,7 +347,7 @@ const DashboardPage = () => {
             canvasRef={canvasRef}
             error={error}
             setError={setError}
-            stats={stats}
+            stats={{ ...stats, jeeCoins: userData?.jeeCoins || 0 }}
             quizDates={quizDates}
             dailyStreak={dailyStreak}
             weaknesses={weaknesses}

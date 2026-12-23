@@ -1,131 +1,119 @@
+// components/AIQuestionGenerator.js — P2: pehle ye mock
+// googleApiService bulata tha jo nakli sawal banata tha aur phir
+// undefined storeGeneratedQuestion par crash hota tha. Ab ye asal
+// backend endpoint POST /questions/generate-quiz bulata hai
+// (wahi jo quiz page use karta hai) aur mile sawal dikhata hai.
+// Backend difficulty nahi leta, isliye woh nakli select hata diya.
 import { useState } from 'react';
-import { generateAndStoreQuestion } from '../lib/googleApiService';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 
 const AIQuestionGenerator = () => {
-  const [generationData, setGenerationData] = useState({
-    topic: '',
-    subject: 'physics',
-    difficulty: 'medium'
-  });
+  const [topic, setTopic] = useState('');
+  const [subject, setSubject] = useState('Physics');
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState(null);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setGenerationData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!generationData.topic.trim()) {
-      alert('Please enter a topic');
+    if (!topic.trim()) {
+      setError('Please enter a topic');
       return;
     }
 
     setIsGenerating(true);
     setResult(null);
+    setError('');
 
     try {
-      const result = await generateAndStoreQuestion(
-        generationData.topic,
-        generationData.subject,
-        generationData.difficulty
-      );
-      
-      setResult(result);
-      
-      // Reset form if successful
-      if (result.generationSuccess && result.storageSuccess) {
-        setGenerationData({
-          topic: '',
-          subject: 'physics',
-          difficulty: 'medium'
-        });
-      }
-    } catch (error) {
-      setResult({
-        generationSuccess: false,
-        error: error.message
+      const res = await apiPost(`${API_BASE_URL}/questions/generate-quiz`, {
+        subject,
+        mode: 'topic',
+        topic: topic.trim(),
       });
+      setResult(res.data);
+    } catch (err) {
+      setError(
+        err.code === 'AUTH_REQUIRED'
+          ? err.message
+          : err.response?.data?.detail || 'Could not generate questions. Please try again.'
+      );
+    } finally {
+      setIsGenerating(false);
     }
-    
-    setIsGenerating(false);
   };
+
+  const questions = result?.questions || [];
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">Generate Question with AI</h2>
-      
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">Generate Questions with AI</h2>
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
           <input
             type="text"
-            name="topic"
-            value={generationData.topic}
-            onChange={handleInputChange}
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
             required
             placeholder="e.g., Thermodynamics, Calculus, Organic Chemistry"
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
-        
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
-            <select
-              name="subject"
-              value={generationData.subject}
-              onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="physics">Physics</option>
-              <option value="chemistry">Chemistry</option>
-              <option value="mathematics">Mathematics</option>
-            </select>
-          </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Difficulty</label>
-            <select
-              name="difficulty"
-              value={generationData.difficulty}
-              onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
-            </select>
-          </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+          <select
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Maths">Mathematics</option>
+          </select>
         </div>
-        
+
         <button
           type="submit"
           disabled={isGenerating}
           className="w-full py-2 px-4 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
         >
-          {isGenerating ? 'Generating and Storing...' : 'Generate & Store Question'}
+          {isGenerating ? 'Generating…' : 'Generate Questions'}
         </button>
       </form>
-      
-      {result && (
-        <div className="mt-6 p-4 rounded-lg">
-          {result.generationSuccess && result.storageSuccess ? (
-            <div className="bg-green-100 p-4 rounded-lg">
-              <h3 className="text-green-800 font-bold">✓ Success!</h3>
-              <p className="text-green-700">Question generated and stored successfully!</p>
-              <p className="text-green-600 text-sm">Question ID: {result.questionId}</p>
-            </div>
-          ) : (
-            <div className="bg-red-100 p-4 rounded-lg">
-              <h3 className="text-red-800 font-bold">✗ Error</h3>
-              <p className="text-red-700">{result.error || 'Something went wrong'}</p>
-            </div>
-          )}
+
+      {error && (
+        <div className="mt-6 bg-red-100 p-4 rounded-lg">
+          <h3 className="text-red-800 font-bold">✗ Error</h3>
+          <p className="text-red-700">{error}</p>
+        </div>
+      )}
+
+      {result && !error && (
+        <div className="mt-6">
+          <div className="bg-green-100 p-4 rounded-lg mb-4">
+            <h3 className="text-green-800 font-bold">✓ {questions.length} question(s) ready</h3>
+            <p className="text-green-700">{result.quizTitle || result.message || ''}</p>
+          </div>
+          <ol className="space-y-4">
+            {questions.map((q, i) => (
+              <li key={q.id ?? i} className="border border-gray-200 rounded-lg p-4">
+                <p className="text-gray-800 font-medium whitespace-pre-wrap">{q.question}</p>
+                {Array.isArray(q.options) && (
+                  <ul className="mt-2 space-y-1 text-gray-700">
+                    {q.options.map((opt, j) => (
+                      <li key={j}>
+                        {String.fromCharCode(65 + j)}. {opt}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
       )}
     </div>
