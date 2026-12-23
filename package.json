@@ -12,7 +12,7 @@
     "dependencies": {
         "@ducanh2912/next-pwa": "^10.2.9",
         "@sentry/browser": "^11.29.0",
-        "@types/gsap": "^1.20.2",
+        "@types/gsap": "^3.0.0",
         "axios": "^1.11.0",
         "dompurify": "^3.5.2",
         "firebase": "^13.5.1",
