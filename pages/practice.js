@@ -1,4 +1,4 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -7,6 +7,12 @@ import { ArrowLeft, Atom, FlaskConical, Sigma, PlayCircle, FileText, Target, Loa
 import { apiGet, apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { cachedFetch } from '../lib/clientCache';
+import { isOnline } from '../lib/onlineStatus';
+import {
+    bankQuizStartPlan,
+    buildBankQuizRequest,
+    buildLocalBankQuizData,
+} from '../lib/quizContract';
 
 // Import your JSON question data
 import physicsQuestions from '../data/physicsQuestions.json';
@@ -31,7 +37,7 @@ const PRACTICE_MODES = [
     { name: 'Full Mock Test', mode: 'full', description: 'A 30-question test simulating a full exam section.', icon: <FileText size={24} /> },
     { name: 'PYQ-Style Practice', mode: 'pyq', description: 'AI-generated questions in the style of past JEE papers, by year. These are not the actual exam papers.', icon: <BookOpen size={24} /> },
     { name: 'Coaching-Style Papers', mode: 'coaching', description: 'AI-generated practice in the style of coaching test papers. Not actual papers from any institute.', icon: <Award size={24} /> },
-    { name: 'Built-in Question Bank', mode: 'json', description: 'Our built-in bank: 29 questions (13 Physics, 8 Chemistry, 8 Maths) with explanations — instant load, no AI.', icon: <Database size={24} /> },
+    { name: 'Built-in Question Bank', mode: 'json', description: 'Our built-in bank: 29 questions (13 Physics, 8 Chemistry, 8 Maths) with explanations — instant load, no AI. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
     { name: 'Offline Questions', mode: 'offline', description: 'Pre-stored questions with full explanations — No AI, No internet needed!', icon: <WifiOff size={24} /> },
 ];
 
@@ -51,7 +57,7 @@ const PREDEFINED_PARTICLES = Array.from({ length: 30 }, (_, i) => ({
 }));
 
 const PracticePage = () => {
-    useAuthGuard(); // P3 auth guard
+    const authState = useAuthGuard();
     const [step, setStep] = useState(1);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const [selectedMode, setSelectedMode] = useState(null);
@@ -69,7 +75,8 @@ const PracticePage = () => {
     const lightsRef = useRef([]);
 
     useEffect(() => {
-        if (!isClient) return;
+        if (!isClient || !isAuthReady(authState)) return undefined;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
         const initAnimations = () => {
             lightsRef.current.forEach((light, index) => {
@@ -118,10 +125,10 @@ const PracticePage = () => {
 
         const timer = setTimeout(initAnimations, 100);
         return () => clearTimeout(timer);
-    }, [isClient]);
+    }, [isClient, authState]);
 
     useEffect(() => {
-        if (!isClient) return;
+        if (!isClient || !isAuthReady(authState)) return;
         
         gsap.to(".step-container", {
             opacity: 1,
@@ -129,7 +136,7 @@ const PracticePage = () => {
             duration: 0.7,
             ease: 'power3.out'
         });
-    }, [step, isClient]);
+    }, [step, isClient, authState]);
 
     const handleSubjectSelect = async (subject) => {
         if (loading) return; // double-tap par dobara fetch nahi
@@ -190,42 +197,58 @@ const PracticePage = () => {
     };
 
     const handleJsonYearSelect = async (year) => {
+        if (loading) return; // double-tap par do session nahi
         setSelectedYear(year);
         setNavigationStack([...navigationStack, step]);
         setLoading(true);
-        
-        try {
-            // Pick the correct subject bank dynamically
-            const bank = SUBJECT_QUESTION_BANKS[selectedSubject.name] || {};
-            const questions = bank[String(year)] || [];
-            
-            if (questions.length === 0) {
-                setError(`No questions found for ${selectedSubject.name} ${year}. Try another year.`);
-                setLoading(false);
-                return;
-            }
+        setError('');
 
-            // Questions already have explanations baked in — no AI needed
-            const enhancedQuestions = questions.map((q) => ({
-                ...q,
-                subject: q.subject || selectedSubject.name,
-                hint: q.hint || 'Review the related concept carefully.',
-                explanation: q.explanation || null,
-            }));
-            
-            const quizData = {
-                subject: selectedSubject.name,
-                mode: 'json',
-                topic: `IIT JEE ${year}`,
-                questions: enhancedQuestions,
-                quizTitle: `🔥 ${selectedSubject.name} — IIT JEE ${year} (Advanced Level)`
-            };
-            
+        const subject = selectedSubject.name;
+        // Local bank sirf offline fallback ke liye hai (aur year
+        // list yahin se banti hai). Online asal rasta server
+        // session hai: bank-quiz -> quiz-submit, progress
+        // server-scored (QA flag 2026-12-23).
+        const bank = SUBJECT_QUESTION_BANKS[subject] || {};
+        const localQuestions = bank[String(year)] || [];
+        if (localQuestions.length === 0) {
+            setError(`No questions found for ${subject} ${year}. Try another year.`);
+            setLoading(false);
+            return;
+        }
+
+        const startLocal = () => {
+            const quizData = buildLocalBankQuizData({
+                subject, year, questions: localQuestions,
+            });
             sessionStorage.setItem('currentQuiz', JSON.stringify(quizData));
             router.push('/quiz');
-        } catch (error) {
-            setError('Failed to load questions. Please try again.');
-            console.error(error);
+        };
+
+        try {
+            if (bankQuizStartPlan(isOnline()) === 'local') {
+                // Offline: imaandaar client-scored practice; quiz
+                // page saaf kehta hai progress record nahi hoga.
+                startLocal();
+                return;
+            }
+            const response = await apiPost(
+                `${API_BASE_URL}/questions/bank-quiz`,
+                buildBankQuizRequest(subject, year)
+            );
+            sessionStorage.setItem('currentQuiz', JSON.stringify(response.data));
+            router.push('/quiz');
+        } catch (err) {
+            if (err.code === 'AUTH_REQUIRED') {
+                setError(err.message);
+                console.error(err);
+                return;
+            }
+            // Server na mile toh practice ruke nahi, lekin chup-chaap
+            // downgrade bhi nahi: local mode offlinePractice mark
+            // hota hai aur quiz page progress-na-record hone ki baat
+            // pehle hi dikha deta hai.
+            console.error('Bank quiz server start failed, local fallback:', err);
+            startLocal();
         } finally {
             setLoading(false);
         }
@@ -261,6 +284,17 @@ const PracticePage = () => {
             router.push('/dashboard');
         }
     };
+
+    if (!isAuthReady(authState)) {
+        return (
+            <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+                <Head>
+                    <title>Start Practice | JEE Solver</title>
+                </Head>
+                <p>Checking your sign-in…</p>
+            </main>
+        );
+    }
 
     return (
         <>

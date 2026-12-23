@@ -1,7 +1,8 @@
-/* styles/globals.css — P2: Tailwind entry.
-   Pehle is file mein 138 lines dead CSS tha jo kahin import hi nahi
-   hota tha. Ab ye Tailwind utilities ka entry hai (_app.js import
-   karta hai, landing.css ke baad taaki utilities jeetein).
+/* styles/globals.css — P2: Tailwind entry + base.
+   Runtime fix H-2: landing.css ka base hissa (reset/:root/body)
+   yahan aa gaya hai kyunki har page use istemal karta tha; landing
+   ke component classes styles/landing.module.css mein sirf index
+   page par load hote hain.
    Preflight band hai (tailwind.config.js dekho), isliye border
    utilities ke liye sirf ye chhota base chahiye — bina iske
    `border` class width deti hai lekin style none rehta hai. */
@@ -46,4 +47,78 @@ html, body { overflow-x: hidden; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Base (purane landing.css se, har page ke liye) */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #080B10;
+    --bg-2: #0D1117;
+    --bg-3: #111620;
+    --surface: #141922;
+    --surface-2: #1A2130;
+    --border: rgba(255,255,255,0.07);
+    --border-2: rgba(255,255,255,0.12);
+    --blue: #3B82F6;
+    --blue-glow: rgba(59, 130, 246, 0.35);
+    --blue-soft: rgba(59, 130, 246, 0.12);
+    --orange: #F97316;
+    --orange-soft: rgba(249, 115, 22, 0.12);
+    --purple: #A855F7;
+    --purple-soft: rgba(168, 85, 247, 0.12);
+    --green: #22C55E;
+    --green-soft: rgba(34, 197, 94, 0.12);
+    --text-1: #F0F4FF;
+    --text-2: #A0AABB;
+    --text-3: #94A3B8; /* AA: pehle #5C6B80 dark par ~3:1 tha */
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --r-sm: 8px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --r-xl: 28px;
+    --r-full: 999px;
+    --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --transition-slow: 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text-1);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* Landing scroll-reveal (purane landing.css se; chhota hai) */
+[data-animate] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+[data-animate="fade-left"] {
+    transform: translateX(30px);
+}
+
+[data-animate].animated {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+}
+
+
+@media (max-width: 640px) {
+  body { cursor: auto; }
 }

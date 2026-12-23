@@ -23,7 +23,7 @@ const RevisionPage = () => {
     const [userProgress, setUserProgress] = useState({});
     const [currentCardIndex, setCurrentCardIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
     const [selectedSubject, setSelectedSubject] = useState('All');
     const [subjects, setSubjects] = useState(['All']);
     const [tabOverride, setTabOverride] = useState(null);
@@ -41,19 +41,18 @@ const RevisionPage = () => {
     const activeTab = tabOverride ?? router.query.tab ?? 'bookmarks';
     const setActiveTab = setTabOverride;
 
-    // Fetch real data from Firebase
+    // Fetch real data from Firebase.
+    // H-1: current user ko mount par seedha padhna race tha —
+    // restore hone tak null rehta hai aur logged-in user bhi
+    // /login bhej diya jaata tha. Ab onAuthStateChanged ka pehla
+    // event hi faisla karta hai, aur realtime listener bhi wahin
+    // se lagta hai.
     useEffect(() => {
-        const loadRealData = async () => {
+        if (!isFirebaseInitialized || !auth || !db) return undefined;
+        let cancelled = false;
+        let unsubscribeBookmarks = null;
+        const loadRealData = async (currentUser) => {
             try {
-                const currentUser = auth?.currentUser;
-                if (!isFirebaseInitialized || !auth || !db) {
-                    setLoading(false);
-                    return;
-                }
-                if (!currentUser) {
-                    router.push('/login');
-                    return;
-                }
 
                 setLoading(true);
 
@@ -217,11 +216,17 @@ const RevisionPage = () => {
             }
         };
 
-        loadRealData();
-        
-        // Set up real-time listener for bookmarks
-        const currentUser = auth?.currentUser;
-        if (currentUser && db) {
+        const unsubscribeAuth = auth.onAuthStateChanged((currentUser) => {
+            if (cancelled) return;
+            if (!currentUser) {
+                const next = encodeURIComponent(router.asPath || '/revision');
+                router.replace(`/login?next=${next}`);
+                return;
+            }
+            loadRealData(currentUser);
+
+            // Set up real-time listener for bookmarks
+            if (unsubscribeBookmarks) return;
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
             const unsubscribe = onSnapshot(bookmarksRef, (doc) => {
                 if (doc.exists()) {
@@ -251,9 +256,13 @@ const RevisionPage = () => {
                     setSubjects(Array.from(subjectSet));
                 }
             });
-            
-            return () => unsubscribe();
-        }
+            unsubscribeBookmarks = unsubscribe;
+        });
+        return () => {
+            cancelled = true;
+            unsubscribeAuth();
+            if (unsubscribeBookmarks) unsubscribeBookmarks();
+        };
     }, [router]);
 
     // Filter bookmarks by subject
@@ -422,6 +431,9 @@ const RevisionPage = () => {
     if (loading) {
         return (
             <div className="loading-screen">
+                <Head>
+                    <title>Smart Revision Hub | JEE Solver</title>
+                </Head>
                 <div className="loading-content">
                     <div className="loading-spinner"></div>
                     <p>Loading your revision hub...</p>

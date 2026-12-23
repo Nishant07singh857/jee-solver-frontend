@@ -4,6 +4,9 @@ import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
+// Landing CSS sirf is page ka CSS module hai (H-2): pehle _app se
+// har page par jaata tha.
+import styles from '../styles/landing.module.css';
 
 export default function Home() {
     const router = useRouter();
@@ -20,7 +23,10 @@ export default function Home() {
         const cursor = cursorRef.current;
         const cursorFollower = cursorFollowerRef.current;
         
+        // Reduced-motion par custom cursor animation band.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         if (cursor && cursorFollower) {
+            let rafId = null;
             let mouseX = 0, mouseY = 0;
             let followerX = 0, followerY = 0;
 
@@ -36,20 +42,20 @@ export default function Home() {
                 followerY += (mouseY - followerY) * 0.12;
                 cursorFollower.style.left = followerX + 'px';
                 cursorFollower.style.top = followerY + 'px';
-                requestAnimationFrame(animateCursor);
+                rafId = requestAnimationFrame(animateCursor);
             };
 
             document.addEventListener('mousemove', onMouseMove);
             animateCursor();
 
-            const hoverTargets = document.querySelectorAll('a, button, .feature-card, .tcard');
+            const hoverTargets = document.querySelectorAll(`a, button, .${styles['feature-card']}, .${styles.tcard}`);
             const addHoverClass = () => {
-                cursor.classList.add('cursor--hover');
-                cursorFollower.classList.add('cursor--hover');
+                cursor.classList.add(styles['cursor--hover']);
+                cursorFollower.classList.add(styles['cursor--hover']);
             };
             const removeHoverClass = () => {
-                cursor.classList.remove('cursor--hover');
-                cursorFollower.classList.remove('cursor--hover');
+                cursor.classList.remove(styles['cursor--hover']);
+                cursorFollower.classList.remove(styles['cursor--hover']);
             };
 
             hoverTargets.forEach(el => {
@@ -58,6 +64,7 @@ export default function Home() {
             });
 
             return () => {
+                if (rafId !== null) cancelAnimationFrame(rafId);
                 document.removeEventListener('mousemove', onMouseMove);
                 hoverTargets.forEach(el => {
                     el.removeEventListener('mouseenter', addHoverClass);
@@ -72,9 +79,9 @@ export default function Home() {
         const navbar = navbarRef.current;
         const handleScroll = () => {
             if (window.scrollY > 20) {
-                navbar.classList.add('scrolled');
+                navbar.classList.add(styles.scrolled);
             } else {
-                navbar.classList.remove('scrolled');
+                navbar.classList.remove(styles.scrolled);
             }
         };
         window.addEventListener('scroll', handleScroll);
@@ -88,10 +95,10 @@ export default function Home() {
 
         if (hamburger && mobileNav) {
             const toggleMenu = () => {
-                mobileNav.classList.toggle('open');
-                hamburger.setAttribute('aria-expanded', mobileNav.classList.contains('open') ? 'true' : 'false');
+                mobileNav.classList.toggle(styles.open);
+                hamburger.setAttribute('aria-expanded', mobileNav.classList.contains(styles.open) ? 'true' : 'false');
                 const spans = hamburger.querySelectorAll('span');
-                if (mobileNav.classList.contains('open')) {
+                if (mobileNav.classList.contains(styles.open)) {
                     spans[0].style.transform = 'translateY(7px) rotate(45deg)';
                     spans[1].style.opacity = '0';
                     spans[2].style.transform = 'translateY(-7px) rotate(-45deg)';
@@ -104,9 +111,9 @@ export default function Home() {
 
             hamburger.addEventListener('click', toggleMenu);
 
-            const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+            const mobileLinks = document.querySelectorAll(`.${styles['mobile-nav-link']}`);
             const closeMenu = () => {
-                mobileNav.classList.remove('open');
+                mobileNav.classList.remove(styles.open);
                 const spans = hamburger.querySelectorAll('span');
                 spans[0].style.transform = '';
                 spans[1].style.opacity = '';
@@ -140,7 +147,7 @@ export default function Home() {
 
         animatedElements.forEach(el => animationObserver.observe(el));
 
-        const heroElements = document.querySelectorAll('.hero [data-animate]');
+        const heroElements = document.querySelectorAll(`.${styles.hero} [data-animate]`);
         heroElements.forEach(el => {
             const delay = parseInt(el.getAttribute('data-delay') || '0');
             setTimeout(() => el.classList.add('animated'), delay + 200);
@@ -174,7 +181,7 @@ export default function Home() {
 
     // Animated stat counter
     useEffect(() => {
-        const statNums = document.querySelectorAll('.stat-num');
+        const statNums = document.querySelectorAll(`.${styles['stat-num']}`);
         const parseStatValue = (text) => {
             const match = text.match(/^([\d.]+)(.*)$/);
             if (match) return { value: parseFloat(match[1]), suffix: match[2] };
@@ -207,7 +214,7 @@ export default function Home() {
             });
         }, { threshold: 0.5 });
 
-        const statsSection = document.querySelector('.hero-stats');
+        const statsSection = document.querySelector(`.${styles['hero-stats']}`);
         if (statsSection) statsObserver.observe(statsSection);
 
         return () => statsObserver.disconnect();
@@ -215,7 +222,7 @@ export default function Home() {
 
     // Chart bar animation
     useEffect(() => {
-        const chartBars = document.querySelectorAll('.chart-bar');
+        const chartBars = document.querySelectorAll(`.${styles['chart-bar']}`);
         const chartObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -232,7 +239,7 @@ export default function Home() {
             });
         }, { threshold: 0.5 });
 
-        const miniChart = document.querySelector('.mini-chart');
+        const miniChart = document.querySelector(`.${styles['mini-chart']}`);
         if (miniChart) chartObserver.observe(miniChart);
 
         return () => chartObserver.disconnect();
@@ -245,8 +252,8 @@ export default function Home() {
             if (!ticking) {
                 requestAnimationFrame(() => {
                     const scrollY = window.scrollY;
-                    const orb1 = document.querySelector('.orb-1');
-                    const orb2 = document.querySelector('.orb-2');
+                    const orb1 = document.querySelector(`.${styles['orb-1']}`);
+                    const orb2 = document.querySelector(`.${styles['orb-2']}`);
                     if (orb1) orb1.style.transform = `translateY(${scrollY * 0.15}px)`;
                     if (orb2) orb2.style.transform = `translateY(${-scrollY * 0.1}px)`;
                     ticking = false;
@@ -261,7 +268,7 @@ export default function Home() {
 
     // Feature card tilt effect
     useEffect(() => {
-        const featureCards = document.querySelectorAll('.feature-card');
+        const featureCards = document.querySelectorAll(`.${styles['feature-card']}`);
         featureCards.forEach(card => {
             const handleMouseMove = (e) => {
                 const rect = card.getBoundingClientRect();
@@ -288,20 +295,20 @@ export default function Home() {
 
             <div>
                 {/* Cursor */}
-                <div className="cursor" id="cursor" ref={cursorRef}></div>
-                <div className="cursor-follower" id="cursorFollower" ref={cursorFollowerRef}></div>
+                <div className={`${styles.cursor}`} id="cursor" ref={cursorRef}></div>
+                <div className={`${styles['cursor-follower']}`} id="cursorFollower" ref={cursorFollowerRef}></div>
 
                 {/* Noise Overlay */}
-                <div className="noise-overlay"></div>
+                <div className={`${styles['noise-overlay']}`}></div>
 
                 {/* Animated BG Grid */}
-                <div className="bg-grid"></div>
+                <div className={`${styles['bg-grid']}`}></div>
 
                 {/* ===== NAVBAR ===== */}
-                <header className="navbar" id="navbar" ref={navbarRef}>
-                    <div className="nav-container">
-                        <Link href="/" className="nav-logo" aria-label="JEE Solver home">
-                            <div className="logo-icon">
+                <header className={`${styles.navbar}`} id="navbar" ref={navbarRef}>
+                    <div className={`${styles['nav-container']}`}>
+                        <Link href="/" className={`${styles['nav-logo']}`} aria-label="JEE Solver home">
+                            <div className={`${styles['logo-icon']}`}>
                                 <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="14" cy="14" r="3" fill="white"/>
                                     <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none"/>
@@ -309,165 +316,165 @@ export default function Home() {
                                     <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none" transform="rotate(120 14 14)"/>
                                 </svg>
                             </div>
-                            <span className="logo-text">JEE Solver</span>
+                            <span className={`${styles['logo-text']}`}>JEE Solver</span>
                         </Link>
 
-                        <nav className="nav-links">
-                            <a href="#features" className="nav-link">Features</a>
-                            <Link href="/login" className="nav-link">Login</Link>
+                        <nav className={`${styles['nav-links']}`}>
+                            <a href="#features" className={`${styles['nav-link']}`}>Features</a>
+                            <Link href="/login" className={`${styles['nav-link']}`}>Login</Link>
                         </nav>
 
-                        <div className="nav-actions">
-                            <Link href="/signup" className="btn-signup">
+                        <div className={`${styles['nav-actions']}`}>
+                            <Link href="/signup" className={`${styles['btn-signup']}`}>
                                 <span>Get Started</span>
                                 <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                             </Link>
                         </div>
 
-                        <button type="button" className="hamburger" id="hamburger" ref={hamburgerRef} aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNav">
+                        <button type="button" className={`${styles.hamburger}`} id="hamburger" ref={hamburgerRef} aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNav">
                             <span></span><span></span><span></span>
                         </button>
                     </div>
 
-                    <div className="mobile-nav" id="mobileNav" ref={mobileNavRef}>
-                        <a href="#features" className="mobile-nav-link">Features</a>
-                        <Link href="/login" className="mobile-nav-link">Login</Link>
-                        <Link href="/signup" className="mobile-nav-link mobile-cta">Get Started →</Link>
+                    <div className={`${styles['mobile-nav']}`} id="mobileNav" ref={mobileNavRef}>
+                        <a href="#features" className={`${styles['mobile-nav-link']}`}>Features</a>
+                        <Link href="/login" className={`${styles['mobile-nav-link']}`}>Login</Link>
+                        <Link href="/signup" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Get Started →</Link>
                     </div>
                 </header>
 
                 {/* ===== HERO SECTION ===== */}
-                <section className="hero">
-                    <div className="orb orb-1"></div>
-                    <div className="orb orb-2"></div>
-                    <div className="orb orb-3"></div>
+                <section className={`${styles.hero}`}>
+                    <div className={`${styles.orb} ${styles['orb-1']}`}></div>
+                    <div className={`${styles.orb} ${styles['orb-2']}`}></div>
+                    <div className={`${styles.orb} ${styles['orb-3']}`}></div>
 
-                    <div className="hero-container">
-                        <div className="hero-left">
-                            <div className="hero-badge" data-animate="fade-up" data-delay="0">
-                                <span className="badge-dot"></span>
+                    <div className={`${styles['hero-container']}`}>
+                        <div className={`${styles['hero-left']}`}>
+                            <div className={`${styles['hero-badge']}`} data-animate="fade-up" data-delay="0">
+                                <span className={`${styles['badge-dot']}`}></span>
                                 <span>AI-Powered JEE Prep</span>
                             </div>
 
-                            <h1 className="hero-title" data-animate="fade-up" data-delay="100">
+                            <h1 className={`${styles['hero-title']}`} data-animate="fade-up" data-delay="100">
                                 Conquer JEE <br />
-                                <span className="title-accent">with Intelligence</span>
+                                <span className={`${styles['title-accent']}`}>with Intelligence</span>
                             </h1>
 
-                            <p className="hero-desc" data-animate="fade-up" data-delay="200">
+                            <p className={`${styles['hero-desc']}`} data-animate="fade-up" data-delay="200">
                                 From instant doubt solving to personalized progress tracking — get everything you need to ace the exam with your AI study partner.
                             </p>
 
-                            <div className="hero-cta-group" data-animate="fade-up" data-delay="300">
-                                <Link href="/login" className="btn-primary">
+                            <div className={`${styles['hero-cta-group']}`} data-animate="fade-up" data-delay="300">
+                                <Link href="/login" className={`${styles['btn-primary']}`}>
                                     <span>Start Learning</span>
-                                    <div className="btn-glow"></div>
+                                    <div className={`${styles['btn-glow']}`}></div>
                                 </Link>
-                                <a href="#features" className="btn-ghost">
-                                    <div className="play-icon">
+                                <a href="#features" className={`${styles['btn-ghost']}`}>
+                                    <div className={`${styles['play-icon']}`}>
                                         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 3l10 5-10 5V3z"/></svg>
                                     </div>
                                     <span>See How It Works</span>
                                 </a>
                             </div>
 
-                            <div className="hero-stats" data-animate="fade-up" data-delay="400">
-                                <div className="stat">
-                                    <span className="stat-num">PCM</span>
-                                    <span className="stat-label">Physics · Chemistry · Maths</span>
+                            <div className={`${styles['hero-stats']}`} data-animate="fade-up" data-delay="400">
+                                <div className={`${styles.stat}`}>
+                                    <span className={`${styles['stat-num']}`}>PCM</span>
+                                    <span className={`${styles['stat-label']}`}>Physics · Chemistry · Maths</span>
                                 </div>
-                                <div className="stat-divider"></div>
-                                <div className="stat">
-                                    <span className="stat-num">AI</span>
-                                    <span className="stat-label">Photo Doubt Solving</span>
+                                <div className={`${styles['stat-divider']}`}></div>
+                                <div className={`${styles.stat}`}>
+                                    <span className={`${styles['stat-num']}`}>AI</span>
+                                    <span className={`${styles['stat-label']}`}>Photo Doubt Solving</span>
                                 </div>
-                                <div className="stat-divider"></div>
-                                <div className="stat">
-                                    <span className="stat-num">1v1</span>
-                                    <span className="stat-label">Quiz Battles</span>
+                                <div className={`${styles['stat-divider']}`}></div>
+                                <div className={`${styles.stat}`}>
+                                    <span className={`${styles['stat-num']}`}>1v1</span>
+                                    <span className={`${styles['stat-label']}`}>Quiz Battles</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="hero-right" data-animate="fade-left" data-delay="200">
-                            <div className="hero-visual-wrap">
-                                <div className="visual-bg-ring ring-1"></div>
-                                <div className="visual-bg-ring ring-2"></div>
-                                <div className="visual-bg-ring ring-3"></div>
+                        <div className={`${styles['hero-right']}`} data-animate="fade-left" data-delay="200">
+                            <div className={`${styles['hero-visual-wrap']}`}>
+                                <div className={`${styles['visual-bg-ring']} ${styles['ring-1']}`}></div>
+                                <div className={`${styles['visual-bg-ring']} ${styles['ring-2']}`}></div>
+                                <div className={`${styles['visual-bg-ring']} ${styles['ring-3']}`}></div>
 
-                                <div className="float-card card-top-left">
-                                    <div className="fcard-icon blue">📷</div>
+                                <div className={`${styles['float-card']} ${styles['card-top-left']}`}>
+                                    <div className={`${styles['fcard-icon']} ${styles.blue}`}>📷</div>
                                     <div>
-                                        <div className="fcard-title">Photo Solver</div>
-                                        <div className="fcard-sub">Upload a doubt, get steps</div>
+                                        <div className={`${styles['fcard-title']}`}>Photo Solver</div>
+                                        <div className={`${styles['fcard-sub']}`}>Upload a doubt, get steps</div>
                                     </div>
                                 </div>
 
-                                <div className="float-card card-bottom-right">
-                                    <div className="fcard-icon green">📈</div>
+                                <div className={`${styles['float-card']} ${styles['card-bottom-right']}`}>
+                                    <div className={`${styles['fcard-icon']} ${styles.green}`}>📈</div>
                                     <div>
-                                        <div className="fcard-title">Progress Tracking</div>
-                                        <div className="fcard-sub">See your weak topics</div>
+                                        <div className={`${styles['fcard-title']}`}>Progress Tracking</div>
+                                        <div className={`${styles['fcard-sub']}`}>See your weak topics</div>
                                     </div>
                                 </div>
 
-                                <div className="hero-img-container">
-                                    <Image src="/hero-illustration.jpeg" alt="Illustration of a student studying for JEE" width={1024} height={1024} sizes="(max-width: 768px) 100vw, 50vw" priority className="hero-img" onError={(e) => {
+                                <div className={`${styles['hero-img-container']}`}>
+                                    <Image src="/hero-illustration.jpeg" alt="Illustration of a student studying for JEE" width={1024} height={1024} sizes="(max-width: 768px) 100vw, 50vw" priority className={`${styles['hero-img']}`} onError={(e) => {
                                         e.target.style.display = 'none';
                                         const fallback = document.getElementById('heroFallback');
                                         if (fallback) fallback.style.display = 'flex';
                                     }} />
-                                    <div className="hero-fallback" id="heroFallback" style={{display: 'none'}}>
-                                        <div className="fallback-icon">🎓</div>
-                                        <div className="fallback-text">Your Study<br />Partner</div>
+                                    <div className={`${styles['hero-fallback']}`} id="heroFallback" style={{display: 'none'}}>
+                                        <div className={`${styles['fallback-icon']}`}>🎓</div>
+                                        <div className={`${styles['fallback-text']}`}>Your Study<br />Partner</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div className="scroll-hint">
-                        <div className="scroll-line"></div>
+                    <div className={`${styles['scroll-hint']}`}>
+                        <div className={`${styles['scroll-line']}`}></div>
                         <span>Scroll</span>
                     </div>
                 </section>
 
                 {/* ===== MARQUEE STRIP ===== */}
-                <div className="marquee-wrap">
-                    <div className="marquee-track">
-                        <span>Physics</span><span className="dot">·</span>
-                        <span>Chemistry</span><span className="dot">·</span>
-                        <span>Mathematics</span><span className="dot">·</span>
-                        <span>Photo Solver</span><span className="dot">·</span>
-                        <span>Mock Tests</span><span className="dot">·</span>
-                        <span>AI Mentor</span><span className="dot">·</span>
-                        <span>Analytics</span><span className="dot">·</span>
-                        <span>Mistake Bank</span><span className="dot">·</span>
-                        <span>Physics</span><span className="dot">·</span>
-                        <span>Chemistry</span><span className="dot">·</span>
-                        <span>Mathematics</span><span className="dot">·</span>
-                        <span>Photo Solver</span><span className="dot">·</span>
-                        <span>Mock Tests</span><span className="dot">·</span>
-                        <span>AI Mentor</span><span className="dot">·</span>
-                        <span>Analytics</span><span className="dot">·</span>
-                        <span>Mistake Bank</span><span className="dot">·</span>
+                <div className={`${styles['marquee-wrap']}`}>
+                    <div className={`${styles['marquee-track']}`}>
+                        <span>Physics</span><span className={`${styles.dot}`}>·</span>
+                        <span>Chemistry</span><span className={`${styles.dot}`}>·</span>
+                        <span>Mathematics</span><span className={`${styles.dot}`}>·</span>
+                        <span>Photo Solver</span><span className={`${styles.dot}`}>·</span>
+                        <span>Mock Tests</span><span className={`${styles.dot}`}>·</span>
+                        <span>AI Mentor</span><span className={`${styles.dot}`}>·</span>
+                        <span>Analytics</span><span className={`${styles.dot}`}>·</span>
+                        <span>Mistake Bank</span><span className={`${styles.dot}`}>·</span>
+                        <span>Physics</span><span className={`${styles.dot}`}>·</span>
+                        <span>Chemistry</span><span className={`${styles.dot}`}>·</span>
+                        <span>Mathematics</span><span className={`${styles.dot}`}>·</span>
+                        <span>Photo Solver</span><span className={`${styles.dot}`}>·</span>
+                        <span>Mock Tests</span><span className={`${styles.dot}`}>·</span>
+                        <span>AI Mentor</span><span className={`${styles.dot}`}>·</span>
+                        <span>Analytics</span><span className={`${styles.dot}`}>·</span>
+                        <span>Mistake Bank</span><span className={`${styles.dot}`}>·</span>
                     </div>
                 </div>
 
                 {/* ===== FEATURES SECTION ===== */}
-                <section id="features" className="features-section">
-                    <div className="section-container">
-                        <div className="section-header">
-                            <span className="section-tag" data-animate="fade-up">Core Features</span>
-                            <h2 className="section-title" data-animate="fade-up" data-delay="100">Everything You Need,<br /><em>All in One Place</em></h2>
-                            <p className="section-desc" data-animate="fade-up" data-delay="200">Three powerful tools designed specifically to maximize your JEE performance and confidence.</p>
+                <section id="features" className={`${styles['features-section']}`}>
+                    <div className={`${styles['section-container']}`}>
+                        <div className={`${styles['section-header']}`}>
+                            <span className={`${styles['section-tag']}`} data-animate="fade-up">Core Features</span>
+                            <h2 className={`${styles['section-title']}`} data-animate="fade-up" data-delay="100">Everything You Need,<br /><em>All in One Place</em></h2>
+                            <p className={`${styles['section-desc']}`} data-animate="fade-up" data-delay="200">Three powerful tools designed specifically to maximize your JEE performance and confidence.</p>
                         </div>
 
-                        <div className="features-grid">
+                        <div className={`${styles['features-grid']}`}>
                             {/* Feature 1 */}
-                            <div className="feature-card" data-animate="fade-up" data-delay="0">
-                                <div className="fcard-top">
-                                    <div className="feature-icon-wrap blue">
+                            <div className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="0">
+                                <div className={`${styles['fcard-top']}`}>
+                                    <div className={`${styles['feature-icon-wrap']} ${styles.blue}`}>
                                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <rect x="4" y="7" width="24" height="18" rx="3" stroke="currentColor" strokeWidth="1.8"/>
                                             <circle cx="16" cy="16" r="5" stroke="currentColor" strokeWidth="1.8"/>
@@ -475,47 +482,47 @@ export default function Home() {
                                             <path d="M11 7V5M21 7V5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
                                         </svg>
                                     </div>
-                                    <div className="feature-tag blue">Photo AI</div>
+                                    <div className={`${styles['feature-tag']} ${styles.blue}`}>Photo AI</div>
                                 </div>
-                                <h3 className="feature-title">Photo Doubt Solver</h3>
-                                <p className="feature-desc">Snap a question — from textbooks or handwritten notes — and receive step-by-step solutions with concept explanations.</p>
-                                <div className="feature-footer">
+                                <h3 className={`${styles['feature-title']}`}>Photo Doubt Solver</h3>
+                                <p className={`${styles['feature-desc']}`}>Snap a question — from textbooks or handwritten notes — and receive step-by-step solutions with concept explanations.</p>
+                                <div className={`${styles['feature-footer']}`}>
                                     <span>Works with any subject</span>
-                                    <div className="feature-arrow">→</div>
+                                    <div className={`${styles['feature-arrow']}`}>→</div>
                                 </div>
                             </div>
 
                             {/* Feature 2 */}
-                            <div className="feature-card feature-card--featured" data-animate="fade-up" data-delay="150">
-                                <div className="feature-featured-bg"></div>
-                                <div className="fcard-top">
-                                    <div className="feature-icon-wrap orange">
+                            <div className={`${styles['feature-card']} ${styles['feature-card--featured']}`} data-animate="fade-up" data-delay="150">
+                                <div className={`${styles['feature-featured-bg']}`}></div>
+                                <div className={`${styles['fcard-top']}`}>
+                                    <div className={`${styles['feature-icon-wrap']} ${styles.orange}`}>
                                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M4 24l7-8 5 5 5-9 7 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                                             <circle cx="28" cy="7" r="3" fill="currentColor" opacity="0.4"/>
                                             <path d="M4 8h4M4 14h4M4 20h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.4"/>
                                         </svg>
                                     </div>
-                                    <div className="feature-tag orange">AI-Driven</div>
+                                    <div className={`${styles['feature-tag']} ${styles.orange}`}>AI-Driven</div>
                                 </div>
-                                <h3 className="feature-title">Performance Analytics</h3>
-                                <p className="feature-desc">See chapter-wise accuracy and weak topics calculated from your own quiz attempts, so you know what to revise next.</p>
-                                <div className="mini-chart">
-                                    <div className="chart-bar" style={{height: '40%'}} data-subject="P"></div>
-                                    <div className="chart-bar" style={{height: '65%'}} data-subject="C"></div>
-                                    <div className="chart-bar" style={{height: '80%'}} data-subject="M"></div>
-                                    <div className="chart-bar chart-bar--active" style={{height: '90%'}} data-subject="O"></div>
+                                <h3 className={`${styles['feature-title']}`}>Performance Analytics</h3>
+                                <p className={`${styles['feature-desc']}`}>See chapter-wise accuracy and weak topics calculated from your own quiz attempts, so you know what to revise next.</p>
+                                <div className={`${styles['mini-chart']}`}>
+                                    <div className={`${styles['chart-bar']}`} style={{height: '40%'}} data-subject="P"></div>
+                                    <div className={`${styles['chart-bar']}`} style={{height: '65%'}} data-subject="C"></div>
+                                    <div className={`${styles['chart-bar']}`} style={{height: '80%'}} data-subject="M"></div>
+                                    <div className={`${styles['chart-bar']} ${styles['chart-bar--active']}`} style={{height: '90%'}} data-subject="O"></div>
                                 </div>
-                                <div className="feature-footer">
+                                <div className={`${styles['feature-footer']}`}>
                                     <span>Based on your attempts</span>
-                                    <div className="feature-arrow">→</div>
+                                    <div className={`${styles['feature-arrow']}`}>→</div>
                                 </div>
                             </div>
 
                             {/* Feature 3 */}
-                            <div className="feature-card" data-animate="fade-up" data-delay="300">
-                                <div className="fcard-top">
-                                    <div className="feature-icon-wrap purple">
+                            <div className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="300">
+                                <div className={`${styles['fcard-top']}`}>
+                                    <div className={`${styles['feature-icon-wrap']} ${styles.purple}`}>
                                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <rect x="4" y="4" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.8"/>
                                             <rect x="18" y="4" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.8"/>
@@ -523,13 +530,13 @@ export default function Home() {
                                             <path d="M18 23h10M23 18v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
                                         </svg>
                                     </div>
-                                    <div className="feature-tag purple">Revision</div>
+                                    <div className={`${styles['feature-tag']} ${styles.purple}`}>Revision</div>
                                 </div>
-                                <h3 className="feature-title">Mistake Bank &amp; Revision</h3>
-                                <p className="feature-desc">Wrong answers from your quizzes are saved automatically and scheduled for revision, so the same mistake does not repeat in the exam.</p>
-                                <div className="feature-footer">
+                                <h3 className={`${styles['feature-title']}`}>Mistake Bank &amp; Revision</h3>
+                                <p className={`${styles['feature-desc']}`}>Wrong answers from your quizzes are saved automatically and scheduled for revision, so the same mistake does not repeat in the exam.</p>
+                                <div className={`${styles['feature-footer']}`}>
                                     <span>3 · 7 · 14 day reviews</span>
-                                    <div className="feature-arrow">→</div>
+                                    <div className={`${styles['feature-arrow']}`}>→</div>
                                 </div>
                             </div>
                         </div>
@@ -537,33 +544,33 @@ export default function Home() {
                 </section>
 
                 {/* ===== HOW IT WORKS ===== */}
-                <section className="how-section">
-                    <div className="section-container">
-                        <div className="section-header">
-                            <span className="section-tag" data-animate="fade-up">Simple Process</span>
-                            <h2 className="section-title" data-animate="fade-up" data-delay="100">Start in <em>3 Steps</em></h2>
+                <section className={`${styles['how-section']}`}>
+                    <div className={`${styles['section-container']}`}>
+                        <div className={`${styles['section-header']}`}>
+                            <span className={`${styles['section-tag']}`} data-animate="fade-up">Simple Process</span>
+                            <h2 className={`${styles['section-title']}`} data-animate="fade-up" data-delay="100">Start in <em>3 Steps</em></h2>
                         </div>
 
-                        <div className="steps-wrap">
-                            <div className="step-connector"></div>
-                            <div className="steps-row">
-                                <div className="step" data-animate="fade-up" data-delay="0">
-                                    <div className="step-num">01</div>
-                                    <div className="step-body">
+                        <div className={`${styles['steps-wrap']}`}>
+                            <div className={`${styles['step-connector']}`}></div>
+                            <div className={`${styles['steps-row']}`}>
+                                <div className={`${styles.step}`} data-animate="fade-up" data-delay="0">
+                                    <div className={`${styles['step-num']}`}>01</div>
+                                    <div className={`${styles['step-body']}`}>
                                         <h4>Create Account</h4>
                                         <p>Create your account with your name and email.</p>
                                     </div>
                                 </div>
-                                <div className="step" data-animate="fade-up" data-delay="150">
-                                    <div className="step-num">02</div>
-                                    <div className="step-body">
+                                <div className={`${styles.step}`} data-animate="fade-up" data-delay="150">
+                                    <div className={`${styles['step-num']}`}>02</div>
+                                    <div className={`${styles['step-body']}`}>
                                         <h4>Pick a Feature</h4>
                                         <p>Start with practice quizzes, photo doubt solving, or a mock test.</p>
                                     </div>
                                 </div>
-                                <div className="step" data-animate="fade-up" data-delay="300">
-                                    <div className="step-num">03</div>
-                                    <div className="step-body">
+                                <div className={`${styles.step}`} data-animate="fade-up" data-delay="300">
+                                    <div className={`${styles['step-num']}`}>03</div>
+                                    <div className={`${styles['step-body']}`}>
                                         <h4>Study Smarter</h4>
                                         <p>Solve doubts, revise your mistakes, and track your progress.</p>
                                     </div>
@@ -574,32 +581,32 @@ export default function Home() {
                 </section>
 
                 {/* ===== CTA SECTION ===== */}
-                <section className="cta-section">
-                    <div className="cta-orb cta-orb-1"></div>
-                    <div className="cta-orb cta-orb-2"></div>
-                    <div className="section-container">
-                        <div className="cta-box" data-animate="fade-up">
-                            <span className="section-tag">Ready to Begin?</span>
-                            <h2 className="cta-title">Your IIT dream starts<br /><em>right here.</em></h2>
-                            <p className="cta-desc">Start practising with photo doubt solving, quizzes, mock tests, and revision tools built for JEE.</p>
-                            <div className="cta-buttons">
-                                <Link href="/signup" className="btn-primary btn-large">
+                <section className={`${styles['cta-section']}`}>
+                    <div className={`${styles['cta-orb']} ${styles['cta-orb-1']}`}></div>
+                    <div className={`${styles['cta-orb']} ${styles['cta-orb-2']}`}></div>
+                    <div className={`${styles['section-container']}`}>
+                        <div className={`${styles['cta-box']}`} data-animate="fade-up">
+                            <span className={`${styles['section-tag']}`}>Ready to Begin?</span>
+                            <h2 className={`${styles['cta-title']}`}>Your IIT dream starts<br /><em>right here.</em></h2>
+                            <p className={`${styles['cta-desc']}`}>Start practising with photo doubt solving, quizzes, mock tests, and revision tools built for JEE.</p>
+                            <div className={`${styles['cta-buttons']}`}>
+                                <Link href="/signup" className={`${styles['btn-primary']} ${styles['btn-large']}`}>
                                     <span>Create Account</span>
-                                    <div className="btn-glow"></div>
+                                    <div className={`${styles['btn-glow']}`}></div>
                                 </Link>
-                                <Link href="/login" className="btn-text-link">Already have an account? Login →</Link>
+                                <Link href="/login" className={`${styles['btn-text-link']}`}>Already have an account? Login →</Link>
                             </div>
                         </div>
                     </div>
                 </section>
 
                 {/* ===== FOOTER ===== */}
-                <footer className="footer">
-                    <div className="footer-container">
-                        <div className="footer-top">
-                            <div className="footer-brand">
-                                <div className="nav-logo" style={{marginBottom: '1rem'}}>
-                                    <div className="logo-icon">
+                <footer className={`${styles.footer}`}>
+                    <div className={`${styles['footer-container']}`}>
+                        <div className={`${styles['footer-top']}`}>
+                            <div className={`footer-brand`}>
+                                <div className={`${styles['nav-logo']}`} style={{marginBottom: '1rem'}}>
+                                    <div className={`${styles['logo-icon']}`}>
                                         <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <circle cx="14" cy="14" r="3" fill="white"/>
                                             <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none"/>
@@ -607,19 +614,19 @@ export default function Home() {
                                             <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none" transform="rotate(120 14 14)"/>
                                         </svg>
                                     </div>
-                                    <span className="logo-text">JEE Solver</span>
+                                    <span className={`${styles['logo-text']}`}>JEE Solver</span>
                                 </div>
-                                <p className="footer-tagline">AI-powered preparation for India&apos;s most competitive engineering entrance exam.</p>
+                                <p className={`${styles['footer-tagline']}`}>AI-powered preparation for India&apos;s most competitive engineering entrance exam.</p>
                             </div>
-                            <div className="footer-links-group">
-                                <div className="footer-col">
+                            <div className={`${styles['footer-links-group']}`}>
+                                <div className={`${styles['footer-col']}`}>
                                     <h5>Product</h5>
                                     <a href="#features">Features</a>
                                     <Link href="/mock-test">Mock Tests</Link>
                                     <Link href="/progress">Progress</Link>
                                     <Link href="/formulas">Formulas</Link>
                                 </div>
-                                <div className="footer-col">
+                                <div className={`${styles['footer-col']}`}>
                                     <h5>Account</h5>
                                     <Link href="/login">Login</Link>
                                     <Link href="/signup">Sign Up</Link>
@@ -627,8 +634,8 @@ export default function Home() {
                                 </div>
                             </div>
                         </div>
-                        <div className="footer-bottom">
-                            <span>© 2025 NISHANT SINGH RAGHUVANSHI.</span>
+                        <div className={`${styles['footer-bottom']}`}>
+                            <span>© {new Date().getFullYear()} NISHANT SINGH RAGHUVANSHI.</span>
                             <span>Made with ❤️ for IIT aspirants</span>
                         </div>
                     </div>

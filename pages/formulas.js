@@ -502,7 +502,7 @@ const FormulasPage = () => {
         .empty {
           text-align: center;
           padding: 4rem;
-          color: #475569;
+          color: #94a3b8;
           display: flex;
           flex-direction: column;
           align-items: center;

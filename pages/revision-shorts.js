@@ -1,4 +1,4 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -29,7 +29,7 @@ const PageLayout = ({ children }) => (
 );
 
 export default function RevisionShorts() {
-  useAuthGuard(); // P3 auth guard
+  const authState = useAuthGuard();
   const [subject, setSubject] = useState('Physics');
   const [topic, setTopic] = useState('Thermodynamics');
   const [loading, setLoading] = useState(false);
@@ -75,6 +75,19 @@ export default function RevisionShorts() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [flashcards, currentIndex]);
+
+  if (!isAuthReady(authState)) {
+    return (
+      <PageLayout>
+        <Head>
+          <title>Revision Shorts | JEE Solver AI</title>
+        </Head>
+        <main role="status" style={{ color: '#cbd5e1', textAlign: 'center', padding: 48 }}>
+          <p>Checking your sign-in…</p>
+        </main>
+      </PageLayout>
+    );
+  }
 
   return (
     <PageLayout>

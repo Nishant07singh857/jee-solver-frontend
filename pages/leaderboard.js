@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { auth, isFirebaseInitialized } from '../lib/firebase';
+import { auth, isFirebaseInitialized } from '../lib/firebaseAuth';
 import { ArrowLeft, Trophy, Medal, Flame, Crown } from 'lucide-react';
 import { apiGet } from '../lib/apiAuth';
 import { cachedFetch } from '../lib/clientCache';
@@ -21,10 +21,11 @@ const LeaderboardPage = () => {
     const fetchLeaderboard = useCallback(async (force = false) => {
         setLoading(true); setLoadError('');
         try {
-            // L16: leaderboard sabke liye ek jaisa public data hai —
-            // 60s client cache, page par wapas aane par dobara fetch nahi.
-            // Try Again (force) hamesha fresh laata hai.
-            const data = await cachedFetch('leaderboard:25', 60000, async () => {
+            // Flows audit: 30s server cache + 60s client cache se
+            // coins ~1 minute purane dikhte the. Client TTL ab 15s
+            // hai aur tab focus/wapas aane par force refresh hota
+            // hai; server cache backend ka hissa hai.
+            const data = await cachedFetch('leaderboard:25', 15000, async () => {
                 const res = await apiGet(`${API_BASE_URL}/users/leaderboard?limit=25`);
                 return res.data;
             }, { force });
@@ -41,9 +42,21 @@ const LeaderboardPage = () => {
         if (!isFirebaseInitialized || !auth) return undefined;
         const unsub = auth.onAuthStateChanged((u) => {
             if (u) { setUser(u); fetchLeaderboard(); }
-            else router.push('/login');
+            else {
+                const next = encodeURIComponent(router.asPath || '/leaderboard');
+                router.replace(`/login?next=${next}`);
+            }
         });
-        return () => unsub();
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') fetchLeaderboard(true);
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('focus', onVisible);
+        return () => {
+            unsub();
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('focus', onVisible);
+        };
     }, [fetchLeaderboard, router]);
 
     useEffect(() => {
@@ -106,7 +119,9 @@ const LeaderboardPage = () => {
                         <h1><Trophy size={30} style={{ verticalAlign: 'middle', marginRight: '10px' }} />Leaderboard</h1>
                         <p>Top JEE Warriors by Coins</p>
                     </div>
-                    <div style={{ width: '100px' }}></div>
+                    <button type="button" className="btn-back" onClick={() => fetchLeaderboard(true)} disabled={loading}>
+                        {loading ? 'Refreshing…' : 'Refresh'}
+                    </button>
                 </div>
 
                 {loading ? (

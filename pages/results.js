@@ -2,170 +2,46 @@ import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { Award, CheckCircle, XCircle, Target, Repeat, LayoutDashboard, ArrowLeft, Home, ExternalLink, BookOpen } from 'lucide-react';
+import { Award, CheckCircle, XCircle, Target, Repeat, LayoutDashboard, ArrowLeft, Home, BookOpen } from 'lucide-react';
 import dynamic from 'next/dynamic';
 const ResultsPie = dynamic(() => import('../components/ResultsPie'), { ssr: false, loading: () => <p role="status" style={{ color: '#cbd5e1' }}>Loading chart…</p> });
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { collection, query, where, getDocs, doc, getDoc, orderBy, limit } from 'firebase/firestore';
+import { startParticleBackground } from '../lib/particleBackground';
 
 const ResultsPage = () => {
     const [resultsData, setResultsData] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
+    const [error, setError] = useState(() => (!isFirebaseInitialized || !auth || !db)
+        ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your results cannot load.'
+        : null);
     const [indexError, setIndexError] = useState(false);
     const canvasRef = React.useRef(null);
-    const animationInitialized = React.useRef(false);
     const router = useRouter();
     const { quizId } = router.query;
 
-    // Three.js Animation Setup
+    // Three.js background: shared helper sahi cleanup (rAF cancel +
+    // dispose) aur reduced-motion/data-saver skip ke saath (M-5).
+    // Canvas sirf result state mein render hota hai, isliye
+    // resultsData aane par shuru karo.
     useEffect(() => {
-        if (typeof window === 'undefined' || animationInitialized.current) return;
-        
-        if (!canvasRef.current) {
-            const timer = setTimeout(() => {
-                if (canvasRef.current && !animationInitialized.current) {
-                    initThreeJS();
-                }
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-        
-        initThreeJS();
-        
-        const initThreeJS = async () => {
-            const THREE = await import('three');
-            animationInitialized.current = true;
-            
-            // Set up Three.js scene
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = 5;
-            
-            const renderer = new THREE.WebGLRenderer({
-                canvas: canvasRef.current,
-                alpha: true,
-                antialias: true
-            });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            
-            // Create colorful particles
-            const particlesGeometry = new THREE.BufferGeometry();
-            const particlesCount = 5000;
-            const posArray = new Float32Array(particlesCount * 3);
-            const colorArray = new Float32Array(particlesCount * 3);
-            
-            for (let i = 0; i < particlesCount * 3; i += 3) {
-                posArray[i] = (Math.random() - 0.5) * 15;
-                posArray[i+1] = (Math.random() - 0.5) * 15;
-                posArray[i+2] = (Math.random() - 0.5) * 15;
-                
-                // Assign colors (blue, purple, cyan)
-                const colorChoice = Math.floor(Math.random() * 3);
-                if (colorChoice === 0) {
-                    colorArray[i] = 0.2;   // R - blue
-                    colorArray[i+1] = 0.4; // G - blue
-                    colorArray[i+2] = 0.8; // B - blue
-                } else if (colorChoice === 1) {
-                    colorArray[i] = 0.6;   // R - purple
-                    colorArray[i+1] = 0.2; // G - purple
-                    colorArray[i+2] = 0.8; // B - purple
-                } else {
-                    colorArray[i] = 0.2;   // R - cyan
-                    colorArray[i+1] = 0.8; // G - cyan
-                    colorArray[i+2] = 0.8; // B - cyan
-                }
-            }
-            
-            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
-            
-            const particlesMaterial = new THREE.PointsMaterial({ 
-                size: 0.02,
-                vertexColors: true,
-                transparent: true,
-                opacity: 0.8
-            });
-            
-            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-            scene.add(particlesMesh);
-            
-            // Add ambient light
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-            scene.add(ambientLight);
-            
-            // Handle window resize
-            const handleResize = () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            };
-            window.addEventListener('resize', handleResize);
-            
-            // Mouse movement tracking
-            let mouseX = 0;
-            let mouseY = 0;
-            
-            const handleMouseMove = (event) => {
-                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
-                mouseY = (event.clientY / window.innerHeight) * 2 - 1;
-            };
-            
-            window.addEventListener('mousemove', handleMouseMove);
-            
-            const clock = new THREE.Clock();
-            
-            const animate = () => {
-                requestAnimationFrame(animate);
-                
-                const elapsedTime = clock.getElapsedTime();
-                
-                // Add dynamic movement to particles
-                particlesMesh.rotation.y = elapsedTime * 0.05 + mouseX * 0.3;
-                particlesMesh.rotation.x = elapsedTime * 0.03 + mouseY * 0.2;
-                particlesMesh.rotation.z = elapsedTime * 0.02;
-                
-                // Pulse particles size
-                particlesMaterial.size = 0.02 + Math.sin(elapsedTime) * 0.005;
-                
-                renderer.render(scene, camera);
-            };
-            animate();
-
-            return () => {
-                window.removeEventListener('resize', handleResize);
-                window.removeEventListener('mousemove', handleMouseMove);
-                if (renderer) {
-                    renderer.dispose();
-                }
-                if (particlesGeometry) {
-                    particlesGeometry.dispose();
-                }
-                if (particlesMaterial) {
-                    particlesMaterial.dispose();
-                }
-            };
-        }
-    }, []);
+        if (!resultsData || !canvasRef.current) return undefined;
+        return startParticleBackground(canvasRef.current);
+    }, [resultsData]);
 
     // ✅ Fetch quiz results data (display-only now, no extra progress saving here)
     useEffect(() => {
-        const fetchResultsData = async () => {
+        // H-1: current user ko mount par seedha padhna race tha —
+        // restore hone tak null rehta hai aur logged-in user bhi
+        // /login bhej diya jaata tha. Ab onAuthStateChanged ka pehla
+        // event hi faisla karta hai.
+        if (!isFirebaseInitialized || !auth || !db) return undefined;
+        let cancelled = false;
+        const fetchResultsData = async (currentUser) => {
             try {
                 setLoading(true);
                 setIndexError(false);
-                
-                // Check if user is authenticated
-                const currentUser = auth?.currentUser;
-                if (!isFirebaseInitialized || !auth || !db) {
-                    setError('Sign-in is unavailable on this deployment (Firebase is not configured), so your results cannot load.');
-                    return;
-                }
-                if (!currentUser) {
-                    router.push('/login');
-                    return;
-                }
-                
+
                 let results = null;
 
                 // If we have a quizId from the URL, fetch that specific quiz result
@@ -212,7 +88,7 @@ const ResultsPage = () => {
                         console.error("Error fetching quizzes:", err);
                         if (err.code === 'failed-precondition' && err.message.includes('index')) {
                             setIndexError(true);
-                            setError("Database index needs to be created");
+                            setError("Your results could not load right now. Please try again in a few minutes.");
                         } else {
                             setError("Failed to load quiz results");
                         }
@@ -226,11 +102,23 @@ const ResultsPage = () => {
                 console.error('Error in fetchResultsData:', error);
                 setError("An unexpected error occurred");
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
-        fetchResultsData();
+        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+            if (cancelled) return;
+            if (!currentUser) {
+                const next = encodeURIComponent(router.asPath || '/results');
+                router.replace(`/login?next=${next}`);
+                return;
+            }
+            fetchResultsData(currentUser);
+        });
+        return () => {
+            cancelled = true;
+            unsubscribe();
+        };
     }, [quizId, router]);
 
     useEffect(() => {
@@ -243,26 +131,21 @@ const ResultsPage = () => {
     }, [loading, resultsData]);
 
     const handleRetry = () => {
-        if (resultsData && resultsData.quizId) {
-            router.push(`/quiz/${resultsData.quizId}`);
-        } else {
-            router.push('/practice');
-        }
+        // M-1: pehle ye /quiz/<quizId> jaata tha jo route hai hi
+        // nahi (404). Retry ka matlab naya quiz hai — practice se
+        // shuru hota hai.
+        router.push('/practice');
     };
 
     const handleDashboard = () => router.push("/dashboard");
     const handlePractice = () => router.push("/practice");
     
-    const createIndex = () => {
-        window.open(
-          "https://console.firebase.google.com/v1/r/project/ai-powerd-jee-learn/firestore/indexes?create_composite=Cldwcm9qZWN0cy9haS1wb3dlcmQtamVlLWxlYXJuL2RhdGFiYXNlcy8oZGVmYXVsdCkvY29sbGVjdGlvbkdyb3Vwcy9xdWl6UmVzdWx0cy9pbmRleGVzL18QARoKCgZ1c2VySWQQARoPCgtjb21wbGV0ZWRBdBACGgwKCF9fbmFtZV9fEAI",
-          "_blank"
-        );
-    };
-
     if (loading) {
         return (
             <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+                <Head>
+                    <title>Quiz Results | JEE Solver</title>
+                </Head>
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
                     <p className="mt-4">Loading your results...</p>
@@ -272,27 +155,34 @@ const ResultsPage = () => {
     }
 
     if (indexError) {
+        // M-2: student ko Firebase Console ka index link kabhi nahi —
+        // woh operator ka kaam hai aur project id leak karta tha.
+        // Imaandaar retry message hi sahi hai.
         return (
             <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+                <Head>
+                    <title>Quiz Results | JEE Solver</title>
+                </Head>
                 <div className="text-center max-w-md mx-auto">
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
-                        <div className="bg-yellow-500/20 text-yellow-300 p-4 rounded-lg mb-6">
-                            <h2 className="text-2xl font-bold text-white mb-2">Index Required</h2>
-                            <p className="text-gray-300 mb-4">Firebase needs to create an index for your query.</p>
-                            <button 
-                                onClick={createIndex}
-                                className="bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-2 mx-auto"
+                        <h2 className="text-2xl font-bold text-white mb-2">Results Could Not Load</h2>
+                        <p className="text-gray-400 mb-6">Something on our side is not ready yet, so your results cannot load right now. Please try again in a few minutes — your completed quizzes are safe.</p>
+                        <div className="flex flex-col gap-3">
+                            <button
+                                type="button"
+                                onClick={() => window.location.reload()}
+                                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
-                                <ExternalLink size={16} /> Create Index
+                                Try Again
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDashboard}
+                                className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                            >
+                                Back to Dashboard
                             </button>
                         </div>
-                        <p className="text-gray-400 mb-4">After creating the index, it may take a few minutes to become active.</p>
-                        <button 
-                            onClick={() => window.location.reload()}
-                            className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-6 rounded-lg transition-all"
-                        >
-                            Reload Page
-                        </button>
                     </div>
                 </div>
             </div>
@@ -302,6 +192,9 @@ const ResultsPage = () => {
     if (error === "noQuizResults") {
         return (
             <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+                <Head>
+                    <title>Quiz Results | JEE Solver</title>
+                </Head>
                 <div className="text-center max-w-md mx-auto">
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
                         <Target size={48} className="text-blue-400 mx-auto mb-4" />
@@ -330,6 +223,9 @@ const ResultsPage = () => {
     if (error || !resultsData) {
         return (
             <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+                <Head>
+                    <title>Quiz Results | JEE Solver</title>
+                </Head>
                 <div className="text-center max-w-md mx-auto">
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
                         <XCircle size={48} className="text-red-500 mx-auto mb-4" />

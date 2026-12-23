@@ -9,7 +9,10 @@ import {
 import { gsap } from 'gsap';
 import { authFetch } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
+import {
+    validatePhotoFile, PHOTO_ACCEPT, responseErrorMessage,
+} from '../lib/photoValidation';
 
 // P2: solve.js aur examiner.js 1,076-1,076 lines ke near-identical
 // duplicate the (diff sirf ~14 jagah: endpoint, response field aur
@@ -31,7 +34,7 @@ const PhotoUploadSolver = ({
     resultTitle,
     resultSub,
 }) => {
-    useAuthGuard(); // P3: solve+examiner dono guard se
+    const authState = useAuthGuard(); // solve+examiner dono guard se
     const router = useRouter();
     const [selectedFile, setSelectedFile] = useState(null);
     const [preview, setPreview] = useState(null);
@@ -39,8 +42,17 @@ const PhotoUploadSolver = ({
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [dragActive, setDragActive] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState(0);
     
+    const previewUrlRef = useRef(null);
+    const setPreviewUrl = (url) => {
+        if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = url;
+        setPreview(url);
+    };
+    useEffect(() => () => {
+        if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    }, []);
+
     const fileInputRef = useRef(null);
     const solutionRef = useRef(null);
     const errorRef = useRef(null);
@@ -49,8 +61,10 @@ const PhotoUploadSolver = ({
     const headerRef = useRef(null);
     const tipsRef = useRef(null);
 
-    // Animation on mount
+    // Animation on mount (guard ready hone ke baad hi)
     useEffect(() => {
+        if (!isAuthReady(authState)) return undefined;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         const tl = gsap.timeline();
         tl.fromTo(headerRef.current, 
             { opacity: 0, y: -30 }, 
@@ -71,7 +85,8 @@ const PhotoUploadSolver = ({
             { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 
             "-=0.2"
         );
-    }, []);
+        return () => tl.kill();
+    }, [authState]);
 
     const handleDrag = (e) => {
         e.preventDefault();
@@ -103,10 +118,11 @@ const PhotoUploadSolver = ({
         });
         
         const file = e.dataTransfer.files[0];
-        if (file && file.type.startsWith("image/")) {
+        const check = validatePhotoFile(file);
+        if (check.ok) {
             handleFile(file);
         } else {
-            setError("Please drop a valid image file (PNG, JPG).");
+            setError(check.error);
             gsap.fromTo(errorRef.current, 
                 { opacity: 0, y: 20, scale: 0.9 }, 
                 { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }
@@ -116,10 +132,12 @@ const PhotoUploadSolver = ({
 
     const handleFileChange = (event) => {
         const file = event.target.files[0];
-        if (file && file.type.startsWith("image/")) {
+        const check = validatePhotoFile(file);
+        if (check.ok) {
             handleFile(file);
         } else {
-            setError("Please select a valid image file (PNG, JPG).");
+            setError(check.error);
+            event.target.value = '';
             gsap.fromTo(errorRef.current, 
                 { opacity: 0, y: 20, scale: 0.9 }, 
                 { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }
@@ -129,10 +147,9 @@ const PhotoUploadSolver = ({
 
     const handleFile = (file) => {
         setSelectedFile(file);
-        setPreview(URL.createObjectURL(file));
+        setPreviewUrl(URL.createObjectURL(file));
         setSolution(null);
         setError('');
-        setUploadProgress(0);
         
         gsap.fromTo(previewRef.current, 
             { opacity: 0, scale: 0.8, y: 30 }, 
@@ -154,20 +171,18 @@ const PhotoUploadSolver = ({
             return;
         }
 
+        // Dobara validate karo (file kisi aur rasta se aaya ho toh bhi).
+        const check = validatePhotoFile(selectedFile);
+        if (!check.ok) {
+            setError(check.error);
+            return;
+        }
         setIsLoading(true);
         setError('');
         setSolution(null);
-        
-        // Simulate progress
-        const progressInterval = setInterval(() => {
-            setUploadProgress(prev => {
-                if (prev >= 90) {
-                    clearInterval(progressInterval);
-                    return 90;
-                }
-                return prev + 10;
-            });
-        }, 500);
+        // Nakli progress bar hata diya: asal upload/AI time ka
+        // percentage humein pata nahi, spinner + imaandaar text hi
+        // sahi hai.
 
         const formData = new FormData();
         formData.append("file", selectedFile);
@@ -178,11 +193,12 @@ const PhotoUploadSolver = ({
                 body: formData,
             });
             
-            clearInterval(progressInterval);
-            setUploadProgress(100);
-            
             if (!response.ok) {
-                throw new Error('Failed to get solution');
+                // Backend ka asal detail student ko dikhao.
+                throw new Error(await responseErrorMessage(
+                    response,
+                    'Could not get a solution right now. Please try again.'
+                ));
             }
             
             const data = await response.json();
@@ -194,8 +210,9 @@ const PhotoUploadSolver = ({
             );
 
         } catch (err) {
-            clearInterval(progressInterval);
-            const errorMessage = err.message || "An unexpected error occurred. Please try again.";
+            const errorMessage = err.code === 'AUTH_REQUIRED'
+                ? err.message
+                : err.message || "An unexpected error occurred. Please try again.";
             setError(errorMessage);
             gsap.fromTo(errorRef.current, 
                 { opacity: 0, y: 20, scale: 0.9 }, 
@@ -203,10 +220,7 @@ const PhotoUploadSolver = ({
             );
             console.error("API Error:", err);
         } finally {
-            setTimeout(() => {
-                setIsLoading(false);
-                setUploadProgress(0);
-            }, 500);
+            setIsLoading(false);
         }
     };
 
@@ -229,7 +243,7 @@ const PhotoUploadSolver = ({
             duration: 0.3,
             onComplete: () => {
                 setSelectedFile(null);
-                setPreview(null);
+                setPreviewUrl(null);
                 setSolution(null);
                 setError('');
                 if (fileInputRef.current) fileInputRef.current.value = '';
@@ -237,6 +251,17 @@ const PhotoUploadSolver = ({
             }
         });
     };
+
+    if (!isAuthReady(authState)) {
+        return (
+            <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+                <Head>
+                    <title>{pageTitle}</title>
+                </Head>
+                <p>Checking your sign-in…</p>
+            </main>
+        );
+    }
 
     return (
         <>
@@ -303,7 +328,7 @@ const PhotoUploadSolver = ({
                                         type="file"
                                         ref={fileInputRef}
                                         onChange={handleFileChange}
-                                        accept="image/*"
+                                        accept={PHOTO_ACCEPT}
                                         className="hidden-input"
                                     />
                                     
@@ -352,10 +377,7 @@ const PhotoUploadSolver = ({
                                         {isLoading ? (
                                             <>
                                                 <Loader className="spin" size={20} />
-                                                <span>{analyzingText}</span>
-                                                <div className="progress-bar">
-                                                    <div className="progress-fill" style={{width: `${uploadProgress}%`}}></div>
-                                                </div>
+                                                <span>{analyzingText} — this can take a few seconds…</span>
                                             </>
                                         ) : (
                                             <>

@@ -9,17 +9,33 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   skipWaiting: true,
 });
 
-// Security headers (P3 re-audit, config level). The enforcing set is
-// safe for this app as-is. CSP is report-only for now: the pages
-// router has no nonce plumbing, Firebase/Fonts/freesound
-// origins must all be allowlisted, and a wrong enforcing CSP would
-// break login/voice in production. Promotion path: deploy with
-// report-only, watch browser console violations on every route
-// (login, battle, voice, photo), fix the allowlist, then rename the
-// header to Content-Security-Policy. connect-src is built from the
-// same env the bundle uses, so the real backend/Firebase origins are
-// allowlisted without hardcoding them here.
+// Security headers (P3 re-audit, config level).
+// Runtime fix L-6: CSP ab ENFORCING hai (pehle Report-Only tha).
+// Allowlist poori ki gayi hai: connect-src mein Sentry ingest origin
+// (DSN se) aur frame-src mein Firebase auth iframe (authDomain +
+// accounts.google.com) — ye dono gayab the aur enforce karne par
+// login/error-tracking toot-ta. connect-src usi env se banta hai jo
+// bundle use karta hai, isliye asal backend/Firebase origins bina
+// hardcode kiye allowlist hote hain.
+// Bachi hui kamzori (flag): script-src mein 'unsafe-inline' +
+// 'unsafe-eval' abhi bhi hai kyunki pages router mein nonce
+// plumbing nahi hai aur Next/styled-jsx inline script/style
+// chahiye. Enforcing CSP phir bhi bahari script/frame/connect
+// origins rokta hai; nonce wala sakht CSP alag kaam hai.
+// Deploy par asal Firebase/Sentry ke saath ek baar browser console
+// mein violations zaroor dekho (yahan asal keys nahi the).
 const connectSrc = ["'self'", 'https://*.googleapis.com', 'wss://*.firebaseio.com'];
+try {
+  if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+    connectSrc.push(new URL(process.env.NEXT_PUBLIC_SENTRY_DSN).origin);
+  }
+} catch {
+  // Malformed DSN: error tracking khud fail hoga, config nahi.
+}
+const frameSrc = ["'self'", 'https://accounts.google.com'];
+if (process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN) {
+  frameSrc.push(`https://${process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}`);
+}
 try {
   if (process.env.NEXT_PUBLIC_API_URL) {
     connectSrc.push(new URL(process.env.NEXT_PUBLIC_API_URL).origin);
@@ -31,7 +47,7 @@ try {
 if (process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN) {
   connectSrc.push(`https://${process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}`);
 }
-const cspReportOnly = [
+const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -40,6 +56,7 @@ const cspReportOnly = [
   "media-src 'self' blob: https://cdn.freesound.org",
   `connect-src ${connectSrc.join(' ')}`,
   "worker-src 'self' blob:",
+  `frame-src ${frameSrc.join(' ')}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -61,12 +78,22 @@ const securityHeaders = [
     // solver + voice mentor need them); the rest is off.
     value: 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()',
   },
-  { key: 'Content-Security-Policy-Report-Only', value: cspReportOnly },
+  { key: 'Content-Security-Policy', value: csp },
 ];
 
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Runtime fix L-5: /signup aur /photo-solver pehle client
+  // useEffect redirect the (flash + bina JS atke). Ab server 308.
+  // Page files bhi hata di gayi hain; purane links yahin se jaate
+  // hain. permanent:false = 308 (method preserve, cache sakht nahi).
+  async redirects() {
+    return [
+      { source: '/signup', destination: '/login', permanent: false },
+      { source: '/photo-solver', destination: '/photo-ai?tab=ncert', permanent: false },
+    ];
+  },
   async headers() {
     // L15 CDN: Vercel/any CDN ko code se sahi Cache-Control do.
     // - /_next/static hashed assets: naam badle toh URL badle, isliye

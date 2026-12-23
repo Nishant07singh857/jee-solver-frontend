@@ -1,4 +1,4 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import React, { useEffect, useSyncExternalStore } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -31,7 +31,7 @@ const getMockResultsSnapshot = () => {
 const getMockResultsServerSnapshot = () => null;
 
 const MockResultsPage = () => {
-    useAuthGuard(); // P3 auth guard
+    const authState = useAuthGuard();
     const router = useRouter();
     const results = useSyncExternalStore(
         subscribeMockResults,
@@ -40,12 +40,22 @@ const MockResultsPage = () => {
     );
 
     useEffect(() => {
+        if (!isAuthReady(authState)) return;
         if (!sessionStorage.getItem('mockResults')) {
             router.push('/dashboard');
         }
-    }, [router]);
+    }, [router, authState]);
 
-    if (!results) return <div role="status" style={{ color: '#cbd5e1', background: '#0f172a', minHeight: '100vh', textAlign: 'center', paddingTop: '80px', fontFamily: "'Inter', sans-serif" }}>Loading results…</div>;
+    if (!isAuthReady(authState) || !results) {
+        return (
+            <div role="status" style={{ color: '#cbd5e1', background: '#0f172a', minHeight: '100vh', textAlign: 'center', paddingTop: '80px', fontFamily: "'Inter', sans-serif" }}>
+                <Head>
+                    <title>Mock Test Results | JEE Solver</title>
+                </Head>
+                <p>{!isAuthReady(authState) ? 'Checking your sign-in…' : 'Loading results…'}</p>
+            </div>
+        );
+    }
 
     const coinsAwarded = results.amountAwarded ?? results.coinsAwarded ?? 0;
     const questionById = {};

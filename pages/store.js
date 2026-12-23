@@ -1,4 +1,4 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -40,8 +40,10 @@ const PageLayout = ({ children, coins }) => (
 );
 
 export default function Store() {
-    useAuthGuard(); // P3 auth guard
-  const { loading, error, jeeCoins, items, refresh } = useUnlocks();
+  const authState = useAuthGuard();
+  const { loading, error, jeeCoins, items, refresh } = useUnlocks({
+    enabled: isAuthReady(authState),
+  });
   const [buyingId, setBuyingId] = useState(null);
   const [message, setMessage] = useState('');
 
@@ -72,7 +74,16 @@ export default function Store() {
     }
   };
 
-  if (loading) return <PageLayout coins={jeeCoins}><LoadingState label="Loading store…" /></PageLayout>;
+  if (!isAuthReady(authState) || loading) {
+    return (
+      <PageLayout coins={jeeCoins}>
+        <Head>
+          <title>Rewards Store | JEE Solver AI</title>
+        </Head>
+        <LoadingState label={!isAuthReady(authState) ? 'Checking your sign-in…' : 'Loading store…'} />
+      </PageLayout>
+    );
+  }
 
   return (
     <PageLayout coins={jeeCoins}>

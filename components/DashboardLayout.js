@@ -331,7 +331,7 @@ const DashboardLayout = ({
                 </div>
                 
                 <footer className={safeStyles.footer || ''}>
-                    <p>© 2025 NISHANT SINGH RAGHUVANSHI</p>
+                    <p>© {new Date().getFullYear()} NISHANT SINGH RAGHUVANSHI</p>
                 </footer>
             </div>
             <VoiceMentor />

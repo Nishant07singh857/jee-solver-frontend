@@ -3,7 +3,10 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { apiGet, apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
+import {
+  saveAttempt, loadAttempt, clearAttempt, ASSESSMENT_ATTEMPT_KEY,
+} from '../lib/attemptStorage';
 
 // P3: assessment asal hai, maujooda 29-sawal bank par server-scored.
 // Contract (backend assessment.py se field-by-field milaya gaya,
@@ -50,7 +53,7 @@ function breakdownRows(result) {
 }
 
 export default function AssessmentPage() {
-  useAuthGuard();
+  const authState = useAuthGuard();
   const [phase, setPhase] = useState('intro'); // intro|loading|test|submitting|result
   const [error, setError] = useState('');
   const [attemptId, setAttemptId] = useState(null);
@@ -60,16 +63,31 @@ export default function AssessmentPage() {
   const [meta, setMeta] = useState(null); // start response ke baaki fields
   const [history, setHistory] = useState(null);
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
+  const [restoredCount, setRestoredCount] = useState(0);
 
   // Pichhle attempts (history) intro par dikhao; fail ho toh chup —
   // assessment shuru karna is par nirbhar nahi hai.
   useEffect(() => {
+    if (!isAuthReady(authState)) return undefined;
     let cancelled = false;
     apiGet(`${API_BASE_URL}/users/assessment/history`, {}, { redirectOnAuthRequired: false })
       .then((res) => { if (!cancelled) setHistory(res.data); })
       .catch(() => { if (!cancelled) setHistory(null); });
     return () => { cancelled = true; };
-  }, []);
+  }, [authState]);
+
+  // Jawab localStorage mein bachte hain taaki resume par restore
+  // hon (pehle resume mein mehnat jaati thi). Server attempt aur
+  // expiry authoritative rehte hain.
+  useEffect(() => {
+    if (phase !== 'test' || !attemptId || questions.length === 0) return;
+    saveAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY, {
+      attemptId,
+      questions,
+      answers,
+      expiresAtMs: meta?.expiresAtEpoch ? meta.expiresAtEpoch * 1000 : null,
+    });
+  }, [phase, attemptId, questions, answers, meta]);
 
   // Expiry countdown (server expiresAtEpoch authoritative hai).
   useEffect(() => {
@@ -86,7 +104,24 @@ export default function AssessmentPage() {
       if (!qs.length) throw new Error('No assessment questions are available right now.');
       setAttemptId(res.data.attemptId);
       setQuestions(qs);
-      setAnswers({});
+      // Wahi attempt resume ho raha hai toh saved jawab restore
+      // karo; naya attempt hai toh purani copy phenk do.
+      const saved = loadAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY);
+      if (saved && saved.attemptId === res.data.attemptId && saved.answers) {
+        // Sirf unhi sawalon ke jawab jo is attempt mein hain.
+        const restored = {};
+        qs.forEach((q, i) => {
+          const savedIdx = (saved.questions || []).findIndex((sq) => sq.id === q.id);
+          const val = savedIdx >= 0 ? saved.answers[savedIdx] : saved.answers[i];
+          if (typeof val === 'number') restored[i] = val;
+        });
+        setAnswers(restored);
+        setRestoredCount(Object.keys(restored).length);
+      } else {
+        if (saved) clearAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY);
+        setAnswers({});
+        setRestoredCount(0);
+      }
       setMeta({
         resumed: Boolean(res.data.resumed),
         total: res.data.total,
@@ -112,6 +147,7 @@ export default function AssessmentPage() {
         attemptId,
         answers: questions.map((q, i) => ({ questionId: q.id, selectedIndex: answers[i] !== undefined ? answers[i] : null })),
       });
+      clearAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY);
       setResult(res.data);
       setPhase('result');
     } catch (err) {
@@ -119,6 +155,7 @@ export default function AssessmentPage() {
         // Attempt expire ho gaya: wahi attempt dobara submit karne se
         // kabhi nahi chalega, isliye intro par wapas bhej kar naya
         // attempt shuru karne ko kaho (start naya attempt banayega).
+        clearAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY);
         setAttemptId(null);
         setQuestions([]);
         setAnswers({});
@@ -136,6 +173,17 @@ export default function AssessmentPage() {
   const answered = Object.keys(answers).length;
   const rows = result ? breakdownRows(result) : [];
   const review = result?.results || [];
+
+  if (!isAuthReady(authState)) {
+    return (
+      <main style={shell}>
+        <Head><title>Diagnostic Assessment | JEE Solver</title></Head>
+        <div style={card} role="status">
+          <p style={{ color: '#cbd5e1', margin: 0 }}>Checking your sign-in…</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main style={shell}>
@@ -177,7 +225,7 @@ export default function AssessmentPage() {
             <p role="status" style={{ color: '#cbd5e1' }}>Answered {answered} of {questions.length}. You can leave questions blank.</p>
             {meta && (
               <p style={{ color: '#94a3b8', fontSize: '0.92rem', lineHeight: 1.6 }}>
-                {meta.resumed ? 'Resumed your in-progress attempt — answers from before are not restored, please answer again. ' : ''}
+                {meta.resumed ? (restoredCount > 0 ? `Resumed your in-progress attempt — ${restoredCount} saved answer(s) restored. ` : 'Resumed your in-progress attempt. ') : ''}
                 {meta.subjects.length > 0 ? `${meta.subjects.map((s) => `${s.subject} ${s.total}`).join(' · ')}. ` : ''}
                 {meta.marksCorrect !== undefined ? `Marking: +${meta.marksCorrect} correct, ${meta.marksIncorrect} incorrect, 0 unattempted (max ${meta.maxScore}). ` : ''}
                 {meta.expiresAtEpoch ? (meta.expiresAtEpoch - nowSec > 0
