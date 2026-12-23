@@ -8,7 +8,8 @@ import {
   ChevronUp, Sparkles, Star, Clock, Award, Zap, Layers, GraduationCap,
   Trophy, Flame, ThumbsUp, ThumbsDown, ExternalLink, Eye, ChevronRight
 } from 'lucide-react';
-import { auth, db } from '../lib/firebase';
+import { auth, db, isFirebaseInitialized } from '../lib/firebase';
+import { sanitizeHtml } from '../lib/sanitize';
 import { 
   doc, getDoc, setDoc, collection, query, where, getDocs, 
   updateDoc, arrayUnion, arrayRemove, onSnapshot, orderBy, limit
@@ -25,7 +26,7 @@ const RevisionPage = () => {
     const [loading, setLoading] = useState(true);
     const [selectedSubject, setSelectedSubject] = useState('All');
     const [subjects, setSubjects] = useState(['All']);
-    const [activeTab, setActiveTab] = useState('bookmarks');
+    const [tabOverride, setTabOverride] = useState(null);
     const [expandedSubjects, setExpandedSubjects] = useState({});
     const [streak, setStreak] = useState(0);
     const [revisionProgress, setRevisionProgress] = useState(0);
@@ -36,18 +37,19 @@ const RevisionPage = () => {
     const headerRef = useRef(null);
     const statsRef = useRef(null);
 
-    // Sync tab from URL if provided
-    useEffect(() => {
-        if (router.query.tab) {
-            setActiveTab(router.query.tab);
-        }
-    }, [router.query.tab]);
+    // Tab URL se aata hai (?tab=mistakes), click par override hota hai.
+    const activeTab = tabOverride ?? router.query.tab ?? 'bookmarks';
+    const setActiveTab = setTabOverride;
 
     // Fetch real data from Firebase
     useEffect(() => {
         const loadRealData = async () => {
             try {
-                const currentUser = auth.currentUser;
+                const currentUser = auth?.currentUser;
+                if (!isFirebaseInitialized || !auth || !db) {
+                    setLoading(false);
+                    return;
+                }
                 if (!currentUser) {
                     router.push('/login');
                     return;
@@ -56,6 +58,7 @@ const RevisionPage = () => {
                 setLoading(true);
 
                 // 1. Fetch user bookmarks
+                let loadedBookmarks = [];
                 const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
                 const bookmarksDoc = await getDoc(bookmarksRef);
                 
@@ -78,6 +81,7 @@ const RevisionPage = () => {
                             bookmarkedAt: bookmark.bookmarkedAt || new Date().toISOString()
                         }));
                     
+                    loadedBookmarks = bookmarksArray;
                     setBookmarkedQuestions(bookmarksArray);
                     
                     // Extract unique subjects
@@ -196,10 +200,11 @@ const RevisionPage = () => {
                     setStreak(currentStreak);
                 }
                 
-                // Calculate revision progress
-                const totalQuestions = bookmarkedQuestions.length;
-                const revisedQuestions = bookmarkedQuestions.filter(q => 
-                    userProgress[q.id]?.revisedCount > 0
+                // Calculate revision progress — abhi load hue local data
+                // se (state yahan stale hota tha, progress hamesha 0 tha).
+                const totalQuestions = loadedBookmarks.length;
+                const revisedQuestions = loadedBookmarks.filter(q =>
+                    progressData[q.id]?.revisedCount > 0
                 ).length;
                 const progress = totalQuestions > 0 ? (revisedQuestions / totalQuestions) * 100 : 0;
                 setRevisionProgress(Math.round(progress));
@@ -215,8 +220,8 @@ const RevisionPage = () => {
         loadRealData();
         
         // Set up real-time listener for bookmarks
-        const currentUser = auth.currentUser;
-        if (currentUser) {
+        const currentUser = auth?.currentUser;
+        if (currentUser && db) {
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
             const unsubscribe = onSnapshot(bookmarksRef, (doc) => {
                 if (doc.exists()) {
@@ -287,8 +292,8 @@ const RevisionPage = () => {
 
     const trackRevisionAttempt = async (questionId) => {
         try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) return;
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
             
             const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
             const progressDoc = await getDoc(progressRef);
@@ -335,8 +340,8 @@ const RevisionPage = () => {
 
     const removeBookmark = async (questionId) => {
         try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) return;
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
             
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
             const bookmarksDoc = await getDoc(bookmarksRef);
@@ -366,8 +371,8 @@ const RevisionPage = () => {
 
     const markAsMastered = async (questionId) => {
         try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) return;
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
             
             const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
             await setDoc(progressRef, { 
@@ -404,6 +409,7 @@ const RevisionPage = () => {
             duration: 0.3,
             onComplete: () => {
                 // Force a hard reload to ensure dashboard animations initialize properly
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                 window.location.href = '/dashboard';
             }
         });
@@ -453,7 +459,6 @@ const RevisionPage = () => {
             <Head>
                 <title>Smart Revision Hub | JEE Solver</title>
                 <meta name="description" content="Revise bookmarked questions and improve weak areas with AI-powered flashcards" />
-                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
             </Head>
 
             <div className="revision-page">
@@ -620,7 +625,7 @@ const RevisionPage = () => {
                                                 {mistake.explanation && (
                                                     <div className="mistake-explanation">
                                                         <Lightbulb size={14} style={{ color: '#eab308', flexShrink: 0 }} />
-                                                        <p dangerouslySetInnerHTML={{ __html: mistake.explanation }}></p>
+                                                        <p dangerouslySetInnerHTML={{ __html: sanitizeHtml(mistake.explanation) }}></p>
                                                     </div>
                                                 )}
 
@@ -647,6 +652,7 @@ const RevisionPage = () => {
                                                                 if (!mastered && reviewDates[newCount]) {
                                                                     updateData.nextReviewDate = reviewDates[newCount];
                                                                 }
+                                                                if (!db) return;
                                                                 await updateDoc(doc(db, 'mistakeBank', mistake.id), updateData);
                                                                 setMistakes(prev => prev.filter(m => m.id !== mistake.id));
                                                             }}
@@ -705,7 +711,7 @@ const RevisionPage = () => {
                                     {filteredBookmarks.length > 0 ? (
                                         <>
                                             <div className="flashcard-wrapper">
-                                                <div ref={cardRef} onClick={flipCard} className="flashcard">
+                                                <div ref={cardRef} onClick={flipCard} className="flashcard" role="button" tabIndex={0} aria-label="Flashcard, press Enter to flip" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } }}>
                                                     <div className="flashcard-front">
                                                         <div className="card-badge question-badge">
                                                             <Eye size={12} />
@@ -1360,7 +1366,7 @@ const RevisionPage = () => {
                     align-items: center;
                     gap: 0.25rem;
                     font-size: 0.7rem;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 .flip-hint {
@@ -1371,7 +1377,7 @@ const RevisionPage = () => {
                     align-items: center;
                     gap: 0.25rem;
                     font-size: 0.7rem;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 .action-buttons-flashcard {
@@ -1486,7 +1492,7 @@ const RevisionPage = () => {
 
                 .question-count {
                     font-size: 0.7rem;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 .performance-badge {
@@ -1543,7 +1549,7 @@ const RevisionPage = () => {
 
                 .question-meta .topic {
                     font-size: 0.7rem;
-                    color: #64748b;
+                    color: #94a3b8;
                     background: rgba(255, 255, 255, 0.05);
                     padding: 0.2rem 0.5rem;
                     border-radius: 4px;
@@ -1726,7 +1732,7 @@ const RevisionPage = () => {
                     display: flex;
                     justify-content: space-between;
                     font-size: 0.7rem;
-                    color: #64748b;
+                    color: #94a3b8;
                     margin: 0.5rem 0;
                 }
 
@@ -1789,7 +1795,7 @@ const RevisionPage = () => {
 
                 .questions-count {
                     font-size: 0.65rem;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 .improvement-score {
@@ -1804,7 +1810,7 @@ const RevisionPage = () => {
                 }
 
                 .no-priority {
-                    color: #64748b;
+                    color: #94a3b8;
                     font-size: 0.85rem;
                     text-align: center;
                     padding: 1rem;
@@ -1813,7 +1819,7 @@ const RevisionPage = () => {
                 .no-data {
                     text-align: center;
                     padding: 2rem;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 .revision-tip {
@@ -1879,18 +1885,18 @@ const RevisionPage = () => {
 
                 .resource-item p {
                     font-size: 0.7rem;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 .resource-item svg:last-child {
                     margin-left: auto;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 .no-questions {
                     text-align: center;
                     padding: 2rem;
-                    color: #64748b;
+                    color: #94a3b8;
                 }
 
                 /* Responsive */

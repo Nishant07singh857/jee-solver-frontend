@@ -1,0 +1,44 @@
+# Keep the build context small and secret-free (P2, 2026-12-23;
+# P3 re-audit additions marked).
+# Dependencies and build output are recreated inside the image.
+node_modules
+.next
+out
+build
+dist
+coverage
+
+# next-pwa generates these into public/ during the image build; a
+# stale local copy must not enter the context (P3).
+public/sw.js
+public/workbox-*.js
+
+# Local env files must never enter the image; NEXT_PUBLIC_* config is
+# passed explicitly as build args (see Dockerfile header).
+.env
+.env.*
+!.env.example
+.envrc
+
+# Credential material of any shape (P3): keys/certs never belong in
+# an image layer, even by accident.
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Docs are not needed to build or run (P3).
+*.md
+
+# VCS / CI / editor / OS junk
+.git
+.github
+.vscode
+.idea
+.DS_Store
+*.log
+npm-debug.log*
+
+# Firebase service-account keys must never be in an image.
+serviceAccountKey.json
+*serviceAccount*.json

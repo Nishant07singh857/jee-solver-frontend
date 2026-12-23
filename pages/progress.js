@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -7,8 +7,18 @@ import {
   Award, Calendar, Zap, Star, 
   Atom, FlaskConical, Sigma, Menu, X
 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, AreaChart, Area, CartesianGrid } from 'recharts';
-import { auth, db } from '../lib/firebase';
+import dynamic from 'next/dynamic';
+// Recharts lazy chunk mein hai (components/ProgressCharts.js) —
+// initial bundle mein nahi, charts data ke baad hi chahiye.
+const SubjectPerformanceChart = dynamic(
+  () => import('../components/ProgressCharts').then((m) => m.SubjectPerformanceChart),
+  { ssr: false, loading: () => <p role="status">Loading chart…</p> }
+);
+const WeeklyProgressChart = dynamic(
+  () => import('../components/ProgressCharts').then((m) => m.WeeklyProgressChart),
+  { ssr: false, loading: () => <p role="status">Loading chart…</p> }
+);
+import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { useRouter } from 'next/router';
 
@@ -16,6 +26,18 @@ import { useRouter } from 'next/router';
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
+
+// Predefined particle positions — render mein Math.random impure hai
+// aur hydration mismatch bhi deta hai (practice.js wala hi pattern).
+const PREDEFINED_PARTICLES = Array.from({ length: 40 }, (_, i) => ({
+    top: `${(i * 23 + 11) % 100}%`,
+    left: `${(i * 31 + 7) % 100}%`,
+    opacity: (i % 10) * 0.03 + 0.1,
+    width: `${(i % 8) + 4}px`,
+    height: `${(i % 7) + 4}px`,
+    background: `rgba(255, 255, 255, ${(i % 5) * 0.05 + 0.05})`,
+    boxShadow: `0 0 ${(i % 10) + 5}px rgba(255, 255, 255, 0.5)`,
+}));
 
 const ProgressPage = () => {
     const [overallStats, setOverallStats] = useState({
@@ -36,7 +58,10 @@ const ProgressPage = () => {
         Maths: [],
     });
     const [weeklyProgress, setWeeklyProgress] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
+    const [loadError, setLoadError] = useState(() => (!isFirebaseInitialized || !auth || !db)
+        ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your progress cannot load.'
+        : '');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const router = useRouter();
     const particlesRef = useRef([]);
@@ -78,21 +103,8 @@ const ProgressPage = () => {
         initSmoothScroll();
     }, []);
 
-    useEffect(() => {
-        // Check if user is authenticated
-        const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
-            if (currentUser) {
-                await fetchUserProgress(currentUser.uid);
-            } else {
-                router.push('/login');
-            }
-        });
-
-        return () => unsubscribe();
-    }, [router]);
-
     // Helper function to calculate weekly progress
-    const calculateWeeklyProgress = (results) => {
+    const calculateWeeklyProgress = useCallback((results) => {
         const weeklyData = [];
         const today = new Date();
         
@@ -129,10 +141,10 @@ const ProgressPage = () => {
         }
         
         return weeklyData;
-    };
+    }, []);
 
     // Helper function to calculate streak
-    const calculateStreak = (results) => {
+    const calculateStreak = useCallback((results) => {
         if (results.length === 0) return 0;
         
         let streak = 0;
@@ -164,20 +176,22 @@ const ProgressPage = () => {
         }
         
         return streak;
-    };
+    }, []);
 
-    // Fixed calculateRank function
-    const calculateRank = (accuracy) => {
-        if (accuracy >= 90) return "Top 5%";
-        if (accuracy >= 80) return "Top 15%";
-        if (accuracy >= 70) return "Top 30%";
-        if (accuracy >= 60) return "Top 50%";
-        if (accuracy >= 50) return "Top 70%";
+    // Accuracy label — cohort data hai hi nahi, isliye "Top X%"
+    // jaisa nakli rank dawa nahi; sirf apni accuracy ka label hai.
+    const calculateRank = useCallback((accuracy) => {
+        if (accuracy >= 90) return "Excellent";
+        if (accuracy >= 80) return "Very Good";
+        if (accuracy >= 70) return "Good";
+        if (accuracy >= 60) return "Fair";
+        if (accuracy >= 50) return "Improving";
         if (accuracy > 0) return "Needs Improvement";
         return "Start Practicing";
-    };
+    }, []);
 
-    const fetchUserProgress = async (userId) => {
+    const fetchUserProgress = useCallback(async (userId) => {
+        if (!db) { setLoading(false); return; }
         try {
             setLoading(true);
             
@@ -332,7 +346,20 @@ const ProgressPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [calculateWeeklyProgress, calculateStreak, calculateRank]);
+
+    useEffect(() => {
+        if (!isFirebaseInitialized || !auth || !db) return undefined;
+        const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
+            if (currentUser) {
+                await fetchUserProgress(currentUser.uid);
+            } else {
+                router.push('/login');
+            }
+        });
+
+        return () => unsubscribe();
+    }, [fetchUserProgress, router]);
 
     useEffect(() => {
         // Initialize animations after component mounts
@@ -470,11 +497,19 @@ const ProgressPage = () => {
         );
     }
 
+    if (loadError) {
+        return (
+            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+                <p role="alert" className="text-center" style={{ maxWidth: 520, lineHeight: 1.7 }}>{loadError}</p>
+            </main>
+        );
+    }
+
     return (
         <>
             <Head>
                 <title>Performance Analytics | JEE Solver</title>
-                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+                
                 <style>{`
                     * { margin: 0; padding: 0; box-sizing: border-box; }
                     html.lenis { height: auto; }
@@ -738,7 +773,7 @@ const ProgressPage = () => {
                     
                     .stat-subvalue { 
                         font-size: 0.8rem; 
-                        color: #64748b; 
+                        color: #94a3b8; 
                         margin-top: 0.25rem; 
                     }
                     
@@ -1125,20 +1160,12 @@ const ProgressPage = () => {
                 <div ref={el => lightsRef.current[2] = el} className="ambient-light top-1/2 right-1/4 w-60 h-60 bg-cyan-500"></div>
                 
                 {/* Floating Particles */}
-                {[...Array(40)].map((_, i) => (
-                    <div 
+                {PREDEFINED_PARTICLES.map((particle, i) => (
+                    <div
                         key={i}
                         ref={el => particlesRef.current[i] = el}
                         className="particle"
-                        style={{
-                            top: `${Math.random() * 100}%`,
-                            left: `${Math.random() * 100}%`,
-                            opacity: Math.random() * 0.3 + 0.1,
-                            width: `${Math.random() * 8 + 4}px`,
-                            height: `${Math.random() * 8 + 4}px`,
-                            background: `rgba(255, 255, 255, ${Math.random() * 0.2 + 0.05})`,
-                            boxShadow: `0 0 ${Math.random() * 15 + 5}px rgba(255, 255, 255, 0.5)`
-                        }}
+                        style={particle}
                     ></div>
                 ))}
                 
@@ -1238,19 +1265,7 @@ const ProgressPage = () => {
                             </h2>
                             {subjectPerformance.some(subject => subject.accuracy > 0) ? (
                                 <div className="trend-chart">
-                                    <ResponsiveContainer width="100%" height={300}>
-                                        <BarChart data={subjectPerformance} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-                                            <XAxis dataKey="name" stroke="#94a3b8" />
-                                            <YAxis stroke="#94a3b8" domain={[0, 100]} />
-                                            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} />
-                                            <Bar dataKey="accuracy" radius={[10, 10, 0, 0]}>
-                                                {subjectPerformance.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={entry.color} />
-                                                ))}
-                                            </Bar>
-                                        </BarChart>
-                                    </ResponsiveContainer>
+                                    <SubjectPerformanceChart data={subjectPerformance} />
                                 </div>
                             ) : (
                                 <div className="no-data-message">
@@ -1268,21 +1283,7 @@ const ProgressPage = () => {
                             </h2>
                             {weeklyProgress.some(day => day.questions > 0) ? (
                                 <div className="trend-chart">
-                                    <ResponsiveContainer width="100%" height={300}>
-                                        <AreaChart data={weeklyProgress} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-                                            <XAxis dataKey="day" stroke="#94a3b8" />
-                                            <YAxis stroke="#94a3b8" domain={[0, 100]} />
-                                            <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'rgba(255, 255, 255, 0.2)', strokeWidth: 1 }} />
-                                            <Area type="monotone" dataKey="accuracy" stroke="#8884d8" fill="url(#colorAccuracy)" fillOpacity={0.3} strokeWidth={3} />
-                                            <defs>
-                                                <linearGradient id="colorAccuracy" x1="0" y1="0" x2="0" y2="1">
-                                                    <stop offset="5%" stopColor="#8884d8" stopOpacity={0.8}/>
-                                                    <stop offset="95%" stopColor="#8884d8" stopOpacity={0}/>
-                                                </linearGradient>
-                                            </defs>
-                                        </AreaChart>
-                                    </ResponsiveContainer>
+                                    <WeeklyProgressChart data={weeklyProgress} />
                                 </div>
                             ) : (
                                 <div className="no-data-message">
@@ -1342,18 +1343,5 @@ const ProgressPage = () => {
 };
 
 // Custom tooltip component
-const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-        return (
-            <div className="custom-tooltip">
-                <p className="tooltip-label">{label}</p>
-                <p className="tooltip-value">
-                    {payload[0].value}% Accuracy
-                </p>
-            </div>
-        );
-    }
-    return null;
-};
 
 export default ProgressPage;

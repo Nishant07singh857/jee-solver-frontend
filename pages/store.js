@@ -1,8 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useAuthGuard } from '../lib/useAuthGuard';
+import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
-import { auth, db } from '../lib/firebase';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
+import { useUnlocks } from '../lib/useUnlocks';
+import { LoadingState, EmptyState } from '../components/PageStates';
+
+// P2: catalog (price/status/unlocked/balance) poora server se aata
+// hai — GET /users/store/catalog. Pehle prices/descriptions yahan
+// hardcode the aur coming-soon items bhi bik rahe the jabki unki
+// feature bani hi nahi thi. Ab jo item available nahi hai woh
+// "Coming Soon" band dikhta hai aur kharida nahi ja sakta
+// (server bhi 409 deta hai, paisa nahi katta).
+const ITEM_VISUALS = {
+  avatar_ninja: { icon: '🥷', color: '#a855f7' },
+  avatar_einstein: { icon: '👨‍🔬', color: '#3b82f6' },
+  premium_rag: { icon: '🔍', color: '#10b981' },
+  hard_mock: { icon: '☠️', color: '#ef4444' },
+};
 
 const PageLayout = ({ children, coins }) => (
   <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
@@ -23,59 +39,43 @@ const PageLayout = ({ children, coins }) => (
   </div>
 );
 
-const REWARDS = [
-  { id: 'avatar_ninja', name: 'Ninja Avatar', desc: 'Unlock the exclusive Ninja profile avatar.', cost: 500, icon: '🥷', color: '#a855f7' },
-  { id: 'avatar_einstein', name: 'Einstein Avatar', desc: 'Unlock the genius scientist profile avatar.', cost: 1000, icon: '👨‍🔬', color: '#3b82f6' },
-  { id: 'premium_rag', name: 'Premium RAG Search', desc: 'Boost your JARVIS Mentor context size for 24 hours.', cost: 2000, icon: '🔍', color: '#10b981' },
-  { id: 'hard_mock', name: 'Advanced Mock Test', desc: 'Unlock the brutally hard NTA Mock Test (Level: Advanced).', cost: 5000, icon: '☠️', color: '#ef4444' },
-];
-
 export default function Store() {
-  const [user, setUser] = useState(null);
-  const [coins, setCoins] = useState(0);
-  const [unlocked, setUnlocked] = useState([]);
-  const [loading, setLoading] = useState(true);
+    useAuthGuard(); // P3 auth guard
+  const { loading, error, jeeCoins, items, refresh } = useUnlocks();
+  const [buyingId, setBuyingId] = useState(null);
+  const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
-        if (userDoc.exists()) {
-          const data = userDoc.data();
-          setCoins(data.stats?.jeeCoins || 0);
-          setUnlocked(data.unlocked_items || []);
-        }
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const handlePurchase = async (reward) => {
-    if (coins < reward.cost) {
-      alert("Not enough JEE Coins! Keep practicing to earn more.");
+  const handlePurchase = async (item) => {
+    if (item.status !== 'available' || item.unlocked) return;
+    if (jeeCoins < item.price) {
+      setMessage('Not enough JEE Coins! Keep practicing to earn more.');
       return;
     }
-    if (confirm(`Purchase ${reward.name} for ${reward.cost} coins?`)) {
-      const newCoins = coins - reward.cost;
-      const newUnlocked = [...unlocked, reward.id];
-      
-      setCoins(newCoins);
-      setUnlocked(newUnlocked);
-      
-      await updateDoc(doc(db, 'users', user.uid), {
-        'stats.jeeCoins': newCoins,
-        'unlocked_items': newUnlocked
+    if (!confirm(`Purchase ${item.name} for ${item.price} coins?`)) return;
+    // Server-side purchase: sirf item_id jaata hai, price kabhi nahi.
+    setBuyingId(item.item_id);
+    setMessage('');
+    try {
+      const res = await apiPost(`${API_BASE_URL}/users/store/purchase`, {
+        item_id: item.item_id,
       });
-      alert('Purchase successful! 🎉');
+      setMessage(res.data.alreadyUnlocked ? 'Already unlocked! ✅' : 'Purchase successful! 🎉');
+      await refresh();
+    } catch (err) {
+      setMessage(
+        err.code === 'AUTH_REQUIRED'
+          ? err.message
+          : err.response?.data?.detail || 'Purchase failed. Please try again.'
+      );
+    } finally {
+      setBuyingId(null);
     }
   };
 
-  if (loading) return <div style={{ color: '#fff', textAlign: 'center', marginTop: '100px' }}>Loading Store...</div>;
+  if (loading) return <PageLayout coins={jeeCoins}><LoadingState label="Loading store…" /></PageLayout>;
 
   return (
-    <PageLayout coins={coins}>
+    <PageLayout coins={jeeCoins}>
       <Head>
         <title>Rewards Store | JEE Solver AI</title>
       </Head>
@@ -87,35 +87,55 @@ export default function Store() {
           <p style={{ color: '#94a3b8', fontSize: '1.1rem' }}>Spend your hard-earned JEE Coins to unlock exclusive features and cosmetics.</p>
         </div>
 
+        {error && (
+          <div style={{ textAlign: 'center', color: '#f87171', marginBottom: '24px' }}>
+            <p>{error}</p>
+            <button onClick={refresh} style={{ padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: 'pointer', fontWeight: 600 }}>
+              Try Again
+            </button>
+          </div>
+        )}
+        {message && (
+          <p style={{ textAlign: 'center', color: '#fbbf24', marginBottom: '24px' }}>{message}</p>
+        )}
+
+        {!error && items.length === 0 && (
+          <EmptyState title="Nothing in the store yet" message="No rewards are available right now. Check back later." />
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
-          {REWARDS.map(reward => {
-            const isUnlocked = unlocked.includes(reward.id);
-            const canAfford = coins >= reward.cost;
+          {items.map((item) => {
+            const visual = ITEM_VISUALS[item.item_id] || { icon: '🎁', color: '#94a3b8' };
+            const comingSoon = item.status !== 'available';
+            const canAfford = jeeCoins >= item.price;
 
             return (
-              <div key={reward.id} style={{ background: 'rgba(15,23,42,0.6)', border: `1px solid ${reward.color}40`, borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', transition: 'transform 0.2s', ...(canAfford && !isUnlocked ? { cursor: 'pointer', ':hover': { transform: 'translateY(-5px)' } } : {}) }}>
-                <div style={{ fontSize: '4rem', marginBottom: '16px', filter: isUnlocked ? 'none' : 'grayscale(0.5)' }}>{reward.icon}</div>
-                <h3 style={{ color: '#f1f5f9', fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>{reward.name}</h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{reward.desc}</p>
-                
-                {isUnlocked ? (
+              <div key={item.item_id} style={{ background: 'rgba(15,23,42,0.6)', border: `1px solid ${visual.color}40`, borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', opacity: comingSoon && !item.unlocked ? 0.75 : 1 }}>
+                <div style={{ fontSize: '4rem', marginBottom: '16px', filter: item.unlocked ? 'none' : 'grayscale(0.5)' }}>{visual.icon}</div>
+                <h3 style={{ color: '#f1f5f9', fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>{item.name}</h3>
+                <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{item.description}</p>
+
+                {item.unlocked ? (
                   <button disabled style={{ width: '100%', padding: '12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', color: '#4ade80', fontWeight: 700 }}>
                     ✅ Unlocked
                   </button>
+                ) : comingSoon ? (
+                  <button disabled style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', fontWeight: 700, cursor: 'not-allowed' }}>
+                    🔒 Coming Soon — 🪙 {item.price}
+                  </button>
                 ) : (
-                  <button 
-                    onClick={() => handlePurchase(reward)}
-                    disabled={!canAfford}
-                    style={{ 
-                      width: '100%', padding: '12px', 
-                      background: canAfford ? `linear-gradient(135deg, ${reward.color}, ${reward.color}99)` : 'rgba(255,255,255,0.05)', 
-                      border: 'none', borderRadius: '12px', 
-                      color: canAfford ? '#fff' : '#64748b', 
+                  <button
+                    onClick={() => handlePurchase(item)}
+                    disabled={!canAfford || buyingId === item.item_id}
+                    style={{
+                      width: '100%', padding: '12px',
+                      background: canAfford ? `linear-gradient(135deg, ${visual.color}, ${visual.color}99)` : 'rgba(255,255,255,0.05)',
+                      border: 'none', borderRadius: '12px',
+                      color: canAfford ? '#fff' : '#94a3b8',
                       fontWeight: 800, cursor: canAfford ? 'pointer' : 'not-allowed',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
                     }}
                   >
-                    <span>🪙 {reward.cost}</span>
+                    <span>{buyingId === item.item_id ? 'Purchasing…' : `🪙 ${item.price}`}</span>
                   </button>
                 )}
               </div>

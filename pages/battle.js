@@ -1,258 +1,226 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { auth, db } from '../lib/firebase';
-import { collection, query, where, getDocs, addDoc, updateDoc, doc, onSnapshot, serverTimestamp, setDoc, deleteDoc } from 'firebase/firestore';
-import { Swords, User, Clock, CheckCircle, XCircle, ArrowLeft, Loader, Zap, Trophy } from 'lucide-react';
+import { auth, db, isFirebaseInitialized } from '../lib/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { Swords, Clock, CheckCircle, ArrowLeft, Zap } from 'lucide-react';
 import { gsap } from 'gsap';
-import axios from 'axios';
-import physicsQuestions from '../data/physicsQuestions.json'; // using this for random questions
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 
-const getRandomQuestions = (count) => {
-    let all = [];
-    Object.values(physicsQuestions).forEach(year => all.push(...year));
-    return all.sort(() => 0.5 - Math.random()).slice(0, count);
-};
+// Server-scored 1v1 battle (P3). The server matchmakes, picks the
+// questions (answer key never reaches the client -- no local question
+// JSON is imported here), scores every answer against its own
+// deadline, decides the winner and awards coins exactly once.
+// This page only renders the public battle document (read-only
+// realtime sync) and sends answer indexes to the backend.
+// There is no bot and no rating system: matchmaking waits for a real
+// player, and the waiting room expires server-side after 60 seconds.
+
+const QUESTION_SECONDS = 30;
 
 const BattlePage = () => {
     const router = useRouter();
     const [user, setUser] = useState(null);
-    const [userName, setUserName] = useState('');
     const [battleId, setBattleId] = useState(null);
     const [battleData, setBattleData] = useState(null);
-    const [status, setStatus] = useState('finding'); // finding, starting, playing, finished
-    const [timer, setTimer] = useState(30);
-    const [selectedOption, setSelectedOption] = useState(null);
-    const [coinsEarned, setCoinsEarned] = useState(0);
-    const coinsAwardedRef = useRef(false);
-    
-    const containerRef = useRef(null);
-    const isMovingRef = useRef(false);
+    const [status, setStatus] = useState('finding'); // finding, waiting, playing, finished, cancelled
+    const [error, setError] = useState(() => (!isFirebaseInitialized || !auth || !db)
+        ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so battles cannot start.'
+        : '');
+    const [selected, setSelected] = useState({ index: null, option: null });
+    const [nowMs, setNowMs] = useState(() => Date.now());
+    const [waitingSince, setWaitingSince] = useState(null);
+
     const battleIdRef = useRef(null);
     const statusRef = useRef('finding');
+    const matchmakeStartedRef = useRef(false);
+    const advanceForRef = useRef(null);
+    const rematchForRef = useRef(null);
 
-    useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
-            if (currentUser) {
-                setUser(currentUser);
-                setUserName(currentUser.displayName || 'Anonymous Engineer');
-                findOrCreateMatch(currentUser);
-            } else {
-                router.push('/login');
-            }
-        });
-        
-        const handleUnload = async () => {
-            if (battleIdRef.current && statusRef.current === 'waiting') {
-                await deleteDoc(doc(db, 'battles', battleIdRef.current));
-            }
-        };
-        window.addEventListener('beforeunload', handleUnload);
-        
-        return () => {
-            unsubscribe();
-            window.removeEventListener('beforeunload', handleUnload);
-            handleUnload();
-        };
+    const applyBattle = useCallback((data) => {
+        if (!data) return;
+        setBattleData(data);
+        if (data.status) {
+            setStatus(data.status);
+            statusRef.current = data.status;
+        }
+        if (data.status === 'waiting') {
+            setWaitingSince((prev) => prev || Date.now());
+        }
     }, []);
 
-    const findOrCreateMatch = async (currentUser) => {
-        const battlesRef = collection(db, 'battles');
-        const q = query(battlesRef, where('status', '==', 'waiting'));
-        const snapshot = await getDocs(q);
-        
-        let foundMatch = false;
-        
-        snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            if (!foundMatch && data.player1.uid !== currentUser.uid) {
-                // Check if match is recent (created within last 60 seconds) to avoid dead matches
-                if (Date.now() - (data.createdAtMillis || 0) < 60000) {
-                    foundMatch = true;
-                    joinMatch(docSnap.id, currentUser);
-                }
-            }
-        });
-        
-        if (!foundMatch) {
-            createMatch(currentUser);
-        }
-    };
-
-    const createMatch = async (currentUser) => {
+    const matchmake = useCallback(async () => {
+        setError('');
         try {
-            const questions = getRandomQuestions(5); // 5 question battle
-            const docRef = await addDoc(collection(db, 'battles'), {
-                status: 'waiting',
-                player1: { uid: currentUser.uid, name: currentUser.displayName || 'Player 1', score: 0, answered: false },
-                player2: null,
-                questions: questions,
-                currentQuestionIndex: 0,
-                createdAt: serverTimestamp(),
-                createdAtMillis: Date.now()
-            });
-            setBattleId(docRef.id);
-            battleIdRef.current = docRef.id;
-            listenToMatch(docRef.id);
-        } catch (error) {
-            console.error("Error creating match", error);
+            const res = await apiPost(`${API_BASE_URL}/users/battle/matchmake`, {});
+            const data = res.data;
+            battleIdRef.current = data.battleId;
+            setBattleId(data.battleId);
+            rematchForRef.current = null;
+            applyBattle(data);
+        } catch (err) {
+            console.error('Matchmaking failed', err);
+            setError('Could not start matchmaking. Check your connection and try again.');
+            setStatus('finding');
+            statusRef.current = 'finding';
+            matchmakeStartedRef.current = false;
         }
-    };
+    }, [applyBattle]);
 
-    const joinMatch = async (id, currentUser) => {
-        try {
-            const matchRef = doc(db, 'battles', id);
-            await updateDoc(matchRef, {
-                status: 'playing',
-                player2: { uid: currentUser.uid, name: currentUser.displayName || 'Player 2', score: 0, answered: false }
-            });
-            setBattleId(id);
-            battleIdRef.current = id;
-            listenToMatch(id);
-        } catch (error) {
-            console.error("Error joining match", error);
-        }
-    };
-
-    const listenToMatch = (id) => {
-        const matchRef = doc(db, 'battles', id);
-        onSnapshot(matchRef, (docSnap) => {
-            if (docSnap.exists()) {
-                const data = docSnap.data();
-                setBattleData(data);
-                setStatus(data.status);
-                statusRef.current = data.status;
-                
-                // If both answered, move to next question after a brief pause
-                if (data.status === 'playing' && data.player1.answered && data.player2?.answered) {
-                    if (!isMovingRef.current) {
-                        isMovingRef.current = true;
-                        setTimeout(() => {
-                            moveToNextQuestion(id, data);
-                        }, 2000);
-                    }
-                }
-            }
-        });
-    };
-
-    // Timer logic
+    // Auth + first matchmake (once; the server call is refresh-safe).
     useEffect(() => {
-        let interval;
-        if (status === 'playing' && battleData && timer > 0) {
-            interval = setInterval(() => {
-                setTimer(prev => {
-                    if (prev <= 1) {
-                        handleTimeUp();
-                        return 0;
-                    }
-                    return prev - 1;
-                });
-            }, 1000);
-        }
+        if (!isFirebaseInitialized || !auth || !db) return undefined;
+        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+            if (!currentUser) {
+                router.push('/login');
+                return;
+            }
+            setUser(currentUser);
+            if (!matchmakeStartedRef.current) {
+                matchmakeStartedRef.current = true;
+                matchmake();
+            }
+        });
+        return unsubscribe;
+    }, [matchmake, router]);
+
+    // Realtime read-only sync of the public battle document. All
+    // writes happen on the server; firestore.rules deny client writes.
+    useEffect(() => {
+        if (!battleId || !db) return undefined;
+        const unsubscribe = onSnapshot(
+            doc(db, 'battles', battleId),
+            (snap) => {
+                if (snap.exists()) applyBattle(snap.data());
+            },
+            (err) => {
+                console.error('Battle sync failed', err);
+                setError('Live sync interrupted. Your answers are still scored by the server.');
+            }
+        );
+        return unsubscribe;
+    }, [battleId, applyBattle]);
+
+    // Clock for the countdown / waiting elapsed display. The server
+    // deadline is authoritative; this only renders time remaining.
+    useEffect(() => {
+        const interval = setInterval(() => setNowMs(Date.now()), 250);
         return () => clearInterval(interval);
-    }, [status, battleData, timer]);
+    }, []);
 
-    const handleTimeUp = async () => {
-        if (!user || !battleData) return;
-        const isPlayer1 = battleData.player1.uid === user.uid;
-        const playerKey = isPlayer1 ? 'player1' : 'player2';
-        
-        if (!battleData[playerKey].answered) {
-            const matchRef = doc(db, 'battles', battleId);
-            await updateDoc(matchRef, {
-                [`${playerKey}.answered`]: true
-            });
+    const deadlineMs = battleData?.questionDeadlineEpoch
+        ? battleData.questionDeadlineEpoch * 1000
+        : null;
+    const timer = deadlineMs
+        ? Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000))
+        : QUESTION_SECONDS;
+    const currentIndex = battleData?.currentQuestionIndex ?? 0;
+    const selectedOption = selected.index === currentIndex ? selected.option : null;
+    const isPlayer1 = battleData && user && battleData.player1?.uid === user.uid;
+    const myPlayer = battleData ? (isPlayer1 ? battleData.player1 : battleData.player2) : null;
+    const bothAnswered = Boolean(
+        battleData?.player1?.answered && battleData?.player2?.answered
+    );
+
+    const advance = useCallback(async () => {
+        const id = battleIdRef.current;
+        if (!id) return;
+        try {
+            const res = await apiPost(`${API_BASE_URL}/users/battle/${id}/advance`, {});
+            applyBattle(res.data);
+        } catch (err) {
+            console.error('Battle advance failed', err);
         }
-    };
+    }, [applyBattle]);
 
-    const handleAnswer = async (option) => {
-        if (!user || !battleData || selectedOption) return;
-        setSelectedOption(option);
-        
-        const isPlayer1 = battleData.player1.uid === user.uid;
-        const playerKey = isPlayer1 ? 'player1' : 'player2';
-        const currentQ = battleData.questions[battleData.currentQuestionIndex];
-        
-        const isCorrect = option === currentQ.correctAnswer;
-        
-        // Faster answer = more points. Max 100, Min 10. Wrong = -20
-        const points = isCorrect ? Math.max(10, Math.floor(timer * 3.33)) : -20;
-        
-        const matchRef = doc(db, 'battles', battleId);
-        await updateDoc(matchRef, {
-            [`${playerKey}.score`]: battleData[playerKey].score + points,
-            [`${playerKey}.answered`]: true
-        });
-    };
-
-    const moveToNextQuestion = async (id, data) => {
-        // Prevent multiple clients from updating at the same time
-        if (user.uid !== data.player1.uid) {
-            isMovingRef.current = false;
-            return; 
-        }
-
-        const matchRef = doc(db, 'battles', id);
-        
-        if (data.currentQuestionIndex >= data.questions.length - 1) {
-            await updateDoc(matchRef, { status: 'finished' });
-        } else {
-            await updateDoc(matchRef, {
-                currentQuestionIndex: data.currentQuestionIndex + 1,
-                'player1.answered': false,
-                'player2.answered': false
-            });
-        }
-        isMovingRef.current = false;
-    };
-
-    // Reset timer and selected option when question changes
+    // Ask the server to move on when the deadline passes or both
+    // answers are locked and the reveal window has elapsed. The
+    // server decides whether it is actually due; this is idempotent.
     useEffect(() => {
-        if (battleData?.currentQuestionIndex !== undefined) {
-            setTimer(30);
-            setSelectedOption(null);
-            
-            gsap.fromTo(".question-card", 
-                { opacity: 0, x: 50 }, 
-                { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }
+        if (status !== 'playing' || !battleData) return;
+        const revealDue = bothAnswered
+            && battleData.bothAnsweredAtEpoch
+            && nowMs >= battleData.bothAnsweredAtEpoch * 1000 + 2000;
+        const deadlineDue = deadlineMs && nowMs >= deadlineMs;
+        if (!revealDue && !deadlineDue) return;
+        const key = `${battleIdRef.current}:${currentIndex}`;
+        if (advanceForRef.current === key) return;
+        advanceForRef.current = key;
+        advance();
+    }, [status, battleData, bothAnswered, deadlineMs, nowMs, currentIndex, advance]);
+
+    // Waiting room expired with no opponent: re-queue honestly.
+    // No bot is substituted.
+    useEffect(() => {
+        if (status !== 'waiting' || !battleData?.waitingExpiresAtEpoch) return;
+        if (nowMs < battleData.waitingExpiresAtEpoch * 1000) return;
+        if (rematchForRef.current === battleIdRef.current) return;
+        rematchForRef.current = battleIdRef.current;
+        setWaitingSince(Date.now());
+        matchmake();
+    }, [status, battleData, nowMs, matchmake]);
+
+    const handleAnswer = async (optionIndex) => {
+        if (!user || !battleData || status !== 'playing') return;
+        if (myPlayer?.answered || selectedOption !== null || timer <= 0) return;
+        setSelected({ index: currentIndex, option: optionIndex });
+        setError('');
+        try {
+            const res = await apiPost(
+                `${API_BASE_URL}/users/battle/${battleIdRef.current}/answer`,
+                { questionIndex: currentIndex, selectedIndex: optionIndex }
+            );
+            if (res.data.battle) applyBattle(res.data.battle);
+        } catch (err) {
+            const detail = err?.response?.data?.detail;
+            if (err?.response?.status === 410) {
+                setError('Time was up on the server, so that answer did not count.');
+                advanceForRef.current = null;
+                advance();
+            } else {
+                setSelected({ index: null, option: null });
+                setError(detail || 'Could not record your answer. Please try again.');
+            }
+        }
+    };
+
+    // Naya sawal aane par animation.
+    useEffect(() => {
+        if (battleData?.currentQuestionIndex !== undefined && status === 'playing') {
+            gsap.fromTo('.question-card',
+                { opacity: 0, x: 50 },
+                { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' }
             );
         }
-    }, [battleData?.currentQuestionIndex]);
-
-    // Award JEE Coins when battle finishes
-    useEffect(() => {
-        if (status === 'finished' && battleData && user && !coinsAwardedRef.current) {
-            coinsAwardedRef.current = true;
-            const isP1 = user.uid === battleData.player1.uid;
-            const myScore = isP1 ? battleData.player1.score : battleData.player2.score;
-            const opScore = isP1 ? battleData.player2.score : battleData.player1.score;
-            
-            let coins = 10; // participation
-            if (myScore > opScore) coins = 50; // winner
-            else if (myScore === opScore) coins = 25; // tie
-            
-            setCoinsEarned(coins);
-            axios.post('http://localhost:8000/api/v1/users/update-coins', {
-                uid: user.uid, amount: coins, reason: 'battle_' + (coins === 50 ? 'win' : coins === 25 ? 'tie' : 'loss')
-            }).catch(err => console.error('Coins update failed:', err));
-        }
-    }, [status, battleData, user]);
+    }, [battleData?.currentQuestionIndex, status]);
 
     const exitBattle = async () => {
-        if (battleIdRef.current) {
-            if (statusRef.current === 'waiting') {
-                await deleteDoc(doc(db, 'battles', battleIdRef.current));
-            } else if (statusRef.current === 'playing') {
-                // Optionally mark as finished so the other player wins
-                await updateDoc(doc(db, 'battles', battleIdRef.current), { status: 'finished' });
+        const id = battleIdRef.current;
+        if (id && (statusRef.current === 'waiting' || statusRef.current === 'playing')) {
+            try {
+                await apiPost(`${API_BASE_URL}/users/battle/${id}/leave`, {});
+            } catch (err) {
+                console.error('Leave battle failed', err);
             }
         }
         router.push('/dashboard');
     };
 
+    const waitingSeconds = waitingSince
+        ? Math.max(0, Math.floor((nowMs - waitingSince) / 1000))
+        : 0;
+    const coinsEarned = battleData?.coinsAwarded && user
+        ? battleData.coinsAwarded[user.uid] || 0
+        : 0;
+    const winnerName = battleData?.winnerUid
+        ? (battleData.winnerUid === battleData.player1?.uid
+            ? battleData.player1?.name
+            : battleData.player2?.name)
+        : null;
+
     return (
-        <div className="battle-container" ref={containerRef}>
+        <div className="battle-container">
             <Head>
                 <title>1v1 Quiz Battle | JEE Solver</title>
                 <style>{`
@@ -307,81 +275,103 @@ const BattlePage = () => {
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <Swords size={24} color="#f87171" />
-                    <span style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '1px' }}>RANKED BATTLE</span>
+                    <span style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '1px' }}>1V1 BATTLE</span>
                 </div>
                 <div style={{ width: '100px' }}></div>
             </nav>
 
-            {status === 'finding' && (
+            {error && (
+                <div style={{ maxWidth: '800px', margin: '20px auto 0', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '12px 16px', color: '#fecaca' }}>
+                    {error}
+                </div>
+            )}
+
+            {(status === 'finding' || status === 'waiting') && (
                 <div className="finding-screen">
                     <div className="radar">
                         <Swords size={40} color="#60a5fa" />
                     </div>
                     <h2 style={{ marginTop: '30px', color: '#93c5fd' }}>Searching for an opponent...</h2>
-                    <p style={{ color: '#64748b' }}>Matchmaking based on your JEE rank...</p>
+                    <p style={{ color: '#64748b', maxWidth: '480px', textAlign: 'center' }}>
+                        You will be matched with the next real player who joins.
+                        There is no bot opponent and no rating system yet, so
+                        waiting depends on another student being online.
+                        {status === 'waiting' && ` Waiting ${waitingSeconds}s — your room refreshes automatically.`}
+                    </p>
+                    {status === 'finding' && error && (
+                        <button className="btn-primary" onClick={() => { matchmakeStartedRef.current = true; matchmake(); }}>
+                            Try Again
+                        </button>
+                    )}
                 </div>
             )}
 
-            {(status === 'playing' || status === 'finished') && battleData && (
+            {status === 'cancelled' && (
+                <div className="finished-screen">
+                    <h1 className="winner-text">Battle Cancelled</h1>
+                    <p style={{ fontSize: '1.2rem', color: '#cbd5e1' }}>No opponent joined in time. No coins were awarded or deducted.</p>
+                    <button className="btn-primary" onClick={() => router.push('/dashboard')}>Back to Dashboard</button>
+                </div>
+            )}
+
+            {(status === 'playing' || status === 'finished') && battleData?.player2 && (
                 <>
                     <div className="vs-board">
                         <div className="player-card">
                             <div className="p-avatar p1-av">{battleData.player1.name.charAt(0).toUpperCase()}</div>
                             <h3>{battleData.player1.name} {user?.uid === battleData.player1.uid && '(You)'}</h3>
                             <div className="score p1">{battleData.player1.score}</div>
-                            {battleData.player1.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{marginTop:'10px'}}/>}
+                            {battleData.player1.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{ marginTop: '10px' }} />}
                         </div>
                         <div className="vs-text">VS</div>
                         <div className="player-card">
                             <div className="p-avatar p2-av">{battleData.player2.name.charAt(0).toUpperCase()}</div>
                             <h3>{battleData.player2.name} {user?.uid === battleData.player2.uid && '(You)'}</h3>
                             <div className="score p2">{battleData.player2.score}</div>
-                            {battleData.player2.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{marginTop:'10px'}}/>}
+                            {battleData.player2.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{ marginTop: '10px' }} />}
                         </div>
                     </div>
 
                     {status === 'playing' && (
                         <div className="game-area">
                             <div className="timer-bar">
-                                <div className="timer-fill" style={{ width: `${(timer/30)*100}%` }}></div>
+                                <div className="timer-fill" style={{ width: `${(timer / QUESTION_SECONDS) * 100}%` }}></div>
                             </div>
-                            
+
                             <div className="question-card">
                                 <div className="q-header">
-                                    <span>Question {battleData.currentQuestionIndex + 1} of {battleData.questions.length}</span>
-                                    <span><Clock size={16} style={{verticalAlign:'middle', marginRight:'5px'}}/> {timer}s</span>
+                                    <span>Question {currentIndex + 1} of {battleData.questions.length}</span>
+                                    <span><Clock size={16} style={{ verticalAlign: 'middle', marginRight: '5px' }} /> {timer}s</span>
                                 </div>
                                 <div className="q-text" style={{ whiteSpace: 'pre-wrap' }}>
-                                    {battleData.questions[battleData.currentQuestionIndex].question}
+                                    {battleData.questions[currentIndex].question}
                                 </div>
-                                
-                                <div className="options-grid">
-                                    {battleData.questions[battleData.currentQuestionIndex].options.map((opt, i) => {
-                                        const isMyTurnComplete = (battleData.player1.uid === user?.uid && battleData.player1.answered) || 
-                                                                 (battleData.player2.uid === user?.uid && battleData.player2.answered);
-                                        const bothAnswered = battleData.player1.answered && battleData.player2.answered;
-                                        
-                                        let btnClass = "option-btn";
-                                        if (selectedOption === opt) btnClass += " selected";
-                                        
-                                        // Show correct/wrong only after both have answered or time is up
-                                        if (bothAnswered || timer === 0) {
-                                            if (opt === battleData.questions[battleData.currentQuestionIndex].correctAnswer) btnClass += " correct";
-                                            else if (selectedOption === opt) btnClass += " wrong";
-                                        }
 
+                                <div className="options-grid">
+                                    {battleData.questions[currentIndex].options.map((opt, i) => {
+                                        let btnClass = 'option-btn';
+                                        if (selectedOption === i) btnClass += ' selected';
+                                        // Correct option is revealed by the server
+                                        // only after both answers are locked.
+                                        if (bothAnswered && battleData.revealedCorrectIndex !== null && battleData.revealedCorrectIndex !== undefined) {
+                                            if (i === battleData.revealedCorrectIndex) btnClass += ' correct';
+                                            else if (selectedOption === i) btnClass += ' wrong';
+                                        }
                                         return (
-                                            <button 
-                                                key={i} 
+                                            <button
+                                                key={i}
                                                 className={btnClass}
-                                                onClick={() => handleAnswer(opt)}
-                                                disabled={isMyTurnComplete || timer === 0}
+                                                onClick={() => handleAnswer(i)}
+                                                disabled={Boolean(myPlayer?.answered) || selectedOption !== null || timer <= 0}
                                             >
                                                 {opt}
                                             </button>
                                         );
                                     })}
                                 </div>
+                                {myPlayer?.answered && !bothAnswered && (
+                                    <p style={{ color: '#94a3b8', marginTop: '16px' }}>Answer locked. Waiting for your opponent...</p>
+                                )}
                             </div>
                         </div>
                     )}
@@ -390,19 +380,17 @@ const BattlePage = () => {
                         <div className="finished-screen">
                             <Zap size={60} color="#f59e0b" />
                             <h1 className="winner-text">
-                                {battleData.player1.score > battleData.player2.score 
-                                    ? `${battleData.player1.name} Wins!` 
-                                    : battleData.player2.score > battleData.player1.score 
-                                        ? `${battleData.player2.name} Wins!` 
-                                        : "It's a Tie!"}
+                                {winnerName ? `${winnerName} Wins!` : "It's a Tie!"}
                             </h1>
+                            {battleData.finishReason === 'forfeit' && (
+                                <p style={{ color: '#cbd5e1' }}>The battle ended because a player left.</p>
+                            )}
                             {coinsEarned > 0 && (
                                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', background: 'linear-gradient(135deg, #f59e0b, #fbbf24)', padding: '12px 24px', borderRadius: '30px', color: '#78350f', fontWeight: 900, fontSize: '1.3rem', boxShadow: '0 8px 25px rgba(245,158,11,0.4)', marginBottom: '15px' }}>
-                                    <span style={{ fontSize: '1.5rem' }}>🪙</span>
                                     <span>+{coinsEarned} JEE Coins Earned!</span>
                                 </div>
                             )}
-                            <p style={{fontSize: '1.2rem', color: '#cbd5e1'}}>Rank points updated successfully.</p>
+                            <p style={{ fontSize: '1.2rem', color: '#cbd5e1' }}>Scores and coins were decided by the server.</p>
                             <button className="btn-primary" onClick={exitBattle}>Back to Dashboard</button>
                         </div>
                     )}

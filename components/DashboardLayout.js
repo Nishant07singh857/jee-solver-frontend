@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import styles from '../styles/Dashboard.module.css';
-import VoiceMentor from './VoiceMentor';
+import dynamic from 'next/dynamic';
+import {
+  Brain, User, LogOut, ChartLine, CheckCircle2, Clock, Target,
+  Camera, BookOpen, ChartColumn, GraduationCap, Layers, Sparkles,
+  Swords, Wind, SquareRadical, Store, Trophy,
+} from 'lucide-react';
+// P3: VoiceMentor (mic/speech) bhaari hai aur har dashboard load par
+// zaroori nahi — lazy chunk mein gaya.
+const VoiceMentor = dynamic(() => import('./VoiceMentor'), { ssr: false });
 
 // Generate last 91 days (13 weeks) of dates
 const getLast91Days = () => {
@@ -42,7 +50,7 @@ const HeatmapWidget = ({ quizDates }) => {
     <div style={{ marginTop: '1rem' }}>
       <div style={{ display: 'flex', gap: '2px', marginBottom: '4px' }}>
         {['Mon', 'Wed', 'Fri'].map(d => (
-          <div key={d} style={{ width: '11px', fontSize: '8px', color: '#64748b', marginRight: '10px' }}>{d}</div>
+          <div key={d} style={{ width: '11px', fontSize: '8px', color: '#94a3b8', marginRight: '10px' }}>{d}</div>
         ))}
       </div>
       <div style={{
@@ -74,7 +82,7 @@ const HeatmapWidget = ({ quizDates }) => {
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: '11px', color: '#64748b' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: '11px', color: '#94a3b8' }}>
         <span>Less</span>
         {['rgba(255,255,255,0.05)', '#bbf7d0', '#86efac', '#4ade80', '#22c55e'].map(c => (
           <div key={c} style={{ width: '11px', height: '11px', borderRadius: '2px', background: c }} />
@@ -98,7 +106,7 @@ const DashboardLayout = ({
 
     return (
         <>
-            <canvas 
+            <canvas aria-hidden="true"
                 id="animation-canvas" 
                 ref={canvasRef} 
                 className={safeStyles.canvas || ''}
@@ -116,7 +124,7 @@ const DashboardLayout = ({
                 
                 <nav className={safeStyles.nav || ''}>
                     <div className={safeStyles.logo || ''}>
-                        <i className={`fas fa-brain ${safeStyles.logoIcon || ''}`}></i>
+                        <Brain className={safeStyles.logoIcon || ''} aria-hidden="true" />
                         <span>AI Analytics</span>
                     </div>
                     <div className={safeStyles.navButtons || ''}>
@@ -124,29 +132,29 @@ const DashboardLayout = ({
                             <span style={{ fontSize: '1.2rem' }}>🪙</span>
                             <span>{stats?.jeeCoins || 0} Coins</span>
                         </div>
-                        <div className={safeStyles.navBtn || ''}>
-                            <i className="fas fa-user"></i>
+                        <div className={safeStyles.navBtn || ''} aria-hidden="true">
+                            <User aria-hidden="true" />
                         </div>
-                        <div className={`${safeStyles.navBtn || ''} ${safeStyles.navBtnLogout || ''}`} onClick={handleLogout}>
-                            <i className="fas fa-sign-out-alt"></i>
-                        </div>
+                        <button type="button" aria-label="Log out" className={`${safeStyles.navBtn || ''} ${safeStyles.navBtnLogout || ''}`} onClick={handleLogout} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit' }}>
+                            <LogOut aria-hidden="true" />
+                        </button>
                     </div>
                 </nav>
                 
                 <header className={safeStyles.header || ''}>
                     <h1 className={safeStyles.headerTitle || ''}>Your Dashboard</h1>
-                    <p className={safeStyles.subtitle || ''}>Welcome back. Let's conquer your goals for today.</p>
+                    <p className={safeStyles.subtitle || ''}>Welcome back. Let&apos;s conquer your goals for today.</p>
                 </header>
                 
                 <section className={safeStyles.statsSection || ''}>
                     <h2 className={safeStyles.statsTitle || ''}>
-                        <i className="fas fa-chart-line"></i>
-                        Today's Stats
+                        <ChartLine aria-hidden="true" />
+                        Today&apos;s Stats
                     </h2>
                     <div className={safeStyles.statsGrid || ''}>
                         <div className={safeStyles.statCard || ''}>
                             <div className={safeStyles.statIconGreen || ''}>
-                                <i className="fas fa-check-circle"></i>
+                                <CheckCircle2 aria-hidden="true" />
                             </div>
                             <div>
                                 <h3 className={safeStyles.statCardTitle || ''}>Problems Solved</h3>
@@ -156,7 +164,7 @@ const DashboardLayout = ({
                         
                         <div className={safeStyles.statCard || ''}>
                             <div className={safeStyles.statIconYellow || ''}>
-                                <i className="fas fa-clock"></i>
+                                <Clock aria-hidden="true" />
                             </div>
                             <div>
                                 <h3 className={safeStyles.statCardTitle || ''}>Time Focused</h3>
@@ -166,7 +174,7 @@ const DashboardLayout = ({
                         
                         <div className={safeStyles.statCard || ''}>
                             <div className={safeStyles.statIconCyan || ''}>
-                                <i className="fas fa-bullseye"></i>
+                                <Target aria-hidden="true" />
                             </div>
                             <div>
                                 <h3 className={safeStyles.statCardTitle || ''}>Accuracy</h3>
@@ -178,9 +186,9 @@ const DashboardLayout = ({
 
 
                 <div className={safeStyles.dashboardGrid || ''}>
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardBlue || ''}`} onClick={() => handleCardClick('photo-ai')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardBlue || ''}`} onClick={() => handleCardClick('photo-ai')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('photo-ai'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-camera"></i>
+                            <Camera aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>Photo AI Hub
                             <span style={{ background: '#6366f1', color: 'white', padding: '2px 6px', borderRadius: '12px', fontSize: '0.65rem', fontWeight: 'bold', marginLeft: '8px', verticalAlign: 'middle', textTransform: 'none' }}>3-in-1 ✨</span>
@@ -190,93 +198,97 @@ const DashboardLayout = ({
                     </div>
 
 
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardGreen || ''}`} onClick={() => handleCardClick('practice')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardGreen || ''}`} onClick={() => handleCardClick('practice')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('practice'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-book-open"></i>
+                            <BookOpen aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>Start Practice</h2>
-                        <p className={safeStyles.cardDescription || ''}>Access PYQs, Model Papers, and an infinite bank of AI-generated questions.</p>
+                        <p className={safeStyles.cardDescription || ''}>Practice Physics, Chemistry & Maths with AI-generated questions.</p>
                         <div className={safeStyles.cardCta || ''}>Practice now →</div>
                     </div>
                     
                     {/* NTA MOCK TEST CARD */}
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardRed || ''}`} onClick={() => handleCardClick('mock-test')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardRed || ''}`} onClick={() => handleCardClick('mock-test')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('mock-test'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-bullseye"></i>
+                            <Target aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>
                             NTA Mock Test
-                            <span style={{ background: '#ef4444', color: 'white', padding: '2px 6px', borderRadius: '12px', fontSize: '0.65rem', fontWeight: 'bold', marginLeft: '8px', verticalAlign: 'middle', textTransform: 'none' }}>75 Qs</span>
+                            <span style={{ background: '#ef4444', color: 'white', padding: '2px 6px', borderRadius: '12px', fontSize: '0.65rem', fontWeight: 'bold', marginLeft: '8px', verticalAlign: 'middle', textTransform: 'none' }}>Server-scored</span>
                         </h2>
-                        <p className={safeStyles.cardDescription || ''}>Experience the exact NTA UI for JEE Main. Get instant Expected Percentile & AIR prediction!</p>
+                        <p className={safeStyles.cardDescription || ''}>NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.</p>
                         <div className={safeStyles.cardCta || ''}>Start Mock Test →</div>
                     </div>
                     
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardYellow || ''}`} onClick={() => handleCardClick('progress')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardYellow || ''}`} onClick={() => handleCardClick('progress')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('progress'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-chart-bar"></i>
+                            <ChartColumn aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>View Progress</h2>
-                        <p className={safeStyles.cardDescription || ''}>Track your performance with heatmaps, analytics, and topper benchmarks.</p>
+                        <p className={safeStyles.cardDescription || ''}>Track your real quiz performance with heatmaps and analytics.</p>
                         <div className={safeStyles.cardCta || ''}>View stats →</div>
                     </div>
                     
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardPurple || ''}`} onClick={() => handleCardClick('assessment')}>
+                    {/* Diagnostic assessment: server-scored, no coins (P3) */}
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardPurple || ''}`} onClick={() => handleCardClick('assessment')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('assessment'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-brain"></i>
+                            <Brain aria-hidden="true" />
                         </div>
-                        <h2 className={safeStyles.cardTitle || ''}>AI Assessment</h2>
-                        <p className={safeStyles.cardDescription || ''}>Get intelligent step-wise scoring and feedback on your mock tests.</p>
-                        <div className={safeStyles.cardCta || ''}>Assess now →</div>
+                        <h2 className={safeStyles.cardTitle || ''}>
+                            Diagnostic Assessment
+                            <span style={{ background: '#7c3aed', color: 'white', padding: '2px 6px', borderRadius: '12px', fontSize: '0.65rem', fontWeight: 'bold', marginLeft: '8px', verticalAlign: 'middle', textTransform: 'none' }}>Server-scored</span>
+                        </h2>
+                        <p className={safeStyles.cardDescription || ''}>29-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.</p>
+                        <div className={safeStyles.cardCta || ''}>Start assessment →</div>
                     </div>
 
                     {/* NCERT Mock Test Generator Card */}
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardGreen || ''}`} onClick={() => handleCardClick('ncert-mock')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardGreen || ''}`} onClick={() => handleCardClick('ncert-mock')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('ncert-mock'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-graduation-cap"></i>
+                            <GraduationCap aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>
                             NCERT Mock Test
                             <span style={{ background: '#10b981', color: 'white', padding: '2px 6px', borderRadius: '12px', fontSize: '0.65rem', fontWeight: 'bold', marginLeft: '8px', verticalAlign: 'middle', textTransform: 'none' }}>AI ✨</span>
                         </h2>
-                        <p className={safeStyles.cardDescription || ''}>AI reads your NCERT books & creates 100% textbook-grounded hard MCQs by chapter.</p>
+                        <p className={safeStyles.cardDescription || ''}>Generate chapter-wise MCQs for NCERT topics with AI.</p>
                         <div className={safeStyles.cardCta || ''}>Generate Test →</div>
                     </div>
 
                     {/* AI Flashcards (Revision Shorts) */}
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardPink || ''}`} onClick={() => handleCardClick('revision-shorts')} style={{ background: 'linear-gradient(135deg, rgba(219,39,119,0.1), rgba(157,23,77,0.2))', border: '1px solid rgba(244,114,182,0.3)' }}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardPink || ''}`} onClick={() => handleCardClick('revision-shorts')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('revision-shorts'); } }} style={{ background: 'linear-gradient(135deg, rgba(219,39,119,0.1), rgba(157,23,77,0.2))', border: '1px solid rgba(244,114,182,0.3)' }}>
                         <div className={safeStyles.cardIcon || ''} style={{ background: 'rgba(244,114,182,0.2)', color: '#f472b6' }}>
-                            <i className="fas fa-layer-group"></i>
+                            <Layers aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>
                             Revision Shorts
                             <span style={{ background: '#db2777', color: 'white', padding: '2px 6px', borderRadius: '12px', fontSize: '0.65rem', fontWeight: 'bold', marginLeft: '8px', verticalAlign: 'middle', textTransform: 'none' }}>NEW 🔥</span>
                         </h2>
-                        <p className={safeStyles.cardDescription || ''}>Swipe through Tinder-style AI Flashcards auto-generated from your NCERT books!</p>
+                        <p className={safeStyles.cardDescription || ''}>Swipe through AI flashcards for quick revision.</p>
                         <div className={safeStyles.cardCta || ''} style={{ color: '#f472b6' }}>Start Swiping →</div>
                     </div>
 
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardRed || ''}`} onClick={() => handleCardClick('revision?tab=mistakes')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardRed || ''}`} onClick={() => handleCardClick('revision?tab=mistakes')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('revision?tab=mistakes'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-magic"></i>
+                            <Sparkles aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>Mistake Bank 🧠</h2>
                         <p className={safeStyles.cardDescription || ''}>Revise your wrong answers using spaced repetition. Auto-scheduled 3, 7 & 14 days later.</p>
                         <div className={safeStyles.cardCta || ''}>Revise now →</div>
                     </div>
 
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardPurple || ''}`} onClick={() => handleCardClick('battle')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardPurple || ''}`} onClick={() => handleCardClick('battle')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('battle'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-swords">⚔️</i>
+                            <Swords aria-hidden="true" />
                         </div>
-                        <h2 className={safeStyles.cardTitle || ''}>1v1 Ranked Battle</h2>
-                        <p className={safeStyles.cardDescription || ''}>Compete in real-time quiz battles with other students. Win points and climb the leaderboard!</p>
+                        <h2 className={safeStyles.cardTitle || ''}>1v1 Battle</h2>
+                        <p className={safeStyles.cardDescription || ''}>Quiz battles against other students. Questions come from our built-in bank.</p>
                         <div className={safeStyles.cardCta || ''}>Find Match →</div>
                     </div>
                     
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardCyan || ''}`} onClick={() => handleCardClick('wellness')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardCyan || ''}`} onClick={() => handleCardClick('wellness')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('wellness'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-wind"></i>
+                            <Wind aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>Wellness Mode</h2>
                         <p className={safeStyles.cardDescription || ''}>Use focus timers and breathing guides to manage stress and study effectively.</p>
@@ -284,9 +296,9 @@ const DashboardLayout = ({
                     </div>
 
                     {/* Formula Library card */}
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardYellow || ''}`} onClick={() => handleCardClick('formulas')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardYellow || ''}`} onClick={() => handleCardClick('formulas')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('formulas'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-square-root-alt"></i>
+                            <SquareRadical aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>Formula Library</h2>
                         <p className={safeStyles.cardDescription || ''}>Quick-reference cheat sheets for all Physics, Chemistry & Maths formulas. Search instantly.</p>
@@ -294,21 +306,21 @@ const DashboardLayout = ({
                     </div>
 
                     {/* JEE Coins Store Card */}
-                    <div className={`${safeStyles.dashboardCard || ''}`} onClick={() => handleCardClick('store')} style={{ background: 'linear-gradient(135deg, rgba(245,158,11,0.1), rgba(180,83,9,0.2))', border: '1px solid rgba(251,191,36,0.4)' }}>
+                    <div className={`${safeStyles.dashboardCard || ''}`} onClick={() => handleCardClick('store')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('store'); } }} style={{ background: 'linear-gradient(135deg, rgba(245,158,11,0.1), rgba(180,83,9,0.2))', border: '1px solid rgba(251,191,36,0.4)' }}>
                         <div className={safeStyles.cardIcon || ''} style={{ background: 'rgba(251,191,36,0.2)', color: '#fbbf24' }}>
-                            <i className="fas fa-store"></i>
+                            <Store aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>
                             Rewards Store
                             <span style={{ background: '#f59e0b', color: 'white', padding: '2px 6px', borderRadius: '12px', fontSize: '0.65rem', fontWeight: 'bold', marginLeft: '8px', verticalAlign: 'middle', textTransform: 'none' }}>COINS 🪙</span>
                         </h2>
-                        <p className={safeStyles.cardDescription || ''}>Spend your hard-earned JEE Coins! Unlock AI Avatars, Premium RAG Searches, and more.</p>
+                        <p className={safeStyles.cardDescription || ''}>Spend your hard-earned JEE Coins on avatars and unlockable features.</p>
                         <div className={safeStyles.cardCta || ''} style={{ color: '#fbbf24' }}>Visit Store →</div>
                     </div>
 
-                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardYellow || ''}`} onClick={() => handleCardClick('leaderboard')}>
+                    <div className={`${safeStyles.dashboardCard || ''} ${safeStyles.cardYellow || ''}`} onClick={() => handleCardClick('leaderboard')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick('leaderboard'); } }}>
                         <div className={safeStyles.cardIcon || ''}>
-                            <i className="fas fa-trophy"></i>
+                            <Trophy aria-hidden="true" />
                         </div>
                         <h2 className={safeStyles.cardTitle || ''}>🏆 Leaderboard</h2>
                         <p className={safeStyles.cardDescription || ''}>See top JEE warriors ranked by JEE Coins. Win battles and climb to the top!</p>

@@ -17,6 +17,7 @@ dist/
 .env.development.local
 .env.test.local
 .env.production.local
+!.env.example
 
 # Logs
 npm-debug.log*
@@ -49,3 +50,29 @@ Thumbs.db
 *.swp
 *.swo
 *~
+# Any other local env file (P2: was an explicit list only)
+.env.*
+!.env.example
+
+# Firebase service-account keys must never be committed (P2)
+serviceAccountKey.json
+*serviceAccount*.json
+
+# next-pwa generates these into public/ on every production build (P2)
+/public/sw.js
+/public/workbox-*.js
+
+# Credential material + local env tooling (P3 re-audit). The repo once
+# had a committed Firebase Admin key; these patterns make the whole
+# class of accident harder. (.env.example stays tracked, above.)
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Test/coverage + tooling output (P3)
+.nyc_output/
+playwright-report/
+test-results/
+.vercel/

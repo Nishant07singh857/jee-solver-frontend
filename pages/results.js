@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { Award, CheckCircle, XCircle, Target, Repeat, LayoutDashboard, ArrowLeft, Home, ExternalLink, BookOpen } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
-import { auth, db } from '../lib/firebase';
+import dynamic from 'next/dynamic';
+const ResultsPie = dynamic(() => import('../components/ResultsPie'), { ssr: false, loading: () => <p role="status" style={{ color: '#cbd5e1' }}>Loading chart…</p> });
+import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { collection, query, where, getDocs, doc, getDoc, orderBy, limit } from 'firebase/firestore';
 
 const ResultsPage = () => {
@@ -33,7 +33,8 @@ const ResultsPage = () => {
         
         initThreeJS();
         
-        function initThreeJS() {
+        const initThreeJS = async () => {
+            const THREE = await import('three');
             animationInitialized.current = true;
             
             // Set up Three.js scene
@@ -155,7 +156,11 @@ const ResultsPage = () => {
                 setIndexError(false);
                 
                 // Check if user is authenticated
-                const currentUser = auth.currentUser;
+                const currentUser = auth?.currentUser;
+                if (!isFirebaseInitialized || !auth || !db) {
+                    setError('Sign-in is unavailable on this deployment (Firebase is not configured), so your results cannot load.');
+                    return;
+                }
                 if (!currentUser) {
                     router.push('/login');
                     return;
@@ -301,7 +306,7 @@ const ResultsPage = () => {
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
                         <Target size={48} className="text-blue-400 mx-auto mb-4" />
                         <h2 className="text-2xl font-bold text-white mb-2">No Quiz Results Yet</h2>
-                        <p className="text-gray-400 mb-6">You haven't completed any quizzes yet. Complete a quiz to see your results here.</p>
+                        <p className="text-gray-400 mb-6">You haven&apos;t completed any quizzes yet. Complete a quiz to see your results here.</p>
                         <div className="flex flex-col gap-3">
                             <button 
                                 onClick={handlePractice}
@@ -369,7 +374,6 @@ const ResultsPage = () => {
         <>
             <Head>
                 <title>Quiz Results | JEE Solver</title>
-                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
             </Head>
 
             {/* Interactive Background */}
@@ -469,33 +473,7 @@ const ResultsPage = () => {
                         <div className="results-summary-card bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 flex flex-col">
                             <h3 className="text-xl font-bold text-white mb-4 border-b border-white/10 pb-4">Visual Breakdown</h3>
                             <div className="flex-1 flex items-center justify-center">
-                                <ResponsiveContainer width="100%" height={200}>
-                                    <PieChart>
-                                        <Pie
-                                            data={pieChartData}
-                                            dataKey="value"
-                                            nameKey="name"
-                                            cx="50%"
-                                            cy="50%"
-                                            outerRadius={80}
-                                            innerRadius={60}
-                                            paddingAngle={8}
-                                        >
-                                            {pieChartData.map((entry, index) => (
-                                                <Cell
-                                                    key={`cell-${index}`}
-                                                    fill={COLORS[index % COLORS.length]}
-                                                    stroke="rgba(255,255,255,0.1)"
-                                                    strokeWidth={2}
-                                                />
-                                            ))}
-                                        </Pie>
-                                        <Legend 
-                                            iconType="circle" 
-                                            wrapperStyle={{ paddingTop: '20px' }}
-                                        />
-                                    </PieChart>
-                                </ResponsiveContainer>
+                                <ResultsPie data={pieChartData} colors={COLORS} />
                             </div>
                         </div>
                     </section>

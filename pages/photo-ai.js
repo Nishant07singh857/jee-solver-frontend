@@ -1,9 +1,11 @@
+import { useAuthGuard } from '../lib/useAuthGuard';
 import { useState, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
-import axios from 'axios';
+import { useRouter } from 'next/router';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 
-const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000/api/v1';
 
 // ── Shared Upload Component ─────────────────────────────────────────────────
 const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver }) => {
@@ -30,7 +32,9 @@ const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver }) =
       >
         {preview ? (
           <div>
-            <img src={preview} alt="upload" style={{ maxWidth: '100%', maxHeight: '320px', borderRadius: '14px', objectFit: 'contain', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }} />
+            {/* User-uploaded blob/data preview: dimensions unknown, next/image optimize nahi kar sakta. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={preview} alt="Your uploaded problem" style={{ maxWidth: '100%', maxHeight: '320px', borderRadius: '14px', objectFit: 'contain', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }} />
             <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
               <button onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} style={{ padding: '7px 18px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#cbd5e1', cursor: 'pointer', fontSize: '0.85rem' }}>🔄 Change</button>
               <button onClick={(e) => { e.stopPropagation(); onReset(); }} style={{ padding: '7px 18px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '10px', color: '#f87171', cursor: 'pointer', fontSize: '0.85rem' }}>🗑️ Remove</button>
@@ -40,11 +44,11 @@ const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver }) =
           <div>
             <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>📷</div>
             <div style={{ color: '#f1f5f9', fontSize: '1.1rem', fontWeight: 600, marginBottom: '6px' }}>Drop your question image here</div>
-            <div style={{ color: '#64748b', fontSize: '0.85rem' }}>or click to browse · JPG, PNG, WEBP supported</div>
+            <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>or click to browse · JPG, PNG, WEBP supported</div>
           </div>
         )}
       </div>
-      <input ref={fileInputRef} type="file" accept="image/*" onChange={(e) => onFile(e.target.files[0])} style={{ display: 'none' }} />
+      <input ref={fileInputRef} type="file" aria-label="Upload a photo of your problem" accept="image/*" onChange={(e) => onFile(e.target.files[0])} style={{ display: 'none' }} />
     </div>
   );
 };
@@ -74,7 +78,7 @@ const FormatText = ({ text }) => {
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// TAB 1: Instant Doubt Solver (calls examiner endpoint)
+// TAB 1: Instant Doubt Solver (calls solutions/solve-image)
 // ═══════════════════════════════════════════════════════════════════════════════
 const DoubtSolverTab = () => {
   const [file, setFile] = useState(null);
@@ -92,9 +96,9 @@ const DoubtSolverTab = () => {
     setLoading(true); setError(''); setResult('');
     try {
       const fd = new FormData(); fd.append('file', file);
-      const res = await axios.post(`${BACKEND}/examiner/check-attempt`, fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
-      setResult(res.data.feedback);
-    } catch (e) { setError(e.response?.data?.detail || 'Something went wrong. Try again!'); }
+      const res = await apiPost(`${API_BASE_URL}/solutions/solve-image`, fd, { timeout: 60000 });
+      setResult(res.data.solution || res.data.feedback || '');
+    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
@@ -104,12 +108,12 @@ const DoubtSolverTab = () => {
       {error && <div style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
       {preview && !result && (
         <button onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {loading && <Spinner />}{loading ? 'AI is reading your image...' : '🔍 Check My Attempt'}
+          {loading && <Spinner />}{loading ? 'AI is reading your image...' : '🔍 Solve My Doubt'}
         </button>
       )}
       {result && (
         <div style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: '18px', padding: '24px', marginTop: '16px' }}>
-          <div style={{ color: '#a5b4fc', fontWeight: 700, marginBottom: '16px', fontSize: '0.9rem', letterSpacing: '0.06em' }}>🎯 AI EXAMINER FEEDBACK</div>
+          <div style={{ color: '#a5b4fc', fontWeight: 700, marginBottom: '16px', fontSize: '0.9rem', letterSpacing: '0.06em' }}>🎯 AI SOLUTION</div>
           <FormatText text={result} />
           <button onClick={reset} style={{ marginTop: '20px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
         </div>
@@ -137,9 +141,9 @@ const NCERTSolverTab = () => {
     setLoading(true); setError(''); setResult(null);
     try {
       const fd = new FormData(); fd.append('file', file);
-      const res = await axios.post(`${BACKEND}/rag/photo-solve`, fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
+      const res = await apiPost(`${API_BASE_URL}/rag/photo-solve`, fd, { timeout: 60000 });
       setResult(res.data);
-    } catch (e) { setError(e.response?.data?.detail || 'Something went wrong. Try again!'); }
+    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
@@ -194,9 +198,9 @@ const MistakeFinderTab = () => {
     try {
       const fd = new FormData(); fd.append('file', file);
       // Uses examiner endpoint with strict mistake-finding mode
-      const res = await axios.post(`${BACKEND}/examiner/check-attempt`, fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
+      const res = await apiPost(`${API_BASE_URL}/examiner/check-attempt`, fd, { timeout: 60000 });
       setResult(res.data.feedback);
-    } catch (e) { setError(e.response?.data?.detail || 'Something went wrong. Try again!'); }
+    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
@@ -233,7 +237,15 @@ const TABS = [
 ];
 
 export default function PhotoAIHub() {
-  const [activeTab, setActiveTab] = useState('doubt');
+  useAuthGuard(); // P3 auth guard
+  // P2: ?tab=ncert|doubt|mistake se seedha woh tab khulta hai —
+  // purana /photo-solver page yahin redirect hota hai (uski ekmatra
+  // feature, NCERT photo solve, is hub ka 'ncert' tab hai).
+  const router = useRouter();
+  const queryTab = TABS.some((t) => t.id === router.query.tab) ? router.query.tab : 'doubt';
+  const [tabOverride, setTabOverride] = useState(null);
+  const activeTab = tabOverride ?? queryTab;
+  const setActiveTab = setTabOverride;
 
   return (
     <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
@@ -280,7 +292,7 @@ export default function PhotoAIHub() {
             }}>
               <div style={{ fontSize: '1.8rem', marginBottom: '6px' }}>{tab.icon}</div>
               <div style={{ color: activeTab === tab.id ? '#f1f5f9' : '#94a3b8', fontWeight: 700, fontSize: '0.9rem', marginBottom: '4px' }}>{tab.label}</div>
-              <div style={{ color: '#64748b', fontSize: '0.72rem', lineHeight: 1.4 }}>{tab.sub}</div>
+              <div style={{ color: '#94a3b8', fontSize: '0.72rem', lineHeight: 1.4 }}>{tab.sub}</div>
             </button>
           ))}
         </div>
@@ -292,7 +304,7 @@ export default function PhotoAIHub() {
             <span style={{ fontSize: '1.5rem' }}>{TABS.find(t => t.id === activeTab)?.icon}</span>
             <div>
               <div style={{ color: '#f1f5f9', fontWeight: 700, fontSize: '1.1rem' }}>{TABS.find(t => t.id === activeTab)?.label}</div>
-              <div style={{ color: '#64748b', fontSize: '0.82rem' }}>{TABS.find(t => t.id === activeTab)?.sub}</div>
+              <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>{TABS.find(t => t.id === activeTab)?.sub}</div>
             </div>
           </div>
 

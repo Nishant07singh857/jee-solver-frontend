@@ -1,0 +1,19 @@
+# Line endings (P3 re-audit): store text files with LF in the repo
+# regardless of the contributor's OS, so Windows checkouts do not
+# produce whole-file diffs or break shell/Docker tooling. No CRLF
+# files exist in the tree today (verified by grep), so this should
+# not renormalize anything; if it ever does, commit that
+# renormalization separately (`git add --renormalize .`).
+* text=auto eol=lf
+
+# Binary assets: never diff/merge as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.avif binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

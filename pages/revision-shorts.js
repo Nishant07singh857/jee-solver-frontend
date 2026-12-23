@@ -1,10 +1,11 @@
+import { useAuthGuard } from '../lib/useAuthGuard';
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
-import axios from 'axios';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000/api/v1';
 
 const SUBJECTS = {
   Physics: ['Kinematics', 'Laws of Motion', 'Thermodynamics', 'Electrostatics', 'Optics', 'Modern Physics'],
@@ -28,6 +29,7 @@ const PageLayout = ({ children }) => (
 );
 
 export default function RevisionShorts() {
+  useAuthGuard(); // P3 auth guard
   const [subject, setSubject] = useState('Physics');
   const [topic, setTopic] = useState('Thermodynamics');
   const [loading, setLoading] = useState(false);
@@ -39,10 +41,10 @@ export default function RevisionShorts() {
   const generateCards = async () => {
     setLoading(true); setFlashcards([]); setCurrentIndex(0); setIsFlipped(false);
     try {
-      const res = await axios.post(`${BACKEND}/rag/generate-flashcards`, { subject, topic, count: 5 });
+      const res = await apiPost(`${API_BASE_URL}/rag/generate-flashcards`, { subject, topic, count: 5 });
       setFlashcards(res.data.flashcards);
     } catch (e) {
-      alert('Error generating flashcards!');
+      alert(e.code === 'AUTH_REQUIRED' ? e.message : 'Error generating flashcards!');
     } finally {
       setLoading(false);
     }
@@ -86,7 +88,7 @@ export default function RevisionShorts() {
           </div>
           <h1 style={{ fontSize: '2.5rem', fontWeight: 900, background: 'linear-gradient(135deg, #fbcfe8, #f472b6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>Revision Shorts</h1>
           <p style={{ color: '#94a3b8', fontSize: '1rem', maxWidth: '400px' }}>Swipe right if you remember, swipe left if you forgot.</p>
-          <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '15px', color: '#64748b', fontSize: '0.85rem' }}>
+          <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '15px', color: '#94a3b8', fontSize: '0.85rem' }}>
             <span style={{ background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '8px' }}>⌨️ <strong>Space</strong> : Flip</span>
             <span style={{ background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '8px' }}>⌨️ <strong>← / →</strong> : Swipe</span>
           </div>
@@ -96,13 +98,13 @@ export default function RevisionShorts() {
           <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px', padding: '30px', width: '100%', maxWidth: '400px', backdropFilter: 'blur(12px)' }}>
             <div style={{ marginBottom: '20px' }}>
               <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>SUBJECT</label>
-              <select value={subject} onChange={e => { setSubject(e.target.value); setTopic(SUBJECTS[e.target.value][0]); }} style={{ width: '100%', padding: '14px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '14px', color: '#f1f5f9', fontSize: '1rem', outline: 'none' }}>
+              <select aria-label="Subject" value={subject} onChange={e => { setSubject(e.target.value); setTopic(SUBJECTS[e.target.value][0]); }} style={{ width: '100%', padding: '14px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '14px', color: '#f1f5f9', fontSize: '1rem' }}>
                 {Object.keys(SUBJECTS).map(s => <option key={s} value={s} style={{ background: '#1e293b' }}>{s}</option>)}
               </select>
             </div>
             <div style={{ marginBottom: '30px' }}>
               <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>TOPIC</label>
-              <select value={topic} onChange={e => setTopic(e.target.value)} style={{ width: '100%', padding: '14px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '14px', color: '#f1f5f9', fontSize: '1rem', outline: 'none' }}>
+              <select aria-label="Topic" value={topic} onChange={e => setTopic(e.target.value)} style={{ width: '100%', padding: '14px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '14px', color: '#f1f5f9', fontSize: '1rem' }}>
                 {SUBJECTS[subject].map(t => <option key={t} value={t} style={{ background: '#1e293b' }}>{t}</option>)}
               </select>
             </div>
@@ -148,7 +150,7 @@ export default function RevisionShorts() {
                   <div style={{ position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden', background: 'linear-gradient(145deg, #1e293b, #0f172a)', border: '2px solid rgba(255,255,255,0.1)', borderRadius: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px', textAlign: 'center' }}>
                     <div style={{ position: 'absolute', top: '24px', background: 'rgba(244,114,182,0.15)', color: '#f472b6', padding: '6px 16px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 700 }}>{flashcards[currentIndex].category}</div>
                     <h2 style={{ color: '#f8fafc', fontSize: 'clamp(1.4rem, 4vw, 2rem)', fontWeight: 700, lineHeight: 1.5 }}>{flashcards[currentIndex].front}</h2>
-                    <div style={{ position: 'absolute', bottom: '24px', color: '#64748b', fontSize: '0.9rem' }}>Tap or press Space to flip 👆</div>
+                    <div style={{ position: 'absolute', bottom: '24px', color: '#94a3b8', fontSize: '0.9rem' }}>Tap or press Space to flip 👆</div>
                   </div>
 
                   {/* BACK */}
@@ -174,7 +176,7 @@ export default function RevisionShorts() {
         {flashcards.length > 0 && currentIndex >= flashcards.length && (
           <div style={{ textAlign: 'center', marginTop: '60px' }}>
             <div style={{ fontSize: '4rem', marginBottom: '20px' }}>🎉</div>
-            <h2 style={{ color: '#f1f5f9', marginBottom: '10px' }}>You're all caught up!</h2>
+            <h2 style={{ color: '#f1f5f9', marginBottom: '10px' }}>You&apos;re all caught up!</h2>
             <button onClick={generateCards} style={{ marginTop: '20px', padding: '12px 30px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '20px', color: '#fff', cursor: 'pointer' }}>Revise More</button>
           </div>
         )}

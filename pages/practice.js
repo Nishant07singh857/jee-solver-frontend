@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useAuthGuard } from '../lib/useAuthGuard';
+import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
 import { ArrowLeft, Atom, FlaskConical, Sigma, PlayCircle, FileText, Target, Loader, BookOpen, Award, Calendar, Database, WifiOff } from 'lucide-react';
-import axios from 'axios';
+import { apiGet, apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
 
 // Import your JSON question data
 import physicsQuestions from '../data/physicsQuestions.json';
@@ -26,9 +28,9 @@ const PRACTICE_MODES = [
     { name: 'Quick Quiz', mode: 'quick', description: 'A short, 5-question quiz on random topics.', icon: <PlayCircle size={24} /> },
     { name: 'Topic-wise Practice', mode: 'topic', description: 'A 10-question quiz on your chosen topic.', icon: <Target size={24} /> },
     { name: 'Full Mock Test', mode: 'full', description: 'A 30-question test simulating a full exam section.', icon: <FileText size={24} /> },
-    { name: 'Previous Year Papers', mode: 'pyq', description: 'Practice with questions from actual JEE exams.', icon: <BookOpen size={24} /> },
-    { name: 'Coaching Modal Papers', mode: 'coaching', description: 'Mock papers released by top coaching institutes.', icon: <Award size={24} /> },
-    { name: '🔥 IIT JEE Question Bank', mode: 'json', description: 'IIT JEE Advanced-level curated questions with full solutions — instant load, no AI!', icon: <Database size={24} /> },
+    { name: 'PYQ-Style Practice', mode: 'pyq', description: 'AI-generated questions in the style of past JEE papers, by year. These are not the actual exam papers.', icon: <BookOpen size={24} /> },
+    { name: 'Coaching-Style Papers', mode: 'coaching', description: 'AI-generated practice in the style of coaching test papers. Not actual papers from any institute.', icon: <Award size={24} /> },
+    { name: 'Built-in Question Bank', mode: 'json', description: 'Our built-in bank: 29 questions (13 Physics, 8 Chemistry, 8 Maths) with explanations — instant load, no AI.', icon: <Database size={24} /> },
     { name: 'Offline Questions', mode: 'offline', description: 'Pre-stored questions with full explanations — No AI, No internet needed!', icon: <WifiOff size={24} /> },
 ];
 
@@ -37,7 +39,6 @@ const COACHING_INSTITUTES = ['FIITJEE', 'Allen', 'Resonance', 'Vibrant Academy',
 // JSON_YEARS is now computed dynamically inside the component based on selected subject
 
 // Use environment variable for backend URL with fallback
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000/api/v1";
 
 // Predefined particle positions to avoid hydration mismatch
 const PREDEFINED_PARTICLES = Array.from({ length: 30 }, (_, i) => ({
@@ -49,6 +50,7 @@ const PREDEFINED_PARTICLES = Array.from({ length: 30 }, (_, i) => ({
 }));
 
 const PracticePage = () => {
+    useAuthGuard(); // P3 auth guard
     const [step, setStep] = useState(1);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const [selectedMode, setSelectedMode] = useState(null);
@@ -57,16 +59,13 @@ const PracticePage = () => {
     const [error, setError] = useState('');
     const [selectedYear, setSelectedYear] = useState(null);
     const [selectedInstitute, setSelectedInstitute] = useState(null);
-    const [isClient, setIsClient] = useState(false);
+    // SSR par false, hydration ke baad true — setState-in-effect ke bina.
+    const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
     const [navigationStack, setNavigationStack] = useState([]);
     const router = useRouter();
     const containerRef = useRef(null);
     const particlesRef = useRef([]);
     const lightsRef = useRef([]);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
 
     useEffect(() => {
         if (!isClient) return;
@@ -136,12 +135,12 @@ const PracticePage = () => {
         setLoading(true);
         setError('');
         try {
-            const response = await axios.get(`${BACKEND_API_URL}/questions/topics?subject=${subject.name}`);
+            const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject.name}`);
             setTopics(response.data.topics);
             setNavigationStack([...navigationStack, step]);
             setStep(2);
         } catch (err) {
-            setError('Could not load topics. Please ensure the backend is running and the URL is correct.');
+            setError(err.code === 'AUTH_REQUIRED' ? err.message : 'Could not load topics. Please ensure the backend is running and the URL is correct.');
             console.error(err);
         } finally {
             setLoading(false);
@@ -230,7 +229,7 @@ const PracticePage = () => {
         setLoading(true);
         setError('');
         try {
-            const response = await axios.post(`${BACKEND_API_URL}/questions/generate-quiz`, {
+            const response = await apiPost(`${API_BASE_URL}/questions/generate-quiz`, {
                 subject: selectedSubject.name,
                 mode: mode.mode,
                 topic: topic,
@@ -238,7 +237,7 @@ const PracticePage = () => {
             sessionStorage.setItem('currentQuiz', JSON.stringify(response.data));
             router.push('/quiz');
         } catch (err) {
-            setError(err.response?.data?.detail || 'Failed to generate quiz. Please try again.');
+            setError(err.code === 'AUTH_REQUIRED' ? err.message : (err.response?.data?.detail || 'Failed to generate quiz. Please try again.'));
             console.error(err);
         } finally {
             setLoading(false);
@@ -349,7 +348,7 @@ const PracticePage = () => {
                     
                     .sub-step-description {
                         text-align: center;
-                        color: #64748b;
+                        color: #94a3b8;
                         margin-bottom: 2rem;
                     }
                     
@@ -707,7 +706,7 @@ const PracticePage = () => {
 
                     {step === 4 && (
                         <div className="step-container">
-                            <p className="step-description">{selectedSubject.name} Previous Year Questions</p>
+                            <p className="step-description">{selectedSubject.name} PYQ-Style Practice (AI-generated, not actual papers)</p>
                             <p className="sub-step-description">Select a year to practice</p>
                             <div className="years-grid">
                                 {PYQ_YEARS.map(year => (
@@ -726,8 +725,8 @@ const PracticePage = () => {
 
                     {step === 5 && (
                         <div className="step-container">
-                            <p className="step-description">{selectedSubject.name} Coaching Modal Papers</p>
-                            <p className="sub-step-description">Select a coaching institute</p>
+                            <p className="step-description">{selectedSubject.name} Coaching-Style Papers (AI-generated)</p>
+                            <p className="sub-step-description">Pick a style to imitate — questions are AI-generated, not from that institute</p>
                             <div className="institutes-grid">
                                 {COACHING_INSTITUTES.map(institute => (
                                     <button 
