@@ -138,7 +138,10 @@ const CosmicFocus = () => {
   // 3D Canvas Background
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
+    // Reduced-motion / data-saver par particle animation band.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (navigator.connection && navigator.connection.saveData) return undefined;
     const ctx = canvas.getContext('2d');
     
     let animationFrameId;
@@ -434,7 +437,9 @@ const CosmicFocus = () => {
 
         .dashboard {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+          /* M-6: 360px par 380px column kat jaata tha; column kabhi
+             container se bada nahi hoga. */
+          grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
           gap: 2.5rem;
         }
 

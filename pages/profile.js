@@ -44,7 +44,8 @@ const ProfilePage = () => {
         if (!isFirebaseInitialized || !auth || !db) return undefined;
         const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
             if (!currentUser) {
-                router.push('/login');
+                const next = encodeURIComponent(router.asPath || '/profile');
+                router.replace(`/login?next=${next}`);
                 return;
             }
             setUser(currentUser);
@@ -128,6 +129,9 @@ const ProfilePage = () => {
     if (!user) {
         return (
             <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8">
+                <Head>
+                    <title>My Profile | JEE Solver</title>
+                </Head>
                 <p role={message ? 'alert' : 'status'}>{message || 'Loading profile…'}</p>
             </div>
         );

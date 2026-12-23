@@ -1,4 +1,7 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
+import {
+  buildQuizSubmitPayload, normalizeQuizSubmitResult,
+} from '../lib/quizContract';
 import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -30,7 +33,7 @@ const SUBJECTS = {
 };
 
 export default function NCERTMockTest() {
-  useAuthGuard(); // P3 auth guard
+  const authState = useAuthGuard();
   const [subject, setSubject] = useState('Physics');
   const [chapter, setChapter] = useState('Thermodynamics');
   const [numQ, setNumQ] = useState(5);
@@ -38,7 +41,8 @@ export default function NCERTMockTest() {
   const [quiz, setQuiz] = useState(null);
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
-  const [score, setScore] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitResult, setSubmitResult] = useState(null);
   const [error, setError] = useState('');
 
   const generateTest = async () => {
@@ -46,6 +50,7 @@ export default function NCERTMockTest() {
     setQuiz(null);
     setAnswers({});
     setSubmitted(false);
+    setSubmitResult(null);
     setError('');
     try {
       const res = await apiPost(`${API_BASE_URL}/rag/generate-mock-test`, {
@@ -66,21 +71,44 @@ export default function NCERTMockTest() {
     setAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
-  const submitTest = () => {
-    if (!quiz) return;
-    let correct = 0;
-    quiz.questions.forEach((q, i) => {
-      if (answers[i] === q.answer_index) correct++;
-    });
-    setScore(correct);
-    setSubmitted(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Backend flag: rag/generate-mock-test ab session pattern par hai
+  // — sessionId + key-free sawal aate hain, scoring quiz-submit se
+  // hoti hai. Client-side answer_index check band.
+  const submitTest = async () => {
+    if (!quiz || submitting) return;
+    if (!quiz.sessionId) {
+      setError('This test session is missing. Please generate a new test.');
+      return;
+    }
+    setSubmitting(true);
+    setError('');
+    try {
+      const answersByKey = {};
+      quiz.questions.forEach((q, i) => {
+        if (answers[i] !== undefined) {
+          answersByKey[q.id] = { selectedIndex: answers[i] };
+        }
+      });
+      const payload = buildQuizSubmitPayload(
+        quiz.sessionId, quiz.questions, answersByKey, (q) => q.id
+      );
+      const res = await apiPost(`${API_BASE_URL}/questions/quiz-submit`, payload);
+      setSubmitResult(normalizeQuizSubmitResult(res.data, quiz.questions));
+      setSubmitted(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      // Jawab page par rehte hain, dobara submit ho sakta hai.
+      setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Could not submit the test. Your answers are still here — please try again.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const getOptionStyle = (qIdx, optIdx) => {
     const q = quiz.questions[qIdx];
     const selected = answers[qIdx] === optIdx;
-    const correct = q.answer_index === optIdx;
+    const r = submitResult?.resultsById.get(String(q.id));
+    const correct = r ? r.correctIndex === optIdx : false;
 
     if (!submitted) {
       return selected
@@ -92,8 +120,22 @@ export default function NCERTMockTest() {
     return { background: 'rgba(255,255,255,0.03)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.05)' };
   };
 
-  const percent = quiz ? Math.round((score / quiz.questions.length) * 100) : 0;
+  const score = submitResult ? submitResult.correct : 0;
+  const percent = submitResult ? submitResult.accuracy : 0;
   const grade = percent >= 90 ? { label: 'A+', color: '#10b981' } : percent >= 75 ? { label: 'A', color: '#6366f1' } : percent >= 60 ? { label: 'B', color: '#f59e0b' } : percent >= 40 ? { label: 'C', color: '#f97316' } : { label: 'F', color: '#ef4444' };
+
+  if (!isAuthReady(authState)) {
+    return (
+      <PageLayout>
+        <Head>
+          <title>NCERT Mock Test Generator | JEE Solver AI</title>
+        </Head>
+        <main role="status" style={{ color: '#cbd5e1', textAlign: 'center', padding: 48 }}>
+          <p>Checking your sign-in…</p>
+        </main>
+      </PageLayout>
+    );
+  }
 
   return (
     <PageLayout>
@@ -124,7 +166,7 @@ export default function NCERTMockTest() {
             <div style={{ height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '10px', marginTop: '20px', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${percent}%`, background: `linear-gradient(90deg, ${grade.color}, #6366f1)`, borderRadius: '10px', transition: 'width 1s ease' }} />
             </div>
-            <button onClick={() => { setQuiz(null); setSubmitted(false); setAnswers({}); }} style={{ marginTop: '20px', padding: '10px 30px', background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '12px', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: '1rem' }}>
+            <button type="button" onClick={() => { setQuiz(null); setSubmitted(false); setSubmitResult(null); setAnswers({}); }} style={{ marginTop: '20px', padding: '10px 30px', background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '12px', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: '1rem' }}>
               🔄 Generate New Test
             </button>
           </div>
@@ -155,7 +197,7 @@ export default function NCERTMockTest() {
               </div>
             </div>
             {error && <div style={{ marginTop: '16px', color: '#f87171', fontSize: '0.9rem', background: 'rgba(239,68,68,0.1)', padding: '10px 16px', borderRadius: '10px', border: '1px solid rgba(239,68,68,0.3)' }}>❌ {error}</div>}
-            <button onClick={generateTest} disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', transition: 'all 0.3s', letterSpacing: '0.02em' }}>
+            <button type="button" onClick={generateTest} disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', transition: 'all 0.3s', letterSpacing: '0.02em' }}>
               {loading ? '🤖 AI is reading your NCERT books...' : `🚀 Generate ${numQ} NCERT-Grounded Questions`}
             </button>
           </div>
@@ -179,7 +221,7 @@ export default function NCERTMockTest() {
                 </div>
                 <div style={{ display: 'grid', gap: '10px' }}>
                   {q.options.map((opt, optIdx) => (
-                    <button key={optIdx} onClick={() => handleSelect(qIdx, optIdx)} style={{ textAlign: 'left', padding: '14px 18px', borderRadius: '12px', cursor: 'pointer', fontSize: '0.95rem', lineHeight: 1.5, transition: 'all 0.2s', ...getOptionStyle(qIdx, optIdx) }}>
+                    <button type="button" key={optIdx} onClick={() => handleSelect(qIdx, optIdx)} style={{ textAlign: 'left', padding: '14px 18px', borderRadius: '12px', cursor: 'pointer', fontSize: '0.95rem', lineHeight: 1.5, transition: 'all 0.2s', ...getOptionStyle(qIdx, optIdx) }}>
                       <strong>{['A', 'B', 'C', 'D'][optIdx]}.</strong> {opt}
                     </button>
                   ))}
@@ -188,8 +230,9 @@ export default function NCERTMockTest() {
               </div>
             ))}
 
-            <button onClick={submitTest} disabled={Object.keys(answers).length < quiz.questions.length} style={{ width: '100%', padding: '16px', background: Object.keys(answers).length < quiz.questions.length ? 'rgba(99,102,241,0.2)' : 'linear-gradient(135deg, #10b981, #059669)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: Object.keys(answers).length < quiz.questions.length ? 'not-allowed' : 'pointer', transition: 'all 0.3s' }}>
-              {Object.keys(answers).length < quiz.questions.length ? `Answer all questions (${Object.keys(answers).length}/${quiz.questions.length})` : '✅ Submit & See Results'}
+            {error && <div role="alert" style={{ marginBottom: '16px', color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px' }}>❌ {error}</div>}
+            <button type="button" onClick={submitTest} disabled={submitting || Object.keys(answers).length < quiz.questions.length} style={{ width: '100%', padding: '16px', background: Object.keys(answers).length < quiz.questions.length ? 'rgba(99,102,241,0.2)' : 'linear-gradient(135deg, #10b981, #059669)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: Object.keys(answers).length < quiz.questions.length ? 'not-allowed' : 'pointer', transition: 'all 0.3s' }}>
+              {submitting ? 'Submitting…' : Object.keys(answers).length < quiz.questions.length ? `Answer all questions (${Object.keys(answers).length}/${quiz.questions.length})` : '✅ Submit & See Results'}
             </button>
           </div>
         )}
@@ -198,16 +241,23 @@ export default function NCERTMockTest() {
         {submitted && quiz && (
           <div>
             <h2 style={{ color: '#f1f5f9', fontWeight: 700, fontSize: '1.5rem', marginBottom: '20px' }}>📖 Explanations</h2>
-            {quiz.questions.map((q, qIdx) => (
-              <div key={qIdx} style={{ background: 'rgba(15,23,42,0.7)', border: `1px solid ${answers[qIdx] === q.answer_index ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: '16px', padding: '24px', marginBottom: '16px', backdropFilter: 'blur(12px)' }}>
+            {quiz.questions.map((q, qIdx) => {
+              const r = submitResult?.resultsById.get(String(q.id));
+              const correctText = r?.correctAnswer ||
+                (r && r.correctIndex !== null && q.options[r.correctIndex]
+                  ? `${['A', 'B', 'C', 'D'][r.correctIndex]}. ${q.options[r.correctIndex]}`
+                  : 'Not available');
+              return (
+              <div key={q.id || qIdx} style={{ background: 'rgba(15,23,42,0.7)', border: `1px solid ${r?.isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: '16px', padding: '24px', marginBottom: '16px', backdropFilter: 'blur(12px)' }}>
                 <p style={{ color: '#f1f5f9', fontWeight: 600, marginBottom: '12px' }}>Q{qIdx + 1}. {q.question}</p>
                 <div style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: '10px', padding: '12px 16px', marginBottom: '10px' }}>
                   <span style={{ color: '#34d399', fontWeight: 700 }}>✅ Correct Answer: </span>
-                  <span style={{ color: '#f1f5f9' }}>{['A', 'B', 'C', 'D'][q.answer_index]}. {q.options[q.answer_index]}</span>
+                  <span style={{ color: '#f1f5f9' }}>{correctText}</span>
                 </div>
-                <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}><strong style={{ color: '#a5b4fc' }}>Explanation:</strong> {q.explanation}</p>
+                <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}><strong style={{ color: '#a5b4fc' }}>Explanation:</strong> {r?.explanation || 'Explanation is not available for this question yet.'}</p>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

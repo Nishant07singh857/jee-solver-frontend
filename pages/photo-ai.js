@@ -1,4 +1,5 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
+import { validatePhotoFile, PHOTO_ACCEPT } from '../lib/photoValidation';
 import { useState, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -8,12 +9,14 @@ import { API_BASE_URL } from '../lib/config';
 
 
 // ── Shared Upload Component ─────────────────────────────────────────────────
-const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver }) => {
+const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver, onInvalid }) => {
   const fileInputRef = useRef(null);
   const handleDrop = (e) => {
     e.preventDefault(); setDragOver(false);
     const f = e.dataTransfer.files[0];
-    if (f && f.type.startsWith('image/')) onFile(f);
+    const check = validatePhotoFile(f);
+    if (check.ok) onFile(f);
+    else if (onInvalid) onInvalid(check.error);
   };
   return (
     <div>
@@ -36,19 +39,24 @@ const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver }) =
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={preview} alt="Your uploaded problem" style={{ maxWidth: '100%', maxHeight: '320px', borderRadius: '14px', objectFit: 'contain', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }} />
             <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
-              <button onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} style={{ padding: '7px 18px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#cbd5e1', cursor: 'pointer', fontSize: '0.85rem' }}>🔄 Change</button>
-              <button onClick={(e) => { e.stopPropagation(); onReset(); }} style={{ padding: '7px 18px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '10px', color: '#f87171', cursor: 'pointer', fontSize: '0.85rem' }}>🗑️ Remove</button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} style={{ padding: '7px 18px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#cbd5e1', cursor: 'pointer', fontSize: '0.85rem' }}>🔄 Change</button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); onReset(); }} style={{ padding: '7px 18px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '10px', color: '#f87171', cursor: 'pointer', fontSize: '0.85rem' }}>🗑️ Remove</button>
             </div>
           </div>
         ) : (
           <div>
             <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>📷</div>
             <div style={{ color: '#f1f5f9', fontSize: '1.1rem', fontWeight: 600, marginBottom: '6px' }}>Drop your question image here</div>
-            <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>or click to browse · JPG, PNG, WEBP supported</div>
+            <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>or click to browse · PNG or JPG, max 10MB</div>
           </div>
         )}
       </div>
-      <input ref={fileInputRef} type="file" aria-label="Upload a photo of your problem" accept="image/*" onChange={(e) => onFile(e.target.files[0])} style={{ display: 'none' }} />
+      <input ref={fileInputRef} type="file" aria-label="Upload a photo of your problem" accept={PHOTO_ACCEPT} onChange={(e) => {
+        const f = e.target.files[0];
+        const check = validatePhotoFile(f);
+        if (check.ok) onFile(f);
+        else { if (onInvalid) onInvalid(check.error); e.target.value = ''; }
+      }} style={{ display: 'none' }} />
     </div>
   );
 };
@@ -104,10 +112,10 @@ const DoubtSolverTab = () => {
 
   return (
     <div>
-      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} />
+      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
       {error && <div style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
       {preview && !result && (
-        <button onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is reading your image...' : '🔍 Solve My Doubt'}
         </button>
       )}
@@ -115,7 +123,7 @@ const DoubtSolverTab = () => {
         <div style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: '18px', padding: '24px', marginTop: '16px' }}>
           <div style={{ color: '#a5b4fc', fontWeight: 700, marginBottom: '16px', fontSize: '0.9rem', letterSpacing: '0.06em' }}>🎯 AI SOLUTION</div>
           <FormatText text={result} />
-          <button onClick={reset} style={{ marginTop: '20px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
+          <button type="button" onClick={reset} style={{ marginTop: '20px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
         </div>
       )}
     </div>
@@ -149,10 +157,10 @@ const NCERTSolverTab = () => {
 
   return (
     <div>
-      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} />
+      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
       {error && <div style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
       {preview && !result && (
-        <button onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(245,158,11,0.2)' : 'linear-gradient(135deg, #d97706, #f59e0b)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(245,158,11,0.2)' : 'linear-gradient(135deg, #d97706, #f59e0b)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'Searching NCERT textbooks...' : '📚 Find NCERT Solution'}
         </button>
       )}
@@ -171,7 +179,7 @@ const NCERTSolverTab = () => {
             <div style={{ color: '#fbbf24', fontWeight: 700, marginBottom: '16px', fontSize: '0.9rem', letterSpacing: '0.06em' }}>⚡ OFFICIAL SOLUTION</div>
             <FormatText text={result.solution} />
           </div>
-          <button onClick={reset} style={{ marginTop: '16px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
+          <button type="button" onClick={reset} style={{ marginTop: '16px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
         </div>
       )}
     </div>
@@ -209,10 +217,10 @@ const MistakeFinderTab = () => {
       <div style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '14px', padding: '12px 18px', marginBottom: '20px' }}>
         <p style={{ color: '#fca5a5', margin: 0, fontSize: '0.9rem' }}>📝 <strong>How to use:</strong> Upload a photo of your <strong>handwritten solution attempt</strong>. AI will find the exact step where you made a mistake!</p>
       </div>
-      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} />
+      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
       {error && <div style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
       {preview && !result && (
-        <button onClick={findMistake} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(239,68,68,0.2)' : 'linear-gradient(135deg, #dc2626, #ef4444)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={findMistake} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(239,68,68,0.2)' : 'linear-gradient(135deg, #dc2626, #ef4444)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is checking your work...' : '🔬 Find My Mistake'}
         </button>
       )}
@@ -220,7 +228,7 @@ const MistakeFinderTab = () => {
         <div style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '18px', padding: '24px', marginTop: '16px' }}>
           <div style={{ color: '#f87171', fontWeight: 700, marginBottom: '16px', fontSize: '0.9rem', letterSpacing: '0.06em' }}>🔬 MISTAKE ANALYSIS</div>
           <FormatText text={result} />
-          <button onClick={reset} style={{ marginTop: '20px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
+          <button type="button" onClick={reset} style={{ marginTop: '20px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
         </div>
       )}
     </div>
@@ -237,7 +245,7 @@ const TABS = [
 ];
 
 export default function PhotoAIHub() {
-  useAuthGuard(); // P3 auth guard
+  const authState = useAuthGuard();
   // P2: ?tab=ncert|doubt|mistake se seedha woh tab khulta hai —
   // purana /photo-solver page yahin redirect hota hai (uski ekmatra
   // feature, NCERT photo solve, is hub ka 'ncert' tab hai).
@@ -246,6 +254,17 @@ export default function PhotoAIHub() {
   const [tabOverride, setTabOverride] = useState(null);
   const activeTab = tabOverride ?? queryTab;
   const setActiveTab = setTabOverride;
+
+  if (!isAuthReady(authState)) {
+    return (
+      <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+        <Head>
+          <title>Photo AI Hub | JEE Solver AI</title>
+        </Head>
+        <p>Checking your sign-in…</p>
+      </main>
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
@@ -282,7 +301,7 @@ export default function PhotoAIHub() {
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px', marginBottom: '32px' }}>
+        <div className="photo-ai-mode-grid">
           {TABS.map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
               padding: '16px 6px', borderRadius: '16px', minWidth: 0, border: `1.5px solid ${activeTab === tab.id ? tab.color : 'rgba(255,255,255,0.08)'}`,
@@ -314,12 +333,26 @@ export default function PhotoAIHub() {
         </div>
 
         {/* Bottom Tip */}
-        <div style={{ textAlign: 'center', marginTop: '24px', color: '#475569', fontSize: '0.82rem' }}>
+        <div style={{ textAlign: 'center', marginTop: '24px', color: '#94a3b8', fontSize: '0.82rem' }}>
           💡 Tip: Switch between tabs anytime — each has its own independent session.
         </div>
       </div>
 
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        /* M-6: 360px par 3-column mode grid tang tha; chhoti screen
+           par ek column, beech mein 3. Inline style par media query
+           lag hi nahi sakti thi, isliye class. */
+        .photo-ai-mode-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 10px;
+          margin-bottom: 32px;
+        }
+        @media (max-width: 560px) {
+          .photo-ai-mode-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+      `}</style>
     </div>
   );
 }

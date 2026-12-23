@@ -1,4 +1,7 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
+import {
+    saveAttempt, loadAttempt, clearAttempt, MOCK_ATTEMPT_KEY,
+} from '../lib/attemptStorage';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -21,9 +24,9 @@ import { useUnlocks } from '../lib/useUnlocks';
 // - Advanced mock hard_mock unlock ke peeche hai: unlock na ho toh
 //   button band (locked) dikhta hai, server bhi gate karta hai.
 const MockTestPage = () => {
-    useAuthGuard(); // P3 auth guard
+    const authState = useAuthGuard();
     const router = useRouter();
-    const { itemState, isUnlocked } = useUnlocks();
+    const { itemState, isUnlocked } = useUnlocks({ enabled: isAuthReady(authState) });
     const hardMock = itemState('hard_mock');
     const hardMockUnlocked = isUnlocked('hard_mock');
     const hardMockAvailable = hardMock?.status === 'available';
@@ -40,6 +43,54 @@ const MockTestPage = () => {
     const [submitError, setSubmitError] = useState('');
     const submittedRef = useRef(false);
     const submitRef = useRef(null);
+    const [resumed, setResumed] = useState(false);
+    const [expiresAtMs, setExpiresAtMs] = useState(null);
+    const resumeCheckedRef = useRef(false);
+
+    // Flows audit: refresh par attempt gayab ho jaata tha. Saved
+    // attempt (expiry ke saath) localStorage se wapas lao — server
+    // attempt authoritative rehta hai, ye sirf mehnat bachata hai.
+    useEffect(() => {
+        if (!isAuthReady(authState) || resumeCheckedRef.current) return;
+        resumeCheckedRef.current = true;
+        const saved = loadAttempt(window.localStorage, MOCK_ATTEMPT_KEY);
+        if (!saved) return;
+        // localStorage external system hai; usse state sync karna
+        // hi is effect ka kaam hai (SSR par ye data hai hi nahi).
+        /* eslint-disable react-hooks/set-state-in-effect */
+        setAttemptId(saved.attemptId);
+        setQuestions(saved.questions);
+        setAnswers(saved.answers || {});
+        setStatus(saved.status || {});
+        setCurrentIdx(Math.min(saved.currentIdx || 0, saved.questions.length - 1));
+        setExpiresAtMs(saved.expiresAtMs || null);
+        if (saved.expiresAtMs) {
+            setTimeLeft(Math.max(0, Math.round((saved.expiresAtMs - Date.now()) / 1000)));
+        }
+        submittedRef.current = false;
+        setResumed(true);
+        setPhase('test');
+        /* eslint-enable react-hooks/set-state-in-effect */
+    }, [authState]);
+
+    // Har badlaav par saved copy taaza rakho.
+    useEffect(() => {
+        if (phase !== 'test' || !attemptId || questions.length === 0) return;
+        saveAttempt(window.localStorage, MOCK_ATTEMPT_KEY, {
+            attemptId, questions, answers, status, currentIdx, expiresAtMs,
+        });
+    }, [phase, attemptId, questions, answers, status, currentIdx, expiresAtMs]);
+
+    const discardSavedAttempt = () => {
+        clearAttempt(window.localStorage, MOCK_ATTEMPT_KEY);
+        setResumed(false);
+        setAttemptId(null);
+        setQuestions([]);
+        setAnswers({});
+        setStatus({});
+        setCurrentIdx(0);
+        setPhase('start');
+    };
 
     const startTest = async (difficulty) => {
         setPhase('loading');
@@ -50,6 +101,12 @@ const MockTestPage = () => {
             setAttemptId(data.attemptId);
             setQuestions(data.questions || []);
             setTimeLeft(data.durationSeconds || 180 * 60);
+            setExpiresAtMs(
+                data.expiresAtEpoch
+                    ? data.expiresAtEpoch * 1000
+                    : Date.now() + (data.durationSeconds || 180 * 60) * 1000
+            );
+            setResumed(false);
             const initialStatus = {};
             (data.questions || []).forEach((q, i) => {
                 initialStatus[i] = i === 0 ? 'not_answered' : 'not_visited';
@@ -74,15 +131,14 @@ const MockTestPage = () => {
         submittedRef.current = true;
         setSubmitting(true);
         setSubmitError('');
-        // Sirf Save/Mark kiye hue jawab evaluate hote hain (purana
-        // NTA behaviour); baaki unattempted jaate hain.
+        // Flows audit: Save & Next dabaye bina chuna gaya jawab
+        // (khaas kar aakhri sawal) pehle null jaata tha. Ab jo
+        // option chuna hai woh submit mein shaamil hai, status
+        // chahe kuch bhi ho; Clear kiya gaya jawab hi unattempted
+        // hai (answers se hata diya jaata hai).
         const payloadAnswers = questions.map((q, i) => ({
             questionId: q.id,
-            selectedIndex:
-                (status[i] === 'answered' || status[i] === 'answered_review') &&
-                answers[i] !== undefined
-                    ? answers[i]
-                    : null,
+            selectedIndex: answers[i] !== undefined ? answers[i] : null,
         }));
         try {
             const res = await apiPost(`${API_BASE_URL}/users/mock/submit`, {
@@ -90,6 +146,7 @@ const MockTestPage = () => {
                 answers: payloadAnswers,
             });
             // Server result + sawal (review ke liye) results page ko.
+            clearAttempt(window.localStorage, MOCK_ATTEMPT_KEY);
             sessionStorage.setItem(
                 'mockResults',
                 JSON.stringify({ ...res.data, questions })
@@ -104,7 +161,7 @@ const MockTestPage = () => {
                     : err.response?.data?.detail || 'Could not submit the mock test. Please try again.'
             );
         }
-    }, [attemptId, questions, answers, status, router]);
+    }, [attemptId, questions, answers, router]);
 
     // Timer submitTest ke badalte identity par reset na ho, isliye ref.
     useEffect(() => {
@@ -167,6 +224,17 @@ const MockTestPage = () => {
         updateStatus(currentIdx, answers[currentIdx] !== undefined ? 'answered_review' : 'review');
         if (currentIdx < questions.length - 1) navigateTo(currentIdx + 1);
     };
+
+    if (!isAuthReady(authState)) {
+        return (
+            <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+                <Head>
+                    <title>JEE Mock Test | JEE Solver</title>
+                </Head>
+                <p>Checking your sign-in…</p>
+            </main>
+        );
+    }
 
     if (phase !== 'test') {
         return (
@@ -303,6 +371,14 @@ const MockTestPage = () => {
                 </div>
             </div>
 
+            {resumed && (
+                <div role="status" style={{ background: '#fffbeb', color: '#92400e', padding: '12px 20px', fontWeight: 600, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span>Resumed your in-progress mock test — your saved answers and remaining time are restored.</span>
+                    <button type="button" onClick={discardSavedAttempt} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #92400e', background: 'transparent', color: '#92400e', fontWeight: 700, cursor: 'pointer' }}>
+                        Discard and start over
+                    </button>
+                </div>
+            )}
             {submitError && (
                 <div style={{ background: '#fef2f2', color: '#b91c1c', padding: '12px 20px', fontWeight: 600 }}>
                     ❌ {submitError} Your answers are still here — press Submit Test to retry.

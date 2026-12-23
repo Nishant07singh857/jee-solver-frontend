@@ -1,4 +1,4 @@
-import { useAuthGuard } from '../lib/useAuthGuard';
+import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -7,42 +7,79 @@ import SignatureCanvas from 'react-signature-canvas';
 import { apiPost } from '../lib/apiAuth';
 import { sanitizeHtml } from '../lib/sanitize';
 import { API_BASE_URL } from '../lib/config';
-import { auth, db } from '../lib/firebase';
-import { collection, addDoc, serverTimestamp, doc, setDoc, getDoc } from 'firebase/firestore';
+// Firestore lazy hai: quiz first-load mein Firebase chunk nahi
+// aata; bookmarks/mistake-bank/result-save par load hota hai.
+let firebaseDbPromise = null;
+function loadFirebaseDb() {
+    if (!firebaseDbPromise) {
+        firebaseDbPromise = Promise.all([
+            import('../lib/firebase'),
+            import('firebase/firestore'),
+        ]).then(([fb, fs]) => ({
+            auth: fb.auth,
+            db: fb.db,
+            collection: fs.collection,
+            addDoc: fs.addDoc,
+            serverTimestamp: fs.serverTimestamp,
+            doc: fs.doc,
+            setDoc: fs.setDoc,
+            getDoc: fs.getDoc,
+        }));
+    }
+    return firebaseDbPromise;
+}
+import {
+    buildQuizSubmitPayload,
+    normalizeQuizSubmitResult,
+    normalizeSubject,
+} from '../lib/quizContract';
 
-
+// Runtime fix (flows audit #3/#7/#12): quiz ab server-scored hai.
+// - generate-quiz {sessionId, questions:[{id,question,options,
+//   subject,topic}]} deta hai, answer browser mein NAHI aata.
+// - Submit ek hi call hai: POST /questions/quiz-submit
+//   {sessionId, answers:[{questionId, selectedIndex}]} — wahi
+//   score + explanation + progress ek baar karta hai.
+// - Per-answer record-progress aur client-side userProgress save
+//   dono band (double-count tha, bookmark par triple).
+// - Explanation prefetch band (har sawal rate budget khaata tha);
+//   explanation submit ke baad server se aati hai.
+// - Timer khatm hone par auto-submit hota hai.
+// Built-in PYQ bank (practice ka JSON mode) online ho toh
+// bank-quiz se server session laata hai (mode 'json' + sessionId):
+// score/progress quiz-submit se server par, aur quizResults bhi
+// ek baar save hota hai taaki results/progress pages mein dikhe.
+// Offline/server-unreachable fallback ke paas sessionId nahi hota
+// (offlinePractice): score client par banta hai, sirf quizResults
+// save hota hai, userProgress NAHI badhta — UI ye saaf kehta hai
+// aur record-progress ka jhootha progress dawa bhi nahi jaata.
 const QuizPage = () => {
-    useAuthGuard(); // P3 auth guard
+    const authState = useAuthGuard();
     const [quizData, setQuizData] = useState(null);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    // key -> { selectedIndex, answer }
     const [userAnswers, setUserAnswers] = useState({});
     const [bookmarks, setBookmarks] = useState({});
     const [timeLeft, setTimeLeft] = useState(30 * 60);
     const [showHint, setShowHint] = useState(false);
-    const [explanation, setExplanation] = useState(null);
-    const [loadingExplanation, setLoadingExplanation] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [explanationCache, setExplanationCache] = useState({});
+    const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState('');
+    // normalizeQuizSubmitResult ka shape; null = abhi submit nahi
+    const [submitResult, setSubmitResult] = useState(null);
+    const submittedRef = useRef(false);
+    const submitRef = useRef(null);
 
-    // ⏱️ Per-question time tracking
     const [questionTimings, setQuestionTimings] = useState({});
     const questionStartTimeRef = useRef(null);
-    // Prefetch effect ko latest answers/cache chahiye lekin unke badalne
-    // par effect dobara nahi chalna chahiye (loop) — isliye refs.
-    const userAnswersRef = useRef({});
-    const explanationCacheRef = useRef({});
-    useEffect(() => { userAnswersRef.current = userAnswers; }, [userAnswers]);
-    useEffect(() => { explanationCacheRef.current = explanationCache; }, [explanationCache]);
 
-    // 🤖 AI Doubt Solver chatbot
     const [chatOpen, setChatOpen] = useState(false);
     const [chatMessages, setChatMessages] = useState([]);
     const [chatInput, setChatInput] = useState('');
     const [chatLoading, setChatLoading] = useState(false);
     const chatEndRef = useRef(null);
 
-    // ✍️ Digital Rough Pad
     const [showRoughPad, setShowRoughPad] = useState(false);
     const roughPadRef = useRef(null);
 
@@ -51,152 +88,123 @@ const QuizPage = () => {
 
     const getQuestionKey = (question = {}) => question.id ?? question.question;
 
-    // 1. Initial Load
+    const loadBookmarks = useCallback(async () => {
+        try {
+            const { auth, db, doc, getDoc } = await loadFirebaseDb();
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
+            const bookmarksDoc = await getDoc(doc(db, 'userBookmarks', currentUser.uid));
+            if (bookmarksDoc.exists()) setBookmarks(bookmarksDoc.data());
+        } catch (err) {
+            console.error('Error loading bookmarks:', err);
+        }
+    }, []);
+
+    // 1. Initial load — guard ready hone ke baad hi (guest par
+    // sessionStorage/effects nahi chalte).
     useEffect(() => {
+        if (!isAuthReady(authState)) return;
         const savedQuizData = sessionStorage.getItem('currentQuiz');
-        if (savedQuizData) {
-            try {
-                const data = JSON.parse(savedQuizData);
-                quizStartedAtRef.current = new Date();
-                
-                // Safety: Add IDs if missing
-                if (data.questions) {
-                    data.questions = data.questions.map((q, idx) => ({
-                        ...q,
-                        id: q.id || `temp_${Date.now()}_${idx}`
-                    }));
-                }
-
-                setQuizData(data);
-                loadBookmarks();
-                setLoading(false);
-            } catch (err) {
-                setError('Invalid quiz data');
-            }
-        } else {
+        if (!savedQuizData) {
             router.push('/practice');
+            return;
         }
-    }, [router]);
+        try {
+            const data = JSON.parse(savedQuizData);
+            if (!Array.isArray(data.questions) || data.questions.length === 0) {
+                setError('This quiz has no questions. Please start a new quiz from Practice.');
+                setLoading(false);
+                return;
+            }
+            quizStartedAtRef.current = new Date();
+            data.questions = data.questions.map((q, idx) => ({
+                ...q,
+                id: q.id || `temp_${Date.now()}_${idx}`,
+            }));
+            setQuizData(data);
+            loadBookmarks();
+            setLoading(false);
+        } catch (err) {
+            setError('Invalid quiz data');
+            setLoading(false);
+        }
+    }, [authState, router, loadBookmarks]);
 
-    // 2. Timer Logic
+    // 2. Timer + expiry par auto-submit
     useEffect(() => {
-        if (!quizData) return;
-        const timer = setInterval(() => setTimeLeft(prev => (prev > 0 ? prev - 1 : 0)), 1000);
+        if (!quizData || submitResult) return undefined;
+        const timer = setInterval(() => {
+            setTimeLeft((prev) => {
+                if (prev <= 1) {
+                    clearInterval(timer);
+                    if (submitRef.current) submitRef.current();
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
         return () => clearInterval(timer);
-    }, [quizData]);
+    }, [quizData, submitResult]);
 
-    // 🔥 3. BACKGROUND PRE-FETCHER + Question timer reset
+    // 3. Sawal badalne par UI reset. Explanation prefetch NAHI hota.
     useEffect(() => {
-        if (!quizData || !quizData.questions) return;
-
-        const currentQ = quizData.questions[currentQuestionIndex];
-        if (!currentQ) return;
-        const key = getQuestionKey(currentQ);
-
-        // ⏱️ Start per-question timer
+        if (!quizData?.questions) return;
         questionStartTimeRef.current = Date.now();
-
-        // UI Reset
         setShowHint(false);
-        setChatMessages([]); // reset chat for new question
-        
-        if (userAnswersRef.current[key]) {
-             const cached = explanationCacheRef.current[key] || currentQ.explanation;
-             setExplanation(cached);
-        } else {
-            setExplanation(null);
-        }
-
-        // Note: Backend sends explanation: null initially
-        if (!explanationCacheRef.current[key] && !currentQ.explanation) {
-            
-            apiPost(`${API_BASE_URL}/questions/generate-explanation`, {
-                question: currentQ.question,
-                options: currentQ.options,
-                correctAnswer: currentQ.correctAnswer,
-                userAnswer: "" 
-            }, {}, { redirectOnAuthRequired: false })
-            .then(res => {
-                setExplanationCache(prev => ({
-                    ...prev,
-                    [key]: res.data.explanation 
-                }));
-            })
-            .catch(err => console.error("Background fetch failed", err));
-        }
-
+        setChatMessages([]);
     }, [currentQuestionIndex, quizData]);
 
-    // 🤖 Auto-scroll chat to bottom
     useEffect(() => {
         if (chatEndRef.current) {
             chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
         }
     }, [chatMessages]);
 
-    // 💬 Send message to AI Doubt Solver
     const sendChatMessage = async () => {
         if (!chatInput.trim() || chatLoading) return;
         const currentQ = quizData?.questions[currentQuestionIndex];
         if (!currentQ) return;
-
         const userMsg = chatInput.trim();
         setChatInput('');
-        setChatMessages(prev => [...prev, { role: 'user', text: userMsg }]);
+        setChatMessages((prev) => [...prev, { role: 'user', text: userMsg }]);
         setChatLoading(true);
-
         try {
-            // Use dedicated /chat endpoint — no more "Missing required fields" error
+            // Server quiz mein correctAnswer browser ke paas hai hi
+            // nahi; khaali bhejte hain, tutor sawal se samjhata hai.
+            const known = submitResult?.resultsById.get(String(currentQ.id));
             const response = await apiPost(`${API_BASE_URL}/questions/chat`, {
                 doubt: userMsg,
                 question: currentQ.question,
                 options: currentQ.options || [],
-                correctAnswer: currentQ.correctAnswer || '',
+                correctAnswer: known?.correctAnswer || currentQ.correctAnswer || '',
             }, {}, { redirectOnAuthRequired: false });
             const reply = response.data.reply || 'I could not generate a response. Please try again!';
-            setChatMessages(prev => [...prev, { role: 'ai', text: reply }]);
+            setChatMessages((prev) => [...prev, { role: 'ai', text: reply }]);
         } catch (err) {
-            setChatMessages(prev => [...prev, { role: 'ai', text: err.code === 'AUTH_REQUIRED' ? '🔒 Please log in to use the AI tutor.' : '⏳ AI tutor is busy right now. Try again in a moment!' }]);
+            setChatMessages((prev) => [...prev, { role: 'ai', text: err.code === 'AUTH_REQUIRED' ? '🔒 Please log in to use the AI tutor.' : '⏳ AI tutor is busy right now. Try again in a moment!' }]);
         } finally {
             setChatLoading(false);
         }
     };
 
-    // Load bookmarks from Firebase
-    const loadBookmarks = async () => {
+    const saveMistakeToBank = async (question, userAnswer, correctAnswer, explanation) => {
         try {
-            const currentUser = auth?.currentUser;
-            if (!currentUser || !db) return;
-            
-            const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
-            const bookmarksDoc = await getDoc(bookmarksRef);
-            
-            if (bookmarksDoc.exists()) {
-                setBookmarks(bookmarksDoc.data());
-            }
-        } catch (error) {
-            console.error("Error loading bookmarks:", error);
-        }
-    };
-
-    // 💥 MISTAKE BANK: Save wrong answers for spaced repetition
-    const saveMistakeToBank = async (question, userAnswer, explanation) => {
-        try {
+            const { auth, db, collection, addDoc, serverTimestamp } = await loadFirebaseDb();
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
             const reviewDates = [
-                new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days
-                new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days
-                new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), // 14 days
+                new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+                new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+                new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
             ];
             await addDoc(collection(db, 'mistakeBank'), {
                 userId: currentUser.uid,
                 question: question.question,
                 options: question.options,
-                correctAnswer: question.correctAnswer,
+                correctAnswer: correctAnswer || '',
                 userAnswer,
                 explanation: explanation || '',
-                subject: question.subject || quizData?.subject || 'General',
+                subject: normalizeSubject(question.subject || quizData?.subject),
                 topic: question.topic || 'Unknown',
                 addedAt: serverTimestamp(),
                 nextReviewDate: reviewDates[0],
@@ -209,254 +217,224 @@ const QuizPage = () => {
         }
     };
 
-    const saveQuizResultsToFirebase = async () => {
-        try {
-            const currentUser = auth?.currentUser;
-            if (!currentUser || !db) {
-                return;
+    // Submit ke baad galat jawab mistake bank mein (ek baar).
+    const saveMistakes = (result) => {
+        quizData.questions.forEach((q) => {
+            const key = getQuestionKey(q);
+            const mine = userAnswers[key];
+            const r = result.resultsById.get(String(q.id));
+            if (mine && r && !r.isCorrect) {
+                const correctAnswer = r.correctAnswer ||
+                    (r.correctIndex !== null && q.options ? q.options[r.correctIndex] : '') ||
+                    q.correctAnswer || '';
+                saveMistakeToBank(q, mine.answer, correctAnswer, r.explanation || q.explanation || '');
             }
-
-            // Calculate score and prepare data
-            const totalQuestions = quizData.questions.length;
-            const correctAnswers = Object.values(userAnswers).filter(
-                answer => answer.isCorrect
-            ).length;
-            const accuracy = Math.round((correctAnswers / totalQuestions) * 100);
-
-            // Prepare questions data for Firebase
-            const questionsData = quizData.questions.map(q => {
-                const key = getQuestionKey(q);
-                const userAnswer = userAnswers[key];
-                const expl = explanationCache[key] || q.explanation || '';
-
-                // ✅ Auto-save wrong answers to Mistake Bank
-                if (userAnswer && !userAnswer.isCorrect) {
-                    saveMistakeToBank(q, userAnswer.answer, expl);
-                }
-                
-                return {
-                    question: q.question,
-                    userAnswer: userAnswer?.answer || '',
-                    correctAnswer: q.correctAnswer,
-                    isCorrect: userAnswer?.isCorrect || false,
-                    options: q.options,
-                    explanation: expl,
-                    hint: q.hint || '',
-                    subject: q.subject || quizData.subject || 'General',
-                    topic: q.topic || 'Unknown',
-                    timeSpentSeconds: questionTimings[key] || 0,
-                };
-            });
-
-            // Save to Firestore
-            const quizResultsRef = collection(db, 'quizResults');
-            await addDoc(quizResultsRef, {
-                userId: currentUser.uid,
-                quizTitle: quizData.quizTitle || 'Quick Quiz',
-                totalQuestions,
-                correctAnswers,
-                accuracy,
-                timeSpent: 30 * 60 - timeLeft, // in seconds
-                completedAt: serverTimestamp(),
-                startedAt: quizStartedAtRef.current || new Date(),
-                questions: questionsData,
-                subject: quizData.subject || 'General',
-                difficulty: quizData.difficulty || 'Medium'
-            });
-
-            try {
-                for (const q of questionsData) {
-                    const subject = q.subject || quizData.subject || 'General';
-                    const topic = q.topic || 'Unknown';
-            
-                    // Per-user + per-subject + per-topic document
-                    const progressRef = doc(
-                        db,
-                        'userProgress',
-                        `${currentUser.uid}_${subject}_${topic}`
-                    );
-            
-                    const snap = await getDoc(progressRef);
-                    const existing = snap.exists()
-                        ? snap.data()
-                        : { totalAttempts: 0, correctAttempts: 0 };
-            
-                    const updated = {
-                        userId: currentUser.uid,
-                        subject,
-                        topic,
-                        totalAttempts: (existing.totalAttempts || 0) + 1,
-                        correctAttempts: (existing.correctAttempts || 0) + (q.isCorrect ? 1 : 0),
-                        lastUpdated: serverTimestamp()
-                    };
-            
-                    await setDoc(progressRef, updated);
-                }
-            
-            } catch (err) {
-                console.error("Error updating userProgress:", err);
-            }
-        } catch (error) {
-            console.error("Error saving quiz results:", error);
-        }
-    };
-
-    // Save bookmarks to Firebase
-    const saveBookmarksToFirebase = async (bookmarksData) => {
-        try {
-            const currentUser = auth?.currentUser;
-            if (!currentUser || !db) return;
-            
-            const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
-            await setDoc(bookmarksRef, bookmarksData, { merge: true });
-        } catch (error) {
-            console.error("Error saving bookmarks:", error);
-        }
-    };
-
-    const recordProgress = (questionId, isCorrect, isBookmarked, question) => {
-        // Backend ko progress save karne ke liye data bhejta hai.
-        // subject/topic quiz ke asal context se jaate hain (backend
-        // defaults General/Unknown par nahi rukta); backend subject
-        // whitelist Physics/Chemistry/Maths/General hai, isliye
-        // 'Mathematics' ko 'Maths' aur anjaan subject ko 'General'
-        // par map karte hain, topic se '/' hata kar 100 chars cap.
-        const safeId = questionId ?? 'unknown';
-        const rawSubject = question?.subject || quizData?.subject || 'General';
-        const subject = ['Physics', 'Chemistry', 'Maths', 'General'].includes(rawSubject)
-            ? rawSubject
-            : (rawSubject === 'Mathematics' ? 'Maths' : 'General');
-        const topic = String(question?.topic || 'Unknown').replace(/\//g, '-').slice(0, 100) || 'Unknown';
-        apiPost(`${API_BASE_URL}/questions/record-progress`, {
-            questionId: String(safeId),
-            isCorrect: Boolean(isCorrect),
-            isBookmarked: Boolean(isBookmarked),
-            subject,
-            topic
-        }, {}, { redirectOnAuthRequired: false }).catch(err => console.error("Failed to record progress:", err));
-    };
-
-    const handleAnswerSelect = (questionId, option) => {
-        const currentQuestion = quizData.questions[currentQuestionIndex];
-        const key = getQuestionKey(currentQuestion);
-        const activeId = (typeof questionId === 'string') ? questionId : key;
-
-        if (!currentQuestion || userAnswers[key]) return;
-
-        // ⏱️ Record time spent on this question
-        const timeSpent = questionStartTimeRef.current
-            ? Math.round((Date.now() - questionStartTimeRef.current) / 1000)
-            : 0;
-        setQuestionTimings(prev => ({ ...prev, [key]: timeSpent }));
-        
-        const isCorrect = option === currentQuestion.correctAnswer;
-        
-        setUserAnswers(prev => ({ 
-            ...prev, 
-            [key]: { 
-                answer: option, 
-                isCorrect 
-            } 
-        }));
-        
-        recordProgress(activeId, isCorrect, Boolean(bookmarks[key]), currentQuestion);
-        
-        const cachedExpl = explanationCache[key] || currentQuestion.explanation;
-        if (cachedExpl) {
-            setExplanation(cachedExpl);
-            return;
-        }
-
-        setLoadingExplanation(true);
-        apiPost(`${API_BASE_URL}/questions/generate-explanation`, {
-            question: currentQuestion.question,
-            options: currentQuestion.options,
-            correctAnswer: currentQuestion.correctAnswer,
-            userAnswer: option
-        }, {}, { redirectOnAuthRequired: false }).then(response => {
-            setExplanation(response.data.explanation);
-            setExplanationCache(prev => ({...prev, [key]: response.data.explanation}));
-        }).catch(err => {
-            console.error("Explanation error:", err);
-            setExplanation(err.code === 'AUTH_REQUIRED' ? "Please log in to see AI explanations." : "Could not load explanation. The AI service might be unavailable.");
-        }).finally(() => {
-            setLoadingExplanation(false);
         });
     };
 
+    // quizResults ek baar (results/progress yahin se padhte hain).
+    // Server result ho toh correctAnswer/explanation/isCorrect wahi
+    // se aata hai; local fallback mein sawal ke apne fields se.
+    // Best-effort: save fail ho toh submit ka result nahi rukta.
+    const saveQuizResultRecord = async (result) => {
+        try {
+            const { auth, db, collection, addDoc, serverTimestamp } = await loadFirebaseDb();
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
+            await addDoc(collection(db, 'quizResults'), {
+                userId: currentUser.uid,
+                quizTitle: quizData.quizTitle || 'Quick Quiz',
+                totalQuestions: result.total,
+                correctAnswers: result.correct,
+                accuracy: result.accuracy,
+                timeSpent: 30 * 60 - timeLeft,
+                completedAt: serverTimestamp(),
+                startedAt: quizStartedAtRef.current || new Date(),
+                questions: quizData.questions.map((q) => {
+                    const key = getQuestionKey(q);
+                    const mine = userAnswers[key];
+                    const r = result.resultsById.get(String(q.id));
+                    return {
+                        question: q.question,
+                        userAnswer: mine?.answer || '',
+                        correctAnswer: r?.correctAnswer || q.correctAnswer || '',
+                        isCorrect: Boolean(r?.isCorrect),
+                        options: q.options,
+                        explanation: r?.explanation || q.explanation || '',
+                        hint: q.hint || '',
+                        subject: normalizeSubject(q.subject || quizData.subject),
+                        topic: q.topic || 'Unknown',
+                        timeSpentSeconds: questionTimings[key] || 0,
+                    };
+                }),
+                subject: normalizeSubject(quizData.subject),
+                difficulty: quizData.difficulty || 'Medium',
+            });
+        } catch (err) {
+            console.error('Error saving quiz results:', err);
+        }
+    };
+
+    const submitQuiz = useCallback(async () => {
+        if (!quizData || submittedRef.current) return;
+        submittedRef.current = true;
+        setSubmitting(true);
+        setSubmitError('');
+        try {
+            if (quizData.sessionId) {
+                const payload = buildQuizSubmitPayload(
+                    quizData.sessionId, quizData.questions, userAnswers, getQuestionKey
+                );
+                const res = await apiPost(`${API_BASE_URL}/questions/quiz-submit`, payload);
+                const result = normalizeQuizSubmitResult(res.data, quizData.questions);
+                setSubmitResult(result);
+                saveMistakes(result);
+                // Built-in bank quiz pehle local tha aur quizResults
+                // save karta tha; server session par aane ke baad bhi
+                // results/progress mein dikhna chahiye. alreadySubmitted
+                // par dobara nahi (refresh/resubmit par duplicate nahi).
+                if (quizData.mode === 'json' && !result.alreadySubmitted) {
+                    await saveQuizResultRecord(result);
+                }
+            } else {
+                // Offline local PYQ bank: koi server session nahi,
+                // progress record NAHI hota (banner saaf kehta hai).
+                const resultsById = new Map();
+                let correct = 0;
+                quizData.questions.forEach((q) => {
+                    const key = getQuestionKey(q);
+                    const mine = userAnswers[key];
+                    const isCorrect = Boolean(mine && mine.answer === q.correctAnswer);
+                    if (isCorrect) correct += 1;
+                    resultsById.set(String(q.id), {
+                        isCorrect,
+                        correctIndex: q.options ? q.options.indexOf(q.correctAnswer) : null,
+                        correctAnswer: q.correctAnswer || null,
+                        explanation: q.explanation || null,
+                        selectedIndex: mine ? mine.selectedIndex : null,
+                    });
+                });
+                const total = quizData.questions.length;
+                const result = {
+                    correct,
+                    total,
+                    accuracy: total > 0 ? Math.round((correct / total) * 100) : 0,
+                    score: null,
+                    maxScore: null,
+                    alreadySubmitted: false,
+                    resultsById,
+                };
+                setSubmitResult(result);
+                saveMistakes(result);
+                // Sirf quizResults history save hoti hai (online
+                // wapas aane par sync ho sakti hai); userProgress
+                // client se NAHI badhta aur record-progress bhi
+                // nahi jaata — woh bookmark-only jawab deta tha aur
+                // progress ka jhootha ehsaas banta tha. Bookmarks
+                // toggle par seedha Firestore mein save hote hain.
+                await saveQuizResultRecord(result);
+            }
+            sessionStorage.removeItem('currentQuiz');
+        } catch (err) {
+            // Jawab page par rehte hain; dobara submit ho sakta hai.
+            submittedRef.current = false;
+            setSubmitError(
+                err.code === 'AUTH_REQUIRED'
+                    ? err.message
+                    : err.response?.data?.detail || 'Could not submit the quiz. Your answers are still here — please try again.'
+            );
+        } finally {
+            setSubmitting(false);
+        }
+        // saveMistakes/userAnswers closure se aate hain; submitRef
+        // har render par taaza submitQuiz rakhta hai.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [quizData, userAnswers, bookmarks, timeLeft, questionTimings]);
+
+    useEffect(() => { submitRef.current = submitQuiz; }, [submitQuiz]);
+
+    const handleAnswerSelect = (questionId, option, optionIndex) => {
+        if (submitResult || submitting) return;
+        const currentQuestion = quizData.questions[currentQuestionIndex];
+        if (!currentQuestion) return;
+        const key = getQuestionKey(currentQuestion);
+        const timeSpent = questionStartTimeRef.current
+            ? Math.round((Date.now() - questionStartTimeRef.current) / 1000)
+            : 0;
+        setQuestionTimings((prev) => ({ ...prev, [key]: timeSpent }));
+        // Submit se pehle jawab badla ja sakta hai; score server
+        // submit par tay karta hai, yahan koi correct/incorrect nahi.
+        setUserAnswers((prev) => ({
+            ...prev,
+            [key]: { selectedIndex: optionIndex, answer: option },
+        }));
+    };
+
+    const saveBookmarksToFirebase = async (bookmarksData) => {
+        try {
+            const { auth, db, doc, setDoc } = await loadFirebaseDb();
+            const currentUser = auth?.currentUser;
+            if (!currentUser || !db) return;
+            await setDoc(doc(db, 'userBookmarks', currentUser.uid), bookmarksData, { merge: true });
+        } catch (err) {
+            console.error('Error saving bookmarks:', err);
+        }
+    };
+
     const toggleBookmark = async (questionId) => {
-        const currentQuestion = quizData.questions.find(q => getQuestionKey(q) === questionId) 
+        const currentQuestion = quizData.questions.find((q) => getQuestionKey(q) === questionId)
             || quizData.questions[currentQuestionIndex];
         if (!currentQuestion) return;
         const key = getQuestionKey(currentQuestion);
-        
         const newBookmarkState = !bookmarks[key];
-        const updatedBookmarks = { ...bookmarks, [key]: newBookmarkState };
-        
-        setBookmarks(updatedBookmarks);
-        
-        // Save to Firebase
-        await saveBookmarksToFirebase(updatedBookmarks);
-        
-        // If user has answered, record progress with updated bookmark status
-        if (userAnswers[key]) {
-            recordProgress(key, userAnswers[key].isCorrect, newBookmarkState, currentQuestion);
+        // Bookmark toggle progress NAHI bhejta (pehle teesri baar
+        // count hota tha).
+        if (!newBookmarkState) {
+            const updated = { ...bookmarks, [key]: false };
+            setBookmarks(updated);
+            await saveBookmarksToFirebase(updated);
+            return;
         }
-        
-        // Add question details to bookmark if it's being bookmarked
-        if (newBookmarkState) {
-            const bookmarkDetails = {
-                question: currentQuestion.question,
-                options: currentQuestion.options,
-                correctAnswer: currentQuestion.correctAnswer,
-                hint: currentQuestion.hint || '',
-                explanation: explanationCache[key] || currentQuestion.explanation || '',
-                subject: quizData.subject || 'General',
-                topic: currentQuestion.topic || 'Unknown',
-                bookmarkedAt: new Date().toISOString()
-            };
-            
-            const detailedBookmarks = { 
-                ...updatedBookmarks, 
-                [key]: bookmarkDetails 
-            };
-            await saveBookmarksToFirebase(detailedBookmarks);
-        }
+        const known = submitResult?.resultsById.get(String(currentQuestion.id));
+        const correctAnswer = known?.correctAnswer ||
+            (known && known.correctIndex !== null && currentQuestion.options
+                ? currentQuestion.options[known.correctIndex]
+                : '') ||
+            currentQuestion.correctAnswer || '';
+        const details = {
+            question: currentQuestion.question,
+            options: currentQuestion.options,
+            correctAnswer,
+            hint: currentQuestion.hint || '',
+            explanation: known?.explanation || currentQuestion.explanation || '',
+            subject: normalizeSubject(currentQuestion.subject || quizData.subject),
+            topic: currentQuestion.topic || 'Unknown',
+            bookmarkedAt: new Date().toISOString(),
+        };
+        const updated = { ...bookmarks, [key]: details };
+        setBookmarks(updated);
+        await saveBookmarksToFirebase(updated);
     };
 
     const goToNextQuestion = async () => {
         if (currentQuestionIndex < quizData.questions.length - 1) {
             setShowHint(false);
-            setExplanation(null);
-            setCurrentQuestionIndex(prev => prev + 1);
-        } else {
-            // Quiz complete - save results to Firebase
-            await saveQuizResultsToFirebase();
-            
-            sessionStorage.removeItem('currentQuiz');
-            router.push('/results');
+            setCurrentQuestionIndex((prev) => prev + 1);
+        } else if (!submitResult) {
+            await submitQuiz();
         }
     };
 
     const goToPreviousQuestion = () => {
         if (currentQuestionIndex > 0) {
             setShowHint(false);
-            setExplanation(null);
-            setCurrentQuestionIndex(prev => prev - 1);
+            setCurrentQuestionIndex((prev) => prev - 1);
         }
     };
 
-    const goToDashboard = () => {
-        router.push('/dashboard');
-    };
-
-    const goToPractice = () => {
-        router.push('/practice');
-    };
-
-    const goToRevision = () => {
-        router.push('/revision');
-    };
+    const goToDashboard = () => router.push('/dashboard');
+    const goToPractice = () => router.push('/practice');
+    const goToRevision = () => router.push('/revision');
 
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
@@ -464,7 +442,7 @@ const QuizPage = () => {
         return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     };
 
-    if (loading) {
+    if (loading || !isAuthReady(authState)) {
         return (
             <div className="quiz-container">
                 <Head>
@@ -635,8 +613,16 @@ const QuizPage = () => {
                 <div className="progress-bar">
                     <div className="progress-fill" style={{width: `${progress}%`}}></div>
                 </div>
-                <span>Question {currentQuestionIndex + 1} of {quizData.questions.length}</span>
+                <span>Question {currentQuestionIndex + 1} of {quizData.questions.length} · {Object.keys(userAnswers).length} answered{submitting ? ' · Submitting…' : ''}</span>
             </div>
+
+            {!quizData.sessionId && (
+                <p role="note" style={{ color: '#fcd34d', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 12, padding: '12px 16px', marginBottom: '1.5rem' }}>
+                    Offline practice: you can attempt and review this quiz, but your
+                    dashboard progress (weakness &amp; revision) is only updated for
+                    online, server-scored quizzes — this attempt will not be counted there.
+                </p>
+            )}
 
             <div className="question-card">
                 <div className="question-header">
@@ -654,32 +640,35 @@ const QuizPage = () => {
 
                 <div className="options-grid">
                     {currentQuestion.options.map((option, index) => {
-                        const isSelected = answered?.answer === option;
-                        const isCorrectOption = option === currentQuestion.correctAnswer;
-                        
+                        const isSelected = answered?.selectedIndex === index;
+                        const resultForQ = submitResult?.resultsById.get(String(currentQuestion.id));
+                        const isCorrectOption = Boolean(submitResult) && (
+                            resultForQ?.correctIndex !== null && resultForQ?.correctIndex !== undefined
+                                ? index === resultForQ.correctIndex
+                                : option === (resultForQ?.correctAnswer || currentQuestion.correctAnswer)
+                        );
                         let buttonClass = 'option-btn';
-                        if (answered) {
-                            if (isCorrectOption) {
-                                buttonClass += ' correct';
-                            } else if (isSelected && !isCorrectOption) {
-                                buttonClass += ' incorrect';
-                            } else if (!isSelected && answered) {
-                                buttonClass += ' disabled';
-                            }
+                        if (submitResult) {
+                            if (isCorrectOption) buttonClass += ' correct';
+                            else if (isSelected) buttonClass += ' incorrect';
+                            else buttonClass += ' disabled';
+                        } else if (isSelected) {
+                            buttonClass += ' correct';
                         }
-                        
                         return (
                             <button
+                                type="button"
                                 key={index}
                                 className={buttonClass}
-                                onClick={() => handleAnswerSelect(currentQuestionKey, option)}
-                                disabled={!!answered}
+                                aria-pressed={isSelected}
+                                onClick={() => handleAnswerSelect(currentQuestionKey, option, index)}
+                                disabled={Boolean(submitResult) || submitting}
                             >
                                 {option}
-                                {answered && isCorrectOption && (
+                                {submitResult && isCorrectOption && (
                                     <span className="correct-indicator"> ✓</span>
                                 )}
-                                {answered && isSelected && !isCorrectOption && (
+                                {submitResult && isSelected && !isCorrectOption && (
                                     <span className="incorrect-indicator"> ✗</span>
                                 )}
                             </button>
@@ -687,55 +676,83 @@ const QuizPage = () => {
                     })}
                 </div>
 
+                {currentQuestion.hint && (
                 <div className="hint-section">
-                    <button className="hint-btn" onClick={() => setShowHint(!showHint)}>
+                    <button type="button" className="hint-btn" onClick={() => setShowHint(!showHint)}>
                         <Lightbulb size={18} />
                         {showHint ? 'Hide Hint' : 'Show Hint'}
                     </button>
                     {showHint && (
                         <div className="hint-content">
-                            <strong>Hint:</strong> {currentQuestion.hint || "Hint not available yet (check back later!)"}
+                            <strong>Hint:</strong> {currentQuestion.hint}
                         </div>
                     )}
                 </div>
+                )}
                 
                 <div className="explanation-section">
-                    {answered && (
-                        <>
-                            <div className="explanation-header">
-                                <Sparkles size={24} className="explanation-icon" />
-                                <h3>AI Explanation</h3>
-                            </div>
-                            {loadingExplanation ? (
-                                <div className="loading-explanation">
-                                    <p>Generating explanation...</p>
+                    {submitResult && (() => {
+                        const r = submitResult.resultsById.get(String(currentQuestion.id));
+                        const expl = r?.explanation || currentQuestion.explanation;
+                        return (
+                            <>
+                                <div className="explanation-header">
+                                    <Sparkles size={24} className="explanation-icon" />
+                                    <h3>{answered ? (r?.isCorrect ? 'Correct!' : 'Not quite') : 'Not attempted'} — Explanation</h3>
                                 </div>
-                            ) : (
-                                <div 
-                                    className="explanation-content" 
-                                    dangerouslySetInnerHTML={{ 
-                                        __html: sanitizeHtml(explanation?.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />') || 'Explanation available shortly.') 
+                                <div
+                                    className="explanation-content"
+                                    dangerouslySetInnerHTML={{
+                                        __html: sanitizeHtml(expl ? expl.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />') : 'Explanation is not available for this question yet.')
                                     }}
                                 />
-                            )}
-                        </>
+                            </>
+                        );
+                    })()}
+                    {submitError && (
+                        <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>
+                            {submitError}
+                        </p>
+                    )}
+                    {submitResult && (
+                        <div role="status" style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 12, padding: '14px 16px', marginBottom: 12 }}>
+                            <strong>Quiz submitted:</strong> {submitResult.correct} of {submitResult.total} correct ({submitResult.accuracy}% accuracy)
+                            {submitResult.score !== null && submitResult.maxScore !== null ? ` · Score ${submitResult.score}/${submitResult.maxScore}` : ''}
+                            {submitResult.alreadySubmitted ? ' · This quiz was already submitted earlier; showing the stored result, progress was not counted twice.' : ''}
+                            {!quizData.sessionId ? ' · Offline practice — saved to your quiz history only; dashboard progress was not updated.' : ''}
+                            {' '}Use Previous/Next to review each explanation.
+                        </div>
                     )}
                     <div className="navigation-buttons">
-                        <button 
-                            className="nav-btn prev-btn" 
+                        <button
+                            type="button"
+                            className="nav-btn prev-btn"
                             onClick={goToPreviousQuestion}
                             disabled={isFirstQuestion}
                         >
                             <ChevronLeft size={20} />
                             Previous
                         </button>
-                        <button 
-                            className="nav-btn next-btn" 
-                            onClick={goToNextQuestion}
-                        >
-                            {isLastQuestion ? 'Finish Quiz' : 'Next Question'}
-                            <ChevronRight size={20} />
-                        </button>
+                        {isLastQuestion && submitResult ? (
+                            <button
+                                type="button"
+                                className="nav-btn next-btn"
+                                onClick={goToPractice}
+                            >
+                                Practice More
+                                <ChevronRight size={20} />
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="nav-btn next-btn"
+                                onClick={goToNextQuestion}
+                                disabled={submitting}
+                            >
+                                {isLastQuestion ? (submitting ? 'Submitting…' : submitError ? 'Retry Submit' : 'Finish Quiz') : 'Next Question'}
+                                <ChevronRight size={20} />
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ArrowLeft, Home, ChevronLeft, ChevronRight, BookOpen, CheckCircle, XCircle, Lightbulb, Loader, WifiOff, Database, Shuffle } from 'lucide-react';
-import { db, isFirebaseInitialized } from '../lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import localQuestions from '../data/physicsQuestions.json';
 
 // Flatten local JSON questions as fallback
@@ -52,7 +51,7 @@ const OfflineQuizPage = () => {
     // ── Fetch from Firebase on mount ──────────────────────────────────────
     useEffect(() => {
         const fetchFromFirebase = async () => {
-            if (!isFirebaseInitialized || !db) {
+            if (!isFirebaseConfigured) {
                 // Config missing/demo: imaandaar local fallback, crash nahi.
                 setFetchError('Sign-in/database is not configured on this deployment. Using the bundled local questions.');
                 setFirebaseQuestions(shuffleArray(getLocalFallback()));
@@ -61,6 +60,15 @@ const OfflineQuizPage = () => {
                 return;
             }
             try {
+                // Firestore lazy: offline page ke first-load mein nahi.
+                const [{ db, isFirebaseInitialized }, { collection, getDocs }] =
+                    await Promise.all([
+                        import('../lib/firebase'),
+                        import('firebase/firestore'),
+                    ]);
+                if (!isFirebaseInitialized || !db) {
+                    throw new Error('Firebase unavailable');
+                }
                 const snap = await getDocs(collection(db, 'questions'));
                 const docs = [];
                 snap.forEach(doc => {
@@ -358,7 +366,7 @@ const OfflineQuizPage = () => {
                                 bg = 'rgba(220,38,38,0.25)'; border = '#ef4444'; color = '#f87171';
                                 icon = <XCircle size={18} style={{ color: '#ef4444', flexShrink: 0 }} />;
                             } else {
-                                bg = 'rgba(15,23,42,0.4)'; border = 'rgba(255,255,255,0.04)'; color = '#475569';
+                                bg = 'rgba(15,23,42,0.4)'; border = 'rgba(255,255,255,0.04)'; color = '#94a3b8';
                             }
                         }
 

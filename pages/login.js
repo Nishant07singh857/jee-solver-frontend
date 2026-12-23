@@ -3,14 +3,33 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
 import { Mail, Lock, User, AlertTriangle, ChevronRight, Brain, CheckCircle2 } from 'lucide-react';
-import { auth, db, isFirebaseInitialized, isDemoMode, firebaseConfigError } from '../lib/firebase';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword, 
-  sendPasswordResetEmail,
-  updateProfile 
-} from 'firebase/auth';
+// Runtime fix H-2: login public page hai — Firebase/Firestore SDK
+// first-load mein nahi aana chahiye. Config pure env se, SDK sirf
+// submit/reset/already-logged-in check par lazy load hota hai.
+import {
+  isFirebaseConfigured,
+  isDemoMode,
+  firebaseConfigError,
+} from '../lib/firebaseConfig';
+import { safeInternalPath } from '../lib/navigation';
+
+let firebasePromise = null;
+function loadFirebase() {
+  if (!firebasePromise) {
+    firebasePromise = Promise.all([
+      import('../lib/firebaseAuth'),
+      import('firebase/auth'),
+    ]).then(([fb, authMod]) => ({
+      auth: fb.auth,
+      isFirebaseInitialized: fb.isFirebaseInitialized,
+      createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
+      signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+      sendPasswordResetEmail: authMod.sendPasswordResetEmail,
+      updateProfile: authMod.updateProfile,
+    }));
+  }
+  return firebasePromise;
+}
 
 const LoginPage = () => {
   const [isLoginView, setIsLoginView] = useState(true);
@@ -29,17 +48,34 @@ const LoginPage = () => {
   const canvasRef = useRef(null);
   const router = useRouter();
 
+  // Login ke baad kahan jaana hai: guard ?next=<page> bhejta hai.
+  // Sirf safe internal path honor hota hai (open-redirect band).
+  const nextPath = safeInternalPath(
+    Array.isArray(router.query.next) ? router.query.next[0] : router.query.next
+  );
+  // Static page par router.query pehle render mein khaali hota hai;
+  // auth callback tak latest value ref se mile.
+  const nextPathRef = useRef(nextPath);
+  useEffect(() => { nextPathRef.current = nextPath; }, [nextPath]);
+
   // Check if user is already logged in
-  
   useEffect(() => {
-    if (!isFirebaseInitialized || !auth) return undefined;
-    const unsubscribe = auth.onAuthStateChanged(user => {
-      if (user) {
-        router.push('/dashboard');
-      }
-    });
-    return () => unsubscribe();
-  }, [router]);
+    if (!isFirebaseConfigured) return undefined;
+    let cancelled = false;
+    let unsubscribe = null;
+    loadFirebase().then(({ auth, isFirebaseInitialized }) => {
+      if (cancelled || !isFirebaseInitialized || !auth) return;
+      unsubscribe = auth.onAuthStateChanged(user => {
+        if (user) router.replace(nextPathRef.current);
+      });
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      if (unsubscribe) unsubscribe();
+    };
+    // nextPath router.query se aata hai; ek baar lage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Handle input changes
   const handleInputChange = (e) => {
@@ -116,7 +152,7 @@ const LoginPage = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
-    if (!isFirebaseInitialized || !auth) {
+    if (!isFirebaseConfigured) {
       setError(isDemoMode
         ? 'Demo mode: there is no real account here, so sign-in is disabled in this local demo.'
         : (firebaseConfigError || 'Sign-in is unavailable on this deployment.'));
@@ -135,8 +171,23 @@ const LoginPage = () => {
     }
     
     setLoading(true);
-    
+
     try {
+      const {
+        auth, isFirebaseInitialized,
+        signInWithEmailAndPassword, createUserWithEmailAndPassword,
+        updateProfile,
+      } = await loadFirebase();
+      // Firestore sirf submit ke baad user-doc merge ke liye load
+      // hota hai; login first-load mein nahi aata.
+      const [{ db }, { doc, setDoc, serverTimestamp }] = await Promise.all([
+        import('../lib/firebase'),
+        import('firebase/firestore'),
+      ]);
+      if (!isFirebaseInitialized || !auth) {
+        setError('Sign-in is unavailable on this deployment.');
+        return;
+      }
       if (isLoginView) {
         // Direct login call - no wrapper
         const loginCredential = await signInWithEmailAndPassword(auth, formData.email, formData.password);
@@ -151,10 +202,10 @@ const LoginPage = () => {
         } catch (docErr) {
           console.error('User doc merge failed:', docErr);
         }
-        setSuccess('Welcome back! Redirecting to dashboard...');
+        setSuccess('Welcome back! Redirecting…');
         
         setTimeout(() => {
-          router.push('/dashboard');
+          router.replace(nextPath);
         }, 1500);
       } else {
         // Direct signup call - no wrapper
@@ -185,10 +236,10 @@ const LoginPage = () => {
           console.error('User doc creation failed:', docErr);
         }
         
-        setSuccess('Account created successfully! Redirecting to dashboard...');
+        setSuccess('Account created successfully! Redirecting…');
         
         setTimeout(() => {
-          router.push('/dashboard');
+          router.replace(nextPath);
         }, 1500);
       }
     } catch (error) {
@@ -241,7 +292,7 @@ const LoginPage = () => {
 
   // Handle password reset
   const handlePasswordReset = async () => {
-    if (!isFirebaseInitialized || !auth) {
+    if (!isFirebaseConfigured) {
       setError(isDemoMode
         ? 'Demo mode: password reset is unavailable in this local demo.'
         : (firebaseConfigError || 'Sign-in is unavailable on this deployment.'));
@@ -261,6 +312,11 @@ const LoginPage = () => {
     setError('');
     
     try {
+      const { auth, isFirebaseInitialized, sendPasswordResetEmail } = await loadFirebase();
+      if (!isFirebaseInitialized || !auth) {
+        setError('Sign-in is unavailable on this deployment.');
+        return;
+      }
       await sendPasswordResetEmail(auth, formData.email);
       setSuccess('Password reset email sent! Check your inbox.');
     } catch (error) {
@@ -280,7 +336,9 @@ const LoginPage = () => {
   // Simple background animation
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let rafId = null;
 
     const ctx = canvas.getContext('2d');
     
@@ -325,12 +383,13 @@ const LoginPage = () => {
         ctx.fill();
       });
 
-      requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
     };
 
     animate();
 
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resizeCanvas);
     };
   }, []);
@@ -413,6 +472,7 @@ const LoginPage = () => {
                     type="text" 
                     id="fullName"
                     name="fullName"
+                    autoComplete="name"
                     placeholder="Rohan Sharma" 
                     value={formData.fullName}
                     onChange={handleInputChange}
@@ -430,6 +490,7 @@ const LoginPage = () => {
                   type="email" 
                   id="email"
                   name="email"
+                  autoComplete="email"
                   placeholder="you@example.com" 
                   value={formData.email}
                   onChange={handleInputChange}
@@ -446,6 +507,7 @@ const LoginPage = () => {
                   type="password" 
                   id="password"
                   name="password"
+                  autoComplete={isLoginView ? 'current-password' : 'new-password'}
                   placeholder={isLoginView ? "••••••••" : "Create a strong password"} 
                   value={formData.password}
                   onChange={handleInputChange}
@@ -468,6 +530,7 @@ const LoginPage = () => {
                     type="password" 
                     id="confirmPassword"
                     name="confirmPassword"
+                    autoComplete="new-password"
                     placeholder="Confirm your password" 
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
@@ -533,7 +596,7 @@ const LoginPage = () => {
         </div>
         
         <footer>
-          <p>© 2025 NISHANT SINGH RAGHUVANSHI</p>
+          <p>© {new Date().getFullYear()} NISHANT SINGH RAGHUVANSHI</p>
         </footer>
       </div>
 

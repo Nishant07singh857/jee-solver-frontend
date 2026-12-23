@@ -3,7 +3,7 @@ import { Mic, MicOff, Loader, Sparkles, X } from 'lucide-react';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
-import { auth } from '../lib/firebase';
+import { auth } from '../lib/firebaseAuth';
 import { useUnlocks } from '../lib/useUnlocks';
 
 

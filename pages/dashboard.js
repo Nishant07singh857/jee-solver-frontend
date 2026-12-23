@@ -9,6 +9,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import { authFetch } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import styles from '../styles/Dashboard.module.css';
+import { startParticleBackground } from '../lib/particleBackground';
 
 const DashboardPage = () => {
     const canvasRef = useRef(null);
@@ -22,12 +23,15 @@ const DashboardPage = () => {
     });
     const [quizDates, setQuizDates] = useState([]);
     const [dailyStreak, setDailyStreak] = useState(0);
+    // Server ke coins (update-streak/session) user doc se jeette
+    // hain — pehle +10/mock/battle coins reload tak purane dikhte the.
+    const [serverCoins, setServerCoins] = useState(null);
+    const userRef = useRef(null);
     const [weaknesses, setWeaknesses] = useState([]);
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
     const [error, setError] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your dashboard data cannot load.'
         : null);
-    const animationInitialized = useRef(false);
 
     const fetchUserData = useCallback(async (currentUser) => {
         if (!db) { setLoading(false); return; }
@@ -62,6 +66,7 @@ const DashboardPage = () => {
 
         } catch (error) {
             console.error('Error fetching user data:', error);
+            setError('Your dashboard data could not load right now. Please check your connection and try again.');
         } finally {
             setLoading(false);
         }
@@ -104,37 +109,10 @@ const DashboardPage = () => {
         });
         setQuizDates(dates);
 
-        // 🔥 Calculate Daily Streak
-        if (dates.length > 0) {
-            const uniqueDateStrings = [...new Set(dates.map(d => new Date(d).toDateString()))];
-            uniqueDateStrings.sort((a, b) => new Date(b) - new Date(a)); // Newest first
-            
-            let streak = 0;
-            const today = new Date();
-            const yesterday = new Date(today);
-            yesterday.setDate(yesterday.getDate() - 1);
-
-            let checkDate = new Date(today);
-            
-            // Allow streak to continue if they haven't played *yet* today, but played yesterday
-            if (uniqueDateStrings[0] === today.toDateString() || uniqueDateStrings[0] === yesterday.toDateString()) {
-                if (uniqueDateStrings[0] === yesterday.toDateString()) {
-                    checkDate = yesterday;
-                }
-                
-                for (let i = 0; i < uniqueDateStrings.length; i++) {
-                    if (uniqueDateStrings[i] === checkDate.toDateString()) {
-                        streak++;
-                        checkDate.setDate(checkDate.getDate() - 1);
-                    } else {
-                        break;
-                    }
-                }
-            }
-            setDailyStreak(streak);
-        } else {
-            setDailyStreak(0);
-        }
+        // Streak yahan NAHI banta: server ka update-streak hi sach
+        // hai. Pehle quiz-dates se bana streak server streak se race
+        // karke use overwrite kar deta tha (login-only user ko 7 ke
+        // badle 0 dikh sakta tha).
     }, []);
 
     // 🔥 Real-time Updates Setup
@@ -157,10 +135,8 @@ const DashboardPage = () => {
             },
             (error) => {
                 console.error('Real-time update error:', error);
-                // Agar index error aaye, to console me link par click karein
-                if (error.code === 'failed-precondition') {
-                    setError('Database index required. Check console for link.');
-                }
+                // Student ko developer bhasha/console link kabhi nahi.
+                setError('Your dashboard stats could not load right now. Please try again in a few minutes.');
             }
         );
 
@@ -176,147 +152,76 @@ const DashboardPage = () => {
         if (!isFirebaseInitialized || !auth || !db) {
             return () => clearTimeout(loadingTimer);
         }
+        const refreshServerState = (currentUser) => {
+            fetchUserData(currentUser);
+            // Server streak + coins hi sach hain; newBalance bhi lo
+            // (pehle ignore hota tha, coins stale rehte the).
+            authFetch(`${API_BASE_URL}/users/update-streak?uid=${currentUser.uid}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(d => {
+                    if (typeof d.streak === 'number') setDailyStreak(d.streak);
+                    const balance = d.newBalance ?? d.jeeCoins ?? d.coins;
+                    if (typeof balance === 'number') setServerCoins(balance);
+                })
+                .catch(() => {});
+        };
+        let realtimeUnsub = null;
         const unsubscribe = auth.onAuthStateChanged((currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
-                fetchUserData(currentUser);
-                // Update daily streak
-                authFetch(`${API_BASE_URL}/users/update-streak?uid=${currentUser.uid}`, { method: 'POST' })
-                    .then(r => r.json())
-                    .then(d => { if (d.streak) setDailyStreak(d.streak); })
-                    .catch(() => {});
-                // Realtime listener yahan start karein
-                const realtimeUnsub = setupRealtimeUpdates(currentUser);
-                return () => realtimeUnsub();
+                userRef.current = currentUser;
+                refreshServerState(currentUser);
+                if (!realtimeUnsub) realtimeUnsub = setupRealtimeUpdates(currentUser);
             } else {
                 setLoading(false);
-                router.push('/login');
+                const next = encodeURIComponent(router.asPath || '/dashboard');
+                router.replace(`/login?next=${next}`);
             }
         });
+        // Dusre page se wapas aane / tab focus par taaza coins+streak.
+        const onVisible = () => {
+            if (document.visibilityState === 'visible' && userRef.current) {
+                refreshServerState(userRef.current);
+            }
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('focus', onVisible);
 
         return () => {
             clearTimeout(loadingTimer);
             unsubscribe();
+            if (realtimeUnsub) realtimeUnsub();
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('focus', onVisible);
         };
     }, [router, fetchUserData, setupRealtimeUpdates]);
 
-    // Animation Code 
+    // Three.js background: shared helper, sahi cleanup +
+    // reduced-motion/data-saver skip (M-5). Canvas layout mein hai;
+    // loading khatm hone par mount hota hai.
     useEffect(() => {
-        if (typeof window === 'undefined' || animationInitialized.current) return;
-        
-        if (!canvasRef.current) {
-            const timer = setTimeout(() => {
-                if (canvasRef.current && !animationInitialized.current) {
-                    initThreeJS();
-                }
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-        
-        initThreeJS();
-        
-        const initThreeJS = async () => {
-            const THREE = await import('three');
-            animationInitialized.current = true;
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = 5;
-            
-            const renderer = new THREE.WebGLRenderer({
-                canvas: canvasRef.current,
-                alpha: true,
-                antialias: true
-            });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            
-            const particlesGeometry = new THREE.BufferGeometry();
-            const particlesCount = 5000;
-            const posArray = new Float32Array(particlesCount * 3);
-            const colorArray = new Float32Array(particlesCount * 3);
-            
-            for (let i = 0; i < particlesCount * 3; i += 3) {
-                posArray[i] = (Math.random() - 0.5) * 15;
-                posArray[i+1] = (Math.random() - 0.5) * 15;
-                posArray[i+2] = (Math.random() - 0.5) * 15;
-                
-                const colorChoice = Math.floor(Math.random() * 3);
-                if (colorChoice === 0) {
-                    colorArray[i] = 0.2; colorArray[i+1] = 0.4; colorArray[i+2] = 0.8;
-                } else if (colorChoice === 1) {
-                    colorArray[i] = 0.6; colorArray[i+1] = 0.2; colorArray[i+2] = 0.8;
-                } else {
-                    colorArray[i] = 0.2; colorArray[i+1] = 0.8; colorArray[i+2] = 0.8;
-                }
-            }
-            
-            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
-            
-            const particlesMaterial = new THREE.PointsMaterial({ 
-                size: 0.02,
-                vertexColors: true,
-                transparent: true,
-                opacity: 0.8
-            });
-            
-            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-            scene.add(particlesMesh);
-            
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-            scene.add(ambientLight);
-            
-            const handleResize = () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            };
-            window.addEventListener('resize', handleResize);
-            
-            let mouseX = 0;
-            let mouseY = 0;
-            
-            const handleMouseMove = (event) => {
-                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
-                mouseY = (event.clientY / window.innerHeight) * 2 - 1;
-            };
-            
-            window.addEventListener('mousemove', handleMouseMove);
-            
-            const clock = new THREE.Clock();
-            
-            const animate = () => {
-                requestAnimationFrame(animate);
-                const elapsedTime = clock.getElapsedTime();
-                particlesMesh.rotation.y = elapsedTime * 0.05 + mouseX * 0.3;
-                particlesMesh.rotation.x = elapsedTime * 0.03 + mouseY * 0.2;
-                particlesMesh.rotation.z = elapsedTime * 0.02;
-                particlesMaterial.size = 0.02 + Math.sin(elapsedTime) * 0.005;
-                renderer.render(scene, camera);
-            };
-            animate();
+        if (loading || !canvasRef.current) return undefined;
+        return startParticleBackground(canvasRef.current);
+    }, [loading]);
 
-            // GSAP Animations
-            setTimeout(() => {
+    // GSAP intro animations (three.js se alag; pehle usi ke andar
+    // the, isliye reduced-motion par bhi band nahi hote the).
+    useEffect(() => {
+        if (loading) return undefined;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const t = setTimeout(() => {
+            if (document.querySelector(`.${styles.logo}`)) {
                 const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-                if (document.querySelector(`.${styles.logo}`)) {
-                    tl.fromTo(`.${styles.logo}`, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8 })
-                      .fromTo(`.${styles.navBtn}`, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2 }, "-=0.6")
-                      .fromTo(`.${styles.headerTitle}`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "-=0.4")
-                      .fromTo(`.${styles.subtitle}`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "-=0.8")
-                      .fromTo(`.${styles.statCard}`, { opacity: 0, y: 40, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.1 }, "-=0.6")
-                      .fromTo(`.${styles.dashboardCard}`, { opacity: 0, y: 50, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.1 }, "-=0.4");
-                }
-            }, 500);
-
-            return () => {
-                window.removeEventListener('resize', handleResize);
-                window.removeEventListener('mousemove', handleMouseMove);
-                if (renderer) renderer.dispose();
-                if (particlesGeometry) particlesGeometry.dispose();
-                if (particlesMaterial) particlesMaterial.dispose();
-            };
-        }
-    }, []);
+                tl.fromTo(`.${styles.logo}`, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8 })
+                  .fromTo(`.${styles.navBtn}`, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2 }, "-=0.6")
+                  .fromTo(`.${styles.headerTitle}`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "-=0.4")
+                  .fromTo(`.${styles.subtitle}`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "-=0.8")
+                  .fromTo(`.${styles.statCard}`, { opacity: 0, y: 40, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.1 }, "-=0.6")
+                  .fromTo(`.${styles.dashboardCard}`, { opacity: 0, y: 50, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.1 }, "-=0.4");
+            }
+        }, 500);
+        return () => clearTimeout(t);
+    }, [loading]);
 
     const handleCardClick = (path) => {
         router.push(`/${path}`);
@@ -334,6 +239,9 @@ const DashboardPage = () => {
     if (loading) {
         return (
             <div className={styles.loadingContainer}>
+                <Head>
+                    <title>Dashboard | JEE Solver</title>
+                </Head>
                 <div className={styles.loadingContent}>
                     <div className={styles.spinner}></div>
                     <p className={styles.loadingText}>Loading dashboard...</p>
@@ -343,11 +251,15 @@ const DashboardPage = () => {
     }
 
     return (
+        <>
+        <Head>
+            <title>Dashboard | JEE Solver</title>
+        </Head>
         <DashboardLayout 
             canvasRef={canvasRef}
             error={error}
             setError={setError}
-            stats={{ ...stats, jeeCoins: userData?.jeeCoins || 0 }}
+            stats={{ ...stats, jeeCoins: serverCoins ?? userData?.jeeCoins ?? 0 }}
             quizDates={quizDates}
             dailyStreak={dailyStreak}
             weaknesses={weaknesses}
@@ -355,6 +267,7 @@ const DashboardPage = () => {
             handleLogout={handleLogout}
             styles={styles}
         />
+        </>
     );
 };
 

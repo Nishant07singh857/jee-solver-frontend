@@ -21,6 +21,7 @@ const WeeklyProgressChart = dynamic(
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { useRouter } from 'next/router';
+import { normalizeSubject } from '../lib/quizContract';
 
 // Register GSAP plugins
 if (typeof window !== 'undefined') {
@@ -220,12 +221,14 @@ const ProgressPage = () => {
             const subjectStats = {
                 Physics: { total: 0, correct: 0 },
                 Chemistry: { total: 0, correct: 0 },
-                Maths: { total: 0, correct: 0 }
+                Maths: { total: 0, correct: 0 },
+                General: { total: 0, correct: 0 }
             };
             const topicStats = {
                 Physics: {},
                 Chemistry: {},
-                Maths: {}
+                Maths: {},
+                General: {}
             };
             
             // Process each quiz result with better error handling
@@ -235,15 +238,13 @@ const ProgressPage = () => {
                     correctAnswers += result.correctAnswers || 0;
                     
                     result.questions.forEach(question => {
-                      // ✅ subject pick karne ka better tareeka
-                      let subject = question.subject || result.subject || 'General';
+                      // Flows audit #9: 'General' ko Chemistry mein
+                      // ginna jhooth tha — subject accuracy galat
+                      // hoti thi. General apna alag bucket hai;
+                      // anjaan subject bhi wahin jaata hai.
+                      const subject = normalizeSubject(question.subject || result.subject);
                       const topic = question.topic || 'General';
                       const isCorrect = question.isCorrect || false;
-                  
-                      // ✅ map karo 'General' ko Chemistry (ya jo tum decide karo)
-                      if (subject === 'General') {
-                          subject = 'Chemistry'; // ya 'Physics' / 'Maths' – jo tum use kar rahe ho questions me
-                      }
                         
                         // Update subject stats
                         if (subjectStats[subject]) {
@@ -280,19 +281,25 @@ const ProgressPage = () => {
                         Math.round((subjectStats.Chemistry.correct / subjectStats.Chemistry.total) * 100) : 0,
                     color: '#22c55e' 
                 },
-                { 
-                    name: 'Maths', 
-                    accuracy: subjectStats.Maths.total > 0 ? 
+                {
+                    name: 'Maths',
+                    accuracy: subjectStats.Maths.total > 0 ?
                         Math.round((subjectStats.Maths.correct / subjectStats.Maths.total) * 100) : 0,
-                    color: '#f97316' 
+                    color: '#f97316'
                 },
+                ...(subjectStats.General.total > 0 ? [{
+                    name: 'General',
+                    accuracy: Math.round((subjectStats.General.correct / subjectStats.General.total) * 100),
+                    color: '#94a3b8'
+                }] : []),
             ];
             
             // Calculate topic performance for heatmap with better data
             const heatmapData = {
                 Physics: [],
                 Chemistry: [],
-                Maths: []
+                Maths: [],
+                General: []
             };
             
             Object.keys(topicStats).forEach(subject => {
@@ -343,6 +350,10 @@ const ProgressPage = () => {
             
         } catch (error) {
             console.error('Error fetching user progress:', error);
+            // Index/query fail par chup-chaap zeros dikhana jhooth
+            // tha (lagta tha data hai hi nahi). Imaandaar error do;
+            // student ko console/index ki bhasha kabhi nahi.
+            setLoadError('Your progress could not load right now. Please try again in a few minutes — your completed quizzes are safe.');
         } finally {
             setLoading(false);
         }
@@ -354,7 +365,8 @@ const ProgressPage = () => {
             if (currentUser) {
                 await fetchUserProgress(currentUser.uid);
             } else {
-                router.push('/login');
+                const next = encodeURIComponent(router.asPath || '/progress');
+                router.replace(`/login?next=${next}`);
             }
         });
 
@@ -489,6 +501,9 @@ const ProgressPage = () => {
     if (loading) {
         return (
             <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+                <Head>
+                    <title>Performance Analytics | JEE Solver</title>
+                </Head>
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
                     <p className="mt-4">Loading your progress data...</p>
@@ -500,7 +515,15 @@ const ProgressPage = () => {
     if (loadError) {
         return (
             <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
-                <p role="alert" className="text-center" style={{ maxWidth: 520, lineHeight: 1.7 }}>{loadError}</p>
+                <Head>
+                    <title>Performance Analytics | JEE Solver</title>
+                </Head>
+                <div className="text-center" style={{ maxWidth: 520 }}>
+                    <p role="alert" style={{ lineHeight: 1.7 }}>{loadError}</p>
+                    <button type="button" onClick={() => window.location.reload()} style={{ marginTop: 16, padding: '12px 28px', minHeight: 44, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                        Try Again
+                    </button>
+                </div>
             </main>
         );
     }

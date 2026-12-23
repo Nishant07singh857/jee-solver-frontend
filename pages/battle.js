@@ -81,7 +81,8 @@ const BattlePage = () => {
         if (!isFirebaseInitialized || !auth || !db) return undefined;
         const unsubscribe = auth.onAuthStateChanged((currentUser) => {
             if (!currentUser) {
-                router.push('/login');
+                const next = encodeURIComponent(router.asPath || '/battle');
+                router.replace(`/login?next=${next}`);
                 return;
             }
             setUser(currentUser);
@@ -131,16 +132,37 @@ const BattlePage = () => {
         battleData?.player1?.answered && battleData?.player2?.answered
     );
 
+    const advanceRetryRef = useRef(0);
+    const advanceRef = useRef(null);
     const advance = useCallback(async () => {
         const id = battleIdRef.current;
         if (!id) return;
         try {
             const res = await apiPost(`${API_BASE_URL}/users/battle/${id}/advance`, {});
+            advanceRetryRef.current = 0;
             applyBattle(res.data);
         } catch (err) {
             console.error('Battle advance failed', err);
+            // Flows audit: advanceForRef pehle set ho jaata tha, isliye
+            // network fail par us sawal ke liye retry kabhi nahi hota
+            // tha aur battle atak sakta tha. Ab key saaf karke
+            // backoff ke saath dobara koshish hoti hai (server
+            // advance idempotent hai).
+            advanceForRef.current = null;
+            if (advanceRetryRef.current < 5) {
+                advanceRetryRef.current += 1;
+                const delay = Math.min(1000 * 2 ** advanceRetryRef.current, 10000);
+                setTimeout(() => {
+                    if (battleIdRef.current === id && statusRef.current === 'playing') {
+                        if (advanceRef.current) advanceRef.current();
+                    }
+                }, delay);
+            } else {
+                setError('Connection problem — the battle could not move to the next question. Check your connection; your answers are scored by the server.');
+            }
         }
     }, [applyBattle]);
+    useEffect(() => { advanceRef.current = advance; }, [advance]);
 
     // Ask the server to move on when the deadline passes or both
     // answers are locked and the reveal window has elapsed. The
@@ -295,23 +317,29 @@ const BattlePage = () => {
                 </div>
             )}
 
-            {(status === 'finding' || status === 'waiting') && (
+            {(status === 'finding' || status === 'waiting') && !error && (
                 <div className="finding-screen">
                     <div className="radar">
                         <Swords size={40} color="#60a5fa" />
                     </div>
                     <h2 style={{ marginTop: '30px', color: '#93c5fd' }}>Searching for an opponent...</h2>
-                    <p style={{ color: '#64748b', maxWidth: '480px', textAlign: 'center' }}>
+                    <p style={{ color: '#94a3b8', maxWidth: '480px', textAlign: 'center' }}>
                         You will be matched with the next real player who joins.
                         There is no bot opponent and no rating system yet, so
                         waiting depends on another student being online.
                         {status === 'waiting' && ` Waiting ${waitingSeconds}s — your room refreshes automatically.`}
                     </p>
-                    {status === 'finding' && error && (
-                        <button className="btn-primary" disabled={matchmaking} onClick={() => { matchmakeStartedRef.current = true; matchmake(); }}>
-                            {matchmaking ? 'Searching…' : 'Try Again'}
-                        </button>
-                    )}
+                </div>
+            )}
+            {(status === 'finding' || status === 'waiting') && error && (
+                <div className="finding-screen">
+                    <h2 style={{ color: '#93c5fd' }}>Battle unavailable</h2>
+                    <p style={{ color: '#94a3b8', maxWidth: '480px', textAlign: 'center' }}>
+                        Matchmaking has not started. Fix the problem above and try again.
+                    </p>
+                    <button type="button" className="btn-primary" disabled={matchmaking} onClick={() => { matchmakeStartedRef.current = true; matchmake(); }}>
+                        {matchmaking ? 'Searching…' : 'Try Again'}
+                    </button>
                 </div>
             )}
 
