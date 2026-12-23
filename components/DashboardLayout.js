@@ -9,6 +9,7 @@ import {
 // P3: VoiceMentor (mic/speech) bhaari hai aur har dashboard load par
 // zaroori nahi — lazy chunk mein gaya.
 const VoiceMentor = dynamic(() => import('./VoiceMentor'), { ssr: false });
+const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false });
 
 // Generate last 91 days (13 weeks) of dates
 const getLast91Days = () => {
@@ -132,6 +133,7 @@ const DashboardLayout = ({
                             <span style={{ fontSize: '1.2rem' }}>🪙</span>
                             <span>{stats?.jeeCoins || 0} Coins</span>
                         </div>
+                        <NotificationBell />
                         <div className={safeStyles.navBtn || ''} aria-hidden="true">
                             <User aria-hidden="true" />
                         </div>

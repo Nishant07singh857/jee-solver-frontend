@@ -613,7 +613,7 @@ const QuizPage = () => {
             {/* ✍️ Digital Rough Pad Modal */}
             {showRoughPad && (
                 <div style={{
-                    position: 'fixed', top: '80px', right: '20px', width: '400px', height: '500px',
+                    position: 'fixed', top: '80px', right: '12px', width: 'min(400px, calc(100vw - 24px))', height: 'min(500px, calc(100vh - 96px))',
                     backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '12px',
                     zIndex: 9999, display: 'flex', flexDirection: 'column', overflow: 'hidden',
                     boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)'
@@ -626,7 +626,7 @@ const QuizPage = () => {
                         </div>
                     </div>
                     <div style={{ flex: 1, backgroundColor: '#000000', cursor: 'crosshair' }}>
-                        <SignatureCanvas ref={roughPadRef} penColor="#38bdf8" canvasProps={{ width: 400, height: 450, className: 'sigCanvas' }} />
+                        <SignatureCanvas ref={roughPadRef} penColor="#38bdf8" canvasProps={{ width: 400, height: 450, className: 'sigCanvas', style: { width: '100%', height: '100%' } }} />
                     </div>
                 </div>
             )}

@@ -31,11 +31,13 @@ const BattlePage = () => {
     const [selected, setSelected] = useState({ index: null, option: null });
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [waitingSince, setWaitingSince] = useState(null);
+    const [matchmaking, setMatchmaking] = useState(false);
 
     const battleIdRef = useRef(null);
     const statusRef = useRef('finding');
     const matchmakeStartedRef = useRef(false);
     const advanceForRef = useRef(null);
+    const matchmakingRef = useRef(false);
     const rematchForRef = useRef(null);
 
     const applyBattle = useCallback((data) => {
@@ -51,6 +53,9 @@ const BattlePage = () => {
     }, []);
 
     const matchmake = useCallback(async () => {
+        if (matchmakingRef.current) return; // double-submit guard
+        matchmakingRef.current = true;
+        setMatchmaking(true);
         setError('');
         try {
             const res = await apiPost(`${API_BASE_URL}/users/battle/matchmake`, {});
@@ -65,6 +70,9 @@ const BattlePage = () => {
             setStatus('finding');
             statusRef.current = 'finding';
             matchmakeStartedRef.current = false;
+        } finally {
+            matchmakingRef.current = false;
+            setMatchmaking(false);
         }
     }, [applyBattle]);
 
@@ -263,7 +271,8 @@ const BattlePage = () => {
                     .finished-screen { text-align: center; margin-top: 50px; }
                     .winner-text { font-size: 3rem; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, #fcd34d, #f59e0b); -webkit-background-clip: text; color: transparent; }
                     .btn-primary { background: linear-gradient(to right, #4f46e5, #7c3aed); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
-                    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(124,58,237,0.3); }
+                    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(124,58,237,0.3); }
+                    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
                 `}</style>
             </Head>
 
@@ -299,8 +308,8 @@ const BattlePage = () => {
                         {status === 'waiting' && ` Waiting ${waitingSeconds}s — your room refreshes automatically.`}
                     </p>
                     {status === 'finding' && error && (
-                        <button className="btn-primary" onClick={() => { matchmakeStartedRef.current = true; matchmake(); }}>
-                            Try Again
+                        <button className="btn-primary" disabled={matchmaking} onClick={() => { matchmakeStartedRef.current = true; matchmake(); }}>
+                            {matchmaking ? 'Searching…' : 'Try Again'}
                         </button>
                     )}
                 </div>

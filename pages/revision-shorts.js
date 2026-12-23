@@ -37,14 +37,17 @@ export default function RevisionShorts() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [swipeDir, setSwipeDir] = useState(null); // 'left' or 'right'
+  const [error, setError] = useState('');
 
   const generateCards = async () => {
-    setLoading(true); setFlashcards([]); setCurrentIndex(0); setIsFlipped(false);
+    if (loading) return; // double-submit guard
+    setLoading(true); setError(''); setFlashcards([]); setCurrentIndex(0); setIsFlipped(false);
     try {
       const res = await apiPost(`${API_BASE_URL}/rag/generate-flashcards`, { subject, topic, count: 5 });
       setFlashcards(res.data.flashcards);
     } catch (e) {
-      alert(e.code === 'AUTH_REQUIRED' ? e.message : 'Error generating flashcards!');
+      // Baaki pages jaisa inline error, browser alert nahi.
+      setError(e.code === 'AUTH_REQUIRED' ? e.message : 'Could not generate flashcards. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -108,8 +111,9 @@ export default function RevisionShorts() {
                 {SUBJECTS[subject].map(t => <option key={t} value={t} style={{ background: '#1e293b' }}>{t}</option>)}
               </select>
             </div>
-            <button onClick={generateCards} style={{ width: '100%', padding: '16px', background: 'linear-gradient(135deg, #db2777, #f43f5e)', border: 'none', borderRadius: '16px', color: '#fff', fontSize: '1.1rem', fontWeight: 800, cursor: 'pointer', boxShadow: '0 10px 30px rgba(219,39,119,0.3)' }}>
-              🔥 Create Flashcards
+            {error && <p role="alert" style={{ color: '#fca5a5', margin: '0 0 16px', lineHeight: 1.6 }}>{error}</p>}
+            <button onClick={generateCards} disabled={loading} style={{ width: '100%', padding: '16px', background: 'linear-gradient(135deg, #db2777, #f43f5e)', border: 'none', borderRadius: '16px', color: '#fff', fontSize: '1.1rem', fontWeight: 800, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.6 : 1, boxShadow: '0 10px 30px rgba(219,39,119,0.3)' }}>
+              {loading ? 'Creating…' : '🔥 Create Flashcards'}
             </button>
           </div>
         )}
@@ -177,7 +181,8 @@ export default function RevisionShorts() {
           <div style={{ textAlign: 'center', marginTop: '60px' }}>
             <div style={{ fontSize: '4rem', marginBottom: '20px' }}>🎉</div>
             <h2 style={{ color: '#f1f5f9', marginBottom: '10px' }}>You&apos;re all caught up!</h2>
-            <button onClick={generateCards} style={{ marginTop: '20px', padding: '12px 30px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '20px', color: '#fff', cursor: 'pointer' }}>Revise More</button>
+            {error && <p role="alert" style={{ color: '#fca5a5', marginTop: '20px', lineHeight: 1.6 }}>{error}</p>}
+            <button onClick={generateCards} disabled={loading} style={{ marginTop: '20px', padding: '12px 30px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '20px', color: '#fff', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.6 : 1 }}>{loading ? 'Creating…' : 'Revise More'}</button>
           </div>
         )}
 

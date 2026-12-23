@@ -8,8 +8,11 @@ import { initErrorTracking } from '../lib/errorTracking';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import ErrorBoundary from '../components/ErrorBoundary';
+import OfflineBanner from '../components/OfflineBanner';
+import { useRouter } from 'next/router';
 
 function MyApp({ Component, pageProps }) {
+  const router = useRouter();
   const syncedUidRef = useRef(null);
 
   // P2 QA: login ke baad ek baar POST /users/session/sync — ye
@@ -67,7 +70,10 @@ function MyApp({ Component, pageProps }) {
             : `Sign-in is unavailable: ${firebaseConfigError || 'Firebase is not configured on this deployment.'} Account features and server data are unavailable.`}
         </div>
       )}
-      <ErrorBoundary>
+      <OfflineBanner />
+      {/* key=pathname: crash ke baad dusre page par jaane se boundary
+          reset ho jaati hai, warna error screen har route par atki rehti. */}
+      <ErrorBoundary key={router.pathname}>
         <div id="main-content">
           <Component {...pageProps} />
         </div>

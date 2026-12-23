@@ -282,10 +282,10 @@ export default function PhotoAIHub() {
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px', marginBottom: '32px' }}>
           {TABS.map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
-              padding: '16px 12px', borderRadius: '16px', border: `1.5px solid ${activeTab === tab.id ? tab.color : 'rgba(255,255,255,0.08)'}`,
+              padding: '16px 6px', borderRadius: '16px', minWidth: 0, border: `1.5px solid ${activeTab === tab.id ? tab.color : 'rgba(255,255,255,0.08)'}`,
               background: activeTab === tab.id ? `${tab.color}18` : 'rgba(255,255,255,0.03)',
               cursor: 'pointer', textAlign: 'center', transition: 'all 0.25s',
               boxShadow: activeTab === tab.id ? `0 0 20px ${tab.color}30` : 'none',
@@ -298,7 +298,7 @@ export default function PhotoAIHub() {
         </div>
 
         {/* Active Tab Panel */}
-        <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '22px', padding: '28px', backdropFilter: 'blur(16px)' }}>
+        <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '22px', padding: 'clamp(16px, 5vw, 28px)', backdropFilter: 'blur(16px)' }}>
           {/* Tab Label */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
             <span style={{ fontSize: '1.5rem' }}>{TABS.find(t => t.id === activeTab)?.icon}</span>
