@@ -68,7 +68,23 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // L15 CDN: Vercel/any CDN ko code se sahi Cache-Control do.
+    // - /_next/static hashed assets: naam badle toh URL badle, isliye
+    //   immutable 1 saal safe hai.
+    // - icons/hero/favicon hashed nahi hain: 1 din + stale-while-
+    //   revalidate, taaki icon badlo toh purana hamesha na atke.
+    // - manifest chhota aur kabhi-kabhi badalta hai: 1 ghanta.
+    // - sw.js kabhi cache mat karo, warna PWA update atka rahega.
+    const cache = (value) => [{ key: 'Cache-Control', value }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/_next/static/:path*', headers: cache('public, max-age=31536000, immutable') },
+      { source: '/icons/:path*', headers: cache('public, max-age=86400, stale-while-revalidate=604800') },
+      { source: '/hero-illustration.jpeg', headers: cache('public, max-age=86400, stale-while-revalidate=604800') },
+      { source: '/favicon.ico', headers: cache('public, max-age=86400, stale-while-revalidate=604800') },
+      { source: '/manifest.json', headers: cache('public, max-age=3600, stale-while-revalidate=86400') },
+      { source: '/sw.js', headers: cache('public, max-age=0, must-revalidate') },
+    ];
   },
   images: {
     // P3: pehle unoptimized:true tha — hero image har device par
@@ -76,6 +92,8 @@ const nextConfig = {
     // deta hai. (Static-export deploy ho toh ye wapas band karna
     // padega; maujooda deploy next start / Docker hai.)
     formats: ['image/avif', 'image/webp'],
+    // Optimized variants CDN par 1 din rakho (default 60s bahut kam hai).
+    minimumCacheTTL: 86400,
   }
 };
 

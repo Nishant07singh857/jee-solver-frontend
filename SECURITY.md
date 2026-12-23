@@ -47,3 +47,21 @@ publishing details.
 - A local-dev demo-login switch exists
   (`NEXT_PUBLIC_FIREBASE_DEMO_MODE`); it is ignored in production
   builds and is not a Docker build arg.
+
+## OWASP Top 10 (2021) mapping — where this app stands
+
+Short, honest mapping; the backend repo's SECURITY.md carries the
+API-side rows in full.
+
+| # | Category | State in this codebase |
+|---|---|---|
+| A01 | Broken access control | Auth guard on protected pages; the real boundary is backend token checks + Firestore rules (owner deploys them — backend DEPLOYMENT §2). Hiding UI is never treated as protection. |
+| A02 | Cryptographic failures | No secrets in this repo/bundle; `NEXT_PUBLIC_*` values are public identifiers. HSTS header set; tokens are Firebase-issued and sent only to the configured API origin. |
+| A03 | Injection / XSS | AI-generated HTML sanitised with DOMPurify before rendering (`lib/sanitize.js`); React escapes by default elsewhere. CSP is report-only until its allowlist is verified in production, then promoted (next.config.js) — until promotion this row is partial. |
+| A04 | Insecure design | Client decides no coins/scores/unlocks; practice/offline modes award nothing, so bundled answers cannot earn rewards. Known limit: server-scored questions can be looked up in the bundle until a server-only set exists. |
+| A05 | Security misconfiguration | Security headers in `next.config.js` (nosniff, frame denial, referrer policy, Permissions-Policy limiting camera/mic to this origin); `poweredByHeader` off; demo-login switch ignored in production and not a Docker build arg. **Owner:** correct build-time env per DEPLOYMENT §1. |
+| A06 | Vulnerable components | Lockfile installs (`npm ci`); CI `npm audit --audit-level=high` blocking; CodeQL; Dependabot weekly. First real audit result comes from the first CI run (DEPLOYMENT §4). |
+| A07 | Auth failures | Firebase Auth only; missing config shows an honest unavailable state instead of a fake session; API calls carry fresh ID tokens. |
+| A08 | Software/data integrity | CI actions pinned; Docker image built/smoke-tested in CI; PWA service worker updates with `skipWaiting` — keep API compatibility across a release or two for cached shells. |
+| A09 | Logging/monitoring failures | Env-gated, lazily loaded, PII-scrubbed Sentry; global ErrorBoundary with honest error states. **Owner:** DSN must be present at build time and alerts configured — backend DEPLOYMENT §9.3 (note the Docker build-arg gap in DEPLOYMENT §1). |
+| A10 | SSRF | Not applicable client-side: the browser calls only the configured API/Firebase origins; no user-supplied URL is fetched by a server on the user's behalf. |

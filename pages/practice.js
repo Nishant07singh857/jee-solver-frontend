@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ArrowLeft, Atom, FlaskConical, Sigma, PlayCircle, FileText, Target, Loader, BookOpen, Award, Calendar, Database, WifiOff } from 'lucide-react';
 import { apiGet, apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
+import { cachedFetch } from '../lib/clientCache';
 
 // Import your JSON question data
 import physicsQuestions from '../data/physicsQuestions.json';
@@ -131,12 +132,17 @@ const PracticePage = () => {
     }, [step, isClient]);
 
     const handleSubjectSelect = async (subject) => {
+        if (loading) return; // double-tap par dobara fetch nahi
         setSelectedSubject(subject);
         setLoading(true);
         setError('');
         try {
-            const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject.name}`);
-            setTopics(response.data.topics);
+            // L16: topics public data hai — 5 minute client cache.
+            const data = await cachedFetch(`topics:${subject.name}`, 300000, async () => {
+                const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject.name}`);
+                return response.data;
+            });
+            setTopics(data.topics);
             setNavigationStack([...navigationStack, step]);
             setStep(2);
         } catch (err) {
@@ -226,6 +232,7 @@ const PracticePage = () => {
     };
     
     const startQuiz = async (mode, topic) => {
+        if (loading) return; // double-submit: ek hi generate-quiz call
         setLoading(true);
         setError('');
         try {
@@ -329,7 +336,7 @@ const PracticePage = () => {
                         background-clip: text;
                     }
                     
-                    @media (min-width: 640极) {
+                    @media (min-width: 640px) {
                         .title {
                             font-size: 2.5rem;
                         }

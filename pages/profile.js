@@ -9,6 +9,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useUnlocks } from '../lib/useUnlocks';
+import NotificationPreferences from '../components/NotificationPreferences';
 
 // P1: pehle ye page har user ko ek hi hardcoded nakli profile
 // dikhata tha aur save/logout/back sirf alert() the.
@@ -36,6 +37,8 @@ const ProfilePage = () => {
         : '');
     const { selectedAvatar, isUnlocked, refresh: refreshUnlocks } = useUnlocks();
     const [avatarMessage, setAvatarMessage] = useState('');
+    const [avatarBusy, setAvatarBusy] = useState(false);
+    const [logoutBusy, setLogoutBusy] = useState(false);
 
     useEffect(() => {
         if (!isFirebaseInitialized || !auth || !db) return undefined;
@@ -89,6 +92,8 @@ const ProfilePage = () => {
     };
 
     const handleSelectAvatar = async (avatarId) => {
+        if (avatarBusy) return; // double-submit guard
+        setAvatarBusy(true);
         setAvatarMessage('');
         try {
             await apiPost(`${API_BASE_URL}/users/profile/avatar`, { avatar_id: avatarId });
@@ -100,16 +105,21 @@ const ProfilePage = () => {
                     ? err.message
                     : err.response?.data?.detail || 'Could not update avatar. Please try again.'
             );
+        } finally {
+            setAvatarBusy(false);
         }
     };
 
     const handleLogout = async () => {
+        if (logoutBusy) return;
         if (!auth || !isFirebaseInitialized) { router.push('/login'); return; }
+        setLogoutBusy(true);
         try {
             await signOut(auth);
             router.push('/login');
         } catch (err) {
             console.error('Logout failed:', err);
+            setLogoutBusy(false);
         }
     };
 
@@ -178,6 +188,7 @@ const ProfilePage = () => {
                                             <button
                                                 key={option.name}
                                                 type="button"
+                                                disabled={avatarBusy}
                                                 onClick={() => handleSelectAvatar(option.id)}
                                                 className={`w-full py-2 px-3 rounded-lg font-semibold border ${selected ? 'bg-blue-600 text-white border-blue-600' : 'bg-white/5 text-gray-200 border-white/10'}`}
                                             >
@@ -233,10 +244,14 @@ const ProfilePage = () => {
                                     </button>
                                 )}
 
-                                <button onClick={handleLogout} className="w-full sm:w-auto bg-red-600/80 hover:bg-red-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
-                                    <LogOut size={18} /> Logout
+                                <button onClick={handleLogout} disabled={logoutBusy} className="w-full sm:w-auto bg-red-600/80 disabled:opacity-60 hover:bg-red-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    <LogOut size={18} /> {logoutBusy ? 'Logging out…' : 'Logout'}
                                 </button>
                             </div>
+                        </div>
+
+                        <div className="profile-card md:col-span-3 bg-white/5 border border-white/10 rounded-2xl p-8">
+                            <NotificationPreferences />
                         </div>
                     </div>
                 </div>

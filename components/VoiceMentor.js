@@ -78,7 +78,8 @@ const VoiceMentor = () => {
 
     const toggleListening = () => {
         if (!recognitionRef.current) {
-            alert("Your browser doesn't support Voice Recognition. Please use Chrome.");
+            // Inline message, browser alert nahi (baaki pages jaisa pattern).
+            setAiResponse("Your browser doesn't support voice recognition. Please use Chrome.");
             return;
         }
 

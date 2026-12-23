@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { auth, isFirebaseInitialized } from '../lib/firebase';
 import { ArrowLeft, Trophy, Medal, Flame, Crown } from 'lucide-react';
 import { apiGet } from '../lib/apiAuth';
+import { cachedFetch } from '../lib/clientCache';
 import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
 
@@ -17,11 +18,17 @@ const LeaderboardPage = () => {
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so the leaderboard cannot load.'
         : '');
 
-    const fetchLeaderboard = useCallback(async () => {
+    const fetchLeaderboard = useCallback(async (force = false) => {
         setLoading(true); setLoadError('');
         try {
-            const res = await apiGet(`${API_BASE_URL}/users/leaderboard?limit=25`);
-            setLeaderboard(res.data.leaderboard);
+            // L16: leaderboard sabke liye ek jaisa public data hai —
+            // 60s client cache, page par wapas aane par dobara fetch nahi.
+            // Try Again (force) hamesha fresh laata hai.
+            const data = await cachedFetch('leaderboard:25', 60000, async () => {
+                const res = await apiGet(`${API_BASE_URL}/users/leaderboard?limit=25`);
+                return res.data;
+            }, { force });
+            setLeaderboard(data.leaderboard);
         } catch (err) {
             console.error("Leaderboard fetch error:", err);
             setLoadError('Could not load the leaderboard. Please check your connection and try again.');
@@ -77,6 +84,16 @@ const LeaderboardPage = () => {
                     .coins-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f59e0b, #fbbf24); padding: 6px 14px; border-radius: 20px; color: #78350f; font-weight: 900; font-size: 0.95rem; }
                     .streak-badge { display: inline-flex; align-items: center; gap: 4px; color: #f97316; font-weight: 700; font-size: 0.9rem; margin-left: 10px; }
                     .loading-box { text-align: center; padding: 80px 20px; color: #94a3b8; font-size: 1.2rem; }
+                    @media (max-width: 480px) {
+                        .lb-container { padding: 20px 12px; }
+                        .lb-header { gap: 8px; }
+                        .lb-header > div:last-child { display: none; }
+                        .lb-title h1 { font-size: 1.6rem; }
+                        .lb-row td { padding: 12px 8px; }
+                        .player-info { gap: 8px; }
+                        .player-info > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+                        .streak-badge { margin-left: 0; }
+                    }
                 `}</style>
             </Head>
 
@@ -97,7 +114,7 @@ const LeaderboardPage = () => {
                 ) : loadError ? (
                     <div className="loading-box" role="alert">
                         <p>{loadError}</p>
-                        <button type="button" onClick={fetchLeaderboard} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
+                        <button type="button" onClick={() => fetchLeaderboard(true)} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
                     </div>
                 ) : leaderboard.length === 0 ? (
                     <div className="loading-box">No players yet. Be the first to earn JEE Coins!</div>

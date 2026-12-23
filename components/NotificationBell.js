@@ -1,0 +1,165 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
+import { Bell } from 'lucide-react';
+import { useNotifications } from '../lib/useNotifications';
+
+// Guide Layer 20: in-app notification bell (dashboard header).
+// List apni hi aati hai (server token uid se filter karta hai),
+// nayi pehle. Item click -> read mark + uske internal link par jao.
+// Background call hai, isliye auth fail par login redirect nahi --
+// dropdown mein saaf error dikhta hai, dashboard state nahi udta.
+const NotificationBell = () => {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const {
+    items, unreadCount, status, setStatus, refresh, markRead,
+  } = useNotifications();
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onClick = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const toggle = () => {
+    if (!open) refresh();
+    setOpen(!open);
+  };
+
+  const handleItemClick = (item) => {
+    markRead(item);
+    setOpen(false);
+    if (item.link && item.link.startsWith('/') && !item.link.startsWith('//')) {
+      router.push(item.link);
+    }
+  };
+
+  const badge = unreadCount > 99 ? '99+' : String(unreadCount);
+
+  return (
+    <div ref={rootRef} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        aria-label={unreadCount > 0
+          ? `Notifications, ${unreadCount} unread`
+          : 'Notifications'}
+        aria-expanded={open}
+        onClick={toggle}
+        style={{
+          background: 'none', border: 'none', cursor: 'pointer',
+          color: 'inherit', position: 'relative', padding: '6px',
+          display: 'flex', alignItems: 'center',
+        }}
+      >
+        <Bell aria-hidden="true" />
+        {unreadCount > 0 && (
+          <span style={{
+            position: 'absolute', top: '-2px', right: '-4px',
+            background: '#ef4444', color: '#fff', borderRadius: '999px',
+            fontSize: '0.65rem', fontWeight: 800, padding: '1px 5px',
+            lineHeight: 1.4,
+          }}>
+            {badge}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="Notifications"
+          style={{
+            position: 'absolute', right: 0, top: 'calc(100% + 8px)',
+            width: 'min(340px, 90vw)', maxHeight: '70vh', overflowY: 'auto',
+            background: '#0f172a', border: '1px solid rgba(255,255,255,0.14)',
+            borderRadius: '14px', boxShadow: '0 18px 40px rgba(0,0,0,0.5)',
+            zIndex: 60, padding: '10px',
+          }}
+        >
+          <p style={{
+            margin: '2px 6px 8px', fontWeight: 800, color: '#f8fafc',
+            fontSize: '0.95rem',
+          }}>
+            Notifications
+          </p>
+          {status === 'loading' && items.length === 0 && (
+            <p role="status" style={{ color: '#94a3b8', margin: '6px' }}>
+              Loading…
+            </p>
+          )}
+          {status === 'error' && (
+            <div style={{ margin: '6px' }}>
+              <p role="alert" style={{ color: '#fca5a5' }}>
+                Could not load notifications.
+              </p>
+              <button
+                type="button"
+                onClick={() => { setStatus('loading'); refresh(); }}
+                style={{
+                  background: '#2563eb', color: '#fff', border: 'none',
+                  borderRadius: '8px', padding: '6px 14px',
+                  fontWeight: 700, cursor: 'pointer',
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          {status === 'ready' && items.length === 0 && (
+            <p style={{ color: '#94a3b8', margin: '6px' }}>
+              No notifications yet. Battle wins, streak milestones and
+              mock results will show up here.
+            </p>
+          )}
+          {items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleItemClick(item)}
+              style={{
+                display: 'block', width: '100%', textAlign: 'left',
+                background: item.read ? 'transparent' : 'rgba(59,130,246,0.14)',
+                border: 'none', borderRadius: '10px', padding: '9px 10px',
+                cursor: 'pointer', color: '#e2e8f0',
+              }}
+            >
+              <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                <strong style={{ fontSize: '0.88rem' }}>{item.title}</strong>
+                {!item.read && (
+                  <span aria-label="unread" style={{
+                    width: '8px', height: '8px', borderRadius: '50%',
+                    background: '#3b82f6', flexShrink: 0, marginTop: '5px',
+                  }} />
+                )}
+              </span>
+              <span style={{ display: 'block', fontSize: '0.82rem', color: '#cbd5e1', marginTop: '2px' }}>
+                {item.body}
+              </span>
+              {item.createdAtEpoch && (
+                <span style={{ display: 'block', fontSize: '0.72rem', color: '#94a3b8', marginTop: '3px' }}>
+                  {new Date(item.createdAtEpoch * 1000).toLocaleString('en-IN', {
+                    day: 'numeric', month: 'short',
+                    hour: 'numeric', minute: '2-digit',
+                  })}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default NotificationBell;
