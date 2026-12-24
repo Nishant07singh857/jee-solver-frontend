@@ -64,7 +64,7 @@ switch (`NEXT_PUBLIC_FIREBASE_DEMO_MODE`) exists for local dev
 only: ignored in production builds and deliberately not a Docker
 build arg. Protected pages use `lib/useAuthGuard.js`.
 
-**AI features** (`/solve`, `/photo-ai`, `/photo-solver`,
+**AI features** (`/solve`, `/photo-ai`,
 `/examiner`, voice mentor, AI quiz): page → `lib/apiAuth.js`
 attaches a fresh ID token → backend → model → answer rendered
 after DOMPurify sanitisation (`lib/sanitize.js`). AI HTML is never
@@ -72,7 +72,11 @@ injected raw.
 
 **Practice / offline quiz** are client-scored from the bundled
 29-question bank (`data/*Questions.json`, answers included) and
-award **no coins or rewards** — that is why shipping the answers
+award **no coins or rewards**. History is still server-written:
+the client sends only bank ids + selected indexes to
+`POST /questions/offline-result`, which re-scores against the
+server bank and writes `quizResults` (client create is denied by
+Firestore rules, so history cannot be forged) — that is why shipping the answers
 is acceptable, and also why the same questions being look-up-able
 for mock/assessment/battle is a known limitation until a
 server-only question set exists (README "Known limitations").
@@ -120,8 +124,8 @@ state; there is no predicted rank anywhere in the UI.
 | Firebase client SDK | Auth + direct own-data Firestore; the same project the backend verifies tokens against. |
 | Axios | API calls with token attachment centralised in `lib/apiAuth.js`. |
 | DOMPurify | AI-generated HTML is untrusted; sanitise before render, always (`lib/sanitize.js`). |
-| Tailwind 3 + CSS modules + plain CSS | Mixed by history: Tailwind utilities, `styles/globals.css`/`landing.css`, `Dashboard.module.css`. One system would be cleaner; that cleanup has not been done. |
-| GSAP + Three.js + lenis + framer-motion | Landing/dashboard motion and 3D; lazy-loaded so quiz/mock pages do not pay for them. |
+| CSS modules + plain CSS | Mixed by history: `styles/globals.css`, `styles/landing.module.css`, `styles/Dashboard.module.css` and styled-jsx blocks. One system would be cleaner; that cleanup has not been done. |
+| GSAP + Three.js + lenis | Landing/dashboard motion and 3D; lazy-loaded so quiz/mock pages do not pay for them. |
 | recharts | Progress charts, dynamically imported. |
 | lucide-react | Icon set (replaced a full Font Awesome load). |
 | @ducanh2912/next-pwa | Maintained fork of next-pwa; offline shell + installability. |
@@ -132,7 +136,7 @@ state; there is no predicted rank anywhere in the UI.
 
 ```
 pages/          One file per route (~28): landing, login/signup,
-                dashboard, solve/photo-ai/photo-solver, examiner,
+                dashboard, solve/photo-ai, examiner,
                 quiz/practice/offline-quiz/questions, mock-test/
                 mock-results, assessment, battle, leaderboard,
                 store, progress/profile, revision(-shorts),
@@ -149,10 +153,11 @@ data/           Bundled 29-question practice bank (with answers;
                 practice/offline only, no rewards).
 public/         manifest.json, icons, hero image; service worker is
                 generated here at build time.
-styles/         globals.css, landing.css, Dashboard.module.css.
+styles/         globals.css, landing.module.css, Dashboard.module.css.
 tests/          node:test unit tests for pure lib/ helpers.
-next.config.js  PWA wrapper, security headers (CSP report-only for
-                now), image formats.
+next.config.js  PWA wrapper (small precache; authenticated pages
+                runtime-cached after visit, caches cleared on
+                logout), enforcing CSP, image formats.
 Dockerfile      Multi-stage production image; NEXT_PUBLIC_* are
                 build args — see its header and DEPLOYMENT.md.
 .github/        CI (audit, tests, lint, build, Docker smoke),

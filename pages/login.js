@@ -25,6 +25,7 @@ function loadFirebase() {
       createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
       signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
       sendPasswordResetEmail: authMod.sendPasswordResetEmail,
+      sendEmailVerification: authMod.sendEmailVerification,
       updateProfile: authMod.updateProfile,
     }));
   }
@@ -36,6 +37,7 @@ const LoginPage = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -56,7 +58,26 @@ const LoginPage = () => {
   // Static page par router.query pehle render mein khaali hota hai;
   // auth callback tak latest value ref se mile.
   const nextPathRef = useRef(nextPath);
+  const redirectingRef = useRef(false);
+  const normalizedEmail = () => formData.email.trim().toLowerCase();
+  const shakeForm = () => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.from(formRef.current, { x: -5, duration: 0.1, repeat: 5, yoyo: true, ease: 'power1.inOut' });
+    }
+  };
   useEffect(() => { nextPathRef.current = nextPath; }, [nextPath]);
+
+  // Landing CTA /login?mode=signup seedha signup view kholta hai
+  // (pehle naya user login form par girta tha aur toggle dabana padta tha).
+  const modeParam = Array.isArray(router.query.mode) ? router.query.mode[0] : router.query.mode;
+  const [appliedModeParam, setAppliedModeParam] = useState(null);
+  if (modeParam !== appliedModeParam) {
+    // Render ke dauraan state adjust (React pattern): router query
+    // ready hote hi sahi view, effect ke bina.
+    setAppliedModeParam(modeParam);
+    if (modeParam === 'signup') setIsLoginView(false);
+    else if (modeParam === 'login') setIsLoginView(true);
+  }
 
   // Check if user is already logged in
   useEffect(() => {
@@ -91,6 +112,10 @@ const LoginPage = () => {
     setError('');
     setSuccess('');
     if ((view === 'login' && !isLoginView) || (view === 'signup' && isLoginView)) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setIsLoginView(view === 'login');
+        return;
+      }
       gsap.to(formRef.current, {
         opacity: 0,
         y: -20,
@@ -124,8 +149,8 @@ const LoginPage = () => {
         setError('Full name is required');
         return false;
       }
-      if (formData.password.length < 6) {
-        setError('Password must be at least 6 characters long');
+      if (formData.password.length < 8) {
+        setError('Password must be at least 8 characters long');
         return false;
       }
       if (formData.password !== formData.confirmPassword) {
@@ -139,7 +164,7 @@ const LoginPage = () => {
       return false;
     }
     
-    if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    if (!/\S+@\S+\.\S+/.test(normalizedEmail())) {
       setError('Please enter a valid email address');
       return false;
     }
@@ -160,13 +185,7 @@ const LoginPage = () => {
     }
     
     if (!validateForm()) {
-      gsap.from(formRef.current, {
-        x: -5,
-        duration: 0.1,
-        repeat: 5,
-        yoyo: true,
-        ease: 'power1.inOut'
-      });
+      shakeForm();
       return;
     }
     
@@ -176,7 +195,7 @@ const LoginPage = () => {
       const {
         auth, isFirebaseInitialized,
         signInWithEmailAndPassword, createUserWithEmailAndPassword,
-        updateProfile,
+        sendEmailVerification, updateProfile,
       } = await loadFirebase();
       // Firestore sirf submit ke baad user-doc merge ke liye load
       // hota hai; login first-load mein nahi aata.
@@ -190,36 +209,47 @@ const LoginPage = () => {
       }
       if (isLoginView) {
         // Direct login call - no wrapper
-        const loginCredential = await signInWithEmailAndPassword(auth, formData.email, formData.password);
+        const loginCredential = await signInWithEmailAndPassword(auth, normalizedEmail(), formData.password);
         // Purane accounts (signup par doc nahi bana tha) ke liye displayName
         // Firestore doc mein merge karo taaki leaderboard "Anonymous" na dikhaye.
         // Coins/battleWins ko haath nahi lagta (merge sirf in fields ka hai).
         try {
           if (db) await setDoc(doc(db, 'users', loginCredential.user.uid), {
-            displayName: loginCredential.user.displayName || formData.email.split('@')[0],
+            displayName: loginCredential.user.displayName || normalizedEmail().split('@')[0],
             email: loginCredential.user.email,
           }, { merge: true });
         } catch (docErr) {
           console.error('User doc merge failed:', docErr);
         }
         setSuccess('Welcome back! Redirecting…');
-        
-        setTimeout(() => {
-          router.replace(nextPath);
-        }, 1500);
+        redirectingRef.current = true;
+        router.replace(nextPath);
       } else {
         // Direct signup call - no wrapper
         const userCredential = await createUserWithEmailAndPassword(
-          auth, 
-          formData.email, 
+          auth,
+          normalizedEmail(),
           formData.password
         );
         
-        // Update profile with full name
+        // Update profile with full name. Fail ho toh bhi account ban
+        // chuka hai — signup ko failed mat dikhao.
         if (formData.fullName.trim()) {
-          await updateProfile(userCredential.user, {
-            displayName: formData.fullName.trim()
-          });
+          try {
+            await updateProfile(userCredential.user, {
+              displayName: formData.fullName.trim()
+            });
+          } catch (profileErr) {
+            console.error('Profile name update failed:', profileErr);
+          }
+        }
+        // Email verification link bhejo (best-effort).
+        let verificationSent = false;
+        try {
+          await sendEmailVerification(userCredential.user);
+          verificationSent = true;
+        } catch (verifyErr) {
+          console.error('Verification email failed:', verifyErr);
         }
 
         // Firestore user doc banao — leaderboard displayName yahin se
@@ -228,7 +258,7 @@ const LoginPage = () => {
         // backend/leaderboard absent field ko 0 maanta hai.
         try {
           if (db) await setDoc(doc(db, 'users', userCredential.user.uid), {
-            displayName: formData.fullName.trim() || formData.email.split('@')[0],
+            displayName: formData.fullName.trim() || normalizedEmail().split('@')[0],
             email: userCredential.user.email,
             createdAt: serverTimestamp(),
           }, { merge: true });
@@ -236,11 +266,11 @@ const LoginPage = () => {
           console.error('User doc creation failed:', docErr);
         }
         
-        setSuccess('Account created successfully! Redirecting…');
-        
-        setTimeout(() => {
-          router.replace(nextPath);
-        }, 1500);
+        setSuccess(verificationSent
+          ? 'Account created! A verification link was sent to your email. Redirecting…'
+          : 'Account created successfully! Redirecting…');
+        redirectingRef.current = true;
+        router.replace(nextPath);
       }
     } catch (error) {
       console.error('Raw authentication error:', error);
@@ -254,16 +284,17 @@ const LoginPage = () => {
           setError('This account has been disabled');
           break;
         case 'auth/user-not-found':
-          setError('No account found with this email');
-          break;
         case 'auth/wrong-password':
-          setError('Incorrect password');
+        case 'auth/invalid-credential':
+          setError('Email or password is incorrect');
           break;
         case 'auth/email-already-in-use':
-          setError('This email is already registered');
+          // Enumeration-safe: account hai ya nahi, seedha mat batao;
+          // login/reset ka rasta do.
+          setError('Could not create an account with that email. Try logging in, or use Forgot password if you already have an account.');
           break;
         case 'auth/weak-password':
-          setError('Password should be at least 6 characters');
+          setError('Password should be at least 8 characters');
           break;
         case 'auth/network-request-failed':
           setError('Network error. Please check your connection');
@@ -275,18 +306,12 @@ const LoginPage = () => {
           setError('Email/password accounts are not enabled');
           break;
         default:
-          setError(`Authentication failed: ${error.message}`);
+          setError('Authentication failed. Please try again.');
       }
       
-      gsap.from(formRef.current, {
-        x: -5,
-        duration: 0.1,
-        repeat: 5,
-        yoyo: true,
-        ease: 'power1.inOut'
-      });
+      shakeForm();
     } finally {
-      setLoading(false);
+      if (!redirectingRef.current) setLoading(false);
     }
   };
 
@@ -298,12 +323,12 @@ const LoginPage = () => {
         : (firebaseConfigError || 'Sign-in is unavailable on this deployment.'));
       return;
     }
-    if (!formData.email) {
+    if (!normalizedEmail()) {
       setError('Please enter your email address first');
       return;
     }
     
-    if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    if (!/\S+@\S+\.\S+/.test(normalizedEmail())) {
       setError('Please enter a valid email address');
       return;
     }
@@ -317,12 +342,12 @@ const LoginPage = () => {
         setError('Sign-in is unavailable on this deployment.');
         return;
       }
-      await sendPasswordResetEmail(auth, formData.email);
-      setSuccess('Password reset email sent! Check your inbox.');
+      await sendPasswordResetEmail(auth, normalizedEmail());
+      setSuccess('If an account exists for that email, a password reset link has been sent.');
     } catch (error) {
       console.error('Password reset error:', error);
       if (error.code === 'auth/user-not-found') {
-        setError('No account found with this email address');
+        setSuccess('If an account exists for that email, a password reset link has been sent.');
       } else if (error.code === 'auth/invalid-email') {
         setError('Invalid email address format');
       } else {
@@ -396,13 +421,15 @@ const LoginPage = () => {
 
   // Initial animations
   useEffect(() => {
-    gsap.from(containerRef.current, {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const tween = gsap.from(containerRef.current, {
       opacity: 0,
       y: 20,
       duration: 0.8,
       ease: 'power3.out',
       delay: 0.2
     });
+    return () => tween.kill();
   }, []);
 
   return (
@@ -412,7 +439,8 @@ const LoginPage = () => {
         <meta name="description" content="Access your JEE Solver account to get personalized problem solutions and learning resources." />
       </Head>
 
-      <canvas 
+      <canvas
+        aria-hidden="true"
         ref={canvasRef}
         style={{
           position: 'fixed',
@@ -504,7 +532,7 @@ const LoginPage = () => {
               <div className="input-wrapper">
                 <Lock className="input-icon" size={20} />
                 <input 
-                  type="password" 
+                  type={showPassword ? 'text' : 'password'} 
                   id="password"
                   name="password"
                   autoComplete={isLoginView ? 'current-password' : 'new-password'}
@@ -514,9 +542,12 @@ const LoginPage = () => {
                   required 
                 />
               </div>
+              <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)} style={{ background: 'none', border: 'none', color: '#a5b4fc', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0' }}>
+                {showPassword ? 'Hide password' : 'Show password'}
+              </button>
               {!isLoginView && (
                 <p className="password-requirement">
-                  Minimum 6 characters
+                  Minimum 8 characters
                 </p>
               )}
             </div>
@@ -568,14 +599,14 @@ const LoginPage = () => {
           </form>
           
           {error && (
-            <div className="error-message">
+            <div className="error-message" role="alert">
               <AlertTriangle size={18} />
               <span>{error}</span>
             </div>
           )}
           
           {success && (
-            <div className="success-message">
+            <div className="success-message" role="status">
               <CheckCircle2 aria-hidden="true" />
               <span>{success}</span>
             </div>

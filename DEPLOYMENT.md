@@ -17,7 +17,7 @@ reads (verified against `lib/` and `next.config.js`;
 
 | Variable | Required | Secret? | Where it is set | Test vs live |
 |---|---|---|---|---|
-| `NEXT_PUBLIC_API_URL` | in production | no | build env / Docker build arg | test backend URL in test build; live `https://<backend>/api/v1` in live build. Unset = visitors call their own localhost and every API call fails |
+| `NEXT_PUBLIC_API_URL` | in production | no | build env / Docker build arg | test backend URL in test build; live `https://<backend>/api/v1` in live build. Production builds **fail fast** when it is missing, non-HTTPS, missing `/api/v1`, or localhost. `NEXT_PUBLIC_ALLOW_LOCAL_API=true` exists only for local production-build smoke tests — never set it in a deployed build |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | yes | no — public web identifier | build env / build arg | the Firebase project for that environment; test build must use the test project, never live |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | yes | no | build env / build arg | same project rule; also feeds the CSP connect-src allowlist |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | yes | no | build env / build arg | same project rule |
@@ -25,7 +25,9 @@ reads (verified against `lib/` and `next.config.js`;
 | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | yes | no | build env / build arg | same project rule |
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | yes | no | build env / build arg | same project rule |
 | `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | no | no | build env / build arg | separate analytics property per environment, or leave unset in test |
-| `NEXT_PUBLIC_SENTRY_DSN` | no (off when unset) | treat as secret-ish; it ships in the bundle by design | build env / build arg | separate Sentry environment per deploy. **Known gap:** the current `Dockerfile` does not declare this build arg, so a Docker build cannot enable frontend error tracking until that arg is added (code change, tracked separately); non-Docker builds just need it in the build env |
+| `NEXT_PUBLIC_SENTRY_DSN` | no (off when unset) | treat as secret-ish; it ships in the bundle by design | build env / Docker build arg | separate Sentry environment per deploy; the Dockerfile declares this build arg |
+| `NEXT_PUBLIC_SENTRY_RELEASE` | no | no | build env / Docker build arg | release tag for Sentry events |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | no | no | build env / Docker build arg | Sentry environment name |
 | `NEXT_PUBLIC_FIREBASE_DEMO_MODE` | local dev only | no | `.env.local` only | **never set in any deployed build** — fake-login switch, ignored in production builds and deliberately not a Docker build arg |
 
 There is no test/live payment mode to configure: coins are earned
@@ -56,10 +58,10 @@ signup/login → dashboard (real coin balance) → quiz → mock
 start/submit (coins once) → assessment diagnostic → store
 catalog/purchase/avatar → battle matchmake → photo solver →
 voice mentor. Also check the browser console on each route for
-CSP report-only violations (see `next.config.js`): fix the
-allowlist, and once clean, promote the header from
-`Content-Security-Policy-Report-Only` to
-`Content-Security-Policy`.
+CSP violations (the header is enforcing — see `next.config.js`):
+fix the allowlist if a legitimate resource is blocked. Note
+`unsafe-inline` still remains for script/style pending nonce
+plumbing; verify on the real domain before tightening further.
 
 ## 4. GitHub repository settings (owner, one-time)
 
@@ -90,5 +92,5 @@ repo's `DEPLOYMENT.md` §9 (they cover both sides). Frontend-specific
 reminders: monitor this site's root URL as well as the backend
 `/api/v1/health`; frontend errors only reach Sentry if
 `NEXT_PUBLIC_SENTRY_DSN` was present at build time (§1); and after
-each deploy, watch for CSP report-only violations in the browser
-console until the header is promoted (§3).
+each deploy, watch for CSP violations in the browser
+console after each deploy (§3).

@@ -28,9 +28,11 @@ publishing details.
 - Coin balances, mock/assessment/battle scores and store unlocks
   are decided by the backend, never written by this client.
 - AI-generated HTML is sanitised (DOMPurify) before rendering.
-- Security headers are set in `next.config.js` (CSP is currently
-  report-only while its allowlist is being verified in production;
-  see the comment there for the promotion path).
+- Security headers are set in `next.config.js`; the CSP is
+  **enforcing** (not report-only). Production `script-src` has no
+  `unsafe-eval`; `unsafe-inline` remains for script/style because
+  the pages router has no nonce plumbing yet — removing it is
+  tracked future work and must be verified on the real domain.
 - `NEXT_PUBLIC_*` values are public web identifiers, not secrets.
   No server secret belongs in this repo or its build.
 - CI runs lint, build, `npm audit --audit-level=high`, a Docker
@@ -57,7 +59,7 @@ API-side rows in full.
 |---|---|---|
 | A01 | Broken access control | Auth guard on protected pages; the real boundary is backend token checks + Firestore rules (owner deploys them — backend DEPLOYMENT §2). Hiding UI is never treated as protection. |
 | A02 | Cryptographic failures | No secrets in this repo/bundle; `NEXT_PUBLIC_*` values are public identifiers. HSTS header set; tokens are Firebase-issued and sent only to the configured API origin. |
-| A03 | Injection / XSS | AI-generated HTML sanitised with DOMPurify before rendering (`lib/sanitize.js`); React escapes by default elsewhere. CSP is report-only until its allowlist is verified in production, then promoted (next.config.js) — until promotion this row is partial. |
+| A03 | Injection / XSS | AI-generated HTML sanitised with DOMPurify before rendering (`lib/sanitize.js`); React escapes by default elsewhere. CSP is enforcing; `unsafe-eval` is removed in production, `unsafe-inline` remains pending nonce plumbing and real-domain verification, so this row is partial. |
 | A04 | Insecure design | Client decides no coins/scores/unlocks; practice/offline modes award nothing, so bundled answers cannot earn rewards. Known limit: server-scored questions can be looked up in the bundle until a server-only set exists. |
 | A05 | Security misconfiguration | Security headers in `next.config.js` (nosniff, frame denial, referrer policy, Permissions-Policy limiting camera/mic to this origin); `poweredByHeader` off; demo-login switch ignored in production and not a Docker build arg. **Owner:** correct build-time env per DEPLOYMENT §1. |
 | A06 | Vulnerable components | Lockfile installs (`npm ci`); CI `npm audit --audit-level=high` blocking; CodeQL; Dependabot weekly. First real audit result comes from the first CI run (DEPLOYMENT §4). |

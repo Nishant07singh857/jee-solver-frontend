@@ -42,7 +42,7 @@ test('validatePhotoFile: PNG/JPG ok, HEIC/GIF/badi file saaf mana', () => {
 
   const gif = validatePhotoFile({ name: 'q.gif', type: 'image/gif', size: 1000 });
   assert.equal(gif.ok, false);
-  assert.match(gif.error, /PNG or JPG/);
+  assert.match(gif.error, /PNG, JPG or WebP/);
 
   const big = validatePhotoFile({
     name: 'q.png', type: 'image/png', size: MAX_PHOTO_BYTES + 1,

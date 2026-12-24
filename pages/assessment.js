@@ -7,6 +7,7 @@ import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import {
   saveAttempt, loadAttempt, clearAttempt, ASSESSMENT_ATTEMPT_KEY,
 } from '../lib/attemptStorage';
+import { getCurrentUid } from '../lib/sessionCleanup';
 
 // P3: assessment asal hai, maujooda 29-sawal bank par server-scored.
 // Contract (backend assessment.py se field-by-field milaya gaya,
@@ -86,8 +87,18 @@ export default function AssessmentPage() {
       questions,
       answers,
       expiresAtMs: meta?.expiresAtEpoch ? meta.expiresAtEpoch * 1000 : null,
-    });
+    }, getCurrentUid());
   }, [phase, attemptId, questions, answers, meta]);
+
+  const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+
+  // Test ke beech tab band/refresh par chetaavni.
+  useEffect(() => {
+    if (phase !== 'test') return undefined;
+    const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [phase]);
 
   // Expiry countdown (server expiresAtEpoch authoritative hai).
   useEffect(() => {
@@ -106,7 +117,7 @@ export default function AssessmentPage() {
       setQuestions(qs);
       // Wahi attempt resume ho raha hai toh saved jawab restore
       // karo; naya attempt hai toh purani copy phenk do.
-      const saved = loadAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY);
+      const saved = loadAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY, Date.now(), getCurrentUid());
       if (saved && saved.attemptId === res.data.attemptId && saved.answers) {
         // Sirf unhi sawalon ke jawab jo is attempt mein hain.
         const restored = {};
@@ -257,8 +268,13 @@ export default function AssessmentPage() {
                 </li>
               ))}
             </ol>
-            <button type="button" onClick={submit} disabled={phase === 'submitting'} style={{ ...primaryBtn, marginTop: 24, cursor: phase === 'submitting' ? 'wait' : 'pointer' }}>
-              {phase === 'submitting' ? 'Submitting…' : `Submit (${answered}/${questions.length} answered)`}
+            <button type="button" onClick={() => {
+              if (answered < questions.length && !confirmingSubmit) { setConfirmingSubmit(true); return; }
+              submit();
+            }} disabled={phase === 'submitting'} style={{ ...primaryBtn, marginTop: 24, cursor: phase === 'submitting' ? 'wait' : 'pointer' }}>
+              {phase === 'submitting' ? 'Submitting…' : confirmingSubmit
+                ? `Confirm submit — ${questions.length - answered} unanswered`
+                : `Submit (${answered}/${questions.length} answered)`}
             </button>
           </>
         ) : result ? (

@@ -55,10 +55,11 @@ const NotificationBell = () => {
           ? `Notifications, ${unreadCount} unread`
           : 'Notifications'}
         aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={toggle}
         style={{
           background: 'none', border: 'none', cursor: 'pointer',
-          color: 'inherit', position: 'relative', padding: '6px',
+          color: 'inherit', position: 'relative', padding: '10px', minWidth: 44, minHeight: 44, justifyContent: 'center',
           display: 'flex', alignItems: 'center',
         }}
       >
@@ -77,7 +78,7 @@ const NotificationBell = () => {
 
       {open && (
         <div
-          role="menu"
+          role="dialog"
           aria-label="Notifications"
           style={{
             position: 'absolute', right: 0, top: 'calc(100% + 8px)',

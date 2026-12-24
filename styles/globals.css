@@ -38,9 +38,12 @@
   outline-offset: 2px;
 }
 button, [role="button"], input[type="submit"] { min-height: 44px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 img { max-width: 100%; }
 html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
+  [data-animate] { opacity: 1 !important; transform: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

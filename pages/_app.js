@@ -26,6 +26,7 @@ import { API_BASE_URL } from '../lib/config';
 import ErrorBoundary from '../components/ErrorBoundary';
 import OfflineBanner from '../components/OfflineBanner';
 import { useRouter } from 'next/router';
+import { setCurrentUid, clearClientSessionData } from '../lib/sessionCleanup';
 
 // Login-maangne wale routes aur unke title (gate shell mein title
 // isliye hai taaki SSR/loading state mein bhi tab ka naam khaali na
@@ -92,9 +93,15 @@ function MyApp({ Component, pageProps }) {
           if (cancelled) return;
           if (!user) {
             syncedUidRef.current = null;
+            setCurrentUid(null);
             setAuthState('guest');
             return;
           }
+          // Account switch: pichle user ki local copies/cache saaf.
+          if (syncedUidRef.current && syncedUidRef.current !== user.uid) {
+            clearClientSessionData();
+          }
+          setCurrentUid(user.uid);
           setAuthState('authed');
           if (syncedUidRef.current === user.uid) return;
           syncedUidRef.current = user.uid;
@@ -117,18 +124,19 @@ function MyApp({ Component, pageProps }) {
       cancelled = true;
       if (unsubscribe) unsubscribe();
     };
-  }, [router]);
+  }, [router.pathname]);
 
   const protectedTitle = PROTECTED_TITLES[router.pathname];
   const isProtected = Boolean(protectedTitle);
 
   // Guest protected route par hai toh login par bhejo, wapas aane ke
   // liye next ke saath (login safeInternalPath se honor karta hai).
+  const { asPath, pathname: currentPathname, replace: replaceRoute } = router;
   useEffect(() => {
     if (!isProtected || authState !== 'guest') return;
-    const next = encodeURIComponent(router.asPath || router.pathname);
-    router.replace(`/login?next=${next}`);
-  }, [isProtected, authState, router]);
+    const next = encodeURIComponent(asPath || currentPathname);
+    replaceRoute(`/login?next=${next}`);
+  }, [isProtected, authState, asPath, currentPathname, replaceRoute]);
 
   const gateClosed =
     isProtected && (authState === 'checking' || authState === 'guest');

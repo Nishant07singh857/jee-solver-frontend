@@ -10,6 +10,8 @@ import { Clock, Lock } from 'lucide-react';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useUnlocks } from '../lib/useUnlocks';
+import { clampIndex } from '../lib/uiLogic';
+import { getCurrentUid } from '../lib/sessionCleanup';
 
 // P2: mock test ab poora server-scored hai.
 // - POST /users/mock/start {difficulty} -> attemptId + sawal BINA
@@ -44,6 +46,7 @@ const MockTestPage = () => {
     const submittedRef = useRef(false);
     const submitRef = useRef(null);
     const [resumed, setResumed] = useState(false);
+    const [confirmingSubmit, setConfirmingSubmit] = useState(false);
     const [expiresAtMs, setExpiresAtMs] = useState(null);
     const resumeCheckedRef = useRef(false);
 
@@ -53,7 +56,7 @@ const MockTestPage = () => {
     useEffect(() => {
         if (!isAuthReady(authState) || resumeCheckedRef.current) return;
         resumeCheckedRef.current = true;
-        const saved = loadAttempt(window.localStorage, MOCK_ATTEMPT_KEY);
+        const saved = loadAttempt(window.localStorage, MOCK_ATTEMPT_KEY, Date.now(), getCurrentUid());
         if (!saved) return;
         // localStorage external system hai; usse state sync karna
         // hi is effect ka kaam hai (SSR par ye data hai hi nahi).
@@ -62,7 +65,7 @@ const MockTestPage = () => {
         setQuestions(saved.questions);
         setAnswers(saved.answers || {});
         setStatus(saved.status || {});
-        setCurrentIdx(Math.min(saved.currentIdx || 0, saved.questions.length - 1));
+        setCurrentIdx(clampIndex(saved.currentIdx || 0, saved.questions.length));
         setExpiresAtMs(saved.expiresAtMs || null);
         if (saved.expiresAtMs) {
             setTimeLeft(Math.max(0, Math.round((saved.expiresAtMs - Date.now()) / 1000)));
@@ -78,10 +81,19 @@ const MockTestPage = () => {
         if (phase !== 'test' || !attemptId || questions.length === 0) return;
         saveAttempt(window.localStorage, MOCK_ATTEMPT_KEY, {
             attemptId, questions, answers, status, currentIdx, expiresAtMs,
-        });
+        }, getCurrentUid());
     }, [phase, attemptId, questions, answers, status, currentIdx, expiresAtMs]);
 
+    // Test ke beech tab band/refresh par chetaavni.
+    useEffect(() => {
+        if (phase !== 'test') return undefined;
+        const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
+        window.addEventListener('beforeunload', onBeforeUnload);
+        return () => window.removeEventListener('beforeunload', onBeforeUnload);
+    }, [phase]);
+
     const discardSavedAttempt = () => {
+        if (submitting) return;
         clearAttempt(window.localStorage, MOCK_ATTEMPT_KEY);
         setResumed(false);
         setAttemptId(null);
@@ -98,8 +110,11 @@ const MockTestPage = () => {
         try {
             const res = await apiPost(`${API_BASE_URL}/users/mock/start`, { difficulty });
             const data = res.data;
+            if (!data.attemptId || !Array.isArray(data.questions) || data.questions.length === 0) {
+                throw new Error('The mock test could not start because no questions were returned. Please try again.');
+            }
             setAttemptId(data.attemptId);
-            setQuestions(data.questions || []);
+            setQuestions(data.questions);
             setTimeLeft(data.durationSeconds || 180 * 60);
             setExpiresAtMs(
                 data.expiresAtEpoch
@@ -108,7 +123,7 @@ const MockTestPage = () => {
             );
             setResumed(false);
             const initialStatus = {};
-            (data.questions || []).forEach((q, i) => {
+            data.questions.forEach((q, i) => {
                 initialStatus[i] = i === 0 ? 'not_answered' : 'not_visited';
             });
             setStatus(initialStatus);
@@ -120,7 +135,7 @@ const MockTestPage = () => {
             setStartError(
                 err.code === 'AUTH_REQUIRED'
                     ? err.message
-                    : err.response?.data?.detail || 'Could not start the mock test. Please try again.'
+                    : err.response?.data?.detail || err.message || 'Could not start the mock test. Please try again.'
             );
             setPhase('start');
         }
@@ -149,7 +164,7 @@ const MockTestPage = () => {
             clearAttempt(window.localStorage, MOCK_ATTEMPT_KEY);
             sessionStorage.setItem(
                 'mockResults',
-                JSON.stringify({ ...res.data, questions })
+                JSON.stringify({ ...res.data, questions, ownerUid: getCurrentUid() })
             );
             router.push('/mock-results');
         } catch (err) {
@@ -170,18 +185,27 @@ const MockTestPage = () => {
 
     useEffect(() => {
         if (phase !== 'test') return undefined;
-        const timer = setInterval(() => {
-            setTimeLeft((prev) => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    if (submitRef.current) submitRef.current();
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
+        const tick = () => {
+            const next = expiresAtMs
+                ? Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000))
+                : null;
+            if (next !== null) {
+                setTimeLeft(next);
+                if (next <= 0 && submitRef.current) submitRef.current();
+            } else {
+                setTimeLeft((prev) => {
+                    if (prev <= 1) {
+                        if (submitRef.current) submitRef.current();
+                        return 0;
+                    }
+                    return prev - 1;
+                });
+            }
+        };
+        const timer = setInterval(tick, 500);
+        tick();
         return () => clearInterval(timer);
-    }, [phase]);
+    }, [phase, expiresAtMs]);
 
     const formatTime = (seconds) => {
         const h = Math.floor(seconds / 3600);
@@ -256,12 +280,12 @@ const MockTestPage = () => {
                         once per day.
                     </p>
                     {startError && (
-                        <p style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '20px' }}>
+                        <p role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '20px' }}>
                             ❌ {startError}
                         </p>
                     )}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        <button
+                        <button type="button"
                             onClick={() => startTest('standard')}
                             disabled={phase === 'loading'}
                             style={{ padding: '16px', background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
@@ -269,7 +293,7 @@ const MockTestPage = () => {
                             {phase === 'loading' ? 'Starting…' : 'Start Mock Test'}
                         </button>
                         {hardMockAvailable && hardMockUnlocked ? (
-                            <button
+                            <button type="button"
                                 onClick={() => startTest('advanced')}
                                 disabled={phase === 'loading'}
                                 style={{ padding: '16px', background: 'linear-gradient(135deg, #dc2626, #ef4444)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
@@ -374,7 +398,7 @@ const MockTestPage = () => {
             {resumed && (
                 <div role="status" style={{ background: '#fffbeb', color: '#92400e', padding: '12px 20px', fontWeight: 600, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                     <span>Resumed your in-progress mock test — your saved answers and remaining time are restored.</span>
-                    <button type="button" onClick={discardSavedAttempt} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #92400e', background: 'transparent', color: '#92400e', fontWeight: 700, cursor: 'pointer' }}>
+                    <button type="button" onClick={discardSavedAttempt} disabled={submitting} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #92400e', background: 'transparent', color: '#92400e', fontWeight: 700, cursor: 'pointer' }}>
                         Discard and start over
                     </button>
                 </div>
@@ -411,11 +435,11 @@ const MockTestPage = () => {
                     </div>
                     <div className="bottom-bar">
                         <div style={{ display: 'flex', gap: '10px' }}>
-                            <button className="btn btn-save" onClick={handleSaveAndNext}>Save &amp; Next</button>
-                            <button className="btn btn-clear" onClick={handleClearResponse}>Clear</button>
-                            <button className="btn btn-review" onClick={handleMarkForReviewAndNext}>Mark for Review &amp; Next</button>
+                            <button type="button" className="btn btn-save" onClick={handleSaveAndNext}>Save &amp; Next</button>
+                            <button type="button" className="btn btn-clear" onClick={handleClearResponse}>Clear</button>
+                            <button type="button" className="btn btn-review" onClick={handleMarkForReviewAndNext}>Mark for Review &amp; Next</button>
                         </div>
-                        <button className="btn btn-clear" onClick={() => navigateTo(Math.min(questions.length - 1, currentIdx + 1))}>Next &gt;&gt;</button>
+                        <button type="button" className="btn btn-clear" onClick={() => navigateTo(Math.min(questions.length - 1, currentIdx + 1))}>Next &gt;&gt;</button>
                     </div>
                 </div>
 
@@ -436,7 +460,7 @@ const MockTestPage = () => {
                         <h4>Question Palette</h4>
                         <div className="palette-grid">
                             {questions.map((_, i) => (
-                                <button
+                                <button type="button"
                                     key={i}
                                     className={`palette-btn b-${status[i]}`}
                                     onClick={() => navigateTo(i)}
@@ -450,8 +474,8 @@ const MockTestPage = () => {
                         </div>
                     </div>
                     <div className="submit-section">
-                        <button className="btn-submit" onClick={submitTest} disabled={submitting}>
-                            {submitting ? 'Submitting…' : 'Submit Test'}
+                        <button type="button" className="btn-submit" onClick={() => confirmingSubmit ? submitTest() : setConfirmingSubmit(true)} disabled={submitting}>
+                            {submitting ? 'Submitting…' : confirmingSubmit ? `Confirm submit (${Object.keys(answers).length}/${questions.length} answered)` : 'Submit Test'}
                         </button>
                     </div>
                 </div>

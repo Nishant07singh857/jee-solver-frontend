@@ -38,9 +38,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Public, build-time configuration (see header). Empty defaults keep
-# `docker build` working with no args (pages then use their in-code
-# fallbacks), matching how CI builds.
+# Public, build-time configuration (see header). NEXT_PUBLIC_API_URL
+# has NO safe default: production builds fail fast without a valid
+# HTTPS .../api/v1 value, so pass it as a build arg (CI passes a
+# dummy). Other values default empty = feature honestly unavailable.
 # NEXT_PUBLIC_FIREBASE_DEMO_MODE is deliberately NOT an arg here: it
 # is a local-dev fake-login switch, ignored in production builds,
 # and a production image must never be able to enable it.
@@ -53,6 +54,8 @@ ARG NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=""
 ARG NEXT_PUBLIC_FIREBASE_APP_ID=""
 ARG NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=""
 ARG NEXT_PUBLIC_SENTRY_DSN=""
+ARG NEXT_PUBLIC_SENTRY_RELEASE=""
+ARG NEXT_PUBLIC_SENTRY_ENVIRONMENT=""
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY \
     NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN \
@@ -62,6 +65,8 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_FIREBASE_APP_ID=$NEXT_PUBLIC_FIREBASE_APP_ID \
     NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=$NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID \
     NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN \
+    NEXT_PUBLIC_SENTRY_RELEASE=$NEXT_PUBLIC_SENTRY_RELEASE \
+    NEXT_PUBLIC_SENTRY_ENVIRONMENT=$NEXT_PUBLIC_SENTRY_ENVIRONMENT \
     NEXT_TELEMETRY_DISABLED=1
 
 # `npm run build` = `next build --webpack` (package.json). next-pwa

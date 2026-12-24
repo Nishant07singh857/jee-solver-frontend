@@ -275,17 +275,24 @@ const FormulasPage = () => {
   const [expandedTopics, setExpandedTopics] = useState({});
 
   const toggleTopic = (topic) => {
-    setExpandedTopics(prev => ({ ...prev, [topic]: !prev[topic] }));
+    setExpandedTopics(prev => ({ ...prev, [topic]: prev[topic] === false }));
   };
 
-  const filtered = FORMULAS[activeSubject].map(section => ({
-    ...section,
-    formulas: section.formulas.filter(f =>
-      !search ||
-      f.name.toLowerCase().includes(search.toLowerCase()) ||
-      f.formula.toLowerCase().includes(search.toLowerCase())
-    )
-  })).filter(s => s.formulas.length > 0);
+  const query = search.trim().toLowerCase();
+  const subjectsToSearch = query ? Object.keys(FORMULAS) : [activeSubject];
+  const filtered = subjectsToSearch.flatMap((subject) =>
+    FORMULAS[subject].map(section => ({
+      ...section,
+      subject,
+      formulas: section.formulas.filter(f =>
+        !query ||
+        section.topic.toLowerCase().includes(query) ||
+        subject.toLowerCase().includes(query) ||
+        f.name.toLowerCase().includes(query) ||
+        f.formula.toLowerCase().includes(query)
+      )
+    }))
+  ).filter(section => section.formulas.length > 0);
 
   return (
     <>
@@ -297,12 +304,12 @@ const FormulasPage = () => {
       <div className="page">
         {/* Header */}
         <div className="header">
-          <button className="back-btn" onClick={() => router.push('/dashboard')}>
+          <button type="button" className="back-btn" onClick={() => router.push('/dashboard')}>
             <ArrowLeft size={18} aria-hidden="true" /> Dashboard
           </button>
           <div className="header-center">
             <BookOpen size={22} style={{ color: '#f59e0b', marginRight: '0.5rem' }} aria-hidden="true" />
-            <span className="title">Formula Library</span>
+            <h1 className="title">Formula Library</h1>
           </div>
           <div className="search-box">
             <Search size={18} aria-hidden="true" />
@@ -319,9 +326,9 @@ const FormulasPage = () => {
         {/* Subject Tabs */}
         <div className="tabs">
           {Object.keys(FORMULAS).map(sub => (
-            <button
+            <button type="button"
               key={sub}
-              className={`tab ${activeSubject === sub ? 'active' : ''}`}
+              className={`tab ${activeSubject === sub ? 'active' : ''}`} aria-pressed={activeSubject === sub}
               onClick={() => setActiveSubject(sub)}
             >
               {sub === 'Physics' && <Atom size={16} style={{ marginRight: '0.4rem', verticalAlign: '-2px' }} aria-hidden="true" />}
@@ -335,17 +342,18 @@ const FormulasPage = () => {
         {/* Formula Sections */}
         <div className="sections">
           {filtered.map(section => (
-            <div className="section-card" key={section.topic} style={{ borderLeft: `4px solid ${section.color}` }}>
-              <button
+            <div className="section-card" key={`${section.subject}-${section.topic}`} style={{ borderLeft: `4px solid ${section.color}` }}>
+              <button type="button"
                 className="section-header"
-                onClick={() => toggleTopic(section.topic)}
+                onClick={() => toggleTopic(`${section.subject}:${section.topic}`)}
+                aria-expanded={expandedTopics[`${section.subject}:${section.topic}`] !== false}
                 style={{ color: section.color }}
               >
-                <span>{section.topic}</span>
-                {expandedTopics[section.topic] === false ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
+                <span>{query ? `${section.subject} · ${section.topic}` : section.topic}</span>
+                {expandedTopics[`${section.subject}:${section.topic}`] === false ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
               </button>
 
-              {expandedTopics[section.topic] !== false && (
+              {expandedTopics[`${section.subject}:${section.topic}`] !== false && (
                 <div className="formula-grid">
                   {section.formulas.map((f, i) => (
                     <div className="formula-item" key={i}>
@@ -421,7 +429,6 @@ const FormulasPage = () => {
         .search-box input {
           background: none;
           border: none;
-          outline: none;
           color: #e2e8f0;
           font-size: 0.9rem;
           width: 200px;
@@ -473,7 +480,7 @@ const FormulasPage = () => {
         }
         .formula-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
           gap: 0.75rem;
           padding: 0 1.5rem 1.5rem;
         }

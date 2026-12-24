@@ -3,6 +3,8 @@ import React, { useEffect, useSyncExternalStore } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { Award, Target, Home, Coins } from 'lucide-react';
+import { ErrorState } from '../components/PageStates';
+import { getCurrentUid } from '../lib/sessionCleanup';
 
 // P2: result poora server se aata hai (POST /users/mock/submit ka
 // response sessionStorage mein rakha jata hai). Purana client-side
@@ -20,10 +22,15 @@ const getMockResultsSnapshot = () => {
     if (raw !== cachedRaw) {
         cachedRaw = raw;
         try {
-            cachedResults = raw ? JSON.parse(raw) : null;
+            const parsed = raw ? JSON.parse(raw) : null;
+            const uid = getCurrentUid();
+            cachedResults = parsed && typeof parsed === 'object' && Number.isFinite(Number(parsed.total))
+                && (!parsed.ownerUid || !uid || parsed.ownerUid === uid)
+                ? parsed
+                : (raw ? { corrupt: true } : null);
         } catch (err) {
             console.error('Mock results parse failed:', err);
-            cachedResults = null;
+            cachedResults = { corrupt: true };
         }
     }
     return cachedResults;
@@ -43,8 +50,19 @@ const MockResultsPage = () => {
         if (!isAuthReady(authState)) return;
         if (!sessionStorage.getItem('mockResults')) {
             router.push('/dashboard');
+        } else if (results?.corrupt) {
+            sessionStorage.removeItem('mockResults');
         }
-    }, [router, authState]);
+    }, [router, authState, results]);
+
+    if (results?.corrupt) {
+        return (
+            <main style={{ background: '#0f172a', minHeight: '100vh' }}>
+                <Head><title>Mock Test Results | JEE Solver</title></Head>
+                <ErrorState message="This saved mock result is damaged and cannot be shown. Please take the mock again." onRetry={() => router.push('/mock-test')} />
+            </main>
+        );
+    }
 
     if (!isAuthReady(authState) || !results) {
         return (
@@ -104,6 +122,13 @@ const MockResultsPage = () => {
                         <div style={{ marginTop: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
                             Mock-test coins are awarded once per day — today&apos;s were
                             already earned. This attempt was still scored.
+                        </div>
+                    )}
+                    {coinsAwarded === 0 && results.unattempted > 0
+                        && results.correct === 0 && results.incorrect === 0 && (
+                        <div style={{ marginTop: '10px', color: '#94a3b8', fontSize: '0.9rem' }}>
+                            No questions attempted — no coins for an empty
+                            submit, and today&apos;s coin award is still available.
                         </div>
                     )}
                     {results.alreadySubmitted && (
@@ -172,7 +197,7 @@ const MockResultsPage = () => {
             )}
 
             <div className="actions">
-                <button className="btn-home" onClick={() => router.push('/dashboard')}>
+                <button type="button" className="btn-home" onClick={() => router.push('/dashboard')}>
                     <Home size={20} /> Back to Dashboard
                 </button>
             </div>

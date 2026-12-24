@@ -14,7 +14,7 @@ the parts that are limited or not finished yet — see
 ## What it does
 
 - **AI doubt solving**: type or photograph a question and get a
-  step-by-step solution (`/solve`, `/photo-ai`, `/photo-solver`);
+  step-by-step solution (`/solve`, `/photo-ai`);
   upload a handwritten attempt and the examiner points at the step
   that went wrong (`/examiner`).
 - **JARVIS voice mentor**: ask by voice, get a short spoken answer
@@ -46,7 +46,12 @@ the parts that are limited or not finished yet — see
   bought yet.
 - **Progress** (`/progress`, `/profile`): accuracy, subject/topic
   breakdowns and weak areas computed from the student's real quiz
-  history. No data yet means an explicit empty state, and there is
+  history. AI quiz, NCERT-chapter and offline quiz results are all
+  saved to that history (`quizResults`) — written by the server
+  only (quiz-submit, or offline-result re-scored from the server
+  bank once back online); the client cannot create history rows. The daily goal set in the
+  profile is tracked on the dashboard from today's quiz results,
+  and the daily streak is the single server-side login streak. No data yet means an explicit empty state, and there is
   no predicted rank/score.
 - **Assessment diagnostic** (`/assessment`): a server-scored
   diagnostic on the same 29-question bank — subject-wise breakdown
@@ -87,7 +92,10 @@ the same variables in your hosting provider. Never commit a filled
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | in production | Backend API base URL **including `/api/v1`**, e.g. `https://your-backend.example.com/api/v1`. This is the only backend URL the frontend reads. If unset it falls back to `http://localhost:8000/api/v1` (local dev only — in production every visitor's browser would call their own localhost and fail) |
+| `NEXT_PUBLIC_API_URL` | in production | Backend API base URL **including `/api/v1`**, e.g. `https://your-backend.example.com/api/v1`. Production builds **fail fast** if it is missing, not HTTPS, missing `/api/v1`, or points at localhost — there is no silent localhost fallback in production. In local dev only, unset falls back to `http://localhost:8000/api/v1`. `NEXT_PUBLIC_ALLOW_LOCAL_API=true` is a local production-build smoke escape hatch; never set it in a deployed build |
+| `NEXT_PUBLIC_SENTRY_DSN` | no | Enables lazily-loaded, PII-scrubbed Sentry browser error tracking; unset means off |
+| `NEXT_PUBLIC_SENTRY_RELEASE` | no | Release tag sent with Sentry events |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | no | Sentry environment name (defaults to the build mode) |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | yes | Firebase web config (Console → Project settings → Your apps) |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | yes | e.g. `your-project.firebaseapp.com` |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | yes | Your Firebase project id |
@@ -143,5 +151,6 @@ lazily-loaded Sentry browser SDK (PII-scrubbed); unset means off.
 
 ## License
 
-For educational purposes. JEE and NTA trademarks belong to the
-National Testing Agency (NTA).
+See [LICENSE](LICENSE). JEE and NTA trademarks belong to the
+National Testing Agency (NTA); this project is not affiliated with
+or endorsed by NTA.

@@ -45,6 +45,7 @@ export default function Store() {
     enabled: isAuthReady(authState),
   });
   const [buyingId, setBuyingId] = useState(null);
+  const [confirmingId, setConfirmingId] = useState(null);
   const [message, setMessage] = useState('');
 
   const handlePurchase = async (item) => {
@@ -53,7 +54,8 @@ export default function Store() {
       setMessage('Not enough JEE Coins! Keep practicing to earn more.');
       return;
     }
-    if (!confirm(`Purchase ${item.name} for ${item.price} coins?`)) return;
+    if (confirmingId !== item.item_id) { setConfirmingId(item.item_id); setMessage(`Tap confirm to purchase ${item.name} for ${item.price} coins.`); return; }
+    setConfirmingId(null);
     // Server-side purchase: sirf item_id jaata hai, price kabhi nahi.
     setBuyingId(item.item_id);
     setMessage('');
@@ -95,25 +97,25 @@ export default function Store() {
         <div style={{ textAlign: 'center', marginBottom: '50px' }}>
           <div style={{ fontSize: '4rem', marginBottom: '10px' }}>🏪</div>
           <h1 style={{ fontSize: '3rem', fontWeight: 900, color: '#f1f5f9', margin: '0 0 10px' }}>JEE Rewards Store</h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.1rem' }}>Spend your hard-earned JEE Coins to unlock exclusive features and cosmetics.</p>
+          <p style={{ color: '#94a3b8', fontSize: '1.1rem' }}>Spend your hard-earned JEE Coins on profile avatars. Feature unlocks marked Coming Soon cannot be bought yet.</p>
         </div>
 
         {error && (
-          <div style={{ textAlign: 'center', color: '#f87171', marginBottom: '24px' }}>
+          <div role="alert" style={{ textAlign: 'center', color: '#f87171', marginBottom: '24px' }}>
             <p>{error}</p>
-            <button onClick={refresh} style={{ padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: 'pointer', fontWeight: 600 }}>
+            <button type="button" onClick={refresh} style={{ padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: 'pointer', fontWeight: 600 }}>
               Try Again
             </button>
           </div>
         )}
         {message && (
-          <p style={{ textAlign: 'center', color: '#fbbf24', marginBottom: '24px' }}>{message}</p>
+          <p role="status" style={{ textAlign: 'center', color: '#fbbf24', marginBottom: '24px' }}>{message}</p>
         )}
 
         {!error && items.length === 0 && (
           <EmptyState title="Nothing in the store yet" message="No rewards are available right now. Check back later." />
         )}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '24px' }}>
           {items.map((item) => {
             const visual = ITEM_VISUALS[item.item_id] || { icon: '🎁', color: '#94a3b8' };
             const comingSoon = item.status !== 'available';
@@ -126,15 +128,15 @@ export default function Store() {
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{item.description}</p>
 
                 {item.unlocked ? (
-                  <button disabled style={{ width: '100%', padding: '12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', color: '#4ade80', fontWeight: 700 }}>
+                  <button type="button" disabled style={{ width: '100%', padding: '12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', color: '#4ade80', fontWeight: 700 }}>
                     ✅ Unlocked
                   </button>
                 ) : comingSoon ? (
-                  <button disabled style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', fontWeight: 700, cursor: 'not-allowed' }}>
+                  <button type="button" disabled style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', fontWeight: 700, cursor: 'not-allowed' }}>
                     🔒 Coming Soon — 🪙 {item.price}
                   </button>
                 ) : (
-                  <button
+                  <button type="button"
                     onClick={() => handlePurchase(item)}
                     disabled={!canAfford || buyingId === item.item_id}
                     style={{
@@ -146,7 +148,12 @@ export default function Store() {
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
                     }}
                   >
-                    <span>{buyingId === item.item_id ? 'Purchasing…' : `🪙 ${item.price}`}</span>
+                    <span>{buyingId === item.item_id ? 'Purchasing…' : confirmingId === item.item_id ? `Confirm purchase · 🪙 ${item.price}` : `🪙 ${item.price}`}</span>
+                  </button>
+                )}
+                {confirmingId === item.item_id && (
+                  <button type="button" onClick={() => { setConfirmingId(null); setMessage(''); }} style={{ width: '100%', padding: '10px', marginTop: '8px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '12px', color: '#cbd5e1', fontWeight: 700, cursor: 'pointer' }}>
+                    Cancel
                   </button>
                 )}
               </div>

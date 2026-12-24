@@ -1,20 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { ArrowLeft, Home, ChevronLeft, ChevronRight, BookOpen, CheckCircle, XCircle, Lightbulb, Loader, WifiOff, Database, Shuffle } from 'lucide-react';
-import { isFirebaseConfigured } from '../lib/firebaseConfig';
-import localQuestions from '../data/physicsQuestions.json';
+import { ArrowLeft, Home, ChevronLeft, ChevronRight, BookOpen, CheckCircle, XCircle, Lightbulb, WifiOff, Shuffle } from 'lucide-react';
+import physicsQuestions from '../data/physicsQuestions.json';
+import chemistryQuestions from '../data/chemistryQuestions.json';
+import mathsQuestions from '../data/mathsQuestions.json';
+import { safePercent } from '../lib/uiLogic';
+import { apiPost } from '../lib/apiAuth';
+import { API_BASE_URL } from '../lib/config';
+import { buildOfflineResultPayload, newAttemptId } from '../lib/quizResultRecord';
 
 // Flatten local JSON questions as fallback
-const getLocalFallback = () => {
-    const all = [];
-    if (localQuestions) {
-        Object.entries(localQuestions).forEach(([year, qs]) => {
-            qs.forEach(q => all.push({ ...q, _source: 'local', _year: year }));
-        });
-    }
-    return all;
-};
+const getLocalFallback = () => [physicsQuestions, chemistryQuestions, mathsQuestions]
+    .flatMap((bank) => Object.entries(bank || {}).flatMap(([year, qs]) =>
+        qs.map((q) => ({ ...q, _source: 'local', _year: year }))));
 
 // Helper to chunk array
 const chunkArray = (array, size) => {
@@ -37,79 +36,25 @@ const shuffleArray = (array) => {
 
 const OfflineQuizPage = () => {
     const router = useRouter();
-    const [step, setStep] = useState('loading'); // loading | select | select_sets | quiz | result
-    const [firebaseQuestions, setFirebaseQuestions] = useState([]);
+    const [step, setStep] = useState('select'); // select | select_sets | quiz | result
+    // Sirf bundled local bank (29 sawal, teeno subject). Pehle ye page
+    // Firestore `questions` collection padhta tha, lekin rules use
+    // server-only rakhte hain (answer key wahan hai) — production mein
+    // woh fetch hamesha permission-denied hota tha. Ab koi jhootha
+    // fetch nahi: offline matlab asal mein local.
+    const [allQuestions] = useState(() => shuffleArray(getLocalFallback()));
     const [activeQuestions, setActiveQuestions] = useState([]);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [userAnswers, setUserAnswers] = useState({});
     const [showHint, setShowHint] = useState(false);
     const [showExplanation, setShowExplanation] = useState(false);
-    const [fetchError, setFetchError] = useState(null);
-    const [dataSource, setDataSource] = useState('firebase'); // 'firebase' | 'local'
-
-    // ── Fetch from Firebase on mount ──────────────────────────────────────
-    useEffect(() => {
-        const fetchFromFirebase = async () => {
-            if (!isFirebaseConfigured) {
-                // Config missing/demo: imaandaar local fallback, crash nahi.
-                setFetchError('Sign-in/database is not configured on this deployment. Using the bundled local questions.');
-                setFirebaseQuestions(shuffleArray(getLocalFallback()));
-                setDataSource('local');
-                setStep('select');
-                return;
-            }
-            try {
-                // Firestore lazy: offline page ke first-load mein nahi.
-                const [{ db, isFirebaseInitialized }, { collection, getDocs }] =
-                    await Promise.all([
-                        import('../lib/firebase'),
-                        import('firebase/firestore'),
-                    ]);
-                if (!isFirebaseInitialized || !db) {
-                    throw new Error('Firebase unavailable');
-                }
-                const snap = await getDocs(collection(db, 'questions'));
-                const docs = [];
-                snap.forEach(doc => {
-                    const d = doc.data();
-                    if (d.explanation && d.options && (d.question || d.questionText)) {
-                        docs.push({
-                            id: doc.id,
-                            question: d.question || d.questionText || '',
-                            options: d.options,
-                            correctAnswer: d.correctAnswer || (d.options && d.options[d.answer_index]) || '',
-                            explanation: d.explanation,
-                            hint: d.hint || '',
-                            subject: d.subject || 'General',
-                            topic: d.topic || 'Mixed',
-                            _source: 'firebase'
-                        });
-                    }
-                });
-
-                if (docs.length > 0) {
-                    // Shuffle the entire question bank once loaded so it feels fresh
-                    setFirebaseQuestions(shuffleArray(docs));
-                    setDataSource('firebase');
-                } else {
-                    setFirebaseQuestions(shuffleArray(getLocalFallback()));
-                    setDataSource('local');
-                }
-                setStep('select');
-            } catch (err) {
-                console.error('Firebase fetch failed:', err);
-                setFetchError('Could not reach Firebase. Using local questions.');
-                setFirebaseQuestions(shuffleArray(getLocalFallback()));
-                setDataSource('local');
-                setStep('select');
-            }
-        };
-        fetchFromFirebase();
-    }, []);
+    const [savedNote, setSavedNote] = useState('');
 
     // ── Start Quiz ────────────────────────────────────────────────────────
     const startQuiz = (selectedQs) => {
+        attemptIdRef.current = null;
+        setSavedNote('');
         setActiveQuestions(selectedQs);
         setCurrentIndex(0);
         setUserAnswers({});
@@ -127,6 +72,43 @@ const OfflineQuizPage = () => {
         setShowHint(false);
     };
 
+    // History server likhta hai: client quizResults create kar hi
+    // nahi sakta (rules forge-proof deny). Online ho toh bank ids
+    // + indexes /questions/offline-result jaate hain, server apne
+    // bank se re-score karke record likhta hai. Asal offline ho
+    // toh imaandaar note — jhootha "saved" kabhi nahi.
+    const attemptIdRef = React.useRef(null);
+    const saveResult = async () => {
+        try {
+            if (!attemptIdRef.current) attemptIdRef.current = newAttemptId();
+            const answersByKey = {};
+            activeQuestions.forEach((q) => {
+                const mine = userAnswers[q.id];
+                if (mine) {
+                    answersByKey[q.id] = {
+                        selectedIndex: q.options.indexOf(mine.selected),
+                    };
+                }
+            });
+            const payload = buildOfflineResultPayload({
+                attemptId: attemptIdRef.current,
+                questions: activeQuestions,
+                answersByKey,
+                keyOf: (q) => q.id,
+                timeSpentSeconds: 0,
+            });
+            await apiPost(`${API_BASE_URL}/questions/offline-result`, payload);
+            setSavedNote('Saved to your quiz history.');
+        } catch (err) {
+            console.error('Offline result save failed:', err);
+            setSavedNote(
+                err.code === 'AUTH_REQUIRED'
+                    ? 'Not saved to your history (sign-in unavailable).'
+                    : 'Could not save this result to your history (you may be offline).'
+            );
+        }
+    };
+
     const goNext = () => {
         if (currentIndex < activeQuestions.length - 1) {
             setCurrentIndex(p => p + 1);
@@ -134,6 +116,7 @@ const OfflineQuizPage = () => {
             setShowExplanation(!!userAnswers[activeQuestions[currentIndex + 1]?.id]);
         } else {
             setStep('result');
+            saveResult();
         }
     };
 
@@ -149,28 +132,12 @@ const OfflineQuizPage = () => {
     const getScore = () => Object.values(userAnswers).filter(a => a.isCorrect).length;
 
     // ── GROUP questions by subject ─────────────────────────────────────────
-    const grouped = firebaseQuestions.reduce((acc, q) => {
+    const grouped = allQuestions.reduce((acc, q) => {
         const key = q.subject || 'General';
         if (!acc[key]) acc[key] = [];
         acc[key].push(q);
         return acc;
     }, {});
-
-    // ─────────────────────────────────────────────────────────────────────
-    // LOADING
-    // ─────────────────────────────────────────────────────────────────────
-    if (step === 'loading') {
-        return (
-            <div style={S.page}>
-                <Head><title>Offline Quiz | JEE Solver</title></Head>
-                <div style={S.centered}>
-                    <Loader size={48} style={{ color: '#6366f1', animation: 'spin 1s linear infinite' }} />
-                    <p style={{ color: '#94a3b8', marginTop: '1rem' }}>Fetching stored questions...</p>
-                </div>
-                <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-            </div>
-        );
-    }
 
     // ─────────────────────────────────────────────────────────────────────
     // SELECT SUBJECT SCREEN
@@ -180,38 +147,31 @@ const OfflineQuizPage = () => {
             <div style={S.page}>
                 <Head><title>Offline Quiz | JEE Solver</title></Head>
                 <div style={S.header}>
-                    <button style={S.backBtn} onClick={() => router.push('/practice')}>
+                    <button type="button" style={S.backBtn} onClick={() => router.push('/practice')}>
                         <ArrowLeft size={18} /> Back
                     </button>
                     <h1 style={S.pageTitle}>📚 Offline Question Bank</h1>
-                    <button style={S.homeBtn} onClick={() => router.push('/dashboard')}>
+                    <button type="button" aria-label="Go to dashboard" style={S.homeBtn} onClick={() => router.push('/dashboard')}>
                         <Home size={18} />
                     </button>
                 </div>
 
-                {fetchError && (
-                    <div style={S.warnBanner}>⚠️ {fetchError}</div>
-                )}
-
                 <div style={S.selectWrap}>
                     <div style={S.sourceBadge}>
-                        {dataSource === 'firebase'
-                            ? <><Database size={14} /> Fetched from Firebase • {firebaseQuestions.length} questions</>
-                            : <><WifiOff size={14} /> Using Local JSON • {firebaseQuestions.length} questions</>
-                        }
+                        <WifiOff size={14} /> Bundled offline bank • {allQuestions.length} questions (Physics, Chemistry, Maths)
                     </div>
                     <p style={S.subtitle}>Select a subject to choose a quiz set. Questions are shuffled to keep it fresh!</p>
 
                     <div style={S.cardsGrid}>
-                        <button style={{ ...S.subjectCard, borderColor: 'rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.1)' }}
-                            onClick={() => startQuiz(shuffleArray(firebaseQuestions).slice(0, 15))}>
+                        <button type="button" style={{ ...S.subjectCard, borderColor: 'rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.1)' }}
+                            onClick={() => startQuiz(shuffleArray(allQuestions).slice(0, 15))}>
                             <div style={S.cardIcon}>🔀</div>
                             <div style={S.cardTitle}>Quick Mixed Test</div>
-                            <div style={S.cardCount}>15 Random Questions</div>
+                            <div style={S.cardCount}>{Math.min(15, allQuestions.length)} Random Questions</div>
                         </button>
 
                         {Object.entries(grouped).map(([subject, qs]) => (
-                            <button key={subject} style={S.subjectCard} onClick={() => {
+                            <button type="button" key={subject} style={S.subjectCard} onClick={() => {
                                 setSelectedSubject(subject);
                                 setStep('select_sets');
                             }}>
@@ -242,11 +202,11 @@ const OfflineQuizPage = () => {
             <div style={S.page}>
                 <Head><title>{selectedSubject} Sets | JEE Solver</title></Head>
                 <div style={S.header}>
-                    <button style={S.backBtn} onClick={() => setStep('select')}>
+                    <button type="button" style={S.backBtn} onClick={() => setStep('select')}>
                         <ArrowLeft size={18} /> Back
                     </button>
                     <h1 style={S.pageTitle}>{selectedSubject} Question Sets</h1>
-                    <button style={S.homeBtn} onClick={() => router.push('/dashboard')}>
+                    <button type="button" aria-label="Go to dashboard" style={S.homeBtn} onClick={() => router.push('/dashboard')}>
                         <Home size={18} />
                     </button>
                 </div>
@@ -255,15 +215,15 @@ const OfflineQuizPage = () => {
                     <p style={S.subtitle}>We&apos;ve divided the {subjectQs.length} questions into sets of {SET_SIZE} to make practicing easier.</p>
                     
                     <div style={S.cardsGrid}>
-                        <button style={{ ...S.subjectCard, background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.3)' }}
+                        <button type="button" style={{ ...S.subjectCard, background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.3)' }}
                             onClick={() => startQuiz(shuffleArray(subjectQs).slice(0, SET_SIZE))}>
                             <div style={S.cardIcon}><Shuffle size={28} color="#fbbf24" /></div>
                             <div style={S.cardTitle}>Randomized Set</div>
-                            <div style={S.cardCount}>{SET_SIZE} Questions</div>
+                            <div style={S.cardCount}>{Math.min(SET_SIZE, subjectQs.length)} Questions</div>
                         </button>
 
                         {sets.map((setQs, i) => (
-                            <button key={i} style={S.subjectCard} onClick={() => startQuiz(setQs)}>
+                            <button type="button" key={i} style={S.subjectCard} onClick={() => startQuiz(setQs)}>
                                 <div style={S.cardIcon}>📚</div>
                                 <div style={S.cardTitle}>Set {i + 1}</div>
                                 <div style={S.cardCount}>{setQs.length} Questions</div>
@@ -281,7 +241,7 @@ const OfflineQuizPage = () => {
     if (step === 'result') {
         const score = getScore();
         const total = activeQuestions.length;
-        const pct = Math.round((score / total) * 100);
+        const pct = safePercent(score, total);
         const emoji = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📖';
         const grade = pct >= 80 ? 'Excellent!' : pct >= 60 ? 'Good Job!' : 'Keep Practicing!';
         return (
@@ -291,14 +251,15 @@ const OfflineQuizPage = () => {
                     <div style={{ fontSize: '4rem', marginBottom: '0.75rem' }}>{emoji}</div>
                     <h2 style={S.resultTitle}>Quiz Complete!</h2>
                     <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>{grade}</p>
+                    {savedNote && <p role="status" style={{ color: '#94a3b8', fontSize: '0.88rem' }}>{savedNote}</p>}
                     <div style={S.scoreBox}>
                         <div style={S.scoreNum}>{score}/{total}</div>
                         <div style={{ color: '#94a3b8' }}>{pct}% Accuracy</div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1.5rem' }}>
-                        <button style={S.btnPrimary} onClick={() => startQuiz(shuffleArray(activeQuestions))}>Retry Set (Shuffled)</button>
-                        <button style={S.btnSecondary} onClick={() => { setStep('quiz'); setCurrentIndex(0); setShowExplanation(true); }}>Review Answers</button>
-                        <button style={S.btnGhost} onClick={() => setStep('select')}>Back to Subjects</button>
+                        <button type="button" style={S.btnPrimary} onClick={() => startQuiz(shuffleArray(activeQuestions))}>Retry Set (Shuffled)</button>
+                        <button type="button" style={S.btnSecondary} onClick={() => { setStep('quiz'); setCurrentIndex(0); setShowExplanation(true); }}>Review Answers</button>
+                        <button type="button" style={S.btnGhost} onClick={() => setStep('select')}>Back to Subjects</button>
                     </div>
                 </div>
             </div>
@@ -319,14 +280,14 @@ const OfflineQuizPage = () => {
 
             {/* Header */}
             <div style={S.quizHeader}>
-                <button style={S.backBtn} onClick={() => setStep('select_sets')}>
+                <button type="button" style={S.backBtn} onClick={() => setStep(selectedSubject ? 'select_sets' : 'select')}>
                     <ArrowLeft size={18} /> Back
                 </button>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                     <span style={S.offlineBadge}>⚡ OFFLINE · NO AI</span>
                     <span style={{ fontWeight: 700, color: '#e2e8f0' }}>{q.subject || 'Questions'}</span>
                 </div>
-                <button style={S.homeBtn} onClick={() => router.push('/dashboard')}>
+                <button type="button" aria-label="Go to dashboard" style={S.homeBtn} onClick={() => router.push('/dashboard')}>
                     <Home size={18} />
                 </button>
             </div>
@@ -371,7 +332,7 @@ const OfflineQuizPage = () => {
                         }
 
                         return (
-                            <button key={i}
+                            <button type="button" key={i}
                                 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem 1.25rem', border: `2px solid ${border}`, borderRadius: '12px', background: bg, color, fontSize: '1rem', textAlign: 'left', cursor: answered ? 'default' : 'pointer', transition: 'all 0.25s', width: '100%' }}
                                 onClick={() => handleAnswer(opt)}
                                 disabled={!!answered}
@@ -397,7 +358,7 @@ const OfflineQuizPage = () => {
                 {/* Hint */}
                 {!answered && q.hint && (
                     <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-                        <button style={{ background: 'none', border: 'none', color: '#a78bfa', cursor: 'pointer', fontSize: '0.95rem', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px' }}
+                        <button type="button" style={{ background: 'none', border: 'none', color: '#a78bfa', cursor: 'pointer', fontSize: '0.95rem', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px' }}
                             onClick={() => setShowHint(h => !h)}>
                             <Lightbulb size={16} /> {showHint ? 'Hide Hint' : 'Show Hint'}
                         </button>
@@ -426,11 +387,11 @@ const OfflineQuizPage = () => {
 
                 {/* Navigation */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', marginTop: '1.25rem' }}>
-                    <button style={{ ...S.navBtn, background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', opacity: currentIndex === 0 ? 0.4 : 1 }}
+                    <button type="button" style={{ ...S.navBtn, background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', opacity: currentIndex === 0 ? 0.4 : 1 }}
                         onClick={goPrev} disabled={currentIndex === 0}>
                         <ChevronLeft size={20} /> Prev
                     </button>
-                    <button style={{ ...S.navBtn, background: 'linear-gradient(to right,#6366f1,#8b5cf6)', color: 'white', opacity: !answered ? 0.45 : 1, marginLeft: 'auto' }}
+                    <button type="button" style={{ ...S.navBtn, background: 'linear-gradient(to right,#6366f1,#8b5cf6)', color: 'white', opacity: !answered ? 0.45 : 1, marginLeft: 'auto' }}
                         onClick={goNext} disabled={!answered}>
                         {currentIndex === activeQuestions.length - 1 ? 'Finish' : 'Next'} <ChevronRight size={20} />
                     </button>
@@ -441,7 +402,6 @@ const OfflineQuizPage = () => {
                 @keyframes spin { to { transform: rotate(360deg); } }
                 body { margin: 0; background: #0f172a; font-family: 'Inter', sans-serif; }
                 * { box-sizing: border-box; }
-                button:focus { outline: none; }
             `}</style>
         </div>
     );

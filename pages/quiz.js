@@ -3,7 +3,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ChevronRight, ChevronLeft, Clock, Lightbulb, Sparkles, Bookmark, Home, ArrowLeft, MessageCircle, X, Send, PenTool, Trash2 } from 'lucide-react';
-import SignatureCanvas from 'react-signature-canvas';
+import dynamic from 'next/dynamic';
+const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false, loading: () => <p role="status" style={{ color: '#cbd5e1', padding: 16 }}>Loading rough pad…</p> });
 import { apiPost } from '../lib/apiAuth';
 import { sanitizeHtml } from '../lib/sanitize';
 import { API_BASE_URL } from '../lib/config';
@@ -33,6 +34,10 @@ import {
     normalizeQuizSubmitResult,
     normalizeSubject,
 } from '../lib/quizContract';
+import { countEnabledFlags, safePercent } from '../lib/uiLogic';
+import { buildOfflineResultPayload, newAttemptId } from '../lib/quizResultRecord';
+import { QUIZ_PROGRESS_KEY } from '../lib/attemptStorage';
+import { getCurrentUid } from '../lib/sessionCleanup';
 
 // Runtime fix (flows audit #3/#7/#12): quiz ab server-scored hai.
 // - generate-quiz {sessionId, questions:[{id,question,options,
@@ -48,11 +53,14 @@ import {
 // Built-in PYQ bank (practice ka JSON mode) online ho toh
 // bank-quiz se server session laata hai (mode 'json' + sessionId):
 // score/progress quiz-submit se server par, aur quizResults bhi
-// ek baar save hota hai taaki results/progress pages mein dikhe.
+// server hi usi transaction mein likhta hai (client create rules
+// mein deny hai — forge-proof) taaki dashboard/progress/results
+// mein asal dikhe.
 // Offline/server-unreachable fallback ke paas sessionId nahi hota
-// (offlinePractice): score client par banta hai, sirf quizResults
-// save hota hai, userProgress NAHI badhta — UI ye saaf kehta hai
-// aur record-progress ka jhootha progress dawa bhi nahi jaata.
+// (offlinePractice): score client par banta hai; history ke liye
+// online hote hi /questions/offline-result server bank se
+// re-score karke record likhta hai. userProgress NAHI badhta,
+// coin nahi milta — UI ye saaf kehta hai.
 const QuizPage = () => {
     const authState = useAuthGuard();
     const [quizData, setQuizData] = useState(null);
@@ -61,6 +69,7 @@ const QuizPage = () => {
     const [userAnswers, setUserAnswers] = useState({});
     const [bookmarks, setBookmarks] = useState({});
     const [timeLeft, setTimeLeft] = useState(30 * 60);
+    const [quizDurationSeconds, setQuizDurationSeconds] = useState(30 * 60);
     const [showHint, setShowHint] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -84,6 +93,8 @@ const QuizPage = () => {
     const roughPadRef = useRef(null);
 
     const quizStartedAtRef = useRef(null);
+    const deadlineRef = useRef(null);
+    const [confirmingFinish, setConfirmingFinish] = useState(false);
     const router = useRouter();
 
     const getQuestionKey = (question = {}) => question.id ?? question.question;
@@ -111,6 +122,15 @@ const QuizPage = () => {
         }
         try {
             const data = JSON.parse(savedQuizData);
+            // Shared device: pichle user ka quiz restore mat karo.
+            const uid = getCurrentUid();
+            if (data.ownerUid && uid && data.ownerUid !== uid) {
+                sessionStorage.removeItem('currentQuiz');
+            sessionStorage.removeItem(QUIZ_PROGRESS_KEY);
+                sessionStorage.removeItem(QUIZ_PROGRESS_KEY);
+                router.push('/practice');
+                return;
+            }
             if (!Array.isArray(data.questions) || data.questions.length === 0) {
                 setError('This quiz has no questions. Please start a new quiz from Practice.');
                 setLoading(false);
@@ -121,10 +141,34 @@ const QuizPage = () => {
                 ...q,
                 id: q.id || `temp_${Date.now()}_${idx}`,
             }));
+            const duration = Math.max(60, data.questions.length * 120);
+            setQuizDurationSeconds(duration);
+            // Deadline-based timer + resume: refresh par jawab, index
+            // aur bacha hua samay wapas aata hai (pehle sab ud jaata tha).
+            let deadlineMs = Date.now() + duration * 1000;
+            try {
+                const savedProgress = JSON.parse(sessionStorage.getItem(QUIZ_PROGRESS_KEY) || 'null');
+                const sameQuiz = savedProgress
+                    && savedProgress.quizKey === (data.sessionId || data.quizTitle || 'local')
+                    && (!savedProgress.ownerUid || !uid || savedProgress.ownerUid === uid);
+                if (sameQuiz) {
+                    if (savedProgress.answers && typeof savedProgress.answers === 'object') {
+                        setUserAnswers(savedProgress.answers);
+                    }
+                    if (typeof savedProgress.currentIndex === 'number') {
+                        setCurrentQuestionIndex(Math.min(Math.max(0, savedProgress.currentIndex), data.questions.length - 1));
+                    }
+                    if (typeof savedProgress.deadlineMs === 'number' && savedProgress.deadlineMs > Date.now()) {
+                        deadlineMs = savedProgress.deadlineMs;
+                    }
+                }
+            } catch { /* corrupt progress: fresh start */ }
+            deadlineRef.current = deadlineMs;
+            setTimeLeft(Math.max(0, Math.round((deadlineMs - Date.now()) / 1000)));
             setQuizData(data);
             loadBookmarks();
             setLoading(false);
-        } catch (err) {
+        } catch {
             setError('Invalid quiz data');
             setLoading(false);
         }
@@ -133,18 +177,45 @@ const QuizPage = () => {
     // 2. Timer + expiry par auto-submit
     useEffect(() => {
         if (!quizData || submitResult) return undefined;
-        const timer = setInterval(() => {
-            setTimeLeft((prev) => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    if (submitRef.current) submitRef.current();
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
+        const tick = () => {
+            const remaining = deadlineRef.current
+                ? Math.max(0, Math.round((deadlineRef.current - Date.now()) / 1000))
+                : 0;
+            setTimeLeft(remaining);
+            if (remaining <= 0 && submitRef.current) submitRef.current();
+        };
+        const timer = setInterval(tick, 500);
+        tick();
         return () => clearInterval(timer);
     }, [quizData, submitResult]);
+
+    // Jawab/index/deadline sessionStorage mein bachao (refresh resume).
+    useEffect(() => {
+        if (!quizData || submitResult) return;
+        try {
+            sessionStorage.setItem(QUIZ_PROGRESS_KEY, JSON.stringify({
+                quizKey: quizData.sessionId || quizData.quizTitle || 'local',
+                ownerUid: getCurrentUid(),
+                answers: userAnswers,
+                currentIndex: currentQuestionIndex,
+                deadlineMs: deadlineRef.current,
+            }));
+        } catch { /* quota: resume na mile, quiz chale */ }
+    }, [quizData, userAnswers, currentQuestionIndex, submitResult]);
+
+    // Galti se tab band/refresh par chetaavni (jawab resume hote hain,
+    // phir bhi server session expiry ka risk rehta hai).
+    useEffect(() => {
+        if (!quizData || submitResult) return undefined;
+        const onBeforeUnload = (e) => {
+            if (Object.keys(userAnswers).length > 0) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        };
+        window.addEventListener('beforeunload', onBeforeUnload);
+        return () => window.removeEventListener('beforeunload', onBeforeUnload);
+    }, [quizData, submitResult, userAnswers]);
 
     // 3. Sawal badalne par UI reset. Explanation prefetch NAHI hota.
     useEffect(() => {
@@ -176,7 +247,7 @@ const QuizPage = () => {
                 doubt: userMsg,
                 question: currentQ.question,
                 options: currentQ.options || [],
-                correctAnswer: known?.correctAnswer || currentQ.correctAnswer || '',
+                correctAnswer: known?.correctAnswer || '',
             }, {}, { redirectOnAuthRequired: false });
             const reply = response.data.reply || 'I could not generate a response. Please try again!';
             setChatMessages((prev) => [...prev, { role: 'ai', text: reply }]);
@@ -232,47 +303,26 @@ const QuizPage = () => {
         });
     };
 
-    // quizResults ek baar (results/progress yahin se padhte hain).
-    // Server result ho toh correctAnswer/explanation/isCorrect wahi
-    // se aata hai; local fallback mein sawal ke apne fields se.
-    // Best-effort: save fail ho toh submit ka result nahi rukta.
-    const saveQuizResultRecord = async (result) => {
-        try {
-            const { auth, db, collection, addDoc, serverTimestamp } = await loadFirebaseDb();
-            const currentUser = auth?.currentUser;
-            if (!currentUser || !db) return;
-            await addDoc(collection(db, 'quizResults'), {
-                userId: currentUser.uid,
-                quizTitle: quizData.quizTitle || 'Quick Quiz',
-                totalQuestions: result.total,
-                correctAnswers: result.correct,
-                accuracy: result.accuracy,
-                timeSpent: 30 * 60 - timeLeft,
-                completedAt: serverTimestamp(),
-                startedAt: quizStartedAtRef.current || new Date(),
-                questions: quizData.questions.map((q) => {
-                    const key = getQuestionKey(q);
-                    const mine = userAnswers[key];
-                    const r = result.resultsById.get(String(q.id));
-                    return {
-                        question: q.question,
-                        userAnswer: mine?.answer || '',
-                        correctAnswer: r?.correctAnswer || q.correctAnswer || '',
-                        isCorrect: Boolean(r?.isCorrect),
-                        options: q.options,
-                        explanation: r?.explanation || q.explanation || '',
-                        hint: q.hint || '',
-                        subject: normalizeSubject(q.subject || quizData.subject),
-                        topic: q.topic || 'Unknown',
-                        timeSpentSeconds: questionTimings[key] || 0,
-                    };
-                }),
-                subject: normalizeSubject(quizData.subject),
-                difficulty: quizData.difficulty || 'Medium',
-            });
-        } catch (err) {
-            console.error('Error saving quiz results:', err);
+    // Offline/local attempt ki history: client quizResults likh hi
+    // nahi sakta (rules deny), isliye bank ids + indexes server ko
+    // jaate hain aur server re-score karke record likhta hai.
+    // attemptId retry par wahi rehta hai (exactly-once). Asal
+    // offline ho toh save fail hoga — result screen par imaandaar
+    // note dikhta hai, jhootha "saved" nahi.
+    const offlineAttemptIdRef = useRef(null);
+    const [historyNote, setHistoryNote] = useState('');
+    const saveOfflineResult = async () => {
+        if (!offlineAttemptIdRef.current) {
+            offlineAttemptIdRef.current = newAttemptId();
         }
+        const payload = buildOfflineResultPayload({
+            attemptId: offlineAttemptIdRef.current,
+            questions: quizData.questions,
+            answersByKey: userAnswers,
+            keyOf: getQuestionKey,
+            timeSpentSeconds: Math.max(0, quizDurationSeconds - timeLeft),
+        });
+        await apiPost(`${API_BASE_URL}/questions/offline-result`, payload);
     };
 
     const submitQuiz = useCallback(async () => {
@@ -288,13 +338,12 @@ const QuizPage = () => {
                 const res = await apiPost(`${API_BASE_URL}/questions/quiz-submit`, payload);
                 const result = normalizeQuizSubmitResult(res.data, quizData.questions);
                 setSubmitResult(result);
-                saveMistakes(result);
-                // Built-in bank quiz pehle local tha aur quizResults
-                // save karta tha; server session par aane ke baad bhi
-                // results/progress mein dikhna chahiye. alreadySubmitted
-                // par dobara nahi (refresh/resubmit par duplicate nahi).
-                if (quizData.mode === 'json' && !result.alreadySubmitted) {
-                    await saveQuizResultRecord(result);
+                // Har server mode (AI quick/topic/full, PYQ/coaching
+                // style, bank, NCERT) ka quizResults record server
+                // quiz-submit khud likh chuka hai — client dobara
+                // nahi likhta (rules deny, duplicate/forge band).
+                if (!result.alreadySubmitted) {
+                    saveMistakes(result);
                 }
             } else {
                 // Offline local PYQ bank: koi server session nahi,
@@ -318,7 +367,7 @@ const QuizPage = () => {
                 const result = {
                     correct,
                     total,
-                    accuracy: total > 0 ? Math.round((correct / total) * 100) : 0,
+                    accuracy: safePercent(correct, total),
                     score: null,
                     maxScore: null,
                     alreadySubmitted: false,
@@ -326,13 +375,21 @@ const QuizPage = () => {
                 };
                 setSubmitResult(result);
                 saveMistakes(result);
-                // Sirf quizResults history save hoti hai (online
-                // wapas aane par sync ho sakti hai); userProgress
-                // client se NAHI badhta aur record-progress bhi
-                // nahi jaata — woh bookmark-only jawab deta tha aur
-                // progress ka jhootha ehsaas banta tha. Bookmarks
-                // toggle par seedha Firestore mein save hote hain.
-                await saveQuizResultRecord(result);
+                // History server se: offline-result bank ids ko
+                // re-score karke quizResults likhta hai. userProgress
+                // client se NAHI badhta, coin nahi milta. Asal
+                // offline ho toh imaandaar note, result phir bhi
+                // screen par rehta hai.
+                try {
+                    await saveOfflineResult();
+                    setHistoryNote('Saved to your quiz history.');
+                } catch (saveErr) {
+                    console.error('Offline result save failed:', saveErr);
+                    setHistoryNote(
+                        'Not saved to your history yet — you appear to be offline. Reconnect and submit again to save it.'
+                    );
+                    submittedRef.current = false;
+                }
             }
             sessionStorage.removeItem('currentQuiz');
         } catch (err) {
@@ -361,7 +418,8 @@ const QuizPage = () => {
         const timeSpent = questionStartTimeRef.current
             ? Math.round((Date.now() - questionStartTimeRef.current) / 1000)
             : 0;
-        setQuestionTimings((prev) => ({ ...prev, [key]: timeSpent }));
+        setQuestionTimings((prev) => ({ ...prev, [key]: (prev[key] || 0) + timeSpent }));
+        questionStartTimeRef.current = Date.now();
         // Submit se pehle jawab badla ja sakta hai; score server
         // submit par tay karta hai, yahan koi correct/incorrect nahi.
         setUserAnswers((prev) => ({
@@ -370,14 +428,16 @@ const QuizPage = () => {
         }));
     };
 
-    const saveBookmarksToFirebase = async (bookmarksData) => {
+    const saveBookmarkKeyToFirebase = async (key, value) => {
         try {
             const { auth, db, doc, setDoc } = await loadFirebaseDb();
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
-            await setDoc(doc(db, 'userBookmarks', currentUser.uid), bookmarksData, { merge: true });
+            // Sirf ek key merge karo: poora map rewrite karne se
+            // dusre tab/device ke bookmarks ud sakte the.
+            await setDoc(doc(db, 'userBookmarks', currentUser.uid), { [key]: value }, { merge: true });
         } catch (err) {
-            console.error('Error saving bookmarks:', err);
+            console.error('Error saving bookmark:', err);
         }
     };
 
@@ -392,7 +452,7 @@ const QuizPage = () => {
         if (!newBookmarkState) {
             const updated = { ...bookmarks, [key]: false };
             setBookmarks(updated);
-            await saveBookmarksToFirebase(updated);
+            await saveBookmarkKeyToFirebase(key, updated[key]);
             return;
         }
         const known = submitResult?.resultsById.get(String(currentQuestion.id));
@@ -413,7 +473,7 @@ const QuizPage = () => {
         };
         const updated = { ...bookmarks, [key]: details };
         setBookmarks(updated);
-        await saveBookmarksToFirebase(updated);
+        await saveBookmarkKeyToFirebase(key, updated[key]);
     };
 
     const goToNextQuestion = async () => {
@@ -421,6 +481,12 @@ const QuizPage = () => {
             setShowHint(false);
             setCurrentQuestionIndex((prev) => prev + 1);
         } else if (!submitResult) {
+            const unanswered = quizData.questions.length - Object.keys(userAnswers).length;
+            if (unanswered > 0 && !confirmingFinish) {
+                setConfirmingFinish(true);
+                return;
+            }
+            setConfirmingFinish(false);
             await submitQuiz();
         }
     };
@@ -494,7 +560,7 @@ const QuizPage = () => {
                 </Head>
                 <div className="error-message">
                     <p>{error}</p>
-                    <button onClick={() => window.location.reload()}>Try Again</button>
+                    <button type="button" onClick={() => window.location.reload()}>Try Again</button>
                 </div>
                 <style jsx>{`
                     .quiz-container {
@@ -565,24 +631,24 @@ const QuizPage = () => {
             
             <div className="quiz-header">
                 <div className="header-left">
-                    <button className="back-button" onClick={goToPractice} title="Back to Practice">
+                    <button type="button" className="back-button" onClick={goToPractice} title="Back to Practice" aria-label="Back to Practice">
                         <ArrowLeft size={20} />
                     </button>
                     <h1 className="quiz-title">{quizData.quizTitle}</h1>
                 </div>
                 <div className="header-right">
-                    <button className="revision-button" onClick={() => setShowRoughPad(!showRoughPad)} title="Rough Pad">
+                    <button type="button" className="revision-button" onClick={() => setShowRoughPad(!showRoughPad)} title="Rough Pad" aria-label="Rough Pad">
                         <PenTool size={20} />
                     </button>
-                    <div className="timer">
+                    <div className="timer" role="timer" aria-label={`${formatTime(timeLeft)} remaining`}>
                         <Clock size={20} />
                         <span>{formatTime(timeLeft)}</span>
                     </div>
-                    <button className="revision-button" onClick={goToRevision} title="View Bookmarks">
+                    <button type="button" className="revision-button" onClick={goToRevision} title="View Bookmarks" aria-label="View Bookmarks">
                         <Bookmark size={20} />
-                        <span className="bookmark-count">{Object.keys(bookmarks).length}</span>
+                        <span className="bookmark-count">{countEnabledFlags(bookmarks)}</span>
                     </button>
-                    <button className="dashboard-button" onClick={goToDashboard} title="Back to Dashboard">
+                    <button type="button" className="dashboard-button" onClick={goToDashboard} title="Back to Dashboard" aria-label="Back to Dashboard">
                         <Home size={20} />
                     </button>
                 </div>
@@ -590,7 +656,7 @@ const QuizPage = () => {
 
             {/* ✍️ Digital Rough Pad Modal */}
             {showRoughPad && (
-                <div style={{
+                <div role="dialog" aria-modal="false" aria-label="Digital rough pad" style={{
                     position: 'fixed', top: '80px', right: '12px', width: 'min(400px, calc(100vw - 24px))', height: 'min(500px, calc(100vh - 96px))',
                     backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '12px',
                     zIndex: 9999, display: 'flex', flexDirection: 'column', overflow: 'hidden',
@@ -599,8 +665,8 @@ const QuizPage = () => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 15px', borderBottom: '1px solid #334155', backgroundColor: '#0f172a' }}>
                         <h3 style={{ margin: 0, color: '#e2e8f0', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><PenTool size={16}/> Digital Rough Pad</h3>
                         <div style={{ display: 'flex', gap: '10px' }}>
-                            <button onClick={() => roughPadRef.current?.clear()} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={18} /></button>
-                            <button onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><X size={18} /></button>
+                            <button type="button" aria-label="Clear rough pad" onClick={() => roughPadRef.current?.clear()} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={18} /></button>
+                            <button type="button" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><X size={18} /></button>
                         </div>
                     </div>
                     <div style={{ flex: 1, backgroundColor: '#000000', cursor: 'crosshair' }}>
@@ -627,10 +693,12 @@ const QuizPage = () => {
             <div className="question-card">
                 <div className="question-header">
                     <div className="question-number">Question #{currentQuestionIndex + 1}</div>
-                    <button 
+                    <button type="button" 
                         className={`bookmark-btn ${isBookmarked ? 'active' : ''}`}
                         onClick={() => toggleBookmark(currentQuestionKey)}
                         title={isBookmarked ? "Remove Bookmark" : "Bookmark Question"}
+                        aria-label={isBookmarked ? "Remove bookmark" : "Bookmark question"}
+                        aria-pressed={Boolean(isBookmarked)}
                     >
                         <Bookmark size={24} fill={isBookmarked ? "currentColor" : "none"} />
                     </button>
@@ -653,7 +721,7 @@ const QuizPage = () => {
                             else if (isSelected) buttonClass += ' incorrect';
                             else buttonClass += ' disabled';
                         } else if (isSelected) {
-                            buttonClass += ' correct';
+                            buttonClass += ' selected';
                         }
                         return (
                             <button
@@ -676,6 +744,11 @@ const QuizPage = () => {
                     })}
                 </div>
 
+                {!currentQuestion.hint && quizData.sessionId && !submitResult && (
+                    <p style={{ color: '#94a3b8', fontSize: '0.88rem', textAlign: 'center', margin: '1rem 0' }}>
+                        Hints are not included in server-scored quizzes (the answer key stays on the server). Stuck? Use Ask AI below.
+                    </p>
+                )}
                 {currentQuestion.hint && (
                 <div className="hint-section">
                     <button type="button" className="hint-btn" onClick={() => setShowHint(!showHint)}>
@@ -709,6 +782,9 @@ const QuizPage = () => {
                             </>
                         );
                     })()}
+                    {historyNote && (
+                        <p role="status" style={{ color: '#94a3b8', fontSize: '0.9rem' }}>{historyNote}</p>
+                    )}
                     {submitError && (
                         <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>
                             {submitError}
@@ -749,7 +825,7 @@ const QuizPage = () => {
                                 onClick={goToNextQuestion}
                                 disabled={submitting}
                             >
-                                {isLastQuestion ? (submitting ? 'Submitting…' : submitError ? 'Retry Submit' : 'Finish Quiz') : 'Next Question'}
+                                {isLastQuestion ? (submitting ? 'Submitting…' : submitError ? 'Retry Submit' : confirmingFinish ? `Submit with ${quizData.questions.length - Object.keys(userAnswers).length} unanswered? Tap again` : 'Finish Quiz') : 'Next Question'}
                                 <ChevronRight size={20} />
                             </button>
                         )}
@@ -758,10 +834,10 @@ const QuizPage = () => {
             </div>
 
             {/* 🤖 AI Doubt Solver - Floating Chat */}
-            <button
+            <button type="button"
                 className="chat-fab"
                 onClick={() => setChatOpen(o => !o)}
-                title="Ask AI Tutor"
+                title="Ask AI Tutor" aria-label="Ask AI Tutor"
             >
                 {chatOpen ? <X size={22} /> : <MessageCircle size={22} />}
                 {!chatOpen && <span className="chat-fab-label">Ask AI</span>}
@@ -772,9 +848,9 @@ const QuizPage = () => {
                     <div className="chat-header">
                         <Sparkles size={16} />
                         <span>AI Doubt Solver</span>
-                        <button onClick={() => setChatOpen(false)} className="chat-close"><X size={16} /></button>
+                        <button type="button" aria-label="Close AI tutor" onClick={() => setChatOpen(false)} className="chat-close"><X size={16} /></button>
                     </div>
-                    <div className="chat-messages">
+                    <div className="chat-messages" aria-live="polite">
                         {chatMessages.length === 0 && (
                             <div className="chat-empty">
                                 <p>Ask me anything about this question! 🧠</p>
@@ -797,7 +873,9 @@ const QuizPage = () => {
                         <div ref={chatEndRef} />
                     </div>
                     <div className="chat-input-row">
+                        <label className="sr-only" htmlFor="quiz-chat-input">Ask the AI tutor</label>
                         <input
+                            id="quiz-chat-input"
                             type="text"
                             value={chatInput}
                             onChange={e => setChatInput(e.target.value)}
@@ -805,7 +883,7 @@ const QuizPage = () => {
                             placeholder="Type your doubt..."
                             className="chat-input"
                         />
-                        <button onClick={sendChatMessage} disabled={chatLoading} className="chat-send">
+                        <button type="button" aria-label="Send question to AI tutor" onClick={sendChatMessage} disabled={chatLoading} className="chat-send">
                             <Send size={16} />
                         </button>
                     </div>
@@ -1075,6 +1153,7 @@ const QuizPage = () => {
                     transform: translateY(-2px);
                 }
 
+                .option-btn.selected { background: rgba(59,130,246,0.18); border-color: #60a5fa; }
                 .option-btn.correct {
                     border-color: var(--accent-green);
                     background: rgba(34, 197, 94, 0.1);
@@ -1202,11 +1281,6 @@ const QuizPage = () => {
                     transform: translateX(4px);
                 }
 
-                .loading-explanation {
-                    padding: 2rem;
-                    text-align: center;
-                    color: var(--secondary-text);
-                }
 
                 .correct-indicator {
                     color: var(--accent-green);

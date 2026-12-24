@@ -5,6 +5,17 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 
 export default defineConfig([
   ...nextVitals,
+  {
+    rules: {
+      'no-unused-vars': ['error', {
+        args: 'after-used',
+        ignoreRestSiblings: true,
+        varsIgnorePattern: '^_',
+        argsIgnorePattern: '^_',
+        caughtErrors: 'none',
+      }],
+    },
+  },
   globalIgnores([
     '.next/**',
     'out/**',

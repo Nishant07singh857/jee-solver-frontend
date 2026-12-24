@@ -12,7 +12,7 @@ const FIELDS = [
   {
     key: 'emailReminders',
     label: 'Email reminders',
-    hint: 'Study reminders by email. Battle/mock results are never emailed.',
+    hint: 'Planned: study reminders by email once delivery is active.',
   },
   {
     key: 'pushReminders',
@@ -22,7 +22,7 @@ const FIELDS = [
   {
     key: 'weeklyReport',
     label: 'Weekly progress report',
-    hint: 'One summary email a week. Turn off to unsubscribe.',
+    hint: 'Planned: one summary email a week once delivery is active.',
   },
 ];
 
@@ -63,9 +63,12 @@ const NotificationPreferences = () => {
         Notification Preferences
       </h3>
       <p className="text-sm text-gray-400 mb-6">
-        In-app notifications (dashboard bell) are active now. Email and
-        push delivery will start once a provider is configured — your
-        choices below are saved now and will apply from day one.
+        In-app notifications (dashboard bell) are active now. Email,
+        push and the weekly report are off by default and stay off
+        until you turn them on below. Email and
+        push delivery is not active yet: it needs a provider plus the
+        reminder/report scheduler, so saving a choice below does not
+        start any email or push today.
       </p>
 
       {loadError && (

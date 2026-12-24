@@ -49,7 +49,8 @@ const QuestionList = () => {
             key={s}
             type="button"
             onClick={() => setSubject(s)}
-            className={`py-1 px-3 rounded-md font-medium border ${
+            aria-pressed={subject === s}
+            className={`py-2 px-3 min-h-[44px] rounded-md font-medium border ${
               subject === s
                 ? 'bg-blue-600 text-white border-blue-600'
                 : 'bg-white text-gray-700 border-gray-300'
@@ -58,12 +59,14 @@ const QuestionList = () => {
             {s}
           </button>
         ))}
+        <label htmlFor="question-search" className="sr-only">Search questions</label>
         <input
+          id="question-search"
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search question or topic…"
-          className="flex-1 px-3 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 px-3 py-2 min-h-[44px] border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 

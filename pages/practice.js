@@ -1,5 +1,5 @@
 import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
-import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
@@ -8,11 +8,14 @@ import { apiGet, apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { cachedFetch } from '../lib/clientCache';
 import { isOnline } from '../lib/onlineStatus';
+import { subjectFromQuery } from '../lib/uiLogic';
 import {
     bankQuizStartPlan,
     buildBankQuizRequest,
+    buildGenerateQuizRequest,
     buildLocalBankQuizData,
 } from '../lib/quizContract';
+import { getCurrentUid } from '../lib/sessionCleanup';
 
 // Import your JSON question data
 import physicsQuestions from '../data/physicsQuestions.json';
@@ -26,9 +29,9 @@ const SUBJECT_QUESTION_BANKS = {
 };
 
 const SUBJECTS = [
-    { name: 'Physics', icon: <Atom size={48} />, color: 'text-blue-400', bgColor: 'hover:bg-blue-500/10', borderColor: 'hover:border-blue-500/50', gradient: 'from-blue-500/20 to-violet-500/10' },
-    { name: 'Chemistry', icon: <FlaskConical size={48} />, color: 'text-green-400', bgColor: 'hover:bg-green-500/10', borderColor: 'hover:border-green-500/50', gradient: 'from-green-500/20 to-emerald-500/10' },
-    { name: 'Maths', icon: <Sigma size={48} />, color: 'text-orange-400', bgColor: 'hover:bg-orange-500/10', borderColor: 'hover:border-orange-500/50', gradient: 'from-orange-500/20 to-amber-500/10' },
+    { name: 'Physics', icon: <Atom size={48} />, color: 'text-blue-400' },
+    { name: 'Chemistry', icon: <FlaskConical size={48} />, color: 'text-green-400' },
+    { name: 'Maths', icon: <Sigma size={48} />, color: 'text-orange-400' },
 ];
 
 const PRACTICE_MODES = [
@@ -38,7 +41,7 @@ const PRACTICE_MODES = [
     { name: 'PYQ-Style Practice', mode: 'pyq', description: 'AI-generated questions in the style of past JEE papers, by year. These are not the actual exam papers.', icon: <BookOpen size={24} /> },
     { name: 'Coaching-Style Papers', mode: 'coaching', description: 'AI-generated practice in the style of coaching test papers. Not actual papers from any institute.', icon: <Award size={24} /> },
     { name: 'Built-in Question Bank', mode: 'json', description: 'Our built-in bank: 29 questions (13 Physics, 8 Chemistry, 8 Maths) with explanations — instant load, no AI. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
-    { name: 'Offline Questions', mode: 'offline', description: 'Pre-stored questions with full explanations — No AI, No internet needed!', icon: <WifiOff size={24} /> },
+    { name: 'Offline Questions', mode: 'offline', description: 'Bundled questions with full explanations — works offline once the app has loaded. No AI.', icon: <WifiOff size={24} /> },
 ];
 
 const PYQ_YEARS = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017];
@@ -64,13 +67,10 @@ const PracticePage = () => {
     const [topics, setTopics] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [selectedYear, setSelectedYear] = useState(null);
-    const [selectedInstitute, setSelectedInstitute] = useState(null);
     // SSR par false, hydration ke baad true — setState-in-effect ke bina.
     const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
     const [navigationStack, setNavigationStack] = useState([]);
     const router = useRouter();
-    const containerRef = useRef(null);
     const particlesRef = useRef([]);
     const lightsRef = useRef([]);
 
@@ -124,21 +124,26 @@ const PracticePage = () => {
         };
 
         const timer = setTimeout(initAnimations, 100);
-        return () => clearTimeout(timer);
+        const animatedEls = [...lightsRef.current, ...particlesRef.current];
+        return () => {
+            clearTimeout(timer);
+            animatedEls.forEach((el) => {
+                if (el) gsap.killTweensOf(el);
+            });
+        };
     }, [isClient, authState]);
 
     useEffect(() => {
-        if (!isClient || !isAuthReady(authState)) return;
-        
-        gsap.to(".step-container", {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: 'power3.out'
-        });
+        if (!isClient || !isAuthReady(authState)) return undefined;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const tween = gsap.fromTo('.step-container',
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', clearProps: 'opacity,transform' });
+        return () => tween.kill();
     }, [step, isClient, authState]);
 
-    const handleSubjectSelect = async (subject) => {
+    const querySubjectHandledRef = useRef(false);
+    const handleSubjectSelect = useCallback(async (subject) => {
         if (loading) return; // double-tap par dobara fetch nahi
         setSelectedSubject(subject);
         setLoading(true);
@@ -149,8 +154,8 @@ const PracticePage = () => {
                 const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject.name}`);
                 return response.data;
             });
-            setTopics(data.topics);
-            setNavigationStack([...navigationStack, step]);
+            setTopics(Array.isArray(data?.topics) ? data.topics : []);
+            setNavigationStack((prev) => [...prev, step]);
             setStep(2);
         } catch (err) {
             setError(err.code === 'AUTH_REQUIRED' ? err.message : 'Could not load topics. Please ensure the backend is running and the URL is correct.');
@@ -158,11 +163,22 @@ const PracticePage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [loading, step]);
+
+    useEffect(() => {
+        if (!router.isReady || !isAuthReady(authState) || querySubjectHandledRef.current) return;
+        const name = subjectFromQuery(router.query.subject, SUBJECTS.map((subject) => subject.name));
+        if (!name) return;
+        querySubjectHandledRef.current = true;
+        const subject = SUBJECTS.find((item) => item.name === name);
+        // Deep link is external input; run the selection once.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (subject) handleSubjectSelect(subject);
+    }, [router.isReady, router.query.subject, authState, handleSubjectSelect]);
 
     const handleModeSelect = (mode) => {
         setSelectedMode(mode);
-        setNavigationStack([...navigationStack, step]);
+        setNavigationStack((prev) => [...prev, step]);
         
         if (mode.mode === 'offline') {
             router.push('/offline-quiz');
@@ -180,26 +196,23 @@ const PracticePage = () => {
     };
 
     const handleTopicSelect = (topic) => {
-        setNavigationStack([...navigationStack, step]);
+        setNavigationStack((prev) => [...prev, step]);
         startQuiz(selectedMode, topic);
     };
 
     const handleYearSelect = (year) => {
-        setSelectedYear(year);
-        setNavigationStack([...navigationStack, step]);
+        setNavigationStack((prev) => [...prev, step]);
         startQuiz(selectedMode, `pyq_${year}`);
     };
 
     const handleInstituteSelect = (institute) => {
-        setSelectedInstitute(institute);
-        setNavigationStack([...navigationStack, step]);
+        setNavigationStack((prev) => [...prev, step]);
         startQuiz(selectedMode, `coaching_${institute}`);
     };
 
     const handleJsonYearSelect = async (year) => {
         if (loading) return; // double-tap par do session nahi
-        setSelectedYear(year);
-        setNavigationStack([...navigationStack, step]);
+        setNavigationStack((prev) => [...prev, step]);
         setLoading(true);
         setError('');
 
@@ -220,7 +233,7 @@ const PracticePage = () => {
             const quizData = buildLocalBankQuizData({
                 subject, year, questions: localQuestions,
             });
-            sessionStorage.setItem('currentQuiz', JSON.stringify(quizData));
+            sessionStorage.setItem('currentQuiz', JSON.stringify({ ...quizData, ownerUid: getCurrentUid() }));
             router.push('/quiz');
         };
 
@@ -235,7 +248,7 @@ const PracticePage = () => {
                 `${API_BASE_URL}/questions/bank-quiz`,
                 buildBankQuizRequest(subject, year)
             );
-            sessionStorage.setItem('currentQuiz', JSON.stringify(response.data));
+            sessionStorage.setItem('currentQuiz', JSON.stringify({ ...response.data, ownerUid: getCurrentUid() }));
             router.push('/quiz');
         } catch (err) {
             if (err.code === 'AUTH_REQUIRED') {
@@ -259,12 +272,25 @@ const PracticePage = () => {
         setLoading(true);
         setError('');
         try {
-            const response = await apiPost(`${API_BASE_URL}/questions/generate-quiz`, {
+            // PYQ/coaching UI modes backend enum mein nahi hain;
+            // buildGenerateQuizRequest unhe topic mode par map karta
+            // hai (pehle har PYQ/coaching request 422 hoti thi).
+            const request = buildGenerateQuizRequest({
                 subject: selectedSubject.name,
                 mode: mode.mode,
-                topic: topic,
+                topic,
             });
-            sessionStorage.setItem('currentQuiz', JSON.stringify(response.data));
+            const response = await apiPost(`${API_BASE_URL}/questions/generate-quiz`, {
+                subject: request.subject,
+                mode: request.mode,
+                topic: request.topic,
+            });
+            sessionStorage.setItem('currentQuiz', JSON.stringify({
+                ...response.data,
+                quizTitle: request.quizTitle || response.data.quizTitle,
+                uiMode: request.uiMode,
+                ownerUid: getCurrentUid(),
+            }));
             router.push('/quiz');
         } catch (err) {
             setError(err.code === 'AUTH_REQUIRED' ? err.message : (err.response?.data?.detail || 'Failed to generate quiz. Please try again.'));
@@ -277,7 +303,7 @@ const PracticePage = () => {
     const goBack = () => {
         if (navigationStack.length > 0) {
             const previousStep = navigationStack[navigationStack.length - 1];
-            setNavigationStack(navigationStack.slice(0, -1));
+            setNavigationStack((prev) => prev.slice(0, -1));
             setStep(previousStep);
             setError('');
         } else {
@@ -350,7 +376,7 @@ const PracticePage = () => {
                         background-color: rgba(255, 255, 255, 0.05);
                         padding: 0.5rem 1rem;
                         border-radius: 0.5rem;
-                        border: 1px solid rgba(255, 极55, 255, 0.1);
+                        border: 1px solid rgba(255, 255, 255, 0.1);
                         transition: all 0.3s ease;
                         cursor: pointer;
                     }
@@ -595,7 +621,7 @@ const PracticePage = () => {
                         position: absolute;
                         width: 6px;
                         height: 6px;
-                        background-color: rgba(255, 255, 255, 极.1);
+                        background-color: rgba(255, 255, 255, 0.1);
                         border-radius: 50%;
                         z-index: 0;
                     }
@@ -629,23 +655,22 @@ const PracticePage = () => {
                         to { opacity: 1; transform: translate(-50%, 0); }
                     }
                     
-                    .step-container {
-                        opacity: 0;
-                        transform: translateY(20px);
-                    }
+                    .step-container { opacity: 1; }
+                    button.subject-card { width: 100%; color: inherit; font: inherit; }
+                    .empty-topics { text-align: center; color: #94a3b8; padding: 2rem; }
                 `}</style>
             </Head>
             
-            <div className="app-container" ref={containerRef}>
-                <div ref={el => lightsRef.current[0] = el} className="ambient-light -top-20 -left-20 w-80 h-80 bg-blue-500"></div>
-                <div ref={el => lightsRef.current[1] = el} className="ambient-light -bottom-20 -right-20 w-80 h-80 bg-purple-500"></div>
-                <div ref={el => lightsRef.current[2] = el} className="ambient-light top-1/2 right-1/4 w-60 h-60 bg-cyan-500"></div>
+            <div className="app-container">
+                <div ref={el => lightsRef.current[0] = el} aria-hidden="true" className="ambient-light -top-20 -left-20 w-80 h-80 bg-blue-500"></div>
+                <div ref={el => lightsRef.current[1] = el} aria-hidden="true" className="ambient-light -bottom-20 -right-20 w-80 h-80 bg-purple-500"></div>
+                <div ref={el => lightsRef.current[2] = el} aria-hidden="true" className="ambient-light top-1/2 right-1/4 w-60 h-60 bg-cyan-500"></div>
                 
                 {PREDEFINED_PARTICLES.map((particle, i) => (
                     <div 
                         key={i}
                         ref={el => particlesRef.current[i] = el}
-                        className="particle"
+                        aria-hidden="true" className="particle"
                         style={{
                             top: particle.top,
                             left: particle.left,
@@ -658,7 +683,7 @@ const PracticePage = () => {
                 
                 <div className="max-width-container">
                     <div className="header">
-                         <button onClick={goBack} className="back-button">
+                         <button type="button" onClick={goBack} className="back-button">
                             <ArrowLeft size={18} /> Back
                         </button>
                         <h1 className="title">Start Practice</h1>
@@ -670,9 +695,10 @@ const PracticePage = () => {
                             <p className="step-description">Choose your subject to begin</p>
                             <div className="subjects-grid">
                                 {SUBJECTS.map(subject => (
-                                    <div 
-                                        key={subject.name} 
+                                    <button type="button"
+                                        key={subject.name}
                                         onClick={() => handleSubjectSelect(subject)}
+                                        disabled={loading}
                                         className="subject-card"
                                         style={{
                                             backgroundColor: subject.name === 'Physics' ? 'rgba(59, 130, 246, 0.2)' : 
@@ -688,7 +714,7 @@ const PracticePage = () => {
                                         </div>
                                         <h2 className={`subject-name ${subject.color}`}>{subject.name}</h2>
                                         <div className={`divider ${subject.color.replace('text', 'bg')}`}></div>
-                                    </div>
+                                    </button>
                                 ))}
                             </div>
                         </div>
@@ -700,7 +726,7 @@ const PracticePage = () => {
                             <p className="sub-step-description">Select your preferred practice mode</p>
                             <div className="modes-container">
                                 {PRACTICE_MODES.map(mode => (
-                                    <button 
+                                    <button type="button" 
                                         key={mode.name} 
                                         onClick={() => handleModeSelect(mode)}
                                         className="mode-card"
@@ -731,9 +757,15 @@ const PracticePage = () => {
                         <div className="step-container">
                             <p className="step-description">{selectedSubject.name} Practice</p>
                             <p className="sub-step-description">Select a topic to focus on</p>
+                            {topics.length === 0 ? (
+                                <div className="empty-topics" role="status">
+                                    <p>No topics are available for {selectedSubject.name} yet.</p>
+                                    <p>Go back and choose Quick Quiz instead.</p>
+                                </div>
+                            ) : (
                             <div className="topics-grid">
                                 {topics.map(topic => (
-                                    <button 
+                                    <button type="button" 
                                         key={topic} 
                                         onClick={() => handleTopicSelect(topic)}
                                         className="topic-button"
@@ -742,6 +774,7 @@ const PracticePage = () => {
                                     </button>
                                 ))}
                             </div>
+                            )}
                         </div>
                     )}
 
@@ -751,7 +784,7 @@ const PracticePage = () => {
                             <p className="sub-step-description">Select a year to practice</p>
                             <div className="years-grid">
                                 {PYQ_YEARS.map(year => (
-                                    <button 
+                                    <button type="button" 
                                         key={year} 
                                         onClick={() => handleYearSelect(year)}
                                         className="year-button"
@@ -770,7 +803,7 @@ const PracticePage = () => {
                             <p className="sub-step-description">Pick a style to imitate — questions are AI-generated, not from that institute</p>
                             <div className="institutes-grid">
                                 {COACHING_INSTITUTES.map(institute => (
-                                    <button 
+                                    <button type="button" 
                                         key={institute} 
                                         onClick={() => handleInstituteSelect(institute)}
                                         className="institute-button"
@@ -798,7 +831,7 @@ const PracticePage = () => {
                                 ) : (
                                     <div className="json-years-grid">
                                         {availableYears.map(year => (
-                                            <button 
+                                            <button type="button" 
                                                 key={year} 
                                                 onClick={() => handleJsonYearSelect(year)}
                                                 className="json-year-button"
@@ -833,13 +866,13 @@ const PracticePage = () => {
                     )}
                     
                     {error && (
-                        <div className="error-message">
+                        <div className="error-message" role="alert">
                             {error}
                         </div>
                     )}
                 </div>
 
-                <div className="background-grid"></div>
+                <div className="background-grid" aria-hidden="true"></div>
             </div>
         </>
     );

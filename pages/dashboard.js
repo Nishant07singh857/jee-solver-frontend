@@ -4,17 +4,18 @@ import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { signOut } from 'firebase/auth';
-import { collection, query, where, getDocs, doc, getDoc, onSnapshot, orderBy } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc, onSnapshot, orderBy, limit } from 'firebase/firestore';
 import DashboardLayout from '../components/DashboardLayout';
 import { authFetch } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import styles from '../styles/Dashboard.module.css';
 import { startParticleBackground } from '../lib/particleBackground';
+import { clearClientSessionData } from '../lib/sessionCleanup';
+import { dailyGoalProgress, localDateKey } from '../lib/uiLogic';
 
 const DashboardPage = () => {
     const canvasRef = useRef(null);
     const router = useRouter();
-    const [user, setUser] = useState(null);
     const [userData, setUserData] = useState(null);
     const [stats, setStats] = useState({
         problemsSolved: 0,
@@ -28,6 +29,7 @@ const DashboardPage = () => {
     const [serverCoins, setServerCoins] = useState(null);
     const userRef = useRef(null);
     const [weaknesses, setWeaknesses] = useState([]);
+    const [todayQuestions, setTodayQuestions] = useState(0);
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
     const [error, setError] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your dashboard data cannot load.'
@@ -43,7 +45,7 @@ const DashboardPage = () => {
             }
 
             // 🧠 Fetch AI Weaknesses from userProgress
-            const progressQuery = query(collection(db, 'userProgress'), where('userId', '==', currentUser.uid));
+            const progressQuery = query(collection(db, 'userProgress'), where('userId', '==', currentUser.uid), limit(200));
             const progressSnap = await getDocs(progressQuery);
             const weakTopics = [];
             progressSnap.forEach(doc => {
@@ -79,17 +81,20 @@ const DashboardPage = () => {
         let totalTimeSeconds = 0;
         const dates = [];
 
+        let todayCount = 0;
+        const todayKey = localDateKey(new Date());
         snapshot.docs.forEach(doc => {
             const data = doc.data();
             totalQuestions += data.totalQuestions || 0;
             totalCorrect += data.correctAnswers || 0;
             totalTimeSeconds += data.timeSpent || 0;
-            // Collect completion dates for heatmap
             if (data.completedAt) {
                 const d = data.completedAt.toDate ? data.completedAt.toDate() : new Date(data.completedAt);
                 dates.push(d.toISOString());
+                if (localDateKey(d) === todayKey) todayCount += data.totalQuestions || 0;
             }
         });
+        setTodayQuestions(todayCount);
 
         const accuracy = totalQuestions > 0 
             ? Math.round((totalCorrect / totalQuestions) * 100) 
@@ -118,15 +123,13 @@ const DashboardPage = () => {
     // 🔥 Real-time Updates Setup
     const setupRealtimeUpdates = useCallback((currentUser) => {
         if (!db) return () => {};
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
+        // Bounded read (F12): recent 200 results stats/heatmap/daily
+        // goal ke liye kaafi hain; poori history browser mein nahi aati.
         const q = query(
             collection(db, 'quizResults'),
             where('userId', '==', currentUser.uid),
-            // Agar aapko sirf aaj ka data chahiye to niche wali line uncomment karein:
-            // where('completedAt', '>=', today),
-            orderBy('completedAt', 'desc')
+            orderBy('completedAt', 'desc'),
+            limit(200)
         );
 
         const unsubscribe = onSnapshot(q, 
@@ -152,7 +155,13 @@ const DashboardPage = () => {
         if (!isFirebaseInitialized || !auth || !db) {
             return () => clearTimeout(loadingTimer);
         }
+        let lastRefreshAt = 0;
         const refreshServerState = (currentUser) => {
+            // focus + visibilitychange ek saath fire hote hain;
+            // 5s ke andar duplicate refresh/update-streak roko.
+            const now = Date.now();
+            if (now - lastRefreshAt < 5000) return;
+            lastRefreshAt = now;
             fetchUserData(currentUser);
             // Server streak + coins hi sach hain; newBalance bhi lo
             // (pehle ignore hota tha, coins stale rehte the).
@@ -166,12 +175,17 @@ const DashboardPage = () => {
                 .catch(() => {});
         };
         let realtimeUnsub = null;
+        let realtimeUid = null;
         const unsubscribe = auth.onAuthStateChanged((currentUser) => {
             if (currentUser) {
-                setUser(currentUser);
                 userRef.current = currentUser;
                 refreshServerState(currentUser);
-                if (!realtimeUnsub) realtimeUnsub = setupRealtimeUpdates(currentUser);
+                // Account switch par purana listener band, naya uid wala.
+                if (realtimeUid !== currentUser.uid) {
+                    if (realtimeUnsub) realtimeUnsub();
+                    realtimeUid = currentUser.uid;
+                    realtimeUnsub = setupRealtimeUpdates(currentUser);
+                }
             } else {
                 setLoading(false);
                 const next = encodeURIComponent(router.asPath || '/dashboard');
@@ -229,10 +243,12 @@ const DashboardPage = () => {
     
     const handleLogout = () => {
         if (!auth || !isFirebaseInitialized) { router.push('/login'); return; }
-        signOut(auth).then(() => {
+        signOut(auth).then(async () => {
+            await clearClientSessionData();
             router.push('/login');
         }).catch((error) => {
-            console.error("Logout Error:", error);
+            console.error('Logout Error:', error);
+            setError('Log out failed. Please check your connection and try again.');
         });
     };
 
@@ -263,9 +279,9 @@ const DashboardPage = () => {
             quizDates={quizDates}
             dailyStreak={dailyStreak}
             weaknesses={weaknesses}
+            dailyGoal={dailyGoalProgress(todayQuestions, userData?.dailyGoal)}
             handleCardClick={handleCardClick}
             handleLogout={handleLogout}
-            styles={styles}
         />
         </>
     );

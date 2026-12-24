@@ -22,8 +22,24 @@ function CustomTooltip({ active, payload, label }) {
   return null;
 }
 
+function SrTable({ caption, rows }) {
+  return (
+    <table className="sr-only">
+      <caption>{caption}</caption>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.label}><th scope="row">{row.label}</th><td>{row.value}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function SubjectPerformanceChart({ data }) {
   return (
+    <>
+    <SrTable caption="Subject performance accuracy" rows={data.map((d) => ({ label: d.name, value: `${d.accuracy}% accuracy` }))} />
+    <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
@@ -37,11 +53,16 @@ export function SubjectPerformanceChart({ data }) {
         </Bar>
       </BarChart>
     </ResponsiveContainer>
+    </div>
+    </>
   );
 }
 
 export function WeeklyProgressChart({ data }) {
   return (
+    <>
+    <SrTable caption="Weekly progress" rows={data.map((d) => ({ label: d.day, value: `${d.accuracy}% accuracy, ${d.questions} questions` }))} />
+    <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={300}>
       <AreaChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
@@ -57,5 +78,7 @@ export function WeeklyProgressChart({ data }) {
         </defs>
       </AreaChart>
     </ResponsiveContainer>
+    </div>
+    </>
   );
 }

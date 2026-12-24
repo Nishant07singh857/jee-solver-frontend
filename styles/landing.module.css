@@ -874,88 +874,6 @@
     max-width: 240px;
 }
 
-.testimonials-section {
-    position: relative;
-    z-index: 2;
-    padding: 7rem 0;
-}
-
-.testimonials-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-}
-
-.tcard {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-xl);
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    transition: border-color var(--transition), transform var(--transition);
-}
-
-.tcard:hover {
-    border-color: var(--border-2);
-    transform: translateY(-3px);
-}
-
-.tcard--featured {
-    background: linear-gradient(135deg, var(--surface), rgba(168,85,247,0.05));
-    border-color: rgba(168,85,247,0.2);
-}
-
-.tcard-stars { color: #FBBF24; font-size: 0.85rem; letter-spacing: 2px; }
-
-.tcard-text {
-    font-size: 0.9rem;
-    color: var(--text-2);
-    line-height: 1.75;
-    font-weight: 300;
-    font-style: italic;
-    flex: 1;
-}
-
-.tcard-author {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-}
-
-.tcard-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--blue-soft);
-    border: 1px solid rgba(59,130,246,0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--blue);
-    flex-shrink: 0;
-}
-
-.tcard-avatar.purple-av { background: var(--purple-soft); border-color: rgba(168,85,247,0.3); color: var(--purple); }
-.tcard-avatar.green-av { background: var(--green-soft); border-color: rgba(34,197,94,0.3); color: var(--green); }
-
-.tcard-name {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--text-1);
-}
-
-.tcard-meta {
-    font-size: 0.75rem;
-    color: var(--text-3);
-    margin-top: 2px;
-}
-
 .cta-section {
     position: relative;
     z-index: 2;
@@ -1147,7 +1065,6 @@
     .card-bottom-right { right: 0px; bottom: 20px; }
 
     .features-grid { grid-template-columns: 1fr; }
-    .testimonials-grid { grid-template-columns: 1fr; }
     .steps-row { grid-template-columns: 1fr; }
     .step-connector { display: none; }
 
