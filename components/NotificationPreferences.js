@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BellRing } from 'lucide-react';
 import { useNotificationPreferences } from '../lib/useNotifications';
 import { apiErrorMessage } from '../lib/backendError';
+import { toast } from '../lib/toast';
 
 // Guide Layer 20: notification preferences (profile/settings).
 // Toggle dabate hi save hota hai (PUT /users/notification-preferences);
@@ -34,6 +35,7 @@ const NotificationPreferences = () => {
   const [savingKey, setSavingKey] = useState(null);
   const [retrying, setRetrying] = useState(false);
   const [message, setMessage] = useState('');
+  const [messageIsError, setMessageIsError] = useState(false);
 
   const handleToggle = async (key) => {
     if (!prefs || savingKey) return;
@@ -42,12 +44,17 @@ const NotificationPreferences = () => {
     setPrefs(next);
     setSavingKey(key);
     setMessage('');
+    setMessageIsError(false);
     try {
       await save(next);
       setMessage('Notification preferences saved.');
+      toast('Notification preferences saved.', 'success');
     } catch (err) {
       setPrefs(previous);
-      setMessage(apiErrorMessage(err, 'Could not save. Your previous setting is unchanged.'));
+      const msg = apiErrorMessage(err, 'That setting could not save. Your previous choice is unchanged — check your connection and try again.');
+      setMessage(msg);
+      setMessageIsError(true);
+      toast(msg, 'error');
     } finally {
       setSavingKey(null);
     }
@@ -57,9 +64,9 @@ const NotificationPreferences = () => {
     <div>
       <h3 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
         <BellRing className="text-blue-400" size={24} aria-hidden="true" />
-        Notification Preferences
+        Notification preferences
       </h3>
-      <p className="text-sm text-gray-400 mb-6">
+      <p className="text-sm text-gray-300 mb-6">
         In-app notifications (dashboard bell) are active now. Email,
         push and the weekly report are off by default and stay off
         until you turn them on below. Email and
@@ -81,7 +88,7 @@ const NotificationPreferences = () => {
               setLoadError('');
               try { await refresh(); } finally { setRetrying(false); }
             }}
-            className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-5 rounded-lg disabled:opacity-60"
+            className="bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-5 min-h-[44px] rounded-lg disabled:opacity-60"
           >
             {retrying ? 'Retrying…' : 'Retry'}
           </button>
@@ -89,7 +96,7 @@ const NotificationPreferences = () => {
       )}
 
       {!prefs && !loadError && (
-        <p role="status" className="text-sm text-gray-400">
+        <p role="status" className="text-sm text-gray-300">
           Loading preferences…
         </p>
       )}
@@ -105,14 +112,21 @@ const NotificationPreferences = () => {
                 className="flex items-center justify-between gap-4"
               >
                 <div>
-                  <p className="font-semibold text-white">{field.label}</p>
-                  <p className="text-sm text-gray-400">{field.hint}</p>
+                  <p className="font-semibold text-white">
+                    {field.label}{' '}
+                    <span className="text-xs font-semibold text-amber-300 border border-amber-300/40 rounded-full px-2 py-0.5 align-middle">
+                      Delivery coming soon
+                    </span>
+                  </p>
+                  <p id={`notif-pref-hint-${field.key}`} className="text-sm text-gray-300">{field.hint} Your choice is saved now and applies when delivery starts.</p>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={on}
                   aria-label={field.label}
+                  aria-describedby={`notif-pref-hint-${field.key}`}
+                  aria-busy={saving}
                   disabled={Boolean(savingKey)}
                   onClick={() => handleToggle(field.key)}
                   className={`relative w-14 h-11 shrink-0 bg-transparent ${savingKey ? 'opacity-60' : ''}`}
@@ -137,7 +151,7 @@ const NotificationPreferences = () => {
       )}
 
       {message && (
-        <p role="status" className="text-sm text-gray-300 mt-4">{message}</p>
+        <p role={messageIsError ? 'alert' : 'status'} className={`text-sm mt-4 ${messageIsError ? 'text-red-300' : 'text-gray-300'}`}>{message}</p>
       )}
     </div>
   );

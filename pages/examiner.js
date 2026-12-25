@@ -14,10 +14,10 @@ const ExaminerPage = () => (
     headingAccent="Examiner"
     subheading="Upload your handwritten solution and find exactly where you made a mistake."
     analyzingText="Analyzing your steps..."
-    submitLabel="Check My Attempt"
+    submitLabel="Check my attempt"
     tip1="Upload only your handwritten steps clearly"
     tip2="Crop to focus on your steps, not the whole page"
-    resultTitle="AI Examiner Feedback"
+    resultTitle="Examiner feedback"
     resultSub="Step-by-step analysis of your attempt"
   />
 );

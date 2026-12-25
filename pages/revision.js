@@ -12,6 +12,8 @@ import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { sanitizeHtml } from '../lib/sanitize';
 import { clampIndex, validTab } from '../lib/uiLogic';
 import { ErrorState } from '../components/PageStates';
+import { toast } from '../lib/toast';
+import Link from 'next/link';
 import { 
   doc, getDoc, setDoc, collection, query, where, getDocs,
   updateDoc, deleteField, onSnapshot, limit
@@ -57,6 +59,8 @@ const RevisionPage = () => {
     const [expandedSubjects, setExpandedSubjects] = useState({});
     const [streak, setStreak] = useState(0);
     const [revisionProgress, setRevisionProgress] = useState(0);
+    const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+    const [revealedAnswers, setRevealedAnswers] = useState(() => new Set());
 
     const cardRef = useRef(null);
     // Async actions (review/mastered/remove) ka double-tap guard:
@@ -78,7 +82,20 @@ const RevisionPage = () => {
 
     // Tab URL se aata hai (?tab=mistakes), click par override hota hai.
     const activeTab = validTab(tabOverride ?? router.query.tab, REVISION_TABS, 'bookmarks');
-    const setActiveTab = setTabOverride;
+    const setActiveTab = (tab) => {
+        setTabOverride(tab);
+        router.replace({ pathname: router.pathname, query: { ...router.query, tab } }, undefined, { shallow: true });
+    };
+    const onTabKeyDown = (e) => {
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const idx = REVISION_TABS.indexOf(activeTab);
+        const next = e.key === 'Home' ? REVISION_TABS[0]
+            : e.key === 'End' ? REVISION_TABS[REVISION_TABS.length - 1]
+            : REVISION_TABS[(idx + (e.key === 'ArrowRight' ? 1 : -1) + REVISION_TABS.length) % REVISION_TABS.length];
+        setActiveTab(next);
+        requestAnimationFrame(() => document.getElementById(`revision-tab-${next}`)?.focus());
+    };
 
     // Fetch real data from Firebase.
     // H-1: current user ko mount par seedha padhna race tha —
@@ -338,6 +355,12 @@ const RevisionPage = () => {
         });
     };
 
+    const handlePrevCard = () => {
+        if (filteredBookmarks.length === 0) return;
+        setIsFlipped(false);
+        setCurrentCardIndex((prevIndex) => (prevIndex - 1 + filteredBookmarks.length) % filteredBookmarks.length);
+    };
+
     const removeBookmark = (questionId) => withBusy(`remove:${questionId}`, async () => {
         try {
             const currentUser = auth?.currentUser;
@@ -349,6 +372,8 @@ const RevisionPage = () => {
             const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
             await setDoc(progressRef, { isBookmarked: false }, { merge: true });
             setBookmarkedQuestions(prev => prev.filter(q => q.id !== questionId));
+            setConfirmRemoveId(null);
+            toast('Bookmark removed.', 'success');
         } catch (error) {
             console.error("Error removing bookmark:", error);
             setLoadError('That bookmark could not be removed. Please try again.');
@@ -368,6 +393,7 @@ const RevisionPage = () => {
             
             // Remove from bookmarks if mastered
             await removeBookmark(questionId);
+            toast('Marked as mastered — nice work. It has left your bookmark list.', 'success');
             
         } catch (error) {
             console.error("Error marking as mastered:", error);
@@ -381,6 +407,7 @@ const RevisionPage = () => {
     };
 
 
+    const masteredText = (count) => (count >= 3 ? ' — mastered' : count === 2 ? ' — one more review masters it' : '');
     const handleBackClick = () => router.push('/dashboard');
 
     const goToQuiz = () => {
@@ -389,13 +416,13 @@ const RevisionPage = () => {
 
     if (loading) {
         return (
-            <div className="loading-screen">
+            <main className="loading-screen">
                 <Head>
-                    <title>Smart Revision Hub | JEE Solver</title>
+                    <title>Revision | JEE Solver</title>
                 </Head>
-                <div className="loading-content">
-                    <div className="loading-spinner"></div>
-                    <p>Loading your revision hub...</p>
+                <div className="loading-content" role="status">
+                    <p style={{ color: '#cbd5e1' }}>Loading your revision…</p>
+                    <div aria-hidden="true" className="skeleton" style={{ width: 320, maxWidth: '90vw', height: 180, borderRadius: 20, background: 'rgba(255,255,255,0.08)', marginTop: 16 }} />
                 </div>
                 <style jsx>{`
                     .loading-screen {
@@ -421,15 +448,15 @@ const RevisionPage = () => {
                         to { transform: rotate(360deg); }
                     }
                 `}</style>
-            </div>
+            </main>
         );
     }
 
     return (
         <>
             <Head>
-                <title>Smart Revision Hub | JEE Solver</title>
-                <meta name="description" content="Revise bookmarked questions and improve weak areas with AI-powered flashcards" />
+                <title>Revision | JEE Solver</title>
+                <meta name="description" content="Revise your bookmarked questions, mistakes and weak areas" />
             </Head>
 
             <div className="revision-page">
@@ -442,31 +469,31 @@ const RevisionPage = () => {
                     <div className="grid-pattern"></div>
                 </div>
 
-                <div className="content-container">
+                <main className="content-container">
                     {loadError && <ErrorState message={loadError} onRetry={() => window.location.reload()} />}
                     {/* Header */}
                     <div className="header-section">
                         <button type="button" onClick={handleBackClick} className="back-button">
                             <ArrowLeft size={18} />
-                            <span>Back to Dashboard</span>
+                            <span>Dashboard</span>
                         </button>
                         
                         <div className="hero-badge">
                             <BrainCircuit size={16} />
-                            <span>AI-Powered Revision</span>
+                            <span>Your bookmarks and mistakes</span>
                         </div>
                         
                         <h1 className="hero-title">
-                            Smart Revision 
-                            <span className="gradient-text"> Hub</span>
+                            Revision
                         </h1>
                         
                         <p className="hero-description">
-                            Master your weak areas with AI-powered flashcards and personalized insights
+                            Work through due mistakes first, then flip your bookmarked questions as flashcards.
                         </p>
                     </div>
 
                     {/* Stats Cards - Real Data */}
+                    {!(loadError && bookmarkedQuestions.length === 0 && mistakes.length === 0) && (
                     <div className="stats-grid">
                         <div className="stat-card">
                             <div className="stat-icon bookmarks">
@@ -474,7 +501,7 @@ const RevisionPage = () => {
                             </div>
                             <div className="stat-info">
                                 <p className="stat-value">{bookmarkedQuestions.length}</p>
-                                <p className="stat-label">Bookmarked Questions</p>
+                                <p className="stat-label">Bookmarked questions</p>
                             </div>
                         </div>
                         
@@ -483,8 +510,8 @@ const RevisionPage = () => {
                                 <Flame size={24} />
                             </div>
                             <div className="stat-info">
-                                <p className="stat-value">{streak} Days</p>
-                                <p className="stat-label">Revision Streak</p>
+                                <p className="stat-value">{streak} days</p>
+                                <p className="stat-label">Revision streak</p>
                             </div>
                         </div>
                         
@@ -494,7 +521,7 @@ const RevisionPage = () => {
                             </div>
                             <div className="stat-info">
                                 <p className="stat-value">{revisionProgress}%</p>
-                                <p className="stat-label">Revision Progress</p>
+                                <p className="stat-label">Revision progress</p>
                             </div>
                         </div>
                         
@@ -504,38 +531,45 @@ const RevisionPage = () => {
                             </div>
                             <div className="stat-info">
                                 <p className="stat-value">{weakSubjects.filter(s => s.strength >= 70).length}</p>
-                                <p className="stat-label">Strong Subjects</p>
+                                <p className="stat-label">Strong subjects</p>
                             </div>
                         </div>
                     </div>
+                    )}
 
-                    <div className="tab-navigation">
-                        <button type="button" 
+                    <div className="tab-navigation" role="tablist" aria-label="Revision sections" onKeyDown={onTabKeyDown}>
+                        <button type="button" role="tab" id="revision-tab-mistakes"
+                            aria-selected={activeTab === 'mistakes'} aria-controls="revision-panel-mistakes"
+                            tabIndex={activeTab === 'mistakes' ? 0 : -1}
                             onClick={() => setActiveTab('mistakes')}
                             className={`tab-btn ${activeTab === 'mistakes' ? 'active' : ''}`}
                         >
                             <BrainCircuit size={18} />
-                            <span>Mistake Bank</span>
+                            <span>Mistake bank</span>
                             {mistakes.filter(m => new Date(m.nextReviewDate) <= new Date()).length > 0 && 
                                 <span className="badge warning">
-                                    {mistakes.filter(m => new Date(m.nextReviewDate) <= new Date()).length} Due
+                                    {mistakes.filter(m => new Date(m.nextReviewDate) <= new Date()).length} due
                                 </span>
                             }
                         </button>
-                        <button type="button" 
+                        <button type="button" role="tab" id="revision-tab-bookmarks"
+                            aria-selected={activeTab === 'bookmarks'} aria-controls="revision-panel-bookmarks"
+                            tabIndex={activeTab === 'bookmarks' ? 0 : -1}
                             onClick={() => setActiveTab('bookmarks')}
                             className={`tab-btn ${activeTab === 'bookmarks' ? 'active' : ''}`}
                         >
                             <Bookmark size={18} />
-                            <span>Bookmarked Questions</span>
+                            <span>Bookmarked questions</span>
                             {bookmarkedQuestions.length > 0 && <span className="badge">{bookmarkedQuestions.length}</span>}
                         </button>
-                        <button type="button" 
+                        <button type="button" role="tab" id="revision-tab-weakAreas"
+                            aria-selected={activeTab === 'weakAreas'} aria-controls="revision-panel-weakAreas"
+                            tabIndex={activeTab === 'weakAreas' ? 0 : -1}
                             onClick={() => setActiveTab('weakAreas')}
                             className={`tab-btn ${activeTab === 'weakAreas' ? 'active' : ''}`}
                         >
                             <AlertCircle size={18} />
-                            <span>Weak Areas Analysis</span>
+                            <span>Weak areas</span>
                             {weakSubjects.filter(s => s.strength < 50).length > 0 && 
                                 <span className="badge warning">{weakSubjects.filter(s => s.strength < 50).length}</span>
                             }
@@ -543,16 +577,17 @@ const RevisionPage = () => {
                     </div>
 
                     {activeTab === 'mistakes' ? (
-                        mistakes.length === 0 ? (
+                      <div role="tabpanel" id="revision-panel-mistakes" aria-labelledby="revision-tab-mistakes">
+                        {mistakes.length === 0 ? (
                             <div className="empty-state">
                                 <div className="empty-icon">
                                     <Trophy size={64} style={{ color: '#10b981' }} />
                                 </div>
-                                <h3>Mistake Bank Empty!</h3>
-                                <p>You have no pending wrong answers to review. Keep up the good work!</p>
+                                <h2>No mistakes waiting</h2>
+                                <p>You have no pending wrong answers to review. New mistakes from quizzes will appear here with a review schedule.</p>
                                 <button type="button" onClick={goToQuiz} className="primary-btn">
                                     <Zap size={18} />
-                                    Start Practicing
+                                    Start practising
                                 </button>
                             </div>
                         ) : (
@@ -560,7 +595,7 @@ const RevisionPage = () => {
                                 <div className="section-header">
                                     <div className="header-left">
                                         <Flame size={20} className="icon" style={{ color: '#ef4444' }} />
-                                        <h2>Spaced Repetition Review</h2>
+                                        <h2>Spaced repetition review</h2>
                                     </div>
                                     <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginLeft: '2rem' }}>
                                         Reviewing mistakes at intervals (3, 7, 14 days) pushes them into your long-term memory.
@@ -577,7 +612,7 @@ const RevisionPage = () => {
                                             <div key={mistake.id} className={`mistake-card ${isDue ? 'due' : 'upcoming'}`}>
                                                 <div className="mistake-header">
                                                     <span className={`status-badge ${isDue ? 'due-badge' : 'upcoming-badge'}`}>
-                                                        {isDue ? 'Due for Review' : `Next review: ${new Date(mistake.nextReviewDate).toLocaleDateString()}`}
+                                                        {isDue ? 'Due for review' : `Next review: ${new Date(mistake.nextReviewDate).toLocaleDateString()}`}
                                                     </span>
                                                     <span className="topic-badge">{mistake.topic}</span>
                                                 </div>
@@ -603,8 +638,8 @@ const RevisionPage = () => {
 
                                                 <div className="mistake-actions">
                                                     <div className="spaced-rep-progress">
-                                                        <span>Progress:</span>
-                                                        <div className="dots">
+                                                        <span>{reviewCount} of 3 reviews done{masteredText(reviewCount)}</span>
+                                                        <div className="dots" aria-hidden="true">
                                                             <div className={`dot ${reviewCount >= 1 ? 'done' : ''}`}></div>
                                                             <div className={`dot ${reviewCount >= 2 ? 'done' : ''}`}></div>
                                                             <div className={`dot ${reviewCount >= 3 ? 'done' : ''}`}></div>
@@ -632,13 +667,14 @@ const RevisionPage = () => {
                                                                     setMistakes(prev => mastered
                                                                         ? prev.filter(m => m.id !== mistake.id)
                                                                         : prev.map(m => m.id === mistake.id ? { ...m, ...updateData, nextReviewDate: updateData.nextReviewDate || m.nextReviewDate } : m));
+                                                                    toast(mastered ? 'Mastered — this mistake has left your review list.' : 'Review saved. It will come back on its next scheduled date.', 'success');
                                                                 } catch (error) {
                                                                     console.error('Error marking mistake reviewed:', error);
                                                                     setLoadError('That review could not be saved. Please try again.');
                                                                 }
                                                             })}
                                                         >
-                                                            {busyKeys.has(`review:${mistake.id}`) ? 'Saving…' : <>Mark as Reviewed <ChevronRight size={16} /></>}
+                                                            {busyKeys.has(`review:${mistake.id}`) ? 'Saving…' : <>Mark as reviewed <ChevronRight size={16} /></>}
                                                         </button>
                                                     )}
                                                 </div>
@@ -647,18 +683,20 @@ const RevisionPage = () => {
                                     })}
                                 </div>
                             </div>
-                        )
+                        )}
+                      </div>
                     ) : activeTab === 'bookmarks' ? (
-                        bookmarkedQuestions.length === 0 ? (
+                      <div role="tabpanel" id="revision-panel-bookmarks" aria-labelledby="revision-tab-bookmarks">
+                        {bookmarkedQuestions.length === 0 ? (
                             <div className="empty-state">
                                 <div className="empty-icon">
                                     <Bookmark size={64} />
                                 </div>
-                                <h3>No bookmarks yet</h3>
-                                <p>Bookmark questions during quizzes to review them here</p>
+                                <h2>No bookmarks yet</h2>
+                                <p>Bookmark questions during quizzes and they will appear here as flashcards.</p>
                                 <button type="button" onClick={goToQuiz} className="primary-btn">
                                     <Zap size={18} />
-                                    Start Practicing
+                                    Start practising
                                 </button>
                             </div>
                         ) : (
@@ -668,12 +706,14 @@ const RevisionPage = () => {
                                     <div className="section-header">
                                         <div className="header-left">
                                             <Sparkles size={20} className="icon" />
-                                            <h2>Flashcard Revision</h2>
+                                            <h2>Bookmarked flashcards</h2>
                                         </div>
                                         <div className="subject-filter">
-                                            <Filter size={14} />
+                                            <label htmlFor="revision-subject-filter" style={{ color: '#cbd5e1', fontWeight: 600 }}>Subject</label>
+                                            <Filter size={14} aria-hidden="true" />
                                             <select
-                                                aria-label="Filter flashcards by subject"
+                                                id="revision-subject-filter"
+                                                style={{ minHeight: 44 }}
                                                 value={selectedSubject}
                                                 onChange={(e) => { setSelectedSubject(e.target.value); setCurrentCardIndex(0); setIsFlipped(false); }}
                                             >
@@ -693,8 +733,8 @@ const RevisionPage = () => {
                                     {filteredBookmarks.length > 0 ? (
                                         <>
                                             <div className="flashcard-wrapper">
-                                                <div ref={cardRef} onClick={flipCard} className="flashcard" role="button" tabIndex={0} aria-label="Flashcard, press Enter to flip" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } }}>
-                                                    <div className="flashcard-front">
+                                                <div ref={cardRef} onClick={flipCard} className="flashcard">
+                                                    <div className="flashcard-front" aria-hidden={isFlipped} inert={isFlipped ? true : undefined}>
                                                         <div className="card-badge question-badge">
                                                             <Eye size={12} />
                                                             Question
@@ -708,10 +748,10 @@ const RevisionPage = () => {
                                                         </div>
                                                         <div className="flip-hint">
                                                             <Lightbulb size={12} />
-                                                            Click to reveal answer
+                                                            Use “Flip card” below to reveal the answer
                                                         </div>
                                                     </div>
-                                                    <div className="flashcard-back">
+                                                    <div className="flashcard-back" aria-hidden={!isFlipped} inert={!isFlipped ? true : undefined}>
                                                         <div className="card-badge answer-badge">
                                                             <Sparkles size={12} />
                                                             Answer
@@ -730,36 +770,44 @@ const RevisionPage = () => {
                                                                 className="mastered-btn"
                                                             >
                                                                 <Trophy size={14} />
-                                                                {busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Saving…' : 'Mastered'}
+                                                                {busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Saving…' : 'I have mastered this'}
                                                             </button>
                                                             <button type="button"
                                                                 disabled={busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) || busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
                                                                 aria-busy={busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    removeBookmark(filteredBookmarks[safeCardIndex]?.id);
+                                                                    const id = filteredBookmarks[safeCardIndex]?.id;
+                                                                    if (confirmRemoveId !== id) { setConfirmRemoveId(id); return; }
+                                                                    removeBookmark(id);
                                                                 }}
                                                                 className="remove-btn"
                                                             >
                                                                 <X size={14} />
-                                                                {busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Removing…' : 'Remove'}
+                                                                {busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Removing…' : confirmRemoveId === filteredBookmarks[safeCardIndex]?.id ? 'Tap again to remove' : 'Remove bookmark'}
                                                             </button>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            <div className="flashcard-controls">
-                                                <button type="button" onClick={handleNextCard} className="next-btn">
+                                            <div className="flashcard-controls" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+                                                <button type="button" onClick={handlePrevCard} className="next-btn" style={{ minHeight: 48 }}>
+                                                    Previous card
+                                                </button>
+                                                <button type="button" onClick={flipCard} className="next-btn" aria-pressed={isFlipped} style={{ minHeight: 48 }}>
+                                                    {isFlipped ? 'Flip back to question' : 'Flip card to see answer'}
+                                                </button>
+                                                <button type="button" onClick={handleNextCard} className="next-btn" style={{ minHeight: 48 }}>
                                                     <RefreshCw size={18} />
-                                                    Next Card
+                                                    Next card
                                                 </button>
                                             </div>
                                         </>
                                     ) : (
                                         <div className="no-questions">
                                             <BookOpen size={48} />
-                                            <p>No bookmarks in this subject</p>
+                                            <p>No bookmarks in this subject yet. Choose “All” above or bookmark questions during a quiz.</p>
                                         </div>
                                     )}
                                 </div>
@@ -769,7 +817,7 @@ const RevisionPage = () => {
                                     <div className="section-header">
                                         <div className="header-left">
                                             <Layers size={20} className="icon" />
-                                            <h2>Subject-wise Catalog</h2>
+                                            <h2>Bookmarks by subject</h2>
                                         </div>
                                     </div>
                                     <div className="catalog-list">
@@ -799,15 +847,27 @@ const RevisionPage = () => {
                                                                 <p className="question-preview">{bookmark.question}</p>
                                                                 <div className="question-meta">
                                                                     <span className="topic">{bookmark.topic}</span>
-                                                                    <span className="answer">Answer: {bookmark.correctAnswer}</span>
+                                                                    {revealedAnswers.has(bookmark.id) ? (
+                                                                        <span className="answer">Answer: {bookmark.correctAnswer}</span>
+                                                                    ) : (
+                                                                        <button type="button" style={{ minHeight: 44, padding: '8px 14px', borderRadius: 10, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)', color: '#e2e8f0', fontWeight: 600, cursor: 'pointer' }}
+                                                                            aria-expanded={false}
+                                                                            onClick={() => setRevealedAnswers((prev) => new Set(prev).add(bookmark.id))}>
+                                                                            Show answer
+                                                                        </button>
+                                                                    )}
                                                                     <button type="button"
-                                                                        onClick={() => removeBookmark(bookmark.id)}
+                                                                        onClick={() => {
+                                                                            if (confirmRemoveId !== bookmark.id) { setConfirmRemoveId(bookmark.id); return; }
+                                                                            removeBookmark(bookmark.id);
+                                                                        }}
                                                                         disabled={busyKeys.has(`remove:${bookmark.id}`) || busyKeys.has(`mastered:${bookmark.id}`)}
                                                                         aria-busy={busyKeys.has(`remove:${bookmark.id}`)}
                                                                         className="remove-icon icon-tap-target"
-                                                                        aria-label={`Remove bookmark: ${bookmark.question}`}
+                                                                        aria-label={confirmRemoveId === bookmark.id ? `Tap again to remove bookmark: ${bookmark.question}` : `Remove bookmark: ${bookmark.question}`}
+                                                                        style={confirmRemoveId === bookmark.id ? { minHeight: 44, padding: '8px 12px', color: '#fca5a5', fontWeight: 700 } : undefined}
                                                                     >
-                                                                        <X size={14} />
+                                                                        {confirmRemoveId === bookmark.id ? 'Tap again to remove' : <X size={14} />}
                                                                     </button>
                                                                 </div>
                                                             </div>
@@ -819,14 +879,16 @@ const RevisionPage = () => {
                                     </div>
                                 </div>
                             </div>
-                        )
+                        )}
+                      </div>
                     ) : (
+                      <div role="tabpanel" id="revision-panel-weakAreas" aria-labelledby="revision-tab-weakAreas">
                         <div className="weak-areas-layout">
                             {/* Subject Performance - Real Data */}
                             <div className="performance-card">
                                 <div className="card-header">
                                     <BarChart3 size={20} />
-                                    <h3>Subject Performance</h3>
+                                    <h2>Subject performance</h2>
                                 </div>
                                 <div className="subjects-list">
                                     {weakSubjects.length > 0 ? (
@@ -862,16 +924,16 @@ const RevisionPage = () => {
                                                         className="practice-btn"
                                                     >
                                                         <Target size={14} />
-                                                        Practice {subject.name}
+                                                        Practise {subject.name}
                                                     </button>
                                                 </div>
                                             );
                                         })
                                     ) : (
                                         <div className="no-data">
-                                            <p>Complete more quizzes to see performance data</p>
+                                            <p>Complete a few quizzes and your subject performance will appear here.</p>
                                             <button type="button" onClick={goToQuiz} className="primary-btn small">
-                                                Start Practicing
+                                                Start practising
                                             </button>
                                         </div>
                                     )}
@@ -882,11 +944,11 @@ const RevisionPage = () => {
                             <div className="improvement-card">
                                 <div className="card-header">
                                     <TrendingUp size={20} />
-                                    <h3>Areas for Improvement</h3>
+                                    <h2>Areas to improve</h2>
                                 </div>
                                 
                                 <div className="priority-areas">
-                                    <h4>Priority Topics (Below 50% Mastery)</h4>
+                                    <h3>Priority subjects (below 50% mastery)</h3>
                                     <div className="priority-list">
                                         {weakSubjects.filter(s => s.strength < 50).map(subject => (
                                             <div key={subject.name} className="priority-item">
@@ -897,13 +959,13 @@ const RevisionPage = () => {
                                             </div>
                                         ))}
                                         {weakSubjects.filter(s => s.strength < 50).length === 0 && (
-                                            <p className="no-priority">Great job! No priority areas found.</p>
+                                            <p className="no-priority">No priority subjects right now — every subject is at 50% or above.</p>
                                         )}
                                     </div>
                                 </div>
                                 
                                 <div className="improving-areas">
-                                    <h4>Building Strength (50-70% Mastery)</h4>
+                                    <h3>Building strength (50–70% mastery)</h3>
                                     <div className="improving-list">
                                         {weakSubjects.filter(s => s.strength >= 50 && s.strength < 70).map(subject => (
                                             <div key={subject.name} className="improving-item">
@@ -914,14 +976,14 @@ const RevisionPage = () => {
                                             </div>
                                         ))}
                                         {weakSubjects.filter(s => s.strength >= 50 && s.strength < 70).length === 0 && (
-                                            <p className="no-priority">Keep practicing to build strength!</p>
+                                            <p className="no-priority">Nothing in this range yet — keep practising.</p>
                                         )}
                                     </div>
                                 </div>
 
                                 <div className="revision-tip">
                                     <Lightbulb size={16} />
-                                    <p>Based on your performance, focus 30 minutes daily on priority topics for best results</p>
+                                    <p>A short daily session on your priority subjects beats one long weekly session.</p>
                                 </div>
                             </div>
 
@@ -929,32 +991,39 @@ const RevisionPage = () => {
                             <div className="resources-card">
                                 <div className="card-header">
                                     <GraduationCap size={20} />
-                                    <h3>Recommended Resources</h3>
+                                    <h2>Suggested resources</h2>
                                 </div>
                                 <div className="resources-list">
                                     {weakSubjects.filter(s => s.strength < 60).slice(0, 3).map(subject => (
                                         <div key={subject.name} className="resource-item">
-                                            <div className="resource-icon">📚</div>
+                                            <div className="resource-icon" aria-hidden="true">📚</div>
                                             <div>
-                                                <h4>{subject.name} - Recommended</h4>
+                                                <h3>{subject.name}</h3>
                                                 <p>{(RECOMMENDED_RESOURCES[subject.name] || RECOMMENDED_RESOURCES.General).join(' · ')}</p>
+                                                <Link href={`/practice?subject=${encodeURIComponent(subject.name)}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: '#a5b4fc', fontWeight: 700 }}>
+                                                    Practise {subject.name} now
+                                                </Link>
                                             </div>
                                         </div>
                                     ))}
                                     {weakSubjects.filter(s => s.strength < 60).length === 0 && (
                                         <div className="resource-item">
-                                            <div className="resource-icon">🎯</div>
+                                            <div className="resource-icon" aria-hidden="true">🎯</div>
                                             <div>
-                                                <h4>Advanced Practice</h4>
-                                                <p>Ready for advanced level questions!</p>
+                                                <h3>Advanced practice</h3>
+                                                <p>No subject is below 60% — try a mock test for exam conditions.</p>
+                                                <Link href="/mock-test" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: '#a5b4fc', fontWeight: 700 }}>
+                                                    Start a mock test
+                                                </Link>
                                             </div>
                                         </div>
                                     )}
                                 </div>
                             </div>
                         </div>
+                      </div>
                     )}
-                </div>
+                </main>
             </div>
 
             <style jsx>{`
@@ -1189,7 +1258,7 @@ const RevisionPage = () => {
                     right: -8px;
                     background: #ef4444;
                     color: white;
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     padding: 0.15rem 0.4rem;
                     border-radius: 50px;
                 }
@@ -1322,7 +1391,7 @@ const RevisionPage = () => {
                     left: 1rem;
                     padding: 0.25rem 0.75rem;
                     border-radius: 50px;
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     display: flex;
                     align-items: center;
                     gap: 0.25rem;
@@ -1352,7 +1421,7 @@ const RevisionPage = () => {
                     display: flex;
                     align-items: center;
                     gap: 0.25rem;
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                 }
 
@@ -1363,7 +1432,7 @@ const RevisionPage = () => {
                     display: flex;
                     align-items: center;
                     gap: 0.25rem;
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                 }
 
@@ -1478,12 +1547,12 @@ const RevisionPage = () => {
                 }
 
                 .question-count {
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                 }
 
                 .performance-badge {
-                    font-size: 0.65rem;
+                    font-size: 0.75rem;
                     padding: 0.2rem 0.5rem;
                     border-radius: 4px;
                 }
@@ -1535,7 +1604,7 @@ const RevisionPage = () => {
                 }
 
                 .question-meta .topic {
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                     background: rgba(255, 255, 255, 0.05);
                     padding: 0.2rem 0.5rem;
@@ -1543,7 +1612,7 @@ const RevisionPage = () => {
                 }
 
                 .question-meta .answer {
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #10b981;
                 }
 
@@ -1682,7 +1751,7 @@ const RevisionPage = () => {
                 }
 
                 .improvement {
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                 }
 
                 .progress-bar-container {
@@ -1706,7 +1775,7 @@ const RevisionPage = () => {
                 .subject-details {
                     display: flex;
                     justify-content: space-between;
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                     margin: 0.5rem 0;
                 }
@@ -1769,7 +1838,7 @@ const RevisionPage = () => {
                 }
 
                 .questions-count {
-                    font-size: 0.65rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                 }
 
@@ -1780,7 +1849,7 @@ const RevisionPage = () => {
                 }
 
                 .mastery-score {
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                 }
 
@@ -1858,7 +1927,7 @@ const RevisionPage = () => {
                 }
 
                 .resource-item p {
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     color: #94a3b8;
                 }
 

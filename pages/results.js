@@ -18,6 +18,7 @@ const ResultsPage = () => {
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your results cannot load.'
         : null);
     const [indexError, setIndexError] = useState(false);
+    const [reviewFilter, setReviewFilter] = useState('all');
     const canvasRef = React.useRef(null);
     const router = useRouter();
     const quizIdParam = router.query.quizId;
@@ -57,16 +58,16 @@ const ResultsPage = () => {
                             if (data.userId === currentUser.uid) {
                                 results = data;
                             } else {
-                                setError("You don't have permission to view these results");
+                                setError("This result belongs to another account, so it cannot be shown here. Sign in with the account that took the quiz, or open your own progress.");
                                 return;
                             }
                         } else {
-                            setError("Quiz results not found");
+                            setError("We could not find that quiz result. It may have been removed — open your progress to see your saved results.");
                             return;
                         }
                     } catch (err) {
                         console.error("Error fetching specific quiz:", err);
-                        setError("Failed to load quiz results");
+                        setError("Your results could not load. Check your connection and try again — your completed quizzes are safe.");
                         return;
                     }
                 } else {
@@ -93,7 +94,7 @@ const ResultsPage = () => {
                             setIndexError(true);
                             setError("Your results could not load right now. Please try again in a few minutes.");
                         } else {
-                            setError("Failed to load quiz results");
+                            setError("Your results could not load. Check your connection and try again — your completed quizzes are safe.");
                         }
                         return;
                     }
@@ -103,7 +104,7 @@ const ResultsPage = () => {
                 
             } catch (error) {
                 console.error('Error in fetchResultsData:', error);
-                setError("An unexpected error occurred");
+                setError("Something went wrong while loading your results. Try again — your completed quizzes are safe.");
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -145,15 +146,15 @@ const ResultsPage = () => {
     
     if (loading) {
         return (
-            <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
-                    <title>Quiz Results | JEE Solver</title>
+                    <title>Quiz results | JEE Solver</title>
                 </Head>
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-                    <p className="mt-4">Loading your results...</p>
+                <div className="text-center w-full max-w-md" role="status">
+                    <p>Loading your results…</p>
+                    <div aria-hidden="true" className="skeleton mt-4" style={{ height: 180, borderRadius: 20, background: 'rgba(255,255,255,0.08)' }} />
                 </div>
-            </div>
+            </main>
         );
     }
 
@@ -162,107 +163,107 @@ const ResultsPage = () => {
         // woh operator ka kaam hai aur project id leak karta tha.
         // Imaandaar retry message hi sahi hai.
         return (
-            <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
-                    <title>Quiz Results | JEE Solver</title>
+                    <title>Quiz results | JEE Solver</title>
                 </Head>
                 <div className="text-center max-w-md mx-auto">
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
-                        <h2 className="text-2xl font-bold text-white mb-2">Results Could Not Load</h2>
-                        <p className="text-gray-400 mb-6">Something on our side is not ready yet, so your results cannot load right now. Please try again in a few minutes — your completed quizzes are safe.</p>
+                        <h1 className="text-2xl font-bold text-white mb-2">Results could not load</h1>
+                        <p className="text-gray-300 mb-6">Something on our side is not ready yet, so your results cannot load right now. Please try again in a few minutes — your completed quizzes are safe.</p>
                         <div className="flex flex-col gap-3">
                             <button
                                 type="button"
                                 onClick={() => window.location.reload()}
-                                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
-                                Try Again
+                                Try again
                             </button>
                             <button
                                 type="button"
                                 onClick={handleDashboard}
-                                className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
-                                Back to Dashboard
+                                Back to dashboard
                             </button>
                         </div>
                     </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
     if (error === "noQuizResults") {
         return (
-            <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
-                    <title>Quiz Results | JEE Solver</title>
+                    <title>Quiz results | JEE Solver</title>
                 </Head>
                 <div className="text-center max-w-md mx-auto">
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
                         <Target size={48} className="text-blue-400 mx-auto mb-4" />
-                        <h2 className="text-2xl font-bold text-white mb-2">No Quiz Results Yet</h2>
-                        <p className="text-gray-400 mb-6">You haven&apos;t completed any quizzes yet. Complete a quiz to see your results here.</p>
+                        <h1 className="text-2xl font-bold text-white mb-2">No quiz results yet</h1>
+                        <p className="text-gray-300 mb-6">You haven&apos;t completed any quizzes yet. Complete a quiz to see your results here.</p>
                         <div className="flex flex-col gap-3">
                             <button type="button" 
                                 onClick={handlePractice}
-                                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
+                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
                             >
-                                <BookOpen size={18} /> Start Practice
+                                <BookOpen size={18} /> Start practice
                             </button>
                             <Link
                                 href="/progress"
-                                className="tap-target justify-center bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                                className="tap-target justify-center bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
-                                View My Progress
+                                View progress
                             </Link>
                             <button type="button"
                                 onClick={handleDashboard}
-                                className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
+                                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
                             >
-                                <Home size={18} /> Back to Dashboard
+                                <Home size={18} /> Back to dashboard
                             </button>
                         </div>
                     </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
     if (error || !resultsData) {
         return (
-            <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
-                    <title>Quiz Results | JEE Solver</title>
+                    <title>Quiz results | JEE Solver</title>
                 </Head>
                 <div className="text-center max-w-md mx-auto">
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
                         <XCircle size={48} className="text-red-500 mx-auto mb-4" />
-                        <h2 className="text-2xl font-bold text-white mb-2">Error Loading Results</h2>
-                        <p className="text-gray-400 mb-6">{error || "Unable to load quiz results"}</p>
+                        <h1 className="text-2xl font-bold text-white mb-2">Could not load your results</h1>
+                        <p className="text-gray-300 mb-6">{error || "Your results could not load. Try again in a moment."}</p>
                         <div className="flex flex-col gap-3">
                             <button type="button" 
                                 onClick={() => window.location.reload()}
-                                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
-                                Try Again
+                                Try again
                             </button>
                             <Link
                                 href="/progress"
-                                className="tap-target justify-center bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                                className="tap-target justify-center bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
-                                View My Progress
+                                View progress
                             </Link>
                             <button type="button" 
                                 onClick={handleDashboard}
-                                className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
-                                Back to Dashboard
+                                Back to dashboard
                             </button>
                         </div>
                     </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
@@ -281,15 +282,22 @@ const ResultsPage = () => {
     // Determine Grade/Message
     let grade = "";
     let gradeColor = "";
-    if (scorePercentage >= 90) { grade = "Outstanding! 🏆"; gradeColor = "text-yellow-400"; }
-    else if (scorePercentage >= 75) { grade = "Great Job! 🌟"; gradeColor = "text-blue-400"; }
-    else if (scorePercentage >= 50) { grade = "Good Effort 👍"; gradeColor = "text-green-400"; }
-    else { grade = "Needs Practice 📚"; gradeColor = "text-orange-400"; }
+    let heading = "";
+    if (scorePercentage >= 90) { grade = "Outstanding"; gradeColor = "text-yellow-400"; heading = "Excellent result"; }
+    else if (scorePercentage >= 75) { grade = "Great job"; gradeColor = "text-blue-300"; heading = "Strong result"; }
+    else if (scorePercentage >= 50) { grade = "Good effort"; gradeColor = "text-green-400"; heading = "Good progress — review the misses"; }
+    else { grade = "Keep going — review is where marks come from"; gradeColor = "text-orange-300"; heading = "This one was tough — let us fix the gaps"; }
+    const filteredReview = reviewQuestions
+        .map((q, index) => ({ q, index }))
+        .filter(({ q }) => reviewFilter === 'all'
+            || (reviewFilter === 'wrong' && !q.isCorrect && q.userAnswer)
+            || (reviewFilter === 'unattempted' && !q.isCorrect && !q.userAnswer)
+            || (reviewFilter === 'correct' && q.isCorrect));
 
     return (
         <>
             <Head>
-                <title>Quiz Results | JEE Solver</title>
+                <title>Quiz results | JEE Solver</title>
             </Head>
 
             {/* Interactive Background */}
@@ -308,25 +316,25 @@ const ResultsPage = () => {
                 }}
             ></canvas>
 
-            <div className="min-h-screen relative z-10 font-sans p-4 sm:p-8 overflow-hidden">
+            <main className="min-h-screen relative z-10 font-sans p-4 sm:p-8 overflow-hidden">
                 {/* Floating ambient orbs */}
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
                 <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
 
                 <div className="max-w-6xl mx-auto">
                     {/* Header */}
-                    <header className="flex items-center justify-between mb-12">
-                        <button type="button" 
-                            onClick={handleDashboard} 
-                            className="flex items-center gap-2 text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/5 transition-all"
+                    <header className="flex flex-wrap items-center justify-between gap-4 mb-12">
+                        <button type="button"
+                            onClick={handleDashboard}
+                            className="flex items-center gap-2 min-h-[44px] text-slate-200 hover:text-white bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/10 transition-all"
                         >
                             <ArrowLeft size={18} />
-                            Back to Dashboard
+                            Back to dashboard
                         </button>
-                        <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 text-center uppercase tracking-wider">
-                            Mission Accomplished
+                        <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-300 text-center">
+                            {heading}
                         </h1>
-                        <div className="w-24"></div> {/* Spacer for centering */}
+                        <div className="w-24 hidden sm:block" aria-hidden="true"></div>
                     </header>
 
                     {/* Summary Section */}
@@ -351,20 +359,20 @@ const ResultsPage = () => {
                                 </div>
                             </div>
                             
-                            <h3 className={`mt-6 text-xl font-bold ${gradeColor}`}>{grade}</h3>
-                            <p className="text-sm text-slate-400 mt-2 font-medium">
-                                {resultsData.quizTitle || "JEE Practice Session"}
+                            <h2 className={`mt-6 text-xl font-bold ${gradeColor}`}>{grade}</h2>
+                            <p className="text-sm text-slate-300 mt-2 font-medium">
+                                {resultsData.quizTitle || "JEE practice session"}
                             </p>
                         </div>
 
                         {/* Stats Card */}
                         <div className="results-summary-card bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 flex flex-col justify-center gap-6">
-                            <h3 className="text-xl font-bold text-white mb-2 border-b border-white/10 pb-4">Performance Metrics</h3>
+                            <h2 className="text-xl font-bold text-white mb-2 border-b border-white/10 pb-4">Performance summary</h2>
                             
                             <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-blue-500/20 rounded-lg"><Target size={20} className="text-blue-400" /></div>
-                                    <p className="text-slate-300 font-medium">Questions Attempted</p>
+                                    <p className="text-slate-300 font-medium">Questions attempted</p>
                                 </div>
                                 <span className="text-xl font-black text-white">{attemptedCount} / {resultsData.totalQuestions}</span>
                             </div>
@@ -372,7 +380,7 @@ const ResultsPage = () => {
                             <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-emerald-500/20">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-emerald-500/20 rounded-lg"><CheckCircle size={20} className="text-emerald-400" /></div>
-                                    <p className="text-slate-300 font-medium">Correct Answers</p>
+                                    <p className="text-slate-300 font-medium">Correct answers</p>
                                 </div>
                                 <span className="text-xl font-black text-emerald-400">{resultsData.correctAnswers}</span>
                             </div>
@@ -380,7 +388,7 @@ const ResultsPage = () => {
                             <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-red-500/20">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-red-500/20 rounded-lg"><XCircle size={20} className="text-red-400" /></div>
-                                    <p className="text-slate-300 font-medium">Incorrect Answers</p>
+                                    <p className="text-slate-300 font-medium">Incorrect answers</p>
                                 </div>
                                 <span className="text-xl font-black text-red-400">{incorrectCount}</span>
                             </div>
@@ -388,7 +396,7 @@ const ResultsPage = () => {
 
                         {/* Visual Breakdown Card */}
                         <div className="results-summary-card bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 flex flex-col">
-                            <h3 className="text-xl font-bold text-white mb-4 border-b border-white/10 pb-4">Visual Breakdown</h3>
+                            <h2 className="text-xl font-bold text-white mb-4 border-b border-white/10 pb-4">Visual breakdown</h2>
                             <div className="flex-1 flex items-center justify-center">
                                 <ResultsPie data={pieChartData} colors={COLORS} />
                             </div>
@@ -397,14 +405,33 @@ const ResultsPage = () => {
 
                     {/* Detailed Question Review */}
                     <section className="mb-12">
-                        <div className="flex items-center gap-3 mb-8">
-                            <BookOpen size={24} className="text-blue-400" />
-                            <h2 className="text-2xl font-bold text-white">Comprehensive Analysis</h2>
+                        <div className="flex items-center gap-3 mb-4">
+                            <BookOpen size={24} className="text-blue-300" />
+                            <h2 className="text-2xl font-bold text-white">Question review</h2>
                         </div>
+                        <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter question review">
+                            {[
+                                ['all', `All (${reviewQuestions.length})`],
+                                ['wrong', `Wrong (${incorrectCount})`],
+                                ['unattempted', `Unattempted (${unattemptedCount})`],
+                                ['correct', `Correct (${resultsData.correctAnswers})`],
+                            ].map(([value, label]) => (
+                                <button key={value} type="button" aria-pressed={reviewFilter === value}
+                                    onClick={() => setReviewFilter(value)}
+                                    className={`min-h-[44px] px-4 py-2 rounded-full font-bold border transition-all ${reviewFilter === value ? 'bg-blue-600 text-white border-blue-600' : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10'}`}>
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <p role="status" className="text-slate-300 mb-6">
+                            Showing {filteredReview.length} of {reviewQuestions.length} questions.
+                        </p>
+                        {filteredReview.length === 0 && (
+                            <p className="text-slate-300 mb-6">No questions in this group — try another filter above.</p>
+                        )}
                         
                         <div className="grid gap-6">
-                            {resultsData.questions &&
-                                resultsData.questions.map((q, index) => (
+                            {filteredReview.map(({ q, index }) => (
                                     <div
                                         key={index}
                                         className={`question-review-card relative overflow-hidden bg-slate-800/60 backdrop-blur-md rounded-2xl p-6 transition-all border-l-4 ${
@@ -427,8 +454,8 @@ const ResultsPage = () => {
                                             </div>
                                             <div className="flex-1">
                                                 <div className="flex items-center gap-3 mb-3">
-                                                    <span className="text-xs font-bold px-2 py-1 bg-slate-700 text-slate-300 rounded-md uppercase tracking-wider">Question {index + 1}</span>
-                                                    {!q.isCorrect && <span className="text-xs font-bold px-2 py-1 bg-red-500/20 text-red-400 rounded-md uppercase tracking-wider">{q.userAnswer ? 'Mistake to Review' : 'Unattempted'}</span>}
+                                                    <span className="text-xs font-bold px-2 py-1 bg-slate-700 text-slate-200 rounded-md">Question {index + 1}</span>
+                                                    {!q.isCorrect && <span className="text-xs font-bold px-2 py-1 bg-red-500/20 text-red-300 rounded-md tracking-wider">{q.userAnswer ? 'Mistake to review' : 'Unattempted'}</span>}
                                                 </div>
                                                 <p className="font-semibold text-lg text-slate-100 mb-6 leading-relaxed">
                                                     {q.question}
@@ -436,7 +463,7 @@ const ResultsPage = () => {
                                                 
                                                 <div className="grid sm:grid-cols-2 gap-4">
                                                     <div className={`p-4 rounded-xl border ${q.isCorrect ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-red-500/10 border-red-500/20'}`}>
-                                                        <p className="text-xs text-slate-400 font-medium mb-1 uppercase tracking-wider">Your Answer</p>
+                                                        <p className="text-sm text-slate-300 font-medium mb-1 uppercase tracking-wider">Your answer</p>
                                                         <p className={`font-mono font-medium ${q.isCorrect ? 'text-emerald-300' : 'text-red-300'}`}>
                                                             {q.userAnswer || 'Not answered'}
                                                         </p>
@@ -444,7 +471,7 @@ const ResultsPage = () => {
 
                                                     {!q.isCorrect && (
                                                         <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                                                            <p className="text-xs text-slate-400 font-medium mb-1 uppercase tracking-wider">Correct Answer</p>
+                                                            <p className="text-sm text-slate-300 font-medium mb-1 uppercase tracking-wider">Correct answer</p>
                                                             <p className="font-mono font-medium text-emerald-300">
                                                                 {q.correctAnswer}
                                                             </p>
@@ -453,7 +480,7 @@ const ResultsPage = () => {
                                                 </div>
                                                 {q.explanation && (
                                                     <div className="mt-4 p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                                                        <p className="text-xs text-slate-400 font-medium mb-1 uppercase tracking-wider">Explanation</p>
+                                                        <p className="text-sm text-slate-300 font-medium mb-1 uppercase tracking-wider">Explanation</p>
                                                         <p className="text-slate-200 leading-relaxed">{q.explanation}</p>
                                                     </div>
                                                 )}
@@ -465,22 +492,26 @@ const ResultsPage = () => {
                     </section>
 
                     {/* Action Buttons */}
-                    <footer className="mt-12 flex flex-col sm:flex-row justify-center items-center gap-6 pb-12">
+                    <footer className="mt-12 flex flex-col sm:flex-row flex-wrap justify-center items-center gap-4 pb-12">
+                        <Link href="/revision?tab=mistakes"
+                            className="w-full sm:w-auto min-h-[52px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-10 rounded-full flex items-center justify-center gap-3 transition-all">
+                            <BookOpen size={20} /> Revise my mistakes
+                        </Link>
                         <button type="button"
                             onClick={handleRetry}
-                            className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-4 px-10 rounded-full flex items-center justify-center gap-3 transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(79,70,229,0.4)]"
+                            className="w-full sm:w-auto min-h-[52px] bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 px-10 rounded-full flex items-center justify-center gap-3 transition-all border border-white/15"
                         >
-                            <Repeat size={20} /> Revise & Retry
+                            <Repeat size={20} /> Start a new practice quiz
                         </button>
                         <button type="button"
                             onClick={handleDashboard}
-                            className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 px-10 rounded-full flex items-center justify-center gap-3 transition-all hover:scale-105 border border-white/10"
+                            className="w-full sm:w-auto min-h-[52px] bg-transparent hover:bg-white/10 text-slate-200 font-bold py-4 px-10 rounded-full flex items-center justify-center gap-3 transition-all"
                         >
-                            <LayoutDashboard size={20} /> Return to Base
+                            <LayoutDashboard size={20} /> Back to dashboard
                         </button>
                     </footer>
                 </div>
-            </div>
+            </main>
 
             <style jsx global>{`
                 body {

@@ -17,6 +17,7 @@ import {
 } from '../lib/quizContract';
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { apiErrorMessage } from '../lib/backendError';
+import { toast } from '../lib/toast';
 
 // Import your JSON question data
 import physicsQuestions from '../data/physicsQuestions.json';
@@ -68,6 +69,21 @@ const PracticePage = () => {
     const [topics, setTopics] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    // P2: generation cancel + elapsed; P3: error par asal Retry.
+    const generationRef = useRef(0);
+    const [lastAttempt, setLastAttempt] = useState(null);
+    const [elapsed, setElapsed] = useState(0);
+    useEffect(() => {
+        if (!loading) return undefined;
+        const started = Date.now();
+        const t = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+        return () => clearInterval(t);
+    }, [loading]);
+    const cancelLoading = () => {
+        generationRef.current += 1;
+        setLoading(false);
+        toast('Quiz generation cancelled. Pick a mode whenever you are ready.', 'success');
+    };
     // SSR par false, hydration ke baad true — setState-in-effect ke bina.
     const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
     const [navigationStack, setNavigationStack] = useState([]);
@@ -146,6 +162,7 @@ const PracticePage = () => {
     const querySubjectHandledRef = useRef(false);
     const handleSubjectSelect = useCallback(async (subject) => {
         if (loading) return; // double-tap par dobara fetch nahi
+        setLastAttempt({ kind: 'subject', subject });
         setSelectedSubject(subject);
         setLoading(true);
         setError('');
@@ -159,7 +176,7 @@ const PracticePage = () => {
             setNavigationStack((prev) => [...prev, step]);
             setStep(2);
         } catch (err) {
-            setError(apiErrorMessage(err, 'Could not load topics. Please ensure the backend is running and the URL is correct.'));
+            setError(apiErrorMessage(err, 'Topics could not load. Check your connection, then tap Try again — or pick Quick Quiz, which does not need the topic list.'));
             console.error(err);
         } finally {
             setLoading(false);
@@ -213,6 +230,7 @@ const PracticePage = () => {
 
     const handleJsonYearSelect = async (year) => {
         if (loading) return; // double-tap par do session nahi
+        setLastAttempt({ kind: 'bank', year });
         setNavigationStack((prev) => [...prev, step]);
         setLoading(true);
         setError('');
@@ -225,7 +243,7 @@ const PracticePage = () => {
         const bank = SUBJECT_QUESTION_BANKS[subject] || {};
         const localQuestions = bank[String(year)] || [];
         if (localQuestions.length === 0) {
-            setError(`No questions found for ${subject} ${year}. Try another year.`);
+            setError(`No built-in questions for ${subject} ${year} yet. Pick another year, or use Quick Quiz instead.`);
             setLoading(false);
             return;
         }
@@ -270,6 +288,8 @@ const PracticePage = () => {
     
     const startQuiz = async (mode, topic) => {
         if (loading) return; // double-submit: ek hi generate-quiz call
+        setLastAttempt({ kind: 'quiz', mode, topic });
+        const generation = ++generationRef.current;
         setLoading(true);
         setError('');
         try {
@@ -286,15 +306,17 @@ const PracticePage = () => {
                 mode: request.mode,
                 topic: request.topic,
             });
+            if (generation !== generationRef.current) return; // cancel ho gaya tha
             sessionStorage.setItem('currentQuiz', JSON.stringify({
                 ...response.data,
                 quizTitle: request.quizTitle || response.data.quizTitle,
                 uiMode: request.uiMode,
                 ownerUid: getCurrentUid(),
             }));
+            toast('Your quiz is ready. Good luck!', 'success');
             router.push('/quiz');
         } catch (err) {
-            setError(apiErrorMessage(err, 'Failed to generate quiz. Please try again.'));
+            setError(apiErrorMessage(err, 'That quiz could not be generated. Check your connection and tap Try again, or choose the built-in question bank, which loads instantly.'));
             console.error(err);
         } finally {
             setLoading(false);
@@ -316,7 +338,7 @@ const PracticePage = () => {
         return (
             <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
                 <Head>
-                    <title>Start Practice | JEE Solver</title>
+                    <title>Start practice | JEE Solver</title>
                 </Head>
                 <p>Checking your sign-in…</p>
             </main>
@@ -326,7 +348,7 @@ const PracticePage = () => {
     return (
         <>
             <Head>
-                <title>Start Practice | JEE Solver</title>
+                <title>Start practice | JEE Solver</title>
                 <style>{`
                     * {
                         margin: 0;
@@ -682,18 +704,52 @@ const PracticePage = () => {
                     ></div>
                 ))}
                 
-                <div className="max-width-container">
+                <main className="max-width-container">
                     <div className="header">
-                         <button type="button" onClick={goBack} className="back-button">
-                            <ArrowLeft size={18} /> Back
+                         <button type="button" onClick={goBack} className="back-button" style={{ minHeight: 44 }}>
+                            <ArrowLeft size={18} aria-hidden="true" /> {navigationStack.length > 0 ? 'Back to previous step' : 'Back to dashboard'}
                         </button>
-                        <h1 className="title">Start Practice</h1>
+                        <h1 className="title">Start practice</h1>
                         <div className="placeholder"></div>
                     </div>
 
+                    <nav aria-label="Practice setup progress" style={{ textAlign: 'center', marginBottom: 20 }}>
+                        <p role="status" style={{ color: '#cbd5e1', fontWeight: 600, margin: '0 0 8px' }}>
+                            Step {step === 1 ? '1 of 3: choose a subject' : step === 2 ? '2 of 3: choose how to practise' : '3 of 3: pick the details, then your quiz starts'}
+                        </p>
+                        <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3}
+                            aria-valuenow={step === 1 ? 1 : step === 2 ? 2 : 3}
+                            style={{ height: 8, maxWidth: 420, margin: '0 auto', borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${(step === 1 ? 1 : step === 2 ? 2 : 3) / 3 * 100}%`, background: '#818cf8' }} />
+                        </div>
+                    </nav>
+
+                    {error && (
+                        <div className="error-message" role="alert" style={{ marginBottom: 20 }}>
+                            <p style={{ margin: '0 0 12px' }}>{error}</p>
+                            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                                {lastAttempt && (
+                                    <button type="button" onClick={() => {
+                                        setError('');
+                                        if (lastAttempt.kind === 'subject') handleSubjectSelect(lastAttempt.subject);
+                                        else if (lastAttempt.kind === 'bank') handleJsonYearSelect(lastAttempt.year);
+                                        else startQuiz(lastAttempt.mode, lastAttempt.topic);
+                                    }}
+                                        style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                        Try again
+                                    </button>
+                                )}
+                                <button type="button" onClick={() => setError('')}
+                                    style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                                    Dismiss
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     {step === 1 && (
                         <div className="step-container">
-                            <p className="step-description">Choose your subject to begin</p>
+                            <h2 className="step-description">Choose your subject to begin</h2>
                             <div className="subjects-grid">
                                 {SUBJECTS.map(subject => (
                                     <button type="button"
@@ -713,7 +769,7 @@ const PracticePage = () => {
                                         <div className={`subject-icon ${subject.color}`}>
                                             {subject.icon}
                                         </div>
-                                        <h2 className={`subject-name ${subject.color}`}>{subject.name}</h2>
+                                        <span className={`subject-name ${subject.color}`} style={{ display: 'block' }}>{subject.name}</span>
                                         <div className={`divider ${subject.color.replace('text', 'bg')}`}></div>
                                     </button>
                                 ))}
@@ -723,7 +779,7 @@ const PracticePage = () => {
 
                     {step === 2 && (
                          <div className="step-container">
-                            <p className="step-description">Practicing {selectedSubject.name}</p>
+                            <h2 className="step-description">Practising {selectedSubject.name}</h2>
                             <p className="sub-step-description">Select your preferred practice mode</p>
                             <div className="modes-container">
                                 {PRACTICE_MODES.map(mode => (
@@ -742,12 +798,12 @@ const PracticePage = () => {
                                             {mode.icon}
                                         </div>
                                         <div className="mode-content">
-                                            <h3 className="mode-title" style={mode.mode === 'offline' ? { color: '#4ade80' } : {}}>
+                                            <span className="mode-title" style={{ display: 'block', ...(mode.mode === 'offline' ? { color: '#4ade80' } : {}) }}>
                                                 {mode.name}
                                                 {mode.mode === 'offline' && (
-                                                    <span style={{ marginLeft: '8px', fontSize: '0.7rem', background: 'rgba(34,197,94,0.15)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', padding: '2px 8px', fontWeight: 700, verticalAlign: 'middle' }}>⚡ No AI</span>
+                                                    <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'rgba(34,197,94,0.15)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', padding: '2px 8px', fontWeight: 700, verticalAlign: 'middle' }}>⚡ No AI</span>
                                                 )}
-                                            </h3>
+                                            </span>
                                             <p className="mode-description">{mode.description}</p>
                                         </div>
                                     </button>
@@ -758,12 +814,17 @@ const PracticePage = () => {
 
                     {step === 3 && (
                         <div className="step-container">
-                            <p className="step-description">{selectedSubject.name} Practice</p>
+                            <h2 className="step-description">{selectedSubject.name} practice</h2>
                             <p className="sub-step-description">Select a topic to focus on</p>
                             {topics.length === 0 ? (
                                 <div className="empty-topics" role="status">
                                     <p>No topics are available for {selectedSubject.name} yet.</p>
-                                    <p>Go back and choose Quick Quiz instead.</p>
+                                    <p>Quick Quiz works without a topic list — start there instead.</p>
+                                    <button type="button" disabled={loading} aria-busy={loading}
+                                        onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
+                                        style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
+                                        Start Quick Quiz
+                                    </button>
                                 </div>
                             ) : (
                             <div className="topics-grid">
@@ -775,7 +836,7 @@ const PracticePage = () => {
                                         aria-busy={loading}
                                         className="topic-button"
                                     >
-                                        <h3 className="topic-name">{topic}</h3>
+                                        <span className="topic-name" style={{ display: 'block' }}>{topic}</span>
                                     </button>
                                 ))}
                             </div>
@@ -785,7 +846,7 @@ const PracticePage = () => {
 
                     {step === 4 && (
                         <div className="step-container">
-                            <p className="step-description">{selectedSubject.name} PYQ-Style Practice (AI-generated, not actual papers)</p>
+                            <h2 className="step-description">{selectedSubject.name} PYQ-style practice (AI-generated, not actual papers)</h2>
                             <p className="sub-step-description">Select a year to practice</p>
                             <div className="years-grid">
                                 {PYQ_YEARS.map(year => (
@@ -796,8 +857,8 @@ const PracticePage = () => {
                                         aria-busy={loading}
                                         className="year-button"
                                     >
-                                        <Calendar size={24} className="year-icon" />
-                                        <h3 className="year-name">JEE {year}</h3>
+                                        <Calendar size={24} className="year-icon" aria-hidden="true" />
+                                        <span className="year-name" style={{ display: 'block' }}>JEE {year}</span>
                                     </button>
                                 ))}
                             </div>
@@ -806,7 +867,7 @@ const PracticePage = () => {
 
                     {step === 5 && (
                         <div className="step-container">
-                            <p className="step-description">{selectedSubject.name} Coaching-Style Papers (AI-generated)</p>
+                            <h2 className="step-description">{selectedSubject.name} coaching-style papers (AI-generated)</h2>
                             <p className="sub-step-description">Pick a style to imitate — questions are AI-generated, not from that institute</p>
                             <div className="institutes-grid">
                                 {COACHING_INSTITUTES.map(institute => (
@@ -817,8 +878,9 @@ const PracticePage = () => {
                                         aria-busy={loading}
                                         className="institute-button"
                                     >
-                                        <Award size={24} className="institute-icon" />
-                                        <h3 className="institute-name">{institute}</h3>
+                                        <Award size={24} className="institute-icon" aria-hidden="true" />
+                                        <span className="institute-name" style={{ display: 'block' }}>{institute} style</span>
+                                        <span className="badge" style={{ fontSize: '0.8rem', color: '#fbbf24' }}>AI-generated style, not an actual paper</span>
                                     </button>
                                 ))}
                             </div>
@@ -830,12 +892,17 @@ const PracticePage = () => {
                         const availableYears = Object.keys(bank).map(y => parseInt(y)).sort((a,b) => b - a);
                         return (
                             <div className="step-container">
-                                <p className="step-description">🔥 {selectedSubject.name} — IIT JEE Question Bank</p>
+                                <h2 className="step-description">{selectedSubject.name} — built-in question bank</h2>
                                 <p className="sub-step-description">IIT JEE Advanced-level questions with complete step-by-step solutions. No AI wait time!</p>
                                 {availableYears.length === 0 ? (
-                                    <div style={{ textAlign: 'center', color: '#94a3b8', padding: '2rem' }}>
-                                        <p>No questions available for {selectedSubject.name} yet.</p>
-                                        <p style={{ fontSize: '0.85rem', marginTop: '0.5rem' }}>Try Quick Quiz or Topic-wise Practice instead.</p>
+                                    <div role="status" style={{ textAlign: 'center', color: '#94a3b8', padding: '2rem' }}>
+                                        <p>No built-in questions for {selectedSubject.name} yet.</p>
+                                        <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>Quick Quiz does not need the bank.</p>
+                                        <button type="button" disabled={loading} aria-busy={loading}
+                                            onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
+                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
+                                            Start Quick Quiz
+                                        </button>
                                     </div>
                                 ) : (
                                     <div className="json-years-grid">
@@ -847,8 +914,8 @@ const PracticePage = () => {
                                         aria-busy={loading}
                                         className="json-year-button"
                                             >
-                                                <Database size={24} className="json-year-icon" />
-                                                <h3 className="json-year-name">JEE {year}</h3>
+                                                <Database size={24} className="json-year-icon" aria-hidden="true" />
+                                                <span className="json-year-name" style={{ display: 'block' }}>JEE {year}</span>
                                                 <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: 0 }}>
                                                     {bank[String(year)]?.length || 0} questions
                                                 </p>
@@ -862,26 +929,26 @@ const PracticePage = () => {
                     
                     {loading && (
                         <div className="loading-overlay">
-                            <div className="loading-content">
-                                <Loader size={48} className="spinner" />
-                                <h3 className="loading-title">
-                                    {selectedMode?.mode === 'json' ? '⚡ Loading IIT Questions' : '🤖 Generating AI Questions'}
-                                </h3>
+                            <div className="loading-content" role="status" aria-live="polite">
+                                <Loader size={48} className="spinner" aria-hidden="true" />
+                                <h2 className="loading-title">
+                                    {selectedMode?.mode === 'json' ? 'Loading built-in questions' : 'Generating your AI questions'}
+                                </h2>
                                 <p className="loading-text">
-                                    {selectedMode?.mode === 'json' 
-                                        ? 'Fetching IIT JEE Advanced-level questions...' 
-                                        : 'AI is crafting your personalized quiz — this may take 20–40 seconds...'}
+                                    {selectedMode?.mode === 'json'
+                                        ? 'Fetching questions from the built-in bank…'
+                                        : `AI is crafting your quiz. This usually takes 20–40 seconds. Waiting ${elapsed} second${elapsed === 1 ? '' : 's'} so far.`}
                                 </p>
+                                <div aria-hidden="true" className="skeleton" style={{ height: 12, borderRadius: 999, background: 'rgba(255,255,255,0.15)', margin: '16px auto', maxWidth: 320 }} />
+                                <button type="button" onClick={cancelLoading}
+                                    style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.4)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                                    Cancel and go back
+                                </button>
                             </div>
                         </div>
                     )}
                     
-                    {error && (
-                        <div className="error-message" role="alert">
-                            {error}
-                        </div>
-                    )}
-                </div>
+                </main>
 
                 <div className="background-grid" aria-hidden="true"></div>
             </div>

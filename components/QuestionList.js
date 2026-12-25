@@ -38,10 +38,11 @@ const QuestionList = () => {
   return (
     <div className="bg-white rounded-lg shadow-md p-6 max-w-4xl mx-auto">
       <h2 className="text-2xl font-bold mb-2 text-gray-800">Question Bank</h2>
-      <p className="text-gray-600 mb-6">
+      <p className="text-gray-600 mb-2" role="status">
         {ALL_QUESTIONS.length} questions in the local bank
-        {subject !== 'All' ? ` · showing ${visible.length} ${subject}` : ''}.
+        {subject !== 'All' || search.trim() ? ` · showing ${visible.length}` : ''}.
       </p>
+      <p className="text-gray-600 mb-6">For reading and revision only — options here are not marked, and the correct answer is not shown. Use Practice to attempt questions.</p>
 
       <div className="flex flex-wrap gap-2 mb-4">
         {SUBJECTS.map((s) => (
@@ -50,7 +51,7 @@ const QuestionList = () => {
             type="button"
             onClick={() => setSubject(s)}
             aria-pressed={subject === s}
-            className={`py-2 px-3 min-h-[44px] rounded-md font-medium border ${
+            className={`py-2 px-3 min-h-[44px] rounded-md font-medium border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
               subject === s
                 ? 'bg-blue-600 text-white border-blue-600'
                 : 'bg-white text-gray-700 border-gray-300'
@@ -62,21 +63,33 @@ const QuestionList = () => {
         <label htmlFor="question-search" className="sr-only">Search questions</label>
         <input
           id="question-search"
-          type="text"
+          type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search question or topic…"
+          aria-describedby="question-search-help"
           className="flex-1 px-3 py-2 min-h-[44px] border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
+        {search && (
+          <button type="button" onClick={() => setSearch('')} className="py-2 px-3 min-h-[44px] rounded-md font-medium border bg-white text-gray-700 border-gray-300">
+            Clear search
+          </button>
+        )}
+        <p id="question-search-help" className="sr-only">Search filters the list below as you type. The count above announces how many questions match.</p>
       </div>
 
       {visible.length === 0 ? (
-        <p className="text-gray-500">No questions match this filter.</p>
+        <div>
+          <p className="text-gray-600">No questions match this filter. Try a shorter search word, or clear the filters to see the whole bank.</p>
+          <button type="button" onClick={() => { setSearch(''); setSubject('All'); }} className="mt-3 py-2 px-4 min-h-[44px] rounded-md font-medium bg-blue-700 text-white hover:bg-blue-800">
+            Clear filters
+          </button>
+        </div>
       ) : (
         <ol className="space-y-4">
           {visible.map((q, i) => (
             <li key={`${q.subject}-${q.year}-${q.id ?? i}`} className="border border-gray-200 rounded-lg p-4">
-              <div className="text-sm text-gray-500 mb-1">
+              <div className="text-sm text-gray-600 mb-1">
                 {q.subject}
                 {q.topic ? ` · ${q.topic}` : ''}
                 {q.year ? ` · ${q.year}` : ''}

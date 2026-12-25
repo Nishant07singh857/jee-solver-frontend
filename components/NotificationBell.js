@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '../lib/useNotifications';
+import { toast } from '../lib/toast';
 
 // Guide Layer 20: in-app notification bell (dashboard header).
 // List apni hi aati hai (server token uid se filter karta hai),
@@ -17,6 +18,7 @@ const NotificationBell = () => {
   } = useNotifications();
   const rootRef = useRef(null);
   const bellRef = useRef(null);
+  const panelHeadingRef = useRef(null);
   const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
@@ -41,16 +43,40 @@ const NotificationBell = () => {
   }, [open]);
 
   const toggle = () => {
-    if (!open) refresh();
-    setOpen(!open);
+    if (!open) {
+      refresh();
+      setOpen(true);
+      // Panel khulne par focus andar (heading par), Escape par
+      // wapas bell par — neeche key handler mein hai (C1/G13).
+      setTimeout(() => panelHeadingRef.current?.focus(), 30);
+    } else {
+      setOpen(false);
+    }
   };
+
+  const markAllAttemptedRef = useRef(false);
+  const handleMarkAllRead = () => {
+    markAllAttemptedRef.current = true;
+    markAllRead();
+  };
+  // Safalta ka toast tabhi jab asal mein unread 0 ho gaya aur
+  // error nahi aaya — fail par jhootha success nahi (G1 imaandaari).
+  useEffect(() => {
+    if (!markAllAttemptedRef.current || markingAllRead) return;
+    markAllAttemptedRef.current = false;
+    if (!markAllError && unreadCount === 0) {
+      toast('All notifications marked as read.', 'success');
+    }
+  }, [markingAllRead, markAllError, unreadCount]);
 
   const handleItemClick = (item) => {
     markRead(item);
-    setOpen(false);
     if (item.link && item.link.startsWith('/') && !item.link.startsWith('//')) {
+      setOpen(false);
       router.push(item.link);
     }
+    // Link na ho toh panel khula rehta hai — padhna yahin hota
+    // hai, band karke user ko andhere mein nahi chhodte (C1).
   };
 
   const badge = unreadCount > 99 ? '99+' : String(unreadCount);
@@ -76,8 +102,8 @@ const NotificationBell = () => {
         {unreadCount > 0 && (
           <span style={{
             position: 'absolute', top: '-2px', right: '-4px',
-            background: '#ef4444', color: '#fff', borderRadius: '999px',
-            fontSize: '0.65rem', fontWeight: 800, padding: '1px 5px',
+            background: '#dc2626', color: '#fff', /* white 4.83:1 AA */ borderRadius: '999px',
+            fontSize: '0.75rem', fontWeight: 800, padding: '1px 5px',
             lineHeight: 1.4,
           }}>
             {badge}
@@ -102,7 +128,7 @@ const NotificationBell = () => {
             justifyContent: 'space-between', gap: '8px',
             margin: '2px 6px 8px',
           }}>
-            <p style={{
+            <p ref={panelHeadingRef} tabIndex={-1} style={{
               margin: 0, fontWeight: 800, color: '#f8fafc',
               fontSize: '0.95rem',
             }}>
@@ -111,7 +137,7 @@ const NotificationBell = () => {
             {unreadCount > 0 && (
               <button
                 type="button"
-                onClick={markAllRead}
+                onClick={handleMarkAllRead}
                 disabled={markingAllRead}
                 aria-busy={markingAllRead}
                 style={{
@@ -132,13 +158,13 @@ const NotificationBell = () => {
           )}
           {status === 'loading' && items.length === 0 && (
             <p role="status" style={{ color: '#94a3b8', margin: '6px' }}>
-              Loading…
+              Loading notifications…
             </p>
           )}
           {status === 'error' && (
             <div style={{ margin: '6px' }}>
               <p role="alert" style={{ color: '#fca5a5' }}>
-                Could not load notifications.
+                Notifications could not load. Check your connection, then retry.
               </p>
               <button
                 type="button"
@@ -182,7 +208,10 @@ const NotificationBell = () => {
               <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                 <strong style={{ fontSize: '0.88rem' }}>{item.title}</strong>
                 {!item.read && (
-                  <span aria-label="unread" style={{
+                  <span className="sr-only">(unread)</span>
+                )}
+                {!item.read && (
+                  <span aria-hidden="true" style={{
                     width: '8px', height: '8px', borderRadius: '50%',
                     background: '#3b82f6', flexShrink: 0, marginTop: '5px',
                   }} />
@@ -192,7 +221,7 @@ const NotificationBell = () => {
                 {item.body}
               </span>
               {item.createdAtEpoch && (
-                <span style={{ display: 'block', fontSize: '0.72rem', color: '#94a3b8', marginTop: '3px' }}>
+                <span style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginTop: '3px' }}>
                   {new Date(item.createdAtEpoch * 1000).toLocaleString('en-IN', {
                     day: 'numeric', month: 'short',
                     hour: 'numeric', minute: '2-digit',

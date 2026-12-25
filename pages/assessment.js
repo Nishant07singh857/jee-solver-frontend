@@ -9,6 +9,7 @@ import {
 } from '../lib/attemptStorage';
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { apiErrorMessage } from '../lib/backendError';
+import { toast } from '../lib/toast';
 
 // P3: assessment asal hai, maujooda 29-sawal bank par server-scored.
 // Contract (backend assessment.py se field-by-field milaya gaya,
@@ -169,6 +170,7 @@ export default function AssessmentPage() {
       clearAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY);
       setResult(res.data);
       setPhase('result');
+      toast('Assessment submitted. Here is your subject-wise breakdown.', 'success');
     } catch (err) {
       if (err.response?.status === 410) {
         // Attempt expire ho gaya: wahi attempt dobara submit karne se
@@ -196,9 +198,10 @@ export default function AssessmentPage() {
   if (!isAuthReady(authState)) {
     return (
       <main style={shell}>
-        <Head><title>Diagnostic Assessment | JEE Solver</title></Head>
+        <Head><title>Diagnostic assessment | JEE Solver</title></Head>
         <div style={card} role="status">
           <p style={{ color: '#cbd5e1', margin: 0 }}>Checking your sign-in…</p>
+          <div aria-hidden="true" className="skeleton" style={{ height: 140, borderRadius: 16, background: 'rgba(255,255,255,0.08)', marginTop: 16 }} />
         </div>
       </main>
     );
@@ -206,10 +209,10 @@ export default function AssessmentPage() {
 
   return (
     <main style={shell}>
-      <Head><title>Diagnostic Assessment | JEE Solver</title></Head>
+      <Head><title>Diagnostic assessment | JEE Solver</title></Head>
       <div style={card}>
         <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" className="tap-target" style={{ color: '#a5b4fc' }}>← Dashboard</Link></p>
-        <h1 style={{ fontSize: '1.9rem', margin: '0 0 12px' }}>Diagnostic Assessment</h1>
+        <h1 style={{ fontSize: '1.9rem', margin: '0 0 12px' }}>Diagnostic assessment</h1>
 
         {phase === 'intro' || phase === 'loading' ? (
           <>
@@ -219,8 +222,14 @@ export default function AssessmentPage() {
               stand subject-wise today — it is <strong>not</strong> a full JEE paper and
               it does not predict a rank or percentile. No coins are awarded.
             </p>
+            <p style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+              <strong>Time:</strong> about 30–45 minutes for most students. Once you start,
+              there is a submission window (shown as a countdown during the test) — answers
+              are saved on this device if you need to come back within that window.
+              You can leave questions blank; marking is shown before you submit.
+            </p>
             {error && <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>{error}</p>}
-            {historyError && <p role="alert" style={{ color: '#fcd34d', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 12, padding: '12px 16px' }}>{historyError}</p>}
+            {historyError && <p role="status" style={{ color: '#cbd5e1', fontSize: '0.92rem' }}>Note: {historyError} You can still start a new assessment below.</p>}
             {history?.lastAssessment && (
               <div style={{ marginTop: 16, color: '#cbd5e1', lineHeight: 1.7 }}>
                 <p style={{ margin: '0 0 6px' }}>
@@ -237,12 +246,33 @@ export default function AssessmentPage() {
               </div>
             )}
             <button type="button" onClick={start} disabled={phase === 'loading'} style={{ ...primaryBtn, marginTop: 16, cursor: phase === 'loading' ? 'wait' : 'pointer' }}>
-              {phase === 'loading' ? 'Starting…' : 'Start Assessment'}
+              {phase === 'loading' ? 'Starting…' : 'Start assessment'}
             </button>
           </>
         ) : phase === 'test' || phase === 'submitting' ? (
           <>
-            <p role="status" style={{ color: '#cbd5e1' }}>Answered {answered} of {questions.length}. You can leave questions blank.</p>
+            <div style={{ position: 'sticky', top: 12, zIndex: 50, background: 'rgba(15,23,42,0.96)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 14, padding: '12px 16px', marginBottom: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <span style={{ color: '#f1f5f9', fontWeight: 700 }}>
+                  Answered {answered} of {questions.length}
+                  {answered < questions.length ? ` · ${questions.length - answered} left` : ' · all answered'}
+                </span>
+                <button type="button" onClick={() => {
+                  if (answered < questions.length && !confirmingSubmit) { setConfirmingSubmit(true); return; }
+                  submit();
+                }} disabled={phase === 'submitting'} aria-busy={phase === 'submitting'}
+                  style={{ ...primaryBtn, padding: '10px 20px', cursor: phase === 'submitting' ? 'wait' : 'pointer' }}>
+                  {phase === 'submitting' ? 'Submitting…' : confirmingSubmit ? `Confirm submit — ${questions.length - answered} blank` : 'Submit assessment'}
+                </button>
+              </div>
+              <div role="progressbar" aria-label="Answered progress" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered}
+                style={{ height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden', marginTop: 10 }}>
+                <div style={{ height: '100%', width: `${questions.length ? answered / questions.length * 100 : 0}%`, background: '#4ade80' }} />
+              </div>
+              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: '8px 0 0' }}>
+                You can leave questions blank. Answers save on this device as you go.
+              </p>
+            </div>
             {meta && (
               <p style={{ color: '#94a3b8', fontSize: '0.92rem', lineHeight: 1.6 }}>
                 {meta.resumed ? (restoredCount > 0 ? `Resumed your in-progress attempt — ${restoredCount} saved answer(s) restored. ` : 'Resumed your in-progress attempt. ') : ''}
@@ -265,7 +295,7 @@ export default function AssessmentPage() {
                     <div style={{ display: 'grid', gap: 10 }}>
                       {(q.options || []).map((opt, oi) => (
                         <label key={oi} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 10, border: `1px solid ${answers[i] === oi ? '#818cf8' : 'rgba(255,255,255,0.15)'}`, background: answers[i] === oi ? 'rgba(99,102,241,0.15)' : 'transparent', cursor: 'pointer' }}>
-                          <input type="radio" name={`q-${q.id}`} checked={answers[i] === oi} onChange={() => { setConfirmingSubmit(false); setAnswers((a) => ({ ...a, [i]: oi })); }} style={{ marginTop: 3, width: 18, height: 18 }} />
+                          <input type="radio" name={`q-${q.id}`} checked={answers[i] === oi} onChange={() => { setConfirmingSubmit(false); setAnswers((a) => ({ ...a, [i]: oi })); }} style={{ marginTop: 2, width: 22, height: 22, flexShrink: 0 }} />
                           <span>{String.fromCharCode(65 + oi)}. {opt}</span>
                         </label>
                       ))}
@@ -331,7 +361,7 @@ export default function AssessmentPage() {
                     const fmt = (idx) => (idx === null || idx === undefined ? 'Not attempted' : `${String.fromCharCode(65 + idx)}${opts[idx] ? `. ${opts[idx]}` : ''}`);
                     return (
                       <li key={r.questionId || i} style={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, padding: '14px 16px' }}>
-                        <p style={{ margin: '0 0 8px', color: '#a5b4fc', fontWeight: 700, fontSize: '0.85rem' }}>{r.subject || q.subject}{r.topic || q.topic ? ` · ${r.topic || q.topic}` : ''} — {r.selectedIndex === null || r.selectedIndex === undefined ? '⚪ Not attempted' : r.isCorrect ? '✅ Correct' : '❌ Incorrect'}</p>
+                        <p style={{ margin: '0 0 8px', color: '#a5b4fc', fontWeight: 700, fontSize: '0.85rem' }}>{r.subject || q.subject}{r.topic || q.topic ? ` · ${r.topic || q.topic}` : ''} — {r.selectedIndex === null || r.selectedIndex === undefined ? 'Not attempted' : r.isCorrect ? '✓ Correct' : '✗ Incorrect'}</p>
                         {q.question && <p style={{ margin: '0 0 8px', lineHeight: 1.6 }}>{q.question}</p>}
                         <p style={{ margin: '0 0 4px', color: '#cbd5e1' }}>Your answer: {fmt(r.selectedIndex)}</p>
                         <p style={{ margin: '0 0 4px', color: '#86efac' }}>Correct answer: {r.correctIndex !== undefined && r.correctIndex !== null ? fmt(r.correctIndex) : r.correctAnswer}</p>
@@ -343,9 +373,20 @@ export default function AssessmentPage() {
                 </ol>
               </>
             )}
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 24 }}>
-              <button type="button" onClick={() => { setResult(null); setPhase('intro'); }} style={ghostBtn}>Take Again</button>
-              <Link href="/progress" style={{ ...ghostBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>View My Progress</Link>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 24, alignItems: 'center' }}>
+              {result.weakTopics && result.weakTopics.length > 0 ? (
+                <Link href={`/practice?subject=${encodeURIComponent(result.weakTopics[0].subject)}`}
+                  style={{ ...primaryBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+                  Practise {result.weakTopics[0].subject} — your weakest area
+                </Link>
+              ) : (
+                <Link href="/practice" style={{ ...primaryBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+                  Keep practising
+                </Link>
+              )}
+              <Link href="/revision?tab=mistakes" style={{ ...ghostBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Revise mistakes</Link>
+              <Link href="/progress" style={{ ...ghostBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>View progress</Link>
+              <button type="button" onClick={() => { setResult(null); setPhase('intro'); }} style={{ ...ghostBtn, background: 'transparent', border: 'none', color: '#a5b4fc' }}>Take assessment again</button>
             </div>
           </>
         ) : null}

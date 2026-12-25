@@ -136,7 +136,8 @@
     align-items: center;
     min-height: 44px;
     gap: 8px;
-    background: var(--blue);
+    /* WCAG AA: white on #2563EB = 5.17:1 (var(--blue) #3B82F6 = 3.68 fail) */
+    background: #2563EB;
     color: #fff;
     padding: 0.55rem 1.25rem;
     border-radius: var(--r-full);
@@ -147,7 +148,7 @@
 }
 
 .btn-signup svg { width: 14px; height: 14px; transition: transform var(--transition); }
-.btn-signup:hover { background: #5B9BFF; box-shadow: 0 0 20px var(--blue-glow); transform: translateY(-1px); }
+.btn-signup:hover { background: #1D4ED8; /* hover gehra, halka nahi: 6.70:1 */ box-shadow: 0 0 20px var(--blue-glow); transform: translateY(-1px); }
 .btn-signup:hover svg { transform: translateX(3px); }
 
 .hamburger {
@@ -331,7 +332,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: var(--blue);
+    background: #2563EB; /* white 5.17:1 AA */
     color: #fff;
     padding: 0.85rem 2rem;
     border-radius: var(--r-md);
@@ -354,7 +355,7 @@
 .btn-glow {
     position: absolute;
     inset: -2px;
-    background: linear-gradient(135deg, #60A5FA, #3B82F6, #2563EB);
+    background: linear-gradient(135deg, #2563EB, #1D4ED8, #1E40AF);
     border-radius: inherit;
     z-index: -1;
     opacity: 0;
@@ -530,7 +531,7 @@
 }
 
 .fcard-sub {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--text-3);
     white-space: nowrap;
 }
@@ -545,7 +546,7 @@
     align-items: center;
     gap: 8px;
     color: var(--text-3);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
     animation: scrollBounce 2s ease-in-out infinite;
@@ -730,7 +731,7 @@
 .feature-icon-wrap.purple { background: var(--purple-soft); color: var(--purple); }
 
 .feature-tag {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -782,7 +783,7 @@
 }
 
 .feature-card:hover .feature-arrow {
-    background: var(--blue);
+    background: #2563EB;
     color: white;
     transform: translateX(2px);
 }
@@ -809,7 +810,7 @@
     bottom: -18px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: var(--text-3);
     font-weight: 600;
 }
@@ -868,7 +869,7 @@
     z-index: 2;
 }
 
-.step-body h4 {
+.step-body h3 {
     font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 700;
@@ -1022,7 +1023,7 @@
     gap: 0.25rem;
 }
 
-.footer-col h5 {
+.footer-col h3 {
     font-family: var(--font-display);
     font-size: 0.8rem;
     font-weight: 700;
@@ -1107,3 +1108,6 @@
 
     .cursor, .cursor-follower { display: none; }
 }
+/* I4: marquee hover/focus par ruke (motion control) */
+.marquee-track:hover, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }

@@ -4,25 +4,37 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 // P3: recharts (~100kB gz) sirf is chhote pie ke liye results page
 // ke initial bundle mein tha — ab next/dynamic se lazy chunk.
 export default function ResultsPie({ data, colors }) {
+  const total = data.reduce((sum, entry) => sum + (Number(entry.value) || 0), 0);
+  const percentOf = (value) => (total > 0 ? Math.round((Number(value) / total) * 100) : 0);
   return (
     <>
     <table className="sr-only">
       <caption>Result breakdown</caption>
       <tbody>
         {data.map((entry) => (
-          <tr key={entry.name}><th scope="row">{entry.name}</th><td>{entry.value}</td></tr>
+          <tr key={entry.name}><th scope="row">{entry.name}</th><td>{entry.value} ({percentOf(entry.value)}%)</td></tr>
         ))}
       </tbody>
     </table>
     <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={200}>
       <PieChart>
-        <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={60} paddingAngle={8}>
+        {/* C8: naam + ginati + % chart par hi, sirf rang nahi. */}
+        <Pie
+          data={data} dataKey="value" nameKey="name" cx="50%" cy="50%"
+          outerRadius={80} innerRadius={60} paddingAngle={8}
+          label={({ name, value }) => `${name}: ${value} (${percentOf(value)}%)`}
+          labelLine={{ stroke: '#cbd5e1' }}
+        >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={colors[index % colors.length]} stroke="rgba(255,255,255,0.1)" strokeWidth={2} />
           ))}
         </Pie>
-        <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
+        <Legend
+          iconType="circle"
+          wrapperStyle={{ paddingTop: '20px', color: '#e2e8f0' }}
+          formatter={(value, entry) => `${value}: ${entry?.payload?.value ?? ''} (${percentOf(entry?.payload?.value)}%)`}
+        />
       </PieChart>
     </ResponsiveContainer>
     </div>
