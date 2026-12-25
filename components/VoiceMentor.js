@@ -130,9 +130,12 @@ const VoiceMentor = () => {
         if (!query) return;
         
         setIsProcessing(true);
+        let mentorSucceeded = false;
         try {
             const response = await apiPost(`${API_BASE_URL}/mentor/ask`, { query });
-            const replyText = typeof response.data.response === 'string' && response.data.response.trim()
+            mentorSucceeded = typeof response.data.response === 'string'
+                && Boolean(response.data.response.trim());
+            const replyText = mentorSucceeded
                 ? response.data.response
                 : 'I could not generate a response. Please try again.';
             setAiResponse(replyText);
@@ -160,8 +163,10 @@ const VoiceMentor = () => {
             setAiResponse(apiErrorMessage(error, "Sorry, I'm having trouble connecting. Please try again."));
         } finally {
             setIsProcessing(false);
-            // Save to AI Memory in background (non-blocking)
-            if (query.trim()) {
+            // Save to AI Memory sirf asal success par (panel F6:
+            // pehle finally mein tha, mentor fail ho tab bhi
+            // memory mein topic jaata tha).
+            if (mentorSucceeded && query.trim()) {
                 apiPost(`${API_BASE_URL}/users/save-memory`, {
                     // Backend topic max 200 chars hai; poori lambi query
                     // bhejne par 422 se memory chup-chaap fail hoti thi.
@@ -172,10 +177,21 @@ const VoiceMentor = () => {
         }
     };
 
+    // Panel band = mic band (F6: pehle sirf synth cancel hota
+    // tha, recognition sunta rehta tha). Query process NAHI hoti.
+    const stopListening = () => {
+        if (recognitionRef.current) {
+            try { recognitionRef.current.stop(); } catch { /* already stopped */ }
+        }
+        setIsListening(false);
+    };
+
     const toggleMentor = () => {
         if (isOpen) {
-            gsap.to(containerRef.current, { y: 20, opacity: 0, duration: 0.3, onComplete: () => setIsOpen(false) });
+            stopListening();
             if (synthRef.current) synthRef.current.cancel();
+            setIsSpeaking(false);
+            gsap.to(containerRef.current, { y: 20, opacity: 0, duration: 0.3, onComplete: () => setIsOpen(false) });
         } else {
             setIsOpen(true);
             setTimeout(() => {
@@ -234,7 +250,7 @@ const VoiceMentor = () => {
                         position: 'relative'
                     }}>
                         {/* JARVIS ORB */}
-                        <button type="button" ref={orbRef} aria-label={isListening ? 'Stop listening and send question' : 'Start voice question'} aria-pressed={isListening} style={{
+                        <button type="button" ref={orbRef} disabled={isProcessing} aria-busy={isProcessing} aria-label={isListening ? 'Stop listening and send question' : 'Start voice question'} aria-pressed={isListening} style={{
                             border: 'none',
                             width: '80px',
                             height: '80px',

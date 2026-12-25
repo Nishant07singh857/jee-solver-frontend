@@ -5,7 +5,7 @@ import {
   Brain, User, LogOut, ChartLine, CheckCircle2, Clock, Target,
   Camera, BookOpen, ChartColumn, GraduationCap, Layers, Sparkles,
   Swords, Wind, SquareRadical, Store, Trophy, Flame,
-  ScanLine, ClipboardCheck, Library,
+  ScanLine, ClipboardCheck, Library, History, ShieldCheck,
 } from 'lucide-react';
 import { localDateKey } from '../lib/uiLogic';
 
@@ -29,7 +29,15 @@ const CARDS = [
   { path: 'formulas', icon: SquareRadical, tone: 'cardYellow', title: 'Formula Library', description: 'Quick-reference cheat sheets for all Physics, Chemistry & Maths formulas. Search instantly.', cta: 'View formulas →' },
   { path: 'store', icon: Store, tone: 'cardYellow', title: 'Rewards Store', badge: 'COINS 🪙', badgeColor: '#f59e0b', description: 'Spend your hard-earned JEE Coins on avatars and unlockable features.', cta: 'Visit Store →' },
   { path: 'leaderboard', icon: Trophy, tone: 'cardYellow', title: '🏆 Leaderboard', description: 'See top JEE warriors ranked by JEE Coins. Win battles and climb to the top!', cta: 'View rankings →' },
+  // Panel F3 orphan fix: /results tak pehle koi UI link nahi tha
+  // (/solve, /examiner, /questions ke card upar pehle se hain).
+  { path: 'results', icon: History, tone: 'cardCyan', title: 'Quiz Results', description: 'See your latest quiz result with explanations, or open a past attempt from your history.', cta: 'View results →' },
 ];
+
+// Admin card sirf tab judta hai jab backend overview call se
+// admin access confirm ho jaaye (pages/dashboard.js probe karta
+// hai) — normal user ko link dikha kar 403 nahi khilaya jaata.
+const ADMIN_CARD = { path: 'admin', icon: ShieldCheck, tone: 'cardPurple', title: 'Admin Panel', badge: 'ADMIN', badgeColor: '#7c3aed', description: 'Review pending questions, see platform counts and the user list.', cta: 'Open admin panel →' };
 
 function getLast91Days() {
   const today = new Date();
@@ -100,6 +108,8 @@ export default function DashboardLayout({
   stats = {},
   handleCardClick,
   handleLogout,
+  logoutBusy = false,
+  isAdmin = false,
   quizDates = [],
   dailyStreak = 0,
   weaknesses = [],
@@ -134,7 +144,7 @@ export default function DashboardLayout({
             </div>
             <NotificationBell />
             <button type="button" aria-label="Open your profile" className={styles.navBtn} onClick={() => handleCardClick('profile')}><User aria-hidden="true" /></button>
-            <button type="button" aria-label="Log out" className={`${styles.navBtn} ${styles.navBtnLogout}`} onClick={handleLogout}>
+            <button type="button" aria-label="Log out" className={`${styles.navBtn} ${styles.navBtnLogout}`} onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy}>
               <LogOut aria-hidden="true" />
             </button>
           </div>
@@ -203,7 +213,7 @@ export default function DashboardLayout({
         </section>
 
         <div className={styles.dashboardGrid}>
-          {CARDS.map(({ path, icon: Icon, tone, title, badge, badgeColor, description, cta }) => (
+          {(isAdmin ? [...CARDS, ADMIN_CARD] : CARDS).map(({ path, icon: Icon, tone, title, badge, badgeColor, description, cta }) => (
             <button type="button" key={path} className={`${styles.dashboardCard} ${styles[tone] || ''}`} onClick={() => handleCardClick(path)}>
               <span className={styles.cardIcon}><Icon aria-hidden="true" /></span>
               <span className={styles.cardTitle} style={{ display: 'block' }}>

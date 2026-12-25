@@ -42,7 +42,12 @@ const OfflineQuizPage = () => {
     // server-only rakhte hain (answer key wahan hai) — production mein
     // woh fetch hamesha permission-denied hota tha. Ab koi jhootha
     // fetch nahi: offline matlab asal mein local.
-    const [allQuestions] = useState(() => shuffleArray(getLocalFallback()));
+    // Hydration fix: shuffle useState initializer mein tha, isliye
+    // server prerender aur client hydration par alag order banta
+    // tha (React #425/#418). Bank ab deterministic order mein hai;
+    // shuffle sirf user ke Quick/Randomized action par hota hai,
+    // aur Set 1 har visit wahi rehta hai.
+    const [allQuestions] = useState(() => getLocalFallback());
     const [activeQuestions, setActiveQuestions] = useState([]);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -50,11 +55,14 @@ const OfflineQuizPage = () => {
     const [showHint, setShowHint] = useState(false);
     const [showExplanation, setShowExplanation] = useState(false);
     const [savedNote, setSavedNote] = useState('');
+    // idle | saving | saved | auth (guest) | error
+    const [saveState, setSaveState] = useState('idle');
 
     // ── Start Quiz ────────────────────────────────────────────────────────
     const startQuiz = (selectedQs) => {
         attemptIdRef.current = null;
         setSavedNote('');
+        setSaveState('idle');
         setActiveQuestions(selectedQs);
         setCurrentIndex(0);
         setUserAnswers({});
@@ -79,6 +87,8 @@ const OfflineQuizPage = () => {
     // toh imaandaar note — jhootha "saved" kabhi nahi.
     const attemptIdRef = React.useRef(null);
     const saveResult = async () => {
+        if (saveState === 'saving' || saveState === 'saved') return;
+        setSaveState('saving');
         try {
             if (!attemptIdRef.current) attemptIdRef.current = newAttemptId();
             const answersByKey = {};
@@ -97,15 +107,28 @@ const OfflineQuizPage = () => {
                 keyOf: (q) => q.id,
                 timeSpentSeconds: 0,
             });
-            await apiPost(`${API_BASE_URL}/questions/offline-result`, payload);
+            // redirectOnAuthRequired: false — ye page public hai.
+            // Guest Finish dabaye toh pehle hard redirect /login
+            // par le jaata tha aur result gayab ho jaata tha (F1b).
+            // Ab result screen rehti hai, neeche imaandaar login
+            // ka option milta hai.
+            await apiPost(
+                `${API_BASE_URL}/questions/offline-result`,
+                payload,
+                {},
+                { redirectOnAuthRequired: false }
+            );
+            setSaveState('saved');
             setSavedNote('Saved to your quiz history.');
         } catch (err) {
             console.error('Offline result save failed:', err);
-            setSavedNote(
-                err.code === 'AUTH_REQUIRED'
-                    ? 'Not saved to your history (sign-in unavailable).'
-                    : 'Could not save this result to your history (you may be offline).'
-            );
+            if (err.code === 'AUTH_REQUIRED') {
+                setSaveState('auth');
+                setSavedNote('This result is not saved yet — log in to save it to your history. Your score above is final either way.');
+            } else {
+                setSaveState('error');
+                setSavedNote('Could not save this result to your history (you may be offline). Your score above is final either way.');
+            }
         }
     };
 
@@ -160,7 +183,7 @@ const OfflineQuizPage = () => {
                     <div style={S.sourceBadge}>
                         <WifiOff size={14} /> Bundled offline bank • {allQuestions.length} questions (Physics, Chemistry, Maths)
                     </div>
-                    <p style={S.subtitle}>Select a subject to choose a quiz set. Questions are shuffled to keep it fresh!</p>
+                    <p style={S.subtitle}>Select a subject to choose a quiz set. Quick Mixed and Randomized sets shuffle the questions to keep it fresh!</p>
 
                     <div style={S.cardsGrid}>
                         <button type="button" style={{ ...S.subjectCard, borderColor: 'rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.1)' }}
@@ -251,7 +274,20 @@ const OfflineQuizPage = () => {
                     <div style={{ fontSize: '4rem', marginBottom: '0.75rem' }}>{emoji}</div>
                     <h2 style={S.resultTitle}>Quiz Complete!</h2>
                     <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>{grade}</p>
-                    {savedNote && <p role="status" style={{ color: '#94a3b8', fontSize: '0.88rem' }}>{savedNote}</p>}
+                    {saveState === 'saving' && <p role="status" style={{ color: '#94a3b8', fontSize: '0.88rem' }}>Saving to your history…</p>}
+                    {savedNote && saveState !== 'saving' && <p role="status" style={{ color: '#94a3b8', fontSize: '0.88rem' }}>{savedNote}</p>}
+                    {saveState === 'auth' && (
+                        <button type="button" style={{ ...S.btnPrimary, width: '100%', marginTop: '0.75rem' }}
+                            onClick={() => router.push(`/login?next=${encodeURIComponent('/offline-quiz')}`)}>
+                            Log in to save this result
+                        </button>
+                    )}
+                    {saveState === 'error' && (
+                        <button type="button" style={{ ...S.btnPrimary, width: '100%', marginTop: '0.75rem' }}
+                            onClick={saveResult}>
+                            Retry saving to history
+                        </button>
+                    )}
                     <div style={S.scoreBox}>
                         <div style={S.scoreNum}>{score}/{total}</div>
                         <div style={{ color: '#94a3b8' }}>{pct}% Accuracy</div>

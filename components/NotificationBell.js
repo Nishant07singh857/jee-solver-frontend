@@ -13,7 +13,7 @@ const NotificationBell = () => {
   const [open, setOpen] = useState(false);
   const {
     items, unreadCount, status, setStatus, refresh, markRead,
-    markAllRead, markingAllRead,
+    markAllRead, markingAllRead, markAllError,
   } = useNotifications();
   const rootRef = useRef(null);
   const bellRef = useRef(null);
@@ -125,6 +125,11 @@ const NotificationBell = () => {
               </button>
             )}
           </div>
+          {markAllError && (
+            <p role="alert" style={{ color: '#fca5a5', margin: '6px', fontSize: '0.85rem' }}>
+              {markAllError}
+            </p>
+          )}
           {status === 'loading' && items.length === 0 && (
             <p role="status" style={{ color: '#94a3b8', margin: '6px' }}>
               Loading…

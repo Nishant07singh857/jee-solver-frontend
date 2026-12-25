@@ -315,6 +315,7 @@ const RevisionPage = () => {
             }
         } catch (error) {
             console.error("Error tracking revision:", error);
+            setLoadError('That revision could not be recorded (you may be offline). The card itself is unaffected.');
         }
     };
 

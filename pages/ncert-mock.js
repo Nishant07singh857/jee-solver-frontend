@@ -75,6 +75,8 @@ export default function NCERTMockTest() {
 
   const handleSelect = (qIdx, optIdx) => {
     if (submitted) return;
+    // Confirm-submit stale na rahe (panel F9).
+    setConfirmingSubmit(false);
     setAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 

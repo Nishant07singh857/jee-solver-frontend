@@ -12,6 +12,7 @@ import { useUnlocks } from '../lib/useUnlocks';
 import NotificationPreferences from '../components/NotificationPreferences';
 import { parseDailyGoal } from '../lib/uiLogic';
 import { clearClientSessionData } from '../lib/sessionCleanup';
+import { logoutWithBackend } from '../lib/logout';
 import { apiErrorMessage } from '../lib/backendError';
 
 // P1: pehle ye page har user ko ek hi hardcoded nakli profile
@@ -39,7 +40,7 @@ const ProfilePage = () => {
     const [message, setMessage] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your profile cannot load.'
         : '');
-    const { selectedAvatar, isUnlocked, refresh: refreshUnlocks } = useUnlocks({ enabled: Boolean(user) });
+    const { selectedAvatar, isUnlocked, refresh: refreshUnlocks, error: unlockError } = useUnlocks({ enabled: Boolean(user) });
     const [avatarMessage, setAvatarMessage] = useState('');
     const [avatarBusy, setAvatarBusy] = useState(false);
     const [logoutBusy, setLogoutBusy] = useState(false);
@@ -61,6 +62,7 @@ const ProfilePage = () => {
                 }
             } catch (err) {
                 console.error('Profile load failed:', err);
+                setMessage('Your saved daily goal could not load, so the default is shown below. Check your connection and reload before editing.');
             }
         });
         return () => unsubscribe();
@@ -118,8 +120,14 @@ const ProfilePage = () => {
         if (!auth || !isFirebaseInitialized) { router.push('/login'); return; }
         setLogoutBusy(true);
         try {
-            await signOut(auth);
-            await clearClientSessionData();
+            // Backend token revoke pehle (POST /auth/logout),
+            // fail ho toh bhi client signOut hota hai.
+            await logoutWithBackend({
+                apiPost,
+                apiBaseUrl: API_BASE_URL,
+                signOut: () => signOut(auth),
+                clearClientSessionData,
+            });
             router.push('/login');
         } catch (err) {
             console.error('Logout failed:', err);
@@ -206,6 +214,7 @@ const ProfilePage = () => {
                                         );
                                     })}
                                 </div>
+                                {unlockError && <p role="alert" className="text-sm text-amber-300 mt-3">Your unlocks could not load, so an avatar may look locked even if you own it. Reload to try again.</p>}
                                 {avatarMessage && <p role="status" className="text-sm text-gray-300 mt-3">{avatarMessage}</p>}
                             </div>
                         </div>

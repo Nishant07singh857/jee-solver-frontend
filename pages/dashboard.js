@@ -6,7 +6,8 @@ import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, query, where, getDocs, doc, getDoc, onSnapshot, orderBy, limit } from 'firebase/firestore';
 import DashboardLayout from '../components/DashboardLayout';
-import { authFetch } from '../lib/apiAuth';
+import { authFetch, apiGet, apiPost } from '../lib/apiAuth';
+import { logoutWithBackend } from '../lib/logout';
 import { API_BASE_URL } from '../lib/config';
 import styles from '../styles/Dashboard.module.css';
 import { startParticleBackground } from '../lib/particleBackground';
@@ -30,6 +31,8 @@ const DashboardPage = () => {
     const userRef = useRef(null);
     const [weaknesses, setWeaknesses] = useState([]);
     const [todayQuestions, setTodayQuestions] = useState(0);
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [logoutBusy, setLogoutBusy] = useState(false);
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
     const [error, setError] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your dashboard data cannot load.'
@@ -156,7 +159,19 @@ const DashboardPage = () => {
             return () => clearTimeout(loadingTimer);
         }
         let lastRefreshAt = 0;
+        let adminProbeUid = null;
+        // Admin link sirf confirm hone par: overview call success
+        // ho tabhi card dikhta hai; 403 (normal user) par chup —
+        // koi link nahi, koi error nahi. Per-uid ek hi probe.
+        const probeAdmin = (currentUser) => {
+            if (adminProbeUid === currentUser.uid) return;
+            adminProbeUid = currentUser.uid;
+            apiGet(`${API_BASE_URL}/admin/overview`, {}, { redirectOnAuthRequired: false })
+                .then(() => setIsAdmin(true))
+                .catch(() => setIsAdmin(false));
+        };
         const refreshServerState = (currentUser) => {
+            probeAdmin(currentUser);
             // focus + visibilitychange ek saath fire hote hain;
             // 5s ke andar duplicate refresh/update-streak roko.
             const now = Date.now();
@@ -241,15 +256,25 @@ const DashboardPage = () => {
         router.push(`/${path}`);
     };
     
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        if (logoutBusy) return;
         if (!auth || !isFirebaseInitialized) { router.push('/login'); return; }
-        signOut(auth).then(async () => {
-            await clearClientSessionData();
+        setLogoutBusy(true);
+        try {
+            // Backend token revoke pehle (POST /auth/logout),
+            // fail ho toh bhi client signOut hota hai.
+            await logoutWithBackend({
+                apiPost,
+                apiBaseUrl: API_BASE_URL,
+                signOut: () => signOut(auth),
+                clearClientSessionData,
+            });
             router.push('/login');
-        }).catch((error) => {
+        } catch (error) {
             console.error('Logout Error:', error);
             setError('Log out failed. Please check your connection and try again.');
-        });
+            setLogoutBusy(false);
+        }
     };
 
     if (loading) {
@@ -282,6 +307,8 @@ const DashboardPage = () => {
             dailyGoal={dailyGoalProgress(todayQuestions, userData?.dailyGoal)}
             handleCardClick={handleCardClick}
             handleLogout={handleLogout}
+            logoutBusy={logoutBusy}
+            isAdmin={isAdmin}
         />
         </>
     );

@@ -27,11 +27,13 @@ import ErrorBoundary from '../components/ErrorBoundary';
 import OfflineBanner from '../components/OfflineBanner';
 import { useRouter } from 'next/router';
 import { setCurrentUid, clearClientSessionData } from '../lib/sessionCleanup';
+import { createAuthGateListener, needsAuthSdk } from '../lib/authGate';
 
 // Login-maangne wale routes aur unke title (gate shell mein title
 // isliye hai taaki SSR/loading state mein bhi tab ka naam khaali na
 // ho — audit L-1).
 const PROTECTED_TITLES = {
+  '/admin': 'Admin Panel | JEE Solver',
   '/assessment': 'Diagnostic Assessment | JEE Solver',
   '/battle': 'Battle Arena | JEE Solver',
   '/dashboard': 'Dashboard | JEE Solver',
@@ -55,7 +57,6 @@ const PROTECTED_TITLES = {
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
-  const syncedUidRef = useRef(null);
   // checking | authed | guest | demo(unconfigured/init-fail)
   const [authState, setAuthState] = useState(
     isFirebaseConfigured ? 'checking' : 'demo'
@@ -64,67 +65,47 @@ function MyApp({ Component, pageProps }) {
   useEffect(() => { initErrorTracking(); }, []);
 
   // Auth listener + session sync, SDK lazy load ke saath.
-  // P2 QA: login ke baad ek baar POST /users/session/sync — ye
-  // stranded legacy stats.jeeCoins ko top-level balance mein merge
-  // karta hai (exactly once, server-side). Per-uid ek hi baar;
-  // failure non-blocking hai. Demo/unconfigured mein call hoti hi
-  // nahi — nakli demo token backend ko kabhi nahi jaata.
-  const sdkStartedRef = useRef(false);
+  // Panel audit F1 fix: listener lib/authGate ka hai — ek baar
+  // lagta hai aur route change par kabhi band nahi hota (pehle
+  // cleanup har navigation par unsubscribe kar deta tha aur
+  // authState freeze ho jaata tha, login loop ka risk). Sirf
+  // asal unmount par stop hota hai.
+  // P2 QA: login ke baad per-uid ek baar POST /users/session/sync
+  // — stranded legacy stats.jeeCoins merge (exactly once,
+  // server-side). Demo/unconfigured mein call hoti hi nahi —
+  // nakli demo token backend ko kabhi nahi jaata.
+  const gateRef = useRef(null);
+  if (gateRef.current == null) {
+    gateRef.current = createAuthGateListener({
+      loadSdk: () => Promise.all([
+        import('../lib/firebaseAuth'),
+        import('../lib/apiAuth'),
+      ]).then(([{ auth, isFirebaseInitialized }, { apiPost }]) => ({
+        auth, isFirebaseInitialized, apiPost,
+      })),
+      onAuthState: setAuthState,
+      setCurrentUid,
+      clearClientSessionData,
+      syncSession: (apiPost) => apiPost(
+        `${API_BASE_URL}/users/session/sync`,
+        {},
+        {},
+        { redirectOnAuthRequired: false }
+      ),
+      onError: (err) => console.error('Auth gate / session sync failed:', err),
+    });
+  }
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined;
+    if (!isFirebaseConfigured) return;
     // Public pages (landing/404/formulas/wellness/offline) par
     // Firebase SDK load hi nahi hota; gate/session-sync sirf
-    // protected aur login routes par chahiye. Client-side
-    // navigation se protected page par aane par effect dobara
-    // chalega (pathname dependency).
-    const needsSdk = Boolean(PROTECTED_TITLES[router.pathname]) || router.pathname === '/login';
-    if (!needsSdk || sdkStartedRef.current) return undefined;
-    sdkStartedRef.current = true;
-    let cancelled = false;
-    let unsubscribe = null;
-    Promise.all([import('../lib/firebaseAuth'), import('../lib/apiAuth')])
-      .then(([{ auth, isFirebaseInitialized }, { apiPost }]) => {
-        if (cancelled) return;
-        if (!isFirebaseInitialized || !auth) {
-          setAuthState('demo');
-          return;
-        }
-        unsubscribe = auth.onAuthStateChanged((user) => {
-          if (cancelled) return;
-          if (!user) {
-            syncedUidRef.current = null;
-            setCurrentUid(null);
-            setAuthState('guest');
-            return;
-          }
-          // Account switch: pichle user ki local copies/cache saaf.
-          if (syncedUidRef.current && syncedUidRef.current !== user.uid) {
-            clearClientSessionData();
-          }
-          setCurrentUid(user.uid);
-          setAuthState('authed');
-          if (syncedUidRef.current === user.uid) return;
-          syncedUidRef.current = user.uid;
-          apiPost(
-            `${API_BASE_URL}/users/session/sync`,
-            {},
-            {},
-            { redirectOnAuthRequired: false }
-          ).catch((err) => {
-            syncedUidRef.current = null;
-            console.error('Session sync failed:', err);
-          });
-        });
-      })
-      .catch((err) => {
-        console.error('Firebase failed to load:', err);
-        if (!cancelled) setAuthState('demo');
-      });
-    return () => {
-      cancelled = true;
-      if (unsubscribe) unsubscribe();
-    };
+    // protected aur login routes par chahiye. start() idempotent
+    // hai — navigation par dobara bulane se listener nahi marta.
+    if (needsAuthSdk(router.pathname, PROTECTED_TITLES)) {
+      gateRef.current.start();
+    }
   }, [router.pathname]);
+  useEffect(() => () => gateRef.current.stop(), []);
 
   const protectedTitle = PROTECTED_TITLES[router.pathname];
   const isProtected = Boolean(protectedTitle);
