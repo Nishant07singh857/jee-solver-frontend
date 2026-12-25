@@ -92,7 +92,7 @@ the same variables in your hosting provider. Never commit a filled
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | in production | Backend API base URL **including `/api/v1`**, e.g. `https://your-backend.example.com/api/v1`. Production builds **fail fast** if it is missing, not HTTPS, missing `/api/v1`, or points at localhost — there is no silent localhost fallback in production. In local dev only, unset falls back to `http://localhost:8000/api/v1`. `NEXT_PUBLIC_ALLOW_LOCAL_API=true` is a local production-build smoke escape hatch; never set it in a deployed build |
+| `NEXT_PUBLIC_API_URL` | in production | Backend API base URL **including `/api/v1`**, e.g. `https://your-backend.example.com/api/v1`. If it is missing, not HTTPS, missing `/api/v1`, or points at localhost, the site still deploys but server features stay honestly unavailable (banner + clear API error) until it is set and redeployed — there is no silent localhost fallback in production. In local dev only, unset falls back to `http://localhost:8000/api/v1`. `NEXT_PUBLIC_ALLOW_LOCAL_API=true` is a local production-build smoke escape hatch; never set it in a deployed build |
 | `NEXT_PUBLIC_SENTRY_DSN` | no | Enables lazily-loaded, PII-scrubbed Sentry browser error tracking; unset means off |
 | `NEXT_PUBLIC_SENTRY_RELEASE` | no | Release tag sent with Sentry events |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | no | Sentry environment name (defaults to the build mode) |
