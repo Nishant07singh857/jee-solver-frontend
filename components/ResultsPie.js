@@ -5,6 +5,16 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 // ke initial bundle mein tha — ab next/dynamic se lazy chunk.
 export default function ResultsPie({ data, colors }) {
   return (
+    <>
+    <table className="sr-only">
+      <caption>Result breakdown</caption>
+      <tbody>
+        {data.map((entry) => (
+          <tr key={entry.name}><th scope="row">{entry.name}</th><td>{entry.value}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={200}>
       <PieChart>
         <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={60} paddingAngle={8}>
@@ -15,5 +25,7 @@ export default function ResultsPie({ data, colors }) {
         <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
       </PieChart>
     </ResponsiveContainer>
+    </div>
+    </>
   );
 }

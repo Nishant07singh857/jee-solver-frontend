@@ -5,10 +5,14 @@
 // (wahi jo quiz page use karta hai) aur mile sawal dikhata hai.
 // Backend difficulty nahi leta, isliye woh nakli select hata diya.
 import { useState } from 'react';
+import { useRouter } from 'next/router';
 import { apiPost } from '../lib/apiAuth';
+import { getCurrentUid } from '../lib/sessionCleanup';
 import { API_BASE_URL } from '../lib/config';
+import { apiErrorMessage } from '../lib/backendError';
 
 const AIQuestionGenerator = () => {
+  const router = useRouter();
   const [topic, setTopic] = useState('');
   const [subject, setSubject] = useState('Physics');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -34,11 +38,7 @@ const AIQuestionGenerator = () => {
       });
       setResult(res.data);
     } catch (err) {
-      setError(
-        err.code === 'AUTH_REQUIRED'
-          ? err.message
-          : err.response?.data?.detail || 'Could not generate questions. Please try again.'
-      );
+      setError(apiErrorMessage(err, 'Could not generate questions. Please try again.'));
     } finally {
       setIsGenerating(false);
     }
@@ -52,20 +52,23 @@ const AIQuestionGenerator = () => {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
+          <label htmlFor="ai-topic" className="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
           <input
+            id="ai-topic"
             type="text"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             required
+            maxLength={200}
             placeholder="e.g., Thermodynamics, Calculus, Organic Chemistry"
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+          <label htmlFor="ai-subject" className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
           <select
+            id="ai-subject"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -86,7 +89,7 @@ const AIQuestionGenerator = () => {
       </form>
 
       {error && (
-        <div className="mt-6 bg-red-100 p-4 rounded-lg">
+        <div role="alert" className="mt-6 bg-red-100 p-4 rounded-lg">
           <h3 className="text-red-800 font-bold">✗ Error</h3>
           <p className="text-red-700">{error}</p>
         </div>
@@ -94,10 +97,22 @@ const AIQuestionGenerator = () => {
 
       {result && !error && (
         <div className="mt-6">
-          <div className="bg-green-100 p-4 rounded-lg mb-4">
+          <div role="status" className="bg-green-100 p-4 rounded-lg mb-4">
             <h3 className="text-green-800 font-bold">✓ {questions.length} question(s) ready</h3>
             <p className="text-green-700">{result.quizTitle || result.message || ''}</p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              // Generated session ko asal quiz flow mein le jao:
+              // attempt + server scoring + result history sab wahi.
+              sessionStorage.setItem('currentQuiz', JSON.stringify({ ...result, ownerUid: getCurrentUid() }));
+              router.push('/quiz');
+            }}
+            className="w-full py-2 px-4 mb-4 bg-green-600 text-white font-medium rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+          >
+            Start this quiz
+          </button>
           <ol className="space-y-4">
             {questions.map((q, i) => (
               <li key={q.id ?? i} className="border border-gray-200 rounded-lg p-4">

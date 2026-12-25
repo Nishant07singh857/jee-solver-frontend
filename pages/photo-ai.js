@@ -1,26 +1,35 @@
 import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
-import { validatePhotoFile, PHOTO_ACCEPT } from '../lib/photoValidation';
+import { validatePhotoFile, validatePhotoDimensions, PHOTO_ACCEPT } from '../lib/photoValidation';
 import { useState, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
+import { apiErrorMessage } from '../lib/backendError';
 
 
 // ── Shared Upload Component ─────────────────────────────────────────────────
-const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver, onInvalid }) => {
+const UploadZone = ({ preview, onFile, onReset, dragOver, setDragOver, onInvalid }) => {
   const fileInputRef = useRef(null);
+  const acceptFile = async (f) => {
+    const check = validatePhotoFile(f);
+    if (!check.ok) { if (onInvalid) onInvalid(check.error); return; }
+    const dimCheck = await validatePhotoDimensions(f);
+    if (!dimCheck.ok) { if (onInvalid) onInvalid(dimCheck.error); return; }
+    onFile(f);
+  };
   const handleDrop = (e) => {
     e.preventDefault(); setDragOver(false);
-    const f = e.dataTransfer.files[0];
-    const check = validatePhotoFile(f);
-    if (check.ok) onFile(f);
-    else if (onInvalid) onInvalid(check.error);
+    acceptFile(e.dataTransfer.files[0]);
   };
   return (
     <div>
       <div
+        role={preview ? undefined : 'button'}
+        tabIndex={preview ? undefined : 0}
+        aria-label={preview ? undefined : 'Upload a question photo. Press Enter to choose a PNG, JPG or WebP file.'}
+        onKeyDown={(e) => { if (!preview && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileInputRef.current?.click(); } }}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
@@ -47,15 +56,13 @@ const UploadZone = ({ file, preview, onFile, onReset, dragOver, setDragOver, onI
           <div>
             <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>📷</div>
             <div style={{ color: '#f1f5f9', fontSize: '1.1rem', fontWeight: 600, marginBottom: '6px' }}>Drop your question image here</div>
-            <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>or click to browse · PNG or JPG, max 10MB</div>
+            <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>or click to browse · PNG, JPG or WebP, max 10MB</div>
           </div>
         )}
       </div>
       <input ref={fileInputRef} type="file" aria-label="Upload a photo of your problem" accept={PHOTO_ACCEPT} onChange={(e) => {
-        const f = e.target.files[0];
-        const check = validatePhotoFile(f);
-        if (check.ok) onFile(f);
-        else { if (onInvalid) onInvalid(check.error); e.target.value = ''; }
+        acceptFile(e.target.files[0]);
+        e.target.value = '';
       }} style={{ display: 'none' }} />
     </div>
   );
@@ -105,15 +112,17 @@ const DoubtSolverTab = () => {
     try {
       const fd = new FormData(); fd.append('file', file);
       const res = await apiPost(`${API_BASE_URL}/solutions/solve-image`, fd, { timeout: 60000 });
-      setResult(res.data.solution || res.data.feedback || '');
-    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Something went wrong. Try again!')); }
+      const answer = res.data.solution || res.data.feedback || '';
+      if (!String(answer).trim()) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
+      setResult(answer);
+    } catch (e) { setError(apiErrorMessage(e, 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
   return (
     <div>
-      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
-      {error && <div style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
+      <UploadZone preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
+      {error && <div role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
       {preview && !result && (
         <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is reading your image...' : '🔍 Solve My Doubt'}
@@ -131,7 +140,7 @@ const DoubtSolverTab = () => {
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// TAB 2: NCERT Official Solution (RAG powered)
+// TAB 2: NCERT-style AI solution (grounded only when backend says so)
 // ═══════════════════════════════════════════════════════════════════════════════
 const NCERTSolverTab = () => {
   const [file, setFile] = useState(null);
@@ -150,18 +159,19 @@ const NCERTSolverTab = () => {
     try {
       const fd = new FormData(); fd.append('file', file);
       const res = await apiPost(`${API_BASE_URL}/rag/photo-solve`, fd, { timeout: 60000 });
+      if (!res.data?.solution || !String(res.data.solution).trim()) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
       setResult(res.data);
-    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Something went wrong. Try again!')); }
+    } catch (e) { setError(apiErrorMessage(e, 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
   return (
     <div>
-      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
-      {error && <div style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
+      <UploadZone preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
+      {error && <div role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
       {preview && !result && (
         <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(245,158,11,0.2)' : 'linear-gradient(135deg, #d97706, #f59e0b)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {loading && <Spinner />}{loading ? 'Searching NCERT textbooks...' : '📚 Find NCERT Solution'}
+          {loading && <Spinner />}{loading ? 'AI is solving your question...' : '📚 Find NCERT-Style Solution'}
         </button>
       )}
       {result && (
@@ -176,7 +186,7 @@ const NCERTSolverTab = () => {
             <div style={{ color: '#f1f5f9', fontSize: '0.95rem', lineHeight: 1.7 }}>{result.extracted_question}</div>
           </div>
           <div style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '18px', padding: '24px' }}>
-            <div style={{ color: '#fbbf24', fontWeight: 700, marginBottom: '16px', fontSize: '0.9rem', letterSpacing: '0.06em' }}>⚡ OFFICIAL SOLUTION</div>
+            <div style={{ color: '#fbbf24', fontWeight: 700, marginBottom: '16px', fontSize: '0.9rem', letterSpacing: '0.06em' }}>{result.ncert_grounded ? '⚡ NCERT-GROUNDED SOLUTION' : '⚡ AI SOLUTION (not textbook-verified)'}</div>
             <FormatText text={result.solution} />
           </div>
           <button type="button" onClick={reset} style={{ marginTop: '16px', padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', cursor: 'pointer', fontSize: '0.9rem' }}>📷 Try Another</button>
@@ -207,8 +217,9 @@ const MistakeFinderTab = () => {
       const fd = new FormData(); fd.append('file', file);
       // Uses examiner endpoint with strict mistake-finding mode
       const res = await apiPost(`${API_BASE_URL}/examiner/check-attempt`, fd, { timeout: 60000 });
+      if (!res.data.feedback || !String(res.data.feedback).trim()) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
       setResult(res.data.feedback);
-    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Something went wrong. Try again!')); }
+    } catch (e) { setError(apiErrorMessage(e, 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
@@ -217,8 +228,8 @@ const MistakeFinderTab = () => {
       <div style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '14px', padding: '12px 18px', marginBottom: '20px' }}>
         <p style={{ color: '#fca5a5', margin: 0, fontSize: '0.9rem' }}>📝 <strong>How to use:</strong> Upload a photo of your <strong>handwritten solution attempt</strong>. AI will find the exact step where you made a mistake!</p>
       </div>
-      <UploadZone file={file} preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
-      {error && <div style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
+      <UploadZone preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
+      {error && <div role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>❌ {error}</div>}
       {preview && !result && (
         <button type="button" onClick={findMistake} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(239,68,68,0.2)' : 'linear-gradient(135deg, #dc2626, #ef4444)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is checking your work...' : '🔬 Find My Mistake'}
@@ -240,7 +251,7 @@ const MistakeFinderTab = () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 const TABS = [
   { id: 'doubt',   icon: '🎯', label: 'Instant Solver',    sub: 'Get step-by-step AI solution',  color: '#6366f1' },
-  { id: 'ncert',   icon: '📚', label: 'NCERT Solution',    sub: 'Official textbook-grounded answer', color: '#f59e0b' },
+  { id: 'ncert',   icon: '📚', label: 'NCERT Solution',    sub: 'NCERT-style AI answer; grounding shown after solving', color: '#f59e0b' },
   { id: 'mistake', icon: '🔬', label: 'Mistake Finder',    sub: 'Find exact error in your attempt', color: '#ef4444' },
 ];
 
@@ -270,7 +281,7 @@ export default function PhotoAIHub() {
     <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
       <Head>
         <title>Photo AI Hub | JEE Solver AI</title>
-        <meta name="description" content="All-in-one photo upload AI: Solve doubts, find mistakes, get NCERT grounded solutions" />
+        <meta name="description" content="All-in-one photo upload AI: solve doubts, find mistakes, get NCERT-style AI solutions" />
       </Head>
 
       {/* Nav */}
@@ -280,8 +291,8 @@ export default function PhotoAIHub() {
           <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver AI</span>
         </Link>
         <div style={{ display: 'flex', gap: '10px' }}>
-          <Link href="/ncert-mock" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)' }}>📝 Mock Test</Link>
-          <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+          <Link href="/ncert-mock" className="tap-target" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)' }}>📝 Mock Test</Link>
+          <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
         </div>
       </nav>
 
@@ -296,14 +307,14 @@ export default function PhotoAIHub() {
             All-in-One Photo Solver
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '1.05rem', maxWidth: '520px', margin: '0 auto' }}>
-            Upload any question photo and choose what you want — instant answer, NCERT reference, or mistake analysis.
+            Upload a Physics, Chemistry or Maths question photo (PNG, JPG or WebP) and choose what you want — AI answer, NCERT-style solution, or mistake analysis.
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="photo-ai-mode-grid">
+        <div className="photo-ai-mode-grid" role="tablist" aria-label="Photo AI modes">
           {TABS.map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
+            <button type="button" key={tab.id} role="tab" id={`photo-ai-tab-${tab.id}`} aria-selected={activeTab === tab.id} aria-controls={`photo-ai-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); const idx = TABS.findIndex((t) => t.id === tab.id); const nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (idx + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length; const next = TABS[nextIdx].id; setActiveTab(next); document.getElementById(`photo-ai-tab-${next}`)?.focus(); } }} style={{
               padding: '16px 6px', borderRadius: '16px', minWidth: 0, border: `1.5px solid ${activeTab === tab.id ? tab.color : 'rgba(255,255,255,0.08)'}`,
               background: activeTab === tab.id ? `${tab.color}18` : 'rgba(255,255,255,0.03)',
               cursor: 'pointer', textAlign: 'center', transition: 'all 0.25s',
@@ -327,9 +338,9 @@ export default function PhotoAIHub() {
             </div>
           </div>
 
-          {activeTab === 'doubt'   && <DoubtSolverTab />}
-          {activeTab === 'ncert'   && <NCERTSolverTab />}
-          {activeTab === 'mistake' && <MistakeFinderTab />}
+          <div role="tabpanel" id="photo-ai-panel-doubt" aria-labelledby="photo-ai-tab-doubt" hidden={activeTab !== 'doubt'}><DoubtSolverTab /></div>
+          <div role="tabpanel" id="photo-ai-panel-ncert" aria-labelledby="photo-ai-tab-ncert" hidden={activeTab !== 'ncert'}><NCERTSolverTab /></div>
+          <div role="tabpanel" id="photo-ai-panel-mistake" aria-labelledby="photo-ai-tab-mistake" hidden={activeTab !== 'mistake'}><MistakeFinderTab /></div>
         </div>
 
         {/* Bottom Tip */}

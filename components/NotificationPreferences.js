@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BellRing } from 'lucide-react';
 import { useNotificationPreferences } from '../lib/useNotifications';
+import { apiErrorMessage } from '../lib/backendError';
 
 // Guide Layer 20: notification preferences (profile/settings).
 // Toggle dabate hi save hota hai (PUT /users/notification-preferences);
@@ -12,7 +13,7 @@ const FIELDS = [
   {
     key: 'emailReminders',
     label: 'Email reminders',
-    hint: 'Study reminders by email. Battle/mock results are never emailed.',
+    hint: 'Planned: study reminders by email once delivery is active.',
   },
   {
     key: 'pushReminders',
@@ -22,7 +23,7 @@ const FIELDS = [
   {
     key: 'weeklyReport',
     label: 'Weekly progress report',
-    hint: 'One summary email a week. Turn off to unsubscribe.',
+    hint: 'Planned: one summary email a week once delivery is active.',
   },
 ];
 
@@ -31,6 +32,7 @@ const NotificationPreferences = () => {
     prefs, setPrefs, loadError, setLoadError, refresh, save,
   } = useNotificationPreferences();
   const [savingKey, setSavingKey] = useState(null);
+  const [retrying, setRetrying] = useState(false);
   const [message, setMessage] = useState('');
 
   const handleToggle = async (key) => {
@@ -45,12 +47,7 @@ const NotificationPreferences = () => {
       setMessage('Notification preferences saved.');
     } catch (err) {
       setPrefs(previous);
-      setMessage(
-        err.code === 'AUTH_REQUIRED'
-          ? err.message
-          : err.response?.data?.detail
-            || 'Could not save. Your previous setting is unchanged.'
-      );
+      setMessage(apiErrorMessage(err, 'Could not save. Your previous setting is unchanged.'));
     } finally {
       setSavingKey(null);
     }
@@ -63,9 +60,12 @@ const NotificationPreferences = () => {
         Notification Preferences
       </h3>
       <p className="text-sm text-gray-400 mb-6">
-        In-app notifications (dashboard bell) are active now. Email and
-        push delivery will start once a provider is configured — your
-        choices below are saved now and will apply from day one.
+        In-app notifications (dashboard bell) are active now. Email,
+        push and the weekly report are off by default and stay off
+        until you turn them on below. Email and
+        push delivery is not active yet: it needs a provider plus the
+        reminder/report scheduler, so saving a choice below does not
+        start any email or push today.
       </p>
 
       {loadError && (
@@ -73,10 +73,17 @@ const NotificationPreferences = () => {
           <p role="alert" className="text-sm text-red-300 mb-3">{loadError}</p>
           <button
             type="button"
-            onClick={() => { setLoadError(''); refresh(); }}
-            className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-5 rounded-lg"
+            disabled={retrying}
+            aria-busy={retrying}
+            onClick={async () => {
+              if (retrying) return;
+              setRetrying(true);
+              setLoadError('');
+              try { await refresh(); } finally { setRetrying(false); }
+            }}
+            className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-5 rounded-lg disabled:opacity-60"
           >
-            Retry
+            {retrying ? 'Retrying…' : 'Retry'}
           </button>
         </div>
       )}
@@ -108,12 +115,19 @@ const NotificationPreferences = () => {
                   aria-label={field.label}
                   disabled={Boolean(savingKey)}
                   onClick={() => handleToggle(field.key)}
-                  className={`relative w-14 h-8 rounded-full transition-colors shrink-0 ${on ? 'bg-blue-600' : 'bg-white/15'} ${savingKey ? 'opacity-60' : ''}`}
+                  className={`relative w-14 h-11 shrink-0 bg-transparent ${savingKey ? 'opacity-60' : ''}`}
                 >
+                  {/* Visual track 32px hi rehta hai; button ka 44px
+                      tap area global min-height se takrata nahi. */}
                   <span
-                    className="absolute top-1 w-6 h-6 rounded-full bg-white transition-all"
-                    style={{ left: on ? '26px' : '4px' }}
-                  />
+                    aria-hidden="true"
+                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-14 h-8 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-white/15'}`}
+                  >
+                    <span
+                      className="absolute top-1 w-6 h-6 rounded-full bg-white transition-all"
+                      style={{ left: on ? '26px' : '4px' }}
+                    />
+                  </span>
                   <span className="sr-only">{saving ? 'Saving…' : on ? 'On' : 'Off'}</span>
                 </button>
               </div>

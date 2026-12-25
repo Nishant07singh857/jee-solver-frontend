@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { safePercent } from '../lib/uiLogic';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
 import { Award, CheckCircle, XCircle, Target, Repeat, LayoutDashboard, ArrowLeft, Home, BookOpen } from 'lucide-react';
@@ -18,7 +20,8 @@ const ResultsPage = () => {
     const [indexError, setIndexError] = useState(false);
     const canvasRef = React.useRef(null);
     const router = useRouter();
-    const { quizId } = router.query;
+    const quizIdParam = router.query.quizId;
+    const quizId = Array.isArray(quizIdParam) ? quizIdParam[0] : quizIdParam;
 
     // Three.js background: shared helper sahi cleanup (rAF cancel +
     // dispose) aur reduced-motion/data-saver skip ke saath (M-5).
@@ -201,13 +204,19 @@ const ResultsPage = () => {
                         <h2 className="text-2xl font-bold text-white mb-2">No Quiz Results Yet</h2>
                         <p className="text-gray-400 mb-6">You haven&apos;t completed any quizzes yet. Complete a quiz to see your results here.</p>
                         <div className="flex flex-col gap-3">
-                            <button 
+                            <button type="button" 
                                 onClick={handlePractice}
                                 className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
                             >
                                 <BookOpen size={18} /> Start Practice
                             </button>
-                            <button 
+                            <Link
+                                href="/progress"
+                                className="tap-target justify-center bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                            >
+                                View My Progress
+                            </Link>
+                            <button type="button"
                                 onClick={handleDashboard}
                                 className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
                             >
@@ -232,13 +241,19 @@ const ResultsPage = () => {
                         <h2 className="text-2xl font-bold text-white mb-2">Error Loading Results</h2>
                         <p className="text-gray-400 mb-6">{error || "Unable to load quiz results"}</p>
                         <div className="flex flex-col gap-3">
-                            <button 
+                            <button type="button" 
                                 onClick={() => window.location.reload()}
                                 className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
                                 Try Again
                             </button>
-                            <button 
+                            <Link
+                                href="/progress"
+                                className="tap-target justify-center bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                            >
+                                View My Progress
+                            </Link>
+                            <button type="button" 
                                 onClick={handleDashboard}
                                 className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
                             >
@@ -251,12 +266,17 @@ const ResultsPage = () => {
         );
     }
 
-    const scorePercentage = Math.round((resultsData.correctAnswers / resultsData.totalQuestions) * 100);
+    const scorePercentage = safePercent(resultsData.correctAnswers, resultsData.totalQuestions);
+    const reviewQuestions = Array.isArray(resultsData.questions) ? resultsData.questions : [];
+    const attemptedCount = reviewQuestions.length ? reviewQuestions.filter((q) => q.userAnswer !== undefined && q.userAnswer !== null && q.userAnswer !== '').length : resultsData.totalQuestions;
+    const unattemptedCount = Math.max(0, resultsData.totalQuestions - attemptedCount);
+    const incorrectCount = Math.max(0, attemptedCount - resultsData.correctAnswers);
     const pieChartData = [
         { name: 'Correct', value: resultsData.correctAnswers },
-        { name: 'Incorrect', value: resultsData.totalQuestions - resultsData.correctAnswers },
-    ];
-    const COLORS = ['#10b981', '#ef4444']; // Emerald and Red
+        { name: 'Incorrect', value: incorrectCount },
+        ...(unattemptedCount > 0 ? [{ name: 'Unattempted', value: unattemptedCount }] : []),
+    ].filter((entry) => entry.value > 0);
+    const COLORS = ['#10b981', '#ef4444', '#64748b']; // Emerald, Red, Slate
 
     // Determine Grade/Message
     let grade = "";
@@ -273,7 +293,8 @@ const ResultsPage = () => {
             </Head>
 
             {/* Interactive Background */}
-            <canvas 
+            <canvas
+                aria-hidden="true"
                 id="animation-canvas" 
                 ref={canvasRef} 
                 style={{
@@ -295,7 +316,7 @@ const ResultsPage = () => {
                 <div className="max-w-6xl mx-auto">
                     {/* Header */}
                     <header className="flex items-center justify-between mb-12">
-                        <button 
+                        <button type="button" 
                             onClick={handleDashboard} 
                             className="flex items-center gap-2 text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/5 transition-all"
                         >
@@ -345,7 +366,7 @@ const ResultsPage = () => {
                                     <div className="p-2 bg-blue-500/20 rounded-lg"><Target size={20} className="text-blue-400" /></div>
                                     <p className="text-slate-300 font-medium">Questions Attempted</p>
                                 </div>
-                                <span className="text-xl font-black text-white">{resultsData.totalQuestions}</span>
+                                <span className="text-xl font-black text-white">{attemptedCount} / {resultsData.totalQuestions}</span>
                             </div>
 
                             <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-emerald-500/20">
@@ -361,7 +382,7 @@ const ResultsPage = () => {
                                     <div className="p-2 bg-red-500/20 rounded-lg"><XCircle size={20} className="text-red-400" /></div>
                                     <p className="text-slate-300 font-medium">Incorrect Answers</p>
                                 </div>
-                                <span className="text-xl font-black text-red-400">{resultsData.totalQuestions - resultsData.correctAnswers}</span>
+                                <span className="text-xl font-black text-red-400">{incorrectCount}</span>
                             </div>
                         </div>
 
@@ -407,7 +428,7 @@ const ResultsPage = () => {
                                             <div className="flex-1">
                                                 <div className="flex items-center gap-3 mb-3">
                                                     <span className="text-xs font-bold px-2 py-1 bg-slate-700 text-slate-300 rounded-md uppercase tracking-wider">Question {index + 1}</span>
-                                                    {!q.isCorrect && <span className="text-xs font-bold px-2 py-1 bg-red-500/20 text-red-400 rounded-md uppercase tracking-wider">Mistake to Review</span>}
+                                                    {!q.isCorrect && <span className="text-xs font-bold px-2 py-1 bg-red-500/20 text-red-400 rounded-md uppercase tracking-wider">{q.userAnswer ? 'Mistake to Review' : 'Unattempted'}</span>}
                                                 </div>
                                                 <p className="font-semibold text-lg text-slate-100 mb-6 leading-relaxed">
                                                     {q.question}
@@ -417,7 +438,7 @@ const ResultsPage = () => {
                                                     <div className={`p-4 rounded-xl border ${q.isCorrect ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-red-500/10 border-red-500/20'}`}>
                                                         <p className="text-xs text-slate-400 font-medium mb-1 uppercase tracking-wider">Your Answer</p>
                                                         <p className={`font-mono font-medium ${q.isCorrect ? 'text-emerald-300' : 'text-red-300'}`}>
-                                                            {q.userAnswer}
+                                                            {q.userAnswer || 'Not answered'}
                                                         </p>
                                                     </div>
 
@@ -430,6 +451,12 @@ const ResultsPage = () => {
                                                         </div>
                                                     )}
                                                 </div>
+                                                {q.explanation && (
+                                                    <div className="mt-4 p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                                                        <p className="text-xs text-slate-400 font-medium mb-1 uppercase tracking-wider">Explanation</p>
+                                                        <p className="text-slate-200 leading-relaxed">{q.explanation}</p>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -439,13 +466,13 @@ const ResultsPage = () => {
 
                     {/* Action Buttons */}
                     <footer className="mt-12 flex flex-col sm:flex-row justify-center items-center gap-6 pb-12">
-                        <button
+                        <button type="button"
                             onClick={handleRetry}
                             className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-4 px-10 rounded-full flex items-center justify-center gap-3 transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(79,70,229,0.4)]"
                         >
                             <Repeat size={20} /> Revise & Retry
                         </button>
-                        <button
+                        <button type="button"
                             onClick={handleDashboard}
                             className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 px-10 rounded-full flex items-center justify-center gap-3 transition-all hover:scale-105 border border-white/10"
                         >

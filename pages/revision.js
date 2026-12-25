@@ -5,24 +5,51 @@ import { gsap } from 'gsap';
 import { 
   ArrowLeft, BrainCircuit, Lightbulb, RefreshCw, Bookmark, X, Filter, 
   Target, TrendingUp, AlertCircle, BarChart3, BookOpen, ChevronDown, 
-  ChevronUp, Sparkles, Star, Clock, Award, Zap, Layers, GraduationCap,
-  Trophy, Flame, ThumbsUp, ThumbsDown, ExternalLink, Eye, ChevronRight
+  ChevronUp, Sparkles, Zap, Layers, GraduationCap,
+  Trophy, Flame, Eye, ChevronRight
 } from 'lucide-react';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { sanitizeHtml } from '../lib/sanitize';
+import { clampIndex, validTab } from '../lib/uiLogic';
+import { ErrorState } from '../components/PageStates';
 import { 
-  doc, getDoc, setDoc, collection, query, where, getDocs, 
-  updateDoc, arrayUnion, arrayRemove, onSnapshot, orderBy, limit
+  doc, getDoc, setDoc, collection, query, where, getDocs,
+  updateDoc, deleteField, onSnapshot, limit
 } from 'firebase/firestore';
 
+const REVISION_TABS = ['mistakes', 'bookmarks', 'weakAreas'];
+const RECOMMENDED_RESOURCES = {
+    Physics: ['HC Verma', 'DC Pandey', 'Physics Galaxy'],
+    Chemistry: ['NCERT', 'OP Tandon', 'MS Chouhan'],
+    Maths: ['RD Sharma', 'Cengage', 'Arihant'],
+    General: ['Previous Year Papers', 'Mock Tests', 'Video Lectures'],
+};
+function bookmarksToArray(bookmarksData) {
+    return Object.entries(bookmarksData || {})
+        .filter(([, value]) => value && typeof value === 'object' && value.question)
+        .map(([id, bookmark]) => ({
+            id,
+            question: bookmark.question,
+            topic: bookmark.topic || bookmark.subject || 'General',
+            correctAnswer: bookmark.correctAnswer,
+            subject: bookmark.subject || 'General',
+            options: bookmark.options || [],
+            hint: bookmark.hint || '',
+            explanation: bookmark.explanation || '',
+            bookmarkedAt: bookmark.bookmarkedAt || null,
+        }));
+}
+function subjectsFromBookmarks(bookmarksArray) {
+    return ['All', ...new Set(bookmarksArray.map((bookmark) => bookmark.subject).filter(Boolean))];
+}
+
 const RevisionPage = () => {
-    const [bookmarks, setBookmarks] = useState({});
     const [bookmarkedQuestions, setBookmarkedQuestions] = useState([]);
     const [mistakes, setMistakes] = useState([]);
     const [weakSubjects, setWeakSubjects] = useState([]);
-    const [userProgress, setUserProgress] = useState({});
     const [currentCardIndex, setCurrentCardIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
+    const [loadError, setLoadError] = useState('');
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
     const [selectedSubject, setSelectedSubject] = useState('All');
     const [subjects, setSubjects] = useState(['All']);
@@ -30,15 +57,27 @@ const RevisionPage = () => {
     const [expandedSubjects, setExpandedSubjects] = useState({});
     const [streak, setStreak] = useState(0);
     const [revisionProgress, setRevisionProgress] = useState(0);
-    const [quizHistory, setQuizHistory] = useState([]);
 
     const cardRef = useRef(null);
+    // Async actions (review/mastered/remove) ka double-tap guard:
+    // ref turant rokta hai, state button ko disabled dikhata hai.
+    const busyKeysRef = useRef(new Set());
+    const [busyKeys, setBusyKeys] = useState(() => new Set());
+    const withBusy = async (key, fn) => {
+        if (!key || busyKeysRef.current.has(key)) return;
+        busyKeysRef.current.add(key);
+        setBusyKeys(new Set(busyKeysRef.current));
+        try {
+            await fn();
+        } finally {
+            busyKeysRef.current.delete(key);
+            setBusyKeys(new Set(busyKeysRef.current));
+        }
+    };
     const router = useRouter();
-    const headerRef = useRef(null);
-    const statsRef = useRef(null);
 
     // Tab URL se aata hai (?tab=mistakes), click par override hota hai.
-    const activeTab = tabOverride ?? router.query.tab ?? 'bookmarks';
+    const activeTab = validTab(tabOverride ?? router.query.tab, REVISION_TABS, 'bookmarks');
     const setActiveTab = setTabOverride;
 
     // Fetch real data from Firebase.
@@ -55,6 +94,7 @@ const RevisionPage = () => {
             try {
 
                 setLoading(true);
+                setLoadError('');
 
                 // 1. Fetch user bookmarks
                 let loadedBookmarks = [];
@@ -63,39 +103,20 @@ const RevisionPage = () => {
                 
                 if (bookmarksDoc.exists()) {
                     const bookmarksData = bookmarksDoc.data();
-                    setBookmarks(bookmarksData);
-                    
-                    // Convert bookmarks to array format for display
-                    const bookmarksArray = Object.entries(bookmarksData)
-                        .filter(([key, value]) => typeof value === 'object' && value.question)
-                        .map(([id, bookmark]) => ({
-                            id,
-                            question: bookmark.question,
-                            topic: bookmark.topic || bookmark.subject || 'General',
-                            correctAnswer: bookmark.correctAnswer,
-                            subject: bookmark.subject || 'General',
-                            options: bookmark.options || [],
-                            hint: bookmark.hint || '',
-                            explanation: bookmark.explanation || '',
-                            bookmarkedAt: bookmark.bookmarkedAt || new Date().toISOString()
-                        }));
+                    const bookmarksArray = bookmarksToArray(bookmarksData);
                     
                     loadedBookmarks = bookmarksArray;
                     setBookmarkedQuestions(bookmarksArray);
                     
-                    // Extract unique subjects
-                    const subjectSet = new Set(['All']);
-                    bookmarksArray.forEach(bookmark => {
-                        if (bookmark.subject) subjectSet.add(bookmark.subject);
-                    });
-                    setSubjects(Array.from(subjectSet));
+                    setSubjects(subjectsFromBookmarks(bookmarksArray));
                 }
 
                 // 1b. Fetch Mistake Bank
                 const mistakesQuery = query(
                     collection(db, 'mistakeBank'),
                     where('userId', '==', currentUser.uid),
-                    where('mastered', '==', false)
+                    where('mastered', '==', false),
+                    limit(200)
                 );
                 const mistakesSnapshot = await getDocs(mistakesQuery);
                 const mistakesArray = [];
@@ -109,7 +130,8 @@ const RevisionPage = () => {
                 // 2. Fetch user progress and calculate weak subjects
                 const progressQuery = query(
                     collection(db, 'userProgress'),
-                    where('userId', '==', currentUser.uid)
+                    where('userId', '==', currentUser.uid),
+                    limit(500)
                 );
                 const progressSnapshot = await getDocs(progressQuery);
                 
@@ -119,6 +141,9 @@ const RevisionPage = () => {
                 progressSnapshot.forEach(doc => {
                     const data = doc.data();
                     progressData[doc.id] = data;
+                    // Revision-tracking docs mein subject/counters nahi
+                    // hote; unhe subject performance mein mat gino.
+                    if (!data.subject || typeof data.totalAttempts !== 'number') return;
                     
                     const subject = data.subject;
                     const accuracy = data.totalAttempts > 0 
@@ -142,8 +167,6 @@ const RevisionPage = () => {
                     });
                 });
                 
-                setUserProgress(progressData);
-                
                 // Calculate weak subjects based on performance data
                 const weakSubjectsList = Object.entries(subjectPerformance).map(([name, data]) => {
                     const accuracy = data.totalAttempts > 0 
@@ -157,53 +180,27 @@ const RevisionPage = () => {
                         correct: data.correctAttempts,
                         topics: data.topics,
                         color: accuracy < 40 ? '#ef4444' : accuracy < 60 ? '#f59e0b' : '#10b981',
-                        improvement: accuracy > 50 ? `+${Math.round(accuracy - 50)}%` : `${Math.round(accuracy)}%`
+                        accuracyLabel: `${Math.round(accuracy)}% accuracy`
                     };
                 }).filter(s => s.questions > 0);
                 
                 setWeakSubjects(weakSubjectsList);
 
-                // 3. Fetch quiz history for streak calculation
-                const quizQuery = query(
-                    collection(db, 'quizResults'),
-                    where('userId', '==', currentUser.uid),
-                    orderBy('completedAt', 'desc'),
-                    limit(30)
-                );
-                const quizSnapshot = await getDocs(quizQuery);
-                
-                const quizzes = [];
-                quizSnapshot.forEach(doc => {
-                    quizzes.push({ id: doc.id, ...doc.data() });
-                });
-                setQuizHistory(quizzes);
-                
-                // Calculate streak from quiz history
-                if (quizzes.length > 0) {
-                    let currentStreak = 0;
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    
-                    for (let i = 0; i < quizzes.length; i++) {
-                        const quizDate = quizzes[i].completedAt?.toDate();
-                        if (quizDate) {
-                            quizDate.setHours(0, 0, 0, 0);
-                            const diffDays = Math.floor((today - quizDate) / (1000 * 60 * 60 * 24));
-                            if (diffDays === currentStreak) {
-                                currentStreak++;
-                            } else if (diffDays > currentStreak) {
-                                break;
-                            }
-                        }
+                // 3. Streak ek hi hisab: server ka users/{uid}.streak
+                // (dashboard/progress bhi wahi; pehle revision quiz
+                // dates se teesra alag number banata tha).
+                try {
+                    const userSnap = await getDoc(doc(db, 'users', currentUser.uid));
+                    if (userSnap.exists() && typeof userSnap.data().streak === 'number') {
+                        setStreak(userSnap.data().streak);
                     }
-                    setStreak(currentStreak);
-                }
-                
+                } catch { /* streak na mile toh 0 */ }
+
                 // Calculate revision progress — abhi load hue local data
                 // se (state yahan stale hota tha, progress hamesha 0 tha).
                 const totalQuestions = loadedBookmarks.length;
                 const revisedQuestions = loadedBookmarks.filter(q =>
-                    progressData[q.id]?.revisedCount > 0
+                    progressData[`${currentUser.uid}_revision_${q.id}`]?.revisedCount > 0
                 ).length;
                 const progress = totalQuestions > 0 ? (revisedQuestions / totalQuestions) * 100 : 0;
                 setRevisionProgress(Math.round(progress));
@@ -211,7 +208,8 @@ const RevisionPage = () => {
                 setLoading(false);
                 
             } catch (error) {
-                console.error("Error loading real data:", error);
+                console.error('Error loading real data:', error);
+                setLoadError('Your revision data could not load. Please check your connection and try again.');
                 setLoading(false);
             }
         };
@@ -225,35 +223,17 @@ const RevisionPage = () => {
             }
             loadRealData(currentUser);
 
-            // Set up real-time listener for bookmarks
-            if (unsubscribeBookmarks) return;
+            // Real-time listener; account switch par purana band.
+            if (unsubscribeBookmarks) unsubscribeBookmarks();
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
             const unsubscribe = onSnapshot(bookmarksRef, (doc) => {
                 if (doc.exists()) {
                     const bookmarksData = doc.data();
-                    setBookmarks(bookmarksData);
-                    
-                    const bookmarksArray = Object.entries(bookmarksData)
-                        .filter(([key, value]) => typeof value === 'object' && value.question)
-                        .map(([id, bookmark]) => ({
-                            id,
-                            question: bookmark.question,
-                            topic: bookmark.topic || bookmark.subject || 'General',
-                            correctAnswer: bookmark.correctAnswer,
-                            subject: bookmark.subject || 'General',
-                            options: bookmark.options || [],
-                            hint: bookmark.hint || '',
-                            explanation: bookmark.explanation || '',
-                            bookmarkedAt: bookmark.bookmarkedAt || new Date().toISOString()
-                        }));
+                    const bookmarksArray = bookmarksToArray(bookmarksData);
                     
                     setBookmarkedQuestions(bookmarksArray);
                     
-                    const subjectSet = new Set(['All']);
-                    bookmarksArray.forEach(bookmark => {
-                        if (bookmark.subject) subjectSet.add(bookmark.subject);
-                    });
-                    setSubjects(Array.from(subjectSet));
+                    setSubjects(subjectsFromBookmarks(bookmarksArray));
                 }
             });
             unsubscribeBookmarks = unsubscribe;
@@ -269,6 +249,8 @@ const RevisionPage = () => {
     const filteredBookmarks = selectedSubject === 'All' 
         ? bookmarkedQuestions 
         : bookmarkedQuestions.filter(item => item.subject === selectedSubject);
+
+    const safeCardIndex = clampIndex(currentCardIndex, filteredBookmarks.length);
 
     // Group bookmarks by subject
     const bookmarksBySubject = bookmarkedQuestions.reduce((groups, item) => {
@@ -293,34 +275,42 @@ const RevisionPage = () => {
         });
         
         // Track revision attempt in Firebase
-        const currentQuestion = filteredBookmarks[currentCardIndex];
+        const currentQuestion = filteredBookmarks[safeCardIndex];
         if (currentQuestion && !isFlipped) {
-            trackRevisionAttempt(currentQuestion.id);
+            trackRevisionAttempt(currentQuestion);
         }
     };
 
-    const trackRevisionAttempt = async (questionId) => {
+    const trackRevisionAttempt = async (question) => {
         try {
             const currentUser = auth?.currentUser;
-            if (!currentUser || !db) return;
-            
+            if (!currentUser || !db || !question) return;
+            const questionId = typeof question === 'string' ? question : question.id;
             const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
             const progressDoc = await getDoc(progressRef);
-            
+            const now = new Date();
             if (progressDoc.exists()) {
+                const existing = Array.isArray(progressDoc.data().revisedAt)
+                    ? progressDoc.data().revisedAt
+                    : [];
                 await updateDoc(progressRef, {
                     revisedCount: (progressDoc.data().revisedCount || 0) + 1,
-                    lastRevised: new Date(),
-                    revisedAt: arrayUnion(new Date())
+                    lastRevised: now,
+                    // Bounded history: sirf aakhri 20 revision dates.
+                    revisedAt: [...existing.slice(-19), now],
                 });
             } else {
                 await setDoc(progressRef, {
                     userId: currentUser.uid,
-                    questionId: questionId,
+                    questionId,
+                    subject: question.subject || 'General',
+                    topic: question.topic || 'Unknown',
+                    totalAttempts: 0,
+                    correctAttempts: 0,
                     revisedCount: 1,
-                    firstRevised: new Date(),
-                    lastRevised: new Date(),
-                    revisedAt: [new Date()]
+                    firstRevised: now,
+                    lastRevised: now,
+                    revisedAt: [now],
                 });
             }
         } catch (error) {
@@ -347,38 +337,24 @@ const RevisionPage = () => {
         });
     };
 
-    const removeBookmark = async (questionId) => {
+    const removeBookmark = (questionId) => withBusy(`remove:${questionId}`, async () => {
         try {
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
-            
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
-            const bookmarksDoc = await getDoc(bookmarksRef);
-            
-            if (bookmarksDoc.exists()) {
-                const currentBookmarks = bookmarksDoc.data();
-                delete currentBookmarks[questionId];
-                await setDoc(bookmarksRef, currentBookmarks);
-                
-                // Also remove from userProgress
-                const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
-                await setDoc(progressRef, { isBookmarked: false }, { merge: true });
-                
-                // Update local state
-                setBookmarkedQuestions(prev => prev.filter(q => q.id !== questionId));
-                
-                gsap.to(`#bookmark-${questionId}`, {
-                    opacity: 0,
-                    x: -20,
-                    duration: 0.3
-                });
-            }
+            // Atomic single-key delete: poora doc rewrite karne se
+            // dusre tab ke naye bookmarks ud sakte the.
+            await updateDoc(bookmarksRef, { [questionId]: deleteField() });
+            const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
+            await setDoc(progressRef, { isBookmarked: false }, { merge: true });
+            setBookmarkedQuestions(prev => prev.filter(q => q.id !== questionId));
         } catch (error) {
             console.error("Error removing bookmark:", error);
+            setLoadError('That bookmark could not be removed. Please try again.');
         }
-    };
+    });
 
-    const markAsMastered = async (questionId) => {
+    const markAsMastered = (questionId) => withBusy(`mastered:${questionId}`, async () => {
         try {
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
@@ -394,35 +370,17 @@ const RevisionPage = () => {
             
         } catch (error) {
             console.error("Error marking as mastered:", error);
+            setLoadError('That could not be marked as mastered. Please try again.');
         }
-    };
+    });
 
     const getSubjectPerformance = (subject) => {
         const subjectData = weakSubjects.find(s => s.name === subject);
         return subjectData ? subjectData.strength : 0;
     };
 
-    const getRecommendedResources = (subject) => {
-        const resources = {
-            'Physics': ['HC Verma', 'DC Pandey', 'Physics Galaxy'],
-            'Chemistry': ['NCERT', 'OP Tandon', 'MS Chouhan'],
-            'Maths': ['RD Sharma', 'Cengage', 'Arihant'],
-            'General': ['Previous Year Papers', 'Mock Tests', 'Video Lectures']
-        };
-        return resources[subject] || resources['General'];
-    };
 
-    const handleBackClick = () => {
-        gsap.to("body", {
-            opacity: 0,
-            duration: 0.3,
-            onComplete: () => {
-                // Force a hard reload to ensure dashboard animations initialize properly
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                window.location.href = '/dashboard';
-            }
-        });
-    };
+    const handleBackClick = () => router.push('/dashboard');
 
     const goToQuiz = () => {
         router.push('/practice');
@@ -475,7 +433,7 @@ const RevisionPage = () => {
 
             <div className="revision-page">
                 {/* Animated Background */}
-                <div className="bg-effects">
+                <div className="bg-effects" aria-hidden="true">
                     <div className="orb blue"></div>
                     <div className="orb purple"></div>
                     <div className="orb cyan"></div>
@@ -484,9 +442,10 @@ const RevisionPage = () => {
                 </div>
 
                 <div className="content-container">
+                    {loadError && <ErrorState message={loadError} onRetry={() => window.location.reload()} />}
                     {/* Header */}
-                    <div ref={headerRef} className="header-section">
-                        <button onClick={handleBackClick} className="back-button">
+                    <div className="header-section">
+                        <button type="button" onClick={handleBackClick} className="back-button">
                             <ArrowLeft size={18} />
                             <span>Back to Dashboard</span>
                         </button>
@@ -507,7 +466,7 @@ const RevisionPage = () => {
                     </div>
 
                     {/* Stats Cards - Real Data */}
-                    <div ref={statsRef} className="stats-grid">
+                    <div className="stats-grid">
                         <div className="stat-card">
                             <div className="stat-icon bookmarks">
                                 <Bookmark size={24} />
@@ -550,7 +509,7 @@ const RevisionPage = () => {
                     </div>
 
                     <div className="tab-navigation">
-                        <button 
+                        <button type="button" 
                             onClick={() => setActiveTab('mistakes')}
                             className={`tab-btn ${activeTab === 'mistakes' ? 'active' : ''}`}
                         >
@@ -562,7 +521,7 @@ const RevisionPage = () => {
                                 </span>
                             }
                         </button>
-                        <button 
+                        <button type="button" 
                             onClick={() => setActiveTab('bookmarks')}
                             className={`tab-btn ${activeTab === 'bookmarks' ? 'active' : ''}`}
                         >
@@ -570,7 +529,7 @@ const RevisionPage = () => {
                             <span>Bookmarked Questions</span>
                             {bookmarkedQuestions.length > 0 && <span className="badge">{bookmarkedQuestions.length}</span>}
                         </button>
-                        <button 
+                        <button type="button" 
                             onClick={() => setActiveTab('weakAreas')}
                             className={`tab-btn ${activeTab === 'weakAreas' ? 'active' : ''}`}
                         >
@@ -590,7 +549,7 @@ const RevisionPage = () => {
                                 </div>
                                 <h3>Mistake Bank Empty!</h3>
                                 <p>You have no pending wrong answers to review. Keep up the good work!</p>
-                                <button onClick={goToQuiz} className="primary-btn">
+                                <button type="button" onClick={goToQuiz} className="primary-btn">
                                     <Zap size={18} />
                                     Start Practicing
                                 </button>
@@ -651,9 +610,11 @@ const RevisionPage = () => {
                                                         </div>
                                                     </div>
                                                     {isDue && (
-                                                        <button 
+                                                        <button type="button"
                                                             className="mark-reviewed-btn"
-                                                            onClick={async () => {
+                                                            disabled={busyKeys.has(`review:${mistake.id}`)}
+                                                            aria-busy={busyKeys.has(`review:${mistake.id}`)}
+                                                            onClick={() => withBusy(`review:${mistake.id}`, async () => {
                                                                 const newCount = reviewCount + 1;
                                                                 const mastered = newCount >= 3;
                                                                 const updateData = { 
@@ -665,11 +626,18 @@ const RevisionPage = () => {
                                                                     updateData.nextReviewDate = reviewDates[newCount];
                                                                 }
                                                                 if (!db) return;
-                                                                await updateDoc(doc(db, 'mistakeBank', mistake.id), updateData);
-                                                                setMistakes(prev => prev.filter(m => m.id !== mistake.id));
-                                                            }}
+                                                                try {
+                                                                    await updateDoc(doc(db, 'mistakeBank', mistake.id), updateData);
+                                                                    setMistakes(prev => mastered
+                                                                        ? prev.filter(m => m.id !== mistake.id)
+                                                                        : prev.map(m => m.id === mistake.id ? { ...m, ...updateData, nextReviewDate: updateData.nextReviewDate || m.nextReviewDate } : m));
+                                                                } catch (error) {
+                                                                    console.error('Error marking mistake reviewed:', error);
+                                                                    setLoadError('That review could not be saved. Please try again.');
+                                                                }
+                                                            })}
                                                         >
-                                                            Mark as Reviewed <ChevronRight size={16} />
+                                                            {busyKeys.has(`review:${mistake.id}`) ? 'Saving…' : <>Mark as Reviewed <ChevronRight size={16} /></>}
                                                         </button>
                                                     )}
                                                 </div>
@@ -687,7 +655,7 @@ const RevisionPage = () => {
                                 </div>
                                 <h3>No bookmarks yet</h3>
                                 <p>Bookmark questions during quizzes to review them here</p>
-                                <button onClick={goToQuiz} className="primary-btn">
+                                <button type="button" onClick={goToQuiz} className="primary-btn">
                                     <Zap size={18} />
                                     Start Practicing
                                 </button>
@@ -703,9 +671,10 @@ const RevisionPage = () => {
                                         </div>
                                         <div className="subject-filter">
                                             <Filter size={14} />
-                                            <select 
+                                            <select
+                                                aria-label="Filter flashcards by subject"
                                                 value={selectedSubject}
-                                                onChange={(e) => setSelectedSubject(e.target.value)}
+                                                onChange={(e) => { setSelectedSubject(e.target.value); setCurrentCardIndex(0); setIsFlipped(false); }}
                                             >
                                                 {subjects.map(subject => (
                                                     <option key={subject} value={subject}>{subject}</option>
@@ -717,7 +686,7 @@ const RevisionPage = () => {
                                     <div className="card-counter">
                                         <span className="count">{filteredBookmarks.length}</span>
                                         <span>questions in {selectedSubject}</span>
-                                        <span className="progress-badge">{currentCardIndex + 1} / {filteredBookmarks.length}</span>
+                                        <span className="progress-badge">{safeCardIndex + 1} / {filteredBookmarks.length}</span>
                                     </div>
                                     
                                     {filteredBookmarks.length > 0 ? (
@@ -730,11 +699,11 @@ const RevisionPage = () => {
                                                             Question
                                                         </div>
                                                         <p className="question-text">
-                                                            {filteredBookmarks[currentCardIndex]?.question}
+                                                            {filteredBookmarks[safeCardIndex]?.question}
                                                         </p>
                                                         <div className="topic-tag">
                                                             <Layers size={12} />
-                                                            {filteredBookmarks[currentCardIndex]?.topic}
+                                                            {filteredBookmarks[safeCardIndex]?.topic}
                                                         </div>
                                                         <div className="flip-hint">
                                                             <Lightbulb size={12} />
@@ -747,28 +716,32 @@ const RevisionPage = () => {
                                                             Answer
                                                         </div>
                                                         <p className="answer-text">
-                                                            {filteredBookmarks[currentCardIndex]?.correctAnswer}
+                                                            {filteredBookmarks[safeCardIndex]?.correctAnswer}
                                                         </p>
                                                         <div className="action-buttons-flashcard">
-                                                            <button 
+                                                            <button type="button"
+                                                                disabled={busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) || busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
+                                                                aria-busy={busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`)}
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    markAsMastered(filteredBookmarks[currentCardIndex]?.id);
+                                                                    markAsMastered(filteredBookmarks[safeCardIndex]?.id);
                                                                 }}
                                                                 className="mastered-btn"
                                                             >
                                                                 <Trophy size={14} />
-                                                                Mastered
+                                                                {busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Saving…' : 'Mastered'}
                                                             </button>
-                                                            <button 
+                                                            <button type="button"
+                                                                disabled={busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) || busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
+                                                                aria-busy={busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    removeBookmark(filteredBookmarks[currentCardIndex]?.id);
+                                                                    removeBookmark(filteredBookmarks[safeCardIndex]?.id);
                                                                 }}
                                                                 className="remove-btn"
                                                             >
                                                                 <X size={14} />
-                                                                Remove
+                                                                {busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Removing…' : 'Remove'}
                                                             </button>
                                                         </div>
                                                     </div>
@@ -776,7 +749,7 @@ const RevisionPage = () => {
                                             </div>
 
                                             <div className="flashcard-controls">
-                                                <button onClick={handleNextCard} className="next-btn">
+                                                <button type="button" onClick={handleNextCard} className="next-btn">
                                                     <RefreshCw size={18} />
                                                     Next Card
                                                 </button>
@@ -801,8 +774,9 @@ const RevisionPage = () => {
                                     <div className="catalog-list">
                                         {Object.entries(bookmarksBySubject).map(([subject, items]) => (
                                             <div key={subject} className="catalog-item">
-                                                <div 
+                                                <button type="button"
                                                     className="catalog-header"
+                                                    aria-expanded={Boolean(expandedSubjects[subject])}
                                                     onClick={() => toggleSubject(subject)}
                                                 >
                                                     <div className="subject-info">
@@ -816,7 +790,7 @@ const RevisionPage = () => {
                                                         )}
                                                     </div>
                                                     {expandedSubjects[subject] ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                                                </div>
+                                                </button>
                                                 {expandedSubjects[subject] && (
                                                     <div className="catalog-content">
                                                         {items.map((bookmark) => (
@@ -825,10 +799,12 @@ const RevisionPage = () => {
                                                                 <div className="question-meta">
                                                                     <span className="topic">{bookmark.topic}</span>
                                                                     <span className="answer">Answer: {bookmark.correctAnswer}</span>
-                                                                    <button 
+                                                                    <button type="button"
                                                                         onClick={() => removeBookmark(bookmark.id)}
-                                                                        className="remove-icon"
-                                                                        title="Remove bookmark"
+                                                                        disabled={busyKeys.has(`remove:${bookmark.id}`) || busyKeys.has(`mastered:${bookmark.id}`)}
+                                                                        aria-busy={busyKeys.has(`remove:${bookmark.id}`)}
+                                                                        className="remove-icon icon-tap-target"
+                                                                        aria-label={`Remove bookmark: ${bookmark.question}`}
                                                                     >
                                                                         <X size={14} />
                                                                     </button>
@@ -865,8 +841,8 @@ const RevisionPage = () => {
                                                         <span className="subject-name">{subject.name}</span>
                                                         <div className="subject-stats">
                                                             <span className={`status ${statusClass}`}>{strength}%</span>
-                                                            <span className="improvement positive">
-                                                                {subject.improvement}
+                                                            <span className="improvement">
+                                                                {subject.accuracyLabel}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -880,7 +856,7 @@ const RevisionPage = () => {
                                                         <span>Questions attempted: {subject.questions}</span>
                                                         <span>Correct: {subject.correct}</span>
                                                     </div>
-                                                    <button 
+                                                    <button type="button" 
                                                         onClick={() => router.push(`/practice?subject=${subject.name}`)} 
                                                         className="practice-btn"
                                                     >
@@ -893,7 +869,7 @@ const RevisionPage = () => {
                                     ) : (
                                         <div className="no-data">
                                             <p>Complete more quizzes to see performance data</p>
-                                            <button onClick={goToQuiz} className="primary-btn small">
+                                            <button type="button" onClick={goToQuiz} className="primary-btn small">
                                                 Start Practicing
                                             </button>
                                         </div>
@@ -926,18 +902,18 @@ const RevisionPage = () => {
                                 </div>
                                 
                                 <div className="improving-areas">
-                                    <h4>Showing Improvement (50-70% Mastery)</h4>
+                                    <h4>Building Strength (50-70% Mastery)</h4>
                                     <div className="improving-list">
                                         {weakSubjects.filter(s => s.strength >= 50 && s.strength < 70).map(subject => (
                                             <div key={subject.name} className="improving-item">
                                                 <div className="priority-dot average"></div>
                                                 <span>{subject.name}</span>
-                                                <span className="improvement-score">+{subject.improvement}</span>
+                                                <span className="improvement-score">{subject.accuracyLabel}</span>
                                                 <span className="mastery-score">{subject.strength}%</span>
                                             </div>
                                         ))}
                                         {weakSubjects.filter(s => s.strength >= 50 && s.strength < 70).length === 0 && (
-                                            <p className="no-priority">Keep practicing to see improvement!</p>
+                                            <p className="no-priority">Keep practicing to build strength!</p>
                                         )}
                                     </div>
                                 </div>
@@ -960,9 +936,8 @@ const RevisionPage = () => {
                                             <div className="resource-icon">📚</div>
                                             <div>
                                                 <h4>{subject.name} - Recommended</h4>
-                                                <p>Focus on {subject.name} fundamentals</p>
+                                                <p>{(RECOMMENDED_RESOURCES[subject.name] || RECOMMENDED_RESOURCES.General).join(' · ')}</p>
                                             </div>
-                                            <ExternalLink size={16} />
                                         </div>
                                     ))}
                                     {weakSubjects.filter(s => s.strength < 60).length === 0 && (
@@ -972,7 +947,6 @@ const RevisionPage = () => {
                                                 <h4>Advanced Practice</h4>
                                                 <p>Ready for advanced level questions!</p>
                                             </div>
-                                            <ExternalLink size={16} />
                                         </div>
                                     )}
                                 </div>
@@ -1577,11 +1551,11 @@ const RevisionPage = () => {
                     border: none;
                     color: #f87171;
                     cursor: pointer;
-                    opacity: 0;
+                    opacity: 0.75;
                     transition: opacity 0.3s ease;
                 }
 
-                .question-item:hover .remove-icon {
+                .question-item:hover .remove-icon, .question-item:focus-within .remove-icon {
                     opacity: 1;
                 }
 
@@ -1645,7 +1619,7 @@ const RevisionPage = () => {
                 /* Weak Areas Layout */
                 .weak-areas-layout {
                     display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+                    grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
                     gap: 1.5rem;
                 }
 
@@ -1706,21 +1680,9 @@ const RevisionPage = () => {
                     align-items: center;
                 }
 
-                .status {
-                    font-size: 0.8rem;
-                    padding: 0.2rem 0.5rem;
-                    border-radius: 4px;
-                }
-
-                .status.critical { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-                .status.average { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-                .status.good { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-
                 .improvement {
                     font-size: 0.7rem;
                 }
-
-                .improvement.positive { color: #10b981; }
 
                 .progress-bar-container {
                     height: 4px;
@@ -1868,7 +1830,6 @@ const RevisionPage = () => {
                     padding: 0.75rem;
                     background: rgba(255, 255, 255, 0.02);
                     border-radius: 12px;
-                    cursor: pointer;
                     transition: all 0.3s ease;
                 }
 
@@ -1973,7 +1934,7 @@ const RevisionPage = () => {
 
                 .mistakes-grid {
                     display: grid;
-                    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+                    grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
                     gap: 1.5rem;
                 }
 
@@ -1988,12 +1949,12 @@ const RevisionPage = () => {
                 }
 
                 .mistake-card.due {
-                    border-left: 4px solid var(--accent-red);
+                    border-left: 4px solid var(--accent-red, #ef4444);
                     background: linear-gradient(to right, rgba(239, 68, 68, 0.05), rgba(255, 255, 255, 0.02));
                 }
 
                 .mistake-card.upcoming {
-                    border-left: 4px solid var(--accent-blue);
+                    border-left: 4px solid var(--accent-blue, #3b82f6);
                 }
 
                 .mistake-header {
@@ -2043,7 +2004,7 @@ const RevisionPage = () => {
                     padding: 1rem;
                     border-radius: 10px;
                     font-size: 0.9rem;
-                    color: var(--secondary-text);
+                    color: var(--secondary-text, #94a3b8);
                     margin-bottom: 1.5rem;
                     flex: 1;
                 }
@@ -2052,7 +2013,7 @@ const RevisionPage = () => {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    border-top: 1px solid var(--border-color);
+                    border-top: 1px solid var(--border-color, rgba(255,255,255,0.1));
                     padding-top: 1rem;
                     margin-top: auto;
                 }
@@ -2062,15 +2023,15 @@ const RevisionPage = () => {
                     align-items: center;
                     gap: 1rem;
                     font-size: 0.85rem;
-                    color: var(--secondary-text);
+                    color: var(--secondary-text, #94a3b8);
                 }
 
                 .spaced-rep-progress .dots { display: flex; gap: 0.5rem; }
                 .spaced-rep-progress .dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.1); }
-                .spaced-rep-progress .dot.done { background: var(--accent-green); box-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
+                .spaced-rep-progress .dot.done { background: var(--accent-green, #22c55e); box-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
 
                 .mark-reviewed-btn {
-                    background: var(--accent-blue);
+                    background: var(--accent-blue, #3b82f6);
                     color: white;
                     border: none;
                     padding: 0.6rem 1.2rem;

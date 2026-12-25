@@ -1,6 +1,5 @@
 // components/CosmicFocus.js
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import Head from 'next/head';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import {
   ArrowLeft, Brain, Sun, Moon, Clock, Play, Pause, RotateCcw,
@@ -42,6 +41,9 @@ const CosmicFocus = () => {
   // Sound State
   const [activeSound, setActiveSound] = useState(null);
   const [volume, setVolume] = useState(50);
+  const [audioError, setAudioError] = useState('');
+  const timerEndRef = useRef(null);
+  const pulseTimeoutRef = useRef(null);
 
   // Audio Initialization
   useEffect(() => {
@@ -53,8 +55,15 @@ const CosmicFocus = () => {
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.removeAttribute('src');
         audioRef.current = null;
       }
+      if (completionAudioRef.current) {
+        completionAudioRef.current.pause();
+        completionAudioRef.current.removeAttribute('src');
+        completionAudioRef.current = null;
+      }
+      if (pulseTimeoutRef.current) clearTimeout(pulseTimeoutRef.current);
     };
   }, []);
 
@@ -72,31 +81,44 @@ const CosmicFocus = () => {
     } else {
       audioRef.current.src = SOUND_URLS[soundKey];
       audioRef.current.volume = volume / 100;
-      audioRef.current.play().catch(e => console.error('Audio playback failed', e));
-      setActiveSound(soundKey);
+      setAudioError('');
+      audioRef.current.play()
+        .then(() => setActiveSound(soundKey))
+        .catch((e) => {
+          console.error('Audio playback failed', e);
+          setActiveSound(null);
+          setAudioError('That ambient sound could not play. Check your connection and try again.');
+        });
     }
   };
 
-  // Timer Logic — finish wale side-effects interval callback mein
-  // hain, effect body mein synchronous setState nahi.
+  // Deadline-based timer: interval jitter does not accumulate drift.
   useEffect(() => {
-    if (!isTimerRunning || remainingSeconds <= 0) return undefined;
-    const interval = setInterval(() => {
-      if (remainingSeconds <= 1) {
-        setRemainingSeconds(0);
+    if (!isTimerRunning) return undefined;
+    if (!timerEndRef.current) timerEndRef.current = Date.now() + remainingSeconds * 1000;
+    const tick = () => {
+      const next = Math.max(0, Math.ceil((timerEndRef.current - Date.now()) / 1000));
+      setRemainingSeconds(next);
+      if (next <= 0) {
+        timerEndRef.current = null;
         setIsTimerRunning(false);
         setTimerPulse(true);
         if (completionAudioRef.current) {
           completionAudioRef.current.volume = 0.7;
-          completionAudioRef.current.play().catch(e => console.error('Completion audio failed', e));
+          completionAudioRef.current.play().catch((e) => {
+            console.error('Completion audio failed', e);
+            setAudioError('Focus session complete. The completion sound could not play.');
+          });
         }
-        setTimeout(() => setTimerPulse(false), 3000);
-      } else {
-        setRemainingSeconds(remainingSeconds - 1);
+        pulseTimeoutRef.current = setTimeout(() => setTimerPulse(false), 3000);
       }
-    }, 1000);
+    };
+    const interval = setInterval(tick, 250);
+    tick();
     return () => clearInterval(interval);
-  }, [isTimerRunning, remainingSeconds]);
+    // remainingSeconds is read only to seed the deadline on start/resume.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTimerRunning]);
 
   const formatTime = (secs) => {
     const m = Math.floor(secs / 60);
@@ -104,13 +126,25 @@ const CosmicFocus = () => {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const startTimer = () => setIsTimerRunning(true);
-  const pauseTimer = () => setIsTimerRunning(false);
+  const startTimer = () => {
+    if (remainingSeconds <= 0) setRemainingSeconds(totalSeconds);
+    timerEndRef.current = Date.now() + (remainingSeconds <= 0 ? totalSeconds : remainingSeconds) * 1000;
+    setIsTimerRunning(true);
+  };
+  const pauseTimer = () => {
+    if (timerEndRef.current) {
+      setRemainingSeconds(Math.max(0, Math.ceil((timerEndRef.current - Date.now()) / 1000)));
+      timerEndRef.current = null;
+    }
+    setIsTimerRunning(false);
+  };
   const resetTimer = () => {
+    timerEndRef.current = null;
     setIsTimerRunning(false);
     setRemainingSeconds(totalSeconds);
   };
   const setPreset = (mins) => {
+    timerEndRef.current = null;
     setIsTimerRunning(false);
     setTotalSeconds(mins * 60);
     setRemainingSeconds(mins * 60);
@@ -205,15 +239,12 @@ const CosmicFocus = () => {
 
   return (
     <div className={`cosmic-container ${isDarkMode ? 'dark-mode' : 'light-mode'}`}>
-      <Head>
-      </Head>
-      
-      <canvas ref={canvasRef} className="cosmic-canvas" />
+      <canvas ref={canvasRef} className="cosmic-canvas" aria-hidden="true" />
 
       <div className="container">
         <header>
           <div className="header-left">
-            <button className="back-btn" onClick={() => router.push('/dashboard')}>
+            <button type="button" className="back-btn" onClick={() => router.push('/dashboard')}>
               <ArrowLeft size={18} aria-hidden="true" /> Back to Dashboard
             </button>
             <div className="logo">
@@ -221,7 +252,7 @@ const CosmicFocus = () => {
               <span>Cosmic Focus</span>
             </div>
           </div>
-          <button className="theme-switcher" onClick={() => setIsDarkMode(!isDarkMode)}>
+          <button type="button" className="theme-switcher" onClick={() => setIsDarkMode(!isDarkMode)}>
             {isDarkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             {isDarkMode ? 'Light Mode' : 'Dark Mode'}
           </button>
@@ -236,7 +267,7 @@ const CosmicFocus = () => {
             </div>
             <p>Immerse yourself in distraction-free study sessions with our cosmic timer.</p>
             
-            <div className={`timer-display ${timerPulse ? 'celebrate' : ''}`}>
+            <div className={`timer-display ${timerPulse ? 'celebrate' : ''}`} role="timer" aria-label={`${formatTime(remainingSeconds)} remaining`}>
               {formatTime(remainingSeconds)}
             </div>
             
@@ -246,22 +277,22 @@ const CosmicFocus = () => {
             
             <div className="timer-controls">
               {!isTimerRunning ? (
-                <button className="btn btn-primary" onClick={startTimer}>
-                  <Play size={18} aria-hidden="true" /> {remainingSeconds === totalSeconds ? 'Start Focus' : 'Resume'}
+                <button type="button" className="btn btn-primary" onClick={startTimer}>
+                  <Play size={18} aria-hidden="true" /> {remainingSeconds <= 0 ? 'Start Again' : remainingSeconds === totalSeconds ? 'Start Focus' : 'Resume'}
                 </button>
               ) : (
-                <button className="btn btn-secondary" onClick={pauseTimer}>
+                <button type="button" className="btn btn-secondary" onClick={pauseTimer}>
                   <Pause size={18} aria-hidden="true" /> Pause
                 </button>
               )}
-              <button className="btn btn-danger" onClick={resetTimer}>
+              <button type="button" className="btn btn-danger" onClick={resetTimer}>
                 <RotateCcw size={18} aria-hidden="true" /> Reset
               </button>
             </div>
             
             <div className="presets">
               {[25, 45, 60, 90].map(mins => (
-                <button key={mins} className="preset-btn" onClick={() => setPreset(mins)}>{mins} min</button>
+                <button type="button" key={mins} className="preset-btn" onClick={() => setPreset(mins)}>{mins} min</button>
               ))}
             </div>
           </div>
@@ -285,11 +316,11 @@ const CosmicFocus = () => {
             
             <div className="breathing-controls">
               {!isBreathing ? (
-                <button className="btn btn-success" onClick={startBreathing}>
+                <button type="button" className="btn btn-success" onClick={startBreathing}>
                   <Play size={18} aria-hidden="true" /> Start Session
                 </button>
               ) : (
-                <button className="btn btn-danger" onClick={stopBreathing}>
+                <button type="button" className="btn btn-danger" onClick={stopBreathing}>
                   <Square size={18} aria-hidden="true" /> Stop
                 </button>
               )}
@@ -312,23 +343,26 @@ const CosmicFocus = () => {
                 { id: 'fire', icon: Flame, name: 'Solar Flare', desc: 'Cosmic energy' },
                 { id: 'space', icon: Star, name: 'Deep Space', desc: 'Ethereal ambience' }
               ].map(s => (
-                <div 
-                  key={s.id} 
-                  className={`sound-btn ${activeSound === s.id ? 'active' : ''}`} 
+                <button type="button"
+                  key={s.id}
+                  className={`sound-btn ${activeSound === s.id ? 'active' : ''}`}
+                  aria-pressed={activeSound === s.id}
                   onClick={() => toggleSound(s.id)}
                 >
                   {React.createElement(s.icon, { size: 22, 'aria-hidden': true })}
                   <span className="sound-name">{s.name}</span>
                   <span className="sound-desc">{s.desc}</span>
-                </div>
+                </button>
               ))}
             </div>
             
+            {audioError && <p role="alert" style={{ color: '#fca5a5' }}>{audioError}</p>}
             <div className="volume-control">
-              <p>Volume: <span>{volume}%</span></p>
-              <input 
+              <label htmlFor="cosmic-volume">Volume: <span>{volume}%</span></label>
+              <input
+                id="cosmic-volume" 
                 type="range" min="0" max="100" value={volume} 
-                onChange={(e) => setVolume(e.target.value)} 
+                onChange={(e) => setVolume(Number(e.target.value))} 
                 className="volume-slider" 
               />
             </div>
@@ -470,11 +504,6 @@ const CosmicFocus = () => {
         .breathing-card .card-header { color: var(--secondary); }
         .sounds-card .card-header { color: var(--accent); }
 
-        .card-header i {
-          padding: 0.75rem;
-          border-radius: 12px;
-          background: rgba(255, 255, 255, 0.1);
-        }
 
         .timer-display {
           font-size: 4rem;
@@ -583,6 +612,8 @@ const CosmicFocus = () => {
         }
 
         .sound-btn {
+          color: inherit;
+          font: inherit;
           background: rgba(255, 255, 255, 0.05);
           border: 1px solid rgba(255, 255, 255, 0.1);
           padding: 1rem;
@@ -598,12 +629,6 @@ const CosmicFocus = () => {
           box-shadow: 0 0 15px rgba(255, 64, 129, 0.3);
         }
 
-        .sound-btn i {
-          font-size: 1.5rem;
-          color: var(--starlight);
-          margin-bottom: 0.5rem;
-          display: block;
-        }
 
         .sound-name {
           display: block;

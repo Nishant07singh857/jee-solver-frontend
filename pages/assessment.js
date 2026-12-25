@@ -7,6 +7,8 @@ import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import {
   saveAttempt, loadAttempt, clearAttempt, ASSESSMENT_ATTEMPT_KEY,
 } from '../lib/attemptStorage';
+import { getCurrentUid } from '../lib/sessionCleanup';
+import { apiErrorMessage } from '../lib/backendError';
 
 // P3: assessment asal hai, maujooda 29-sawal bank par server-scored.
 // Contract (backend assessment.py se field-by-field milaya gaya,
@@ -86,8 +88,18 @@ export default function AssessmentPage() {
       questions,
       answers,
       expiresAtMs: meta?.expiresAtEpoch ? meta.expiresAtEpoch * 1000 : null,
-    });
+    }, getCurrentUid());
   }, [phase, attemptId, questions, answers, meta]);
+
+  const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+
+  // Test ke beech tab band/refresh par chetaavni.
+  useEffect(() => {
+    if (phase !== 'test') return undefined;
+    const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [phase]);
 
   // Expiry countdown (server expiresAtEpoch authoritative hai).
   useEffect(() => {
@@ -106,7 +118,7 @@ export default function AssessmentPage() {
       setQuestions(qs);
       // Wahi attempt resume ho raha hai toh saved jawab restore
       // karo; naya attempt hai toh purani copy phenk do.
-      const saved = loadAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY);
+      const saved = loadAttempt(window.localStorage, ASSESSMENT_ATTEMPT_KEY, Date.now(), getCurrentUid());
       if (saved && saved.attemptId === res.data.attemptId && saved.answers) {
         // Sirf unhi sawalon ke jawab jo is attempt mein hain.
         const restored = {};
@@ -135,7 +147,7 @@ export default function AssessmentPage() {
       setNowSec(Math.floor(Date.now() / 1000));
       setPhase('test');
     } catch (err) {
-      setError(err.code === 'AUTH_REQUIRED' ? err.message : err.response?.data?.detail || err.message || 'Could not start the assessment. Please try again.');
+      setError(apiErrorMessage(err, 'Could not start the assessment. Please try again.'));
       setPhase('intro');
     }
   };
@@ -165,7 +177,7 @@ export default function AssessmentPage() {
         return;
       }
       // Jawab page par rehte hain — network fail par mehnat nahi jaati.
-      setError(err.code === 'AUTH_REQUIRED' ? err.message : err.response?.data?.detail || 'Could not submit. Your answers are still here — please try again.');
+      setError(apiErrorMessage(err, 'Could not submit. Your answers are still here — please try again.'));
       setPhase('test');
     }
   };
@@ -189,7 +201,7 @@ export default function AssessmentPage() {
     <main style={shell}>
       <Head><title>Diagnostic Assessment | JEE Solver</title></Head>
       <div style={card}>
-        <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" style={{ color: '#a5b4fc' }}>← Dashboard</Link></p>
+        <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" className="tap-target" style={{ color: '#a5b4fc' }}>← Dashboard</Link></p>
         <h1 style={{ fontSize: '1.9rem', margin: '0 0 12px' }}>Diagnostic Assessment</h1>
 
         {phase === 'intro' || phase === 'loading' ? (
@@ -257,8 +269,13 @@ export default function AssessmentPage() {
                 </li>
               ))}
             </ol>
-            <button type="button" onClick={submit} disabled={phase === 'submitting'} style={{ ...primaryBtn, marginTop: 24, cursor: phase === 'submitting' ? 'wait' : 'pointer' }}>
-              {phase === 'submitting' ? 'Submitting…' : `Submit (${answered}/${questions.length} answered)`}
+            <button type="button" onClick={() => {
+              if (answered < questions.length && !confirmingSubmit) { setConfirmingSubmit(true); return; }
+              submit();
+            }} disabled={phase === 'submitting'} style={{ ...primaryBtn, marginTop: 24, cursor: phase === 'submitting' ? 'wait' : 'pointer' }}>
+              {phase === 'submitting' ? 'Submitting…' : confirmingSubmit
+                ? `Confirm submit — ${questions.length - answered} unanswered`
+                : `Submit (${answered}/${questions.length} answered)`}
             </button>
           </>
         ) : result ? (

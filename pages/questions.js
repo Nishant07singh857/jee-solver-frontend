@@ -3,9 +3,11 @@ import { useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ArrowLeft } from 'lucide-react';
-import AIQuestionGenerator from '../components/AIQuestionGenerator';
-import QuestionForm from '../components/QuestionForm';
-import QuestionList from '../components/QuestionList';
+import dynamic from 'next/dynamic';
+// Tabs lazy hain: browse ka bank JSON generate tab par nahi utarta.
+const AIQuestionGenerator = dynamic(() => import('../components/AIQuestionGenerator'));
+const QuestionForm = dynamic(() => import('../components/QuestionForm'));
+const QuestionList = dynamic(() => import('../components/QuestionList'));
 
 const QuestionsPage = () => {
     const authState = useAuthGuard();
@@ -39,7 +41,7 @@ const QuestionsPage = () => {
             >
               <ArrowLeft size={18} /> Back to Dashboard
             </button>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 flex-1 text-center sm:pr-24">Question Bank Management</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 flex-1 text-center sm:pr-24">Questions</h1>
           </div>
           
           {/* Tabs */}
@@ -47,30 +49,30 @@ const QuestionsPage = () => {
             <button
               type="button"
               className={`py-2 px-4 font-medium ${activeTab === 'generate' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500'}`}
-              role="tab" aria-selected={activeTab === 'generate'} onClick={() => setActiveTab('generate')}
+              id="questions-tab-generate" role="tab" aria-selected={activeTab === 'generate'} aria-controls="questions-panel-generate" tabIndex={activeTab === 'generate' ? 0 : -1} onClick={() => setActiveTab('generate')} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const tabs = ['generate', 'add', 'browse']; const next = tabs[(tabs.indexOf('generate') + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; setActiveTab(next); document.getElementById(`questions-tab-${next}`)?.focus(); } } }
             >
               AI Generate
             </button>
             <button
               type="button"
               className={`py-2 px-4 font-medium ${activeTab === 'add' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500'}`}
-              role="tab" aria-selected={activeTab === 'add'} onClick={() => setActiveTab('add')}
+              id="questions-tab-add" role="tab" aria-selected={activeTab === 'add'} aria-controls="questions-panel-add" tabIndex={activeTab === 'add' ? 0 : -1} onClick={() => setActiveTab('add')} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const tabs = ['generate', 'add', 'browse']; const next = tabs[(tabs.indexOf('add') + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; setActiveTab(next); document.getElementById(`questions-tab-${next}`)?.focus(); } } }
             >
-              Add Manual
+              Add Manual (Coming Soon)
             </button>
             <button
               type="button"
               className={`py-2 px-4 font-medium ${activeTab === 'browse' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500'}`}
-              role="tab" aria-selected={activeTab === 'browse'} onClick={() => setActiveTab('browse')}
+              id="questions-tab-browse" role="tab" aria-selected={activeTab === 'browse'} aria-controls="questions-panel-browse" tabIndex={activeTab === 'browse' ? 0 : -1} onClick={() => setActiveTab('browse')} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const tabs = ['generate', 'add', 'browse']; const next = tabs[(tabs.indexOf('browse') + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; setActiveTab(next); document.getElementById(`questions-tab-${next}`)?.focus(); } } }
             >
               Browse Questions
             </button>
           </div>
           
           {/* Content */}
-          {activeTab === 'generate' && <AIQuestionGenerator />}
-          {activeTab === 'add' && <QuestionForm />}
-          {activeTab === 'browse' && <QuestionList />}
+          {activeTab === 'generate' && <div role="tabpanel" id="questions-panel-generate" aria-labelledby="questions-tab-generate"><AIQuestionGenerator /></div>}
+          {activeTab === 'add' && <div role="tabpanel" id="questions-panel-add" aria-labelledby="questions-tab-add"><QuestionForm /></div>}
+          {activeTab === 'browse' && <div role="tabpanel" id="questions-panel-browse" aria-labelledby="questions-tab-browse"><QuestionList /></div>}
         </div>
       </main>
     </>

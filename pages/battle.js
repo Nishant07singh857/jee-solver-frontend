@@ -7,6 +7,8 @@ import { Swords, Clock, CheckCircle, ArrowLeft, Zap } from 'lucide-react';
 import { gsap } from 'gsap';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
+import { displayInitial } from '../lib/uiLogic';
+import { apiErrorMessage } from '../lib/backendError';
 
 // Server-scored 1v1 battle (P3). The server matchmakes, picks the
 // questions (answer key never reaches the client -- no local question
@@ -38,6 +40,9 @@ const BattlePage = () => {
     const matchmakeStartedRef = useRef(false);
     const advanceForRef = useRef(null);
     const matchmakingRef = useRef(false);
+    const exitingRef = useRef(false);
+    const [exiting, setExiting] = useState(false);
+    const [confirmingLeave, setConfirmingLeave] = useState(false);
     const rematchForRef = useRef(null);
 
     const applyBattle = useCallback((data) => {
@@ -114,9 +119,10 @@ const BattlePage = () => {
     // Clock for the countdown / waiting elapsed display. The server
     // deadline is authoritative; this only renders time remaining.
     useEffect(() => {
+        if (status !== 'playing' && status !== 'waiting') return undefined;
         const interval = setInterval(() => setNowMs(Date.now()), 250);
         return () => clearInterval(interval);
-    }, []);
+    }, [status]);
 
     const deadlineMs = battleData?.questionDeadlineEpoch
         ? battleData.questionDeadlineEpoch * 1000
@@ -201,23 +207,25 @@ const BattlePage = () => {
                 `${API_BASE_URL}/users/battle/${battleIdRef.current}/answer`,
                 { questionIndex: currentIndex, selectedIndex: optionIndex }
             );
+            // Pehle lock par server points/isCorrect null bhejta hai
+            // (reveal tak chhupa); UI woh fields padhta hi nahi —
+            // score sirf battle state se, reveal ke baad badhta hai.
             if (res.data.battle) applyBattle(res.data.battle);
         } catch (err) {
-            const detail = err?.response?.data?.detail;
             if (err?.response?.status === 410) {
                 setError('Time was up on the server, so that answer did not count.');
                 advanceForRef.current = null;
                 advance();
             } else {
                 setSelected({ index: null, option: null });
-                setError(detail || 'Could not record your answer. Please try again.');
+                setError(apiErrorMessage(err, 'Could not record your answer. Please try again.'));
             }
         }
     };
 
     // Naya sawal aane par animation.
     useEffect(() => {
-        if (battleData?.currentQuestionIndex !== undefined && status === 'playing') {
+        if (battleData?.currentQuestionIndex !== undefined && status === 'playing' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             gsap.fromTo('.question-card',
                 { opacity: 0, x: 50 },
                 { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' }
@@ -226,6 +234,15 @@ const BattlePage = () => {
     }, [battleData?.currentQuestionIndex, status]);
 
     const exitBattle = async () => {
+        // Playing battle chhodna forfeit hai — galti se tap par
+        // pehle confirm karo.
+        if (statusRef.current === 'playing' && !confirmingLeave) {
+            setConfirmingLeave(true);
+            return;
+        }
+        if (exitingRef.current) return;
+        exitingRef.current = true;
+        setExiting(true);
         const id = battleIdRef.current;
         if (id && (statusRef.current === 'waiting' || statusRef.current === 'playing')) {
             try {
@@ -301,8 +318,8 @@ const BattlePage = () => {
             <div className="bg-glow"></div>
 
             <nav className="top-nav">
-                <button className="btn-back" onClick={exitBattle}>
-                    <ArrowLeft size={20} /> Leave Battle
+                <button type="button" className="btn-back" onClick={exitBattle} disabled={exiting}>
+                    <ArrowLeft size={20} /> {confirmingLeave ? 'Forfeit? Tap again to leave' : 'Leave Battle'}
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <Swords size={24} color="#f87171" />
@@ -317,7 +334,7 @@ const BattlePage = () => {
                 </div>
             )}
 
-            {(status === 'finding' || status === 'waiting') && !error && (
+            {(status === 'finding' || status === 'waiting') && (!error || battleData) && (
                 <div className="finding-screen">
                     <div className="radar">
                         <Swords size={40} color="#60a5fa" />
@@ -331,7 +348,7 @@ const BattlePage = () => {
                     </p>
                 </div>
             )}
-            {(status === 'finding' || status === 'waiting') && error && (
+            {(status === 'finding' || status === 'waiting') && error && !battleData && (
                 <div className="finding-screen">
                     <h2 style={{ color: '#93c5fd' }}>Battle unavailable</h2>
                     <p style={{ color: '#94a3b8', maxWidth: '480px', textAlign: 'center' }}>
@@ -347,7 +364,7 @@ const BattlePage = () => {
                 <div className="finished-screen">
                     <h1 className="winner-text">Battle Cancelled</h1>
                     <p style={{ fontSize: '1.2rem', color: '#cbd5e1' }}>No opponent joined in time. No coins were awarded or deducted.</p>
-                    <button className="btn-primary" onClick={() => router.push('/dashboard')}>Back to Dashboard</button>
+                    <button type="button" className="btn-primary" onClick={() => router.push('/dashboard')}>Back to Dashboard</button>
                 </div>
             )}
 
@@ -355,14 +372,14 @@ const BattlePage = () => {
                 <>
                     <div className="vs-board">
                         <div className="player-card">
-                            <div className="p-avatar p1-av">{battleData.player1.name.charAt(0).toUpperCase()}</div>
+                            <div className="p-avatar p1-av">{displayInitial(battleData.player1?.name)}</div>
                             <h3>{battleData.player1.name} {user?.uid === battleData.player1.uid && '(You)'}</h3>
                             <div className="score p1">{battleData.player1.score}</div>
                             {battleData.player1.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{ marginTop: '10px' }} />}
                         </div>
                         <div className="vs-text">VS</div>
                         <div className="player-card">
-                            <div className="p-avatar p2-av">{battleData.player2.name.charAt(0).toUpperCase()}</div>
+                            <div className="p-avatar p2-av">{displayInitial(battleData.player2?.name)}</div>
                             <h3>{battleData.player2.name} {user?.uid === battleData.player2.uid && '(You)'}</h3>
                             <div className="score p2">{battleData.player2.score}</div>
                             {battleData.player2.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{ marginTop: '10px' }} />}
@@ -371,7 +388,7 @@ const BattlePage = () => {
 
                     {status === 'playing' && (
                         <div className="game-area">
-                            <div className="timer-bar">
+                            <div className="timer-bar" role="timer" aria-label={`${timer} seconds remaining`}>
                                 <div className="timer-fill" style={{ width: `${(timer / QUESTION_SECONDS) * 100}%` }}></div>
                             </div>
 
@@ -381,11 +398,11 @@ const BattlePage = () => {
                                     <span><Clock size={16} style={{ verticalAlign: 'middle', marginRight: '5px' }} /> {timer}s</span>
                                 </div>
                                 <div className="q-text" style={{ whiteSpace: 'pre-wrap' }}>
-                                    {battleData.questions[currentIndex].question}
+                                    {battleData.questions?.[currentIndex]?.question || 'Waiting for the next question…'}
                                 </div>
 
                                 <div className="options-grid">
-                                    {battleData.questions[currentIndex].options.map((opt, i) => {
+                                    {(battleData.questions?.[currentIndex]?.options || []).map((opt, i) => {
                                         let btnClass = 'option-btn';
                                         if (selectedOption === i) btnClass += ' selected';
                                         // Correct option is revealed by the server
@@ -395,7 +412,7 @@ const BattlePage = () => {
                                             else if (selectedOption === i) btnClass += ' wrong';
                                         }
                                         return (
-                                            <button
+                                            <button type="button"
                                                 key={i}
                                                 className={btnClass}
                                                 onClick={() => handleAnswer(i)}
@@ -428,7 +445,7 @@ const BattlePage = () => {
                                 </div>
                             )}
                             <p style={{ fontSize: '1.2rem', color: '#cbd5e1' }}>Scores and coins were decided by the server.</p>
-                            <button className="btn-primary" onClick={exitBattle}>Back to Dashboard</button>
+                            <button type="button" className="btn-primary" onClick={exitBattle} disabled={exiting}>{exiting ? 'Leaving…' : 'Back to Dashboard'}</button>
                         </div>
                     )}
                 </>

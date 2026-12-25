@@ -10,6 +10,9 @@ import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useUnlocks } from '../lib/useUnlocks';
 import NotificationPreferences from '../components/NotificationPreferences';
+import { parseDailyGoal } from '../lib/uiLogic';
+import { clearClientSessionData } from '../lib/sessionCleanup';
+import { apiErrorMessage } from '../lib/backendError';
 
 // P1: pehle ye page har user ko ek hi hardcoded nakli profile
 // dikhata tha aur save/logout/back sirf alert() the.
@@ -30,12 +33,13 @@ const ProfilePage = () => {
     const router = useRouter();
     const [user, setUser] = useState(null);
     const [dailyGoal, setDailyGoal] = useState(DEFAULT_DAILY_GOAL);
+    const [savedDailyGoal, setSavedDailyGoal] = useState(DEFAULT_DAILY_GOAL);
     const [isEditing, setIsEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your profile cannot load.'
         : '');
-    const { selectedAvatar, isUnlocked, refresh: refreshUnlocks } = useUnlocks();
+    const { selectedAvatar, isUnlocked, refresh: refreshUnlocks } = useUnlocks({ enabled: Boolean(user) });
     const [avatarMessage, setAvatarMessage] = useState('');
     const [avatarBusy, setAvatarBusy] = useState(false);
     const [logoutBusy, setLogoutBusy] = useState(false);
@@ -53,6 +57,7 @@ const ProfilePage = () => {
                 const snap = await getDoc(doc(db, 'users', currentUser.uid));
                 if (snap.exists() && typeof snap.data().dailyGoal === 'number') {
                     setDailyGoal(snap.data().dailyGoal);
+                    setSavedDailyGoal(snap.data().dailyGoal);
                 }
             } catch (err) {
                 console.error('Profile load failed:', err);
@@ -62,27 +67,28 @@ const ProfilePage = () => {
     }, [router]);
 
     useEffect(() => {
-        gsap.fromTo(".profile-card, .profile-header",
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const tween = gsap.fromTo(".profile-card, .profile-header",
             { opacity: 0, y: 50 },
             { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out', delay: 0.3 }
         );
+        return () => tween.kill();
     }, []);
 
     const handleGoalChange = (e) => {
-        const value = parseInt(e.target.value, 10);
-        if (!isNaN(value)) {
-            // firestore.rules dailyGoal ko 1..500 int rakhta hai.
-            setDailyGoal(Math.min(500, Math.max(1, value)));
-        }
+        // Empty while editing is allowed; save validates 1..500.
+        setDailyGoal(parseDailyGoal(e.target.value, { min: 1, max: 500 }));
     };
 
     const handleUpdateProfile = async () => {
+        if (dailyGoal === '' || dailyGoal < 1 || dailyGoal > 500) { setMessage('Daily goal must be between 1 and 500 questions.'); return; }
         if (!user || !db) { setMessage('Sign-in is unavailable, so changes cannot be saved.'); return; }
         setSaving(true);
         setMessage('');
         try {
             await setDoc(doc(db, 'users', user.uid), { dailyGoal }, { merge: true });
-            setMessage('Daily goal saved.');
+            setSavedDailyGoal(dailyGoal);
+            setMessage('Daily goal saved. It is tracked on your dashboard from today\'s quiz results.');
             setIsEditing(false);
         } catch (err) {
             console.error('Profile save failed:', err);
@@ -101,11 +107,7 @@ const ProfilePage = () => {
             await refreshUnlocks();
             setAvatarMessage('Avatar updated.');
         } catch (err) {
-            setAvatarMessage(
-                err.code === 'AUTH_REQUIRED'
-                    ? err.message
-                    : err.response?.data?.detail || 'Could not update avatar. Please try again.'
-            );
+            setAvatarMessage(apiErrorMessage(err, 'Could not update avatar. Please try again.'));
         } finally {
             setAvatarBusy(false);
         }
@@ -117,9 +119,11 @@ const ProfilePage = () => {
         setLogoutBusy(true);
         try {
             await signOut(auth);
+            await clearClientSessionData();
             router.push('/login');
         } catch (err) {
             console.error('Logout failed:', err);
+            setMessage('Log out failed. Please check your connection and try again.');
             setLogoutBusy(false);
         }
     };
@@ -137,6 +141,7 @@ const ProfilePage = () => {
         );
     }
 
+    const selectedAvatarOption = AVATAR_OPTIONS.find((a) => a.id === selectedAvatar);
     const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Student');
     const memberSince = user.metadata?.creationTime
         ? new Date(user.metadata.creationTime).toLocaleDateString('en-IN', {
@@ -153,19 +158,19 @@ const ProfilePage = () => {
             <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8">
                 <div className="max-w-4xl mx-auto">
                     <header className="profile-header flex items-center justify-between mb-10">
-                         <button onClick={handleBackClick} className="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors">
+                         <button type="button" onClick={handleBackClick} className="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors">
                             <ArrowLeft size={18} />
                             Back to Dashboard
                         </button>
                         <h1 className="text-3xl sm:text-4xl font-black text-white text-center">My Profile</h1>
-                        <div className="w-32"></div>
+                        <div className="hidden sm:block w-32" aria-hidden="true"></div>
                     </header>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                         <div className="profile-card md:col-span-1 bg-white/5 border border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
                             <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4">
-                                {AVATAR_OPTIONS.find((a) => a.id === selectedAvatar)?.icon ? (
-                                    <span style={{ fontSize: '4rem' }}>{AVATAR_OPTIONS.find((a) => a.id === selectedAvatar).icon}</span>
+                                {selectedAvatarOption?.icon ? (
+                                    <span style={{ fontSize: '4rem' }}>{selectedAvatarOption.icon}</span>
                                 ) : (
                                     <User size={64} className="text-white" />
                                 )}
@@ -201,7 +206,7 @@ const ProfilePage = () => {
                                         );
                                     })}
                                 </div>
-                                {avatarMessage && <p className="text-sm text-gray-300 mt-3">{avatarMessage}</p>}
+                                {avatarMessage && <p role="status" className="text-sm text-gray-300 mt-3">{avatarMessage}</p>}
                             </div>
                         </div>
 
@@ -219,11 +224,13 @@ const ProfilePage = () => {
                                 <div className="flex items-center gap-4">
                                     <Target className="text-green-400" size={24} />
                                     <div>
-                                        <p className="text-sm text-gray-400">Daily Study Goal</p>
+                                        <label htmlFor="daily-goal" className="text-sm text-gray-400">Daily Study Goal</label>
                                         {isEditing ? (
                                             <input
+                                                id="daily-goal"
                                                 type="number"
                                                 min="1"
+                                                max="500"
                                                 value={dailyGoal}
                                                 onChange={handleGoalChange}
                                                 className="bg-black/20 border border-white/20 rounded-md p-1 w-24 text-lg font-semibold text-white"
@@ -235,20 +242,25 @@ const ProfilePage = () => {
                                 </div>
                             </div>
 
-                            {message && <p className="text-sm text-gray-300 mt-4">{message}</p>}
+                            {message && <p role="status" className="text-sm text-gray-300 mt-4">{message}</p>}
 
                             <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-4">
                                 {isEditing ? (
-                                     <button onClick={handleUpdateProfile} disabled={saving} className="w-full sm:w-auto bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                     <>
+                                     <button type="button" onClick={handleUpdateProfile} disabled={saving} className="w-full sm:w-auto bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                         {saving ? 'Saving…' : 'Save Changes'}
                                     </button>
+                                     <button type="button" onClick={() => { setDailyGoal(savedDailyGoal); setIsEditing(false); setMessage(''); }} disabled={saving} className="w-full sm:w-auto bg-white/10 hover:bg-white/15 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                        Cancel
+                                    </button>
+                                     </>
                                 ) : (
-                                    <button onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    <button type="button" onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                         <Edit size={18} /> Edit Profile
                                     </button>
                                 )}
 
-                                <button onClick={handleLogout} disabled={logoutBusy} className="w-full sm:w-auto bg-red-600/80 disabled:opacity-60 hover:bg-red-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                <button type="button" onClick={handleLogout} disabled={logoutBusy} className="w-full sm:w-auto bg-red-600/80 disabled:opacity-60 hover:bg-red-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                     <LogOut size={18} /> {logoutBusy ? 'Logging out…' : 'Logout'}
                                 </button>
                             </div>

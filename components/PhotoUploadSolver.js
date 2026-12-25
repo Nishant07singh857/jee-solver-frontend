@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { 
   Camera, Upload, Loader, AlertTriangle, Sparkles, ArrowLeft, 
-  CheckCircle, XCircle, Image, Zap, BookOpen, ChevronRight, 
+  CheckCircle, Zap, ChevronRight,
   Cpu, Brain, Lightbulb, FileImage, Trash2, RefreshCw 
 } from 'lucide-react';
 import { gsap } from 'gsap';
@@ -11,7 +11,7 @@ import { authFetch } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import {
-    validatePhotoFile, PHOTO_ACCEPT, responseErrorMessage,
+    validatePhotoFile, validatePhotoDimensions, PHOTO_ACCEPT, responseErrorMessage,
 } from '../lib/photoValidation';
 
 // P2: solve.js aur examiner.js 1,076-1,076 lines ke near-identical
@@ -123,10 +123,6 @@ const PhotoUploadSolver = ({
             handleFile(file);
         } else {
             setError(check.error);
-            gsap.fromTo(errorRef.current, 
-                { opacity: 0, y: 20, scale: 0.9 }, 
-                { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }
-            );
         }
     };
 
@@ -138,23 +134,17 @@ const PhotoUploadSolver = ({
         } else {
             setError(check.error);
             event.target.value = '';
-            gsap.fromTo(errorRef.current, 
-                { opacity: 0, y: 20, scale: 0.9 }, 
-                { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }
-            );
         }
     };
 
-    const handleFile = (file) => {
+    const handleFile = async (file) => {
+        const dimCheck = await validatePhotoDimensions(file);
+        if (!dimCheck.ok) { setError(dimCheck.error); return; }
         setSelectedFile(file);
         setPreviewUrl(URL.createObjectURL(file));
         setSolution(null);
         setError('');
         
-        gsap.fromTo(previewRef.current, 
-            { opacity: 0, scale: 0.8, y: 30 }, 
-            { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.2)" }
-        );
     };
 
     const handleUploadClick = () => {
@@ -162,12 +152,9 @@ const PhotoUploadSolver = ({
     };
 
     const handleSubmit = async () => {
+        if (isLoading) return;
         if (!selectedFile) {
             setError("Please upload an image first.");
-            gsap.fromTo(errorRef.current, 
-                { opacity: 0, y: 20, scale: 0.9 }, 
-                { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }
-            );
             return;
         }
 
@@ -202,39 +189,23 @@ const PhotoUploadSolver = ({
             }
             
             const data = await response.json();
-            setSolution(data[responseField]);
+            const answer = typeof data[responseField] === 'string' ? data[responseField].trim() : '';
+            if (!answer) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
+            setSolution(answer);
             
-            gsap.fromTo(solutionRef.current, 
-                { opacity: 0, y: 50, scale: 0.95 }, 
-                { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(1.2)", delay: 0.2 }
-            );
 
         } catch (err) {
             const errorMessage = err.code === 'AUTH_REQUIRED'
                 ? err.message
                 : err.message || "An unexpected error occurred. Please try again.";
             setError(errorMessage);
-            gsap.fromTo(errorRef.current, 
-                { opacity: 0, y: 20, scale: 0.9 }, 
-                { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.2)" }
-            );
             console.error("API Error:", err);
         } finally {
             setIsLoading(false);
         }
     };
 
-    const handleBackClick = () => {
-        gsap.to("body", {
-            opacity: 0,
-            duration: 0.3,
-            onComplete: () => {
-                // Force a hard reload to ensure dashboard animations initialize properly
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                window.location.href = '/dashboard';
-            }
-        });
-    };
+    const handleBackClick = () => router.push('/dashboard');
 
     const clearAll = () => {
         gsap.to(previewRef.current, {
@@ -272,7 +243,7 @@ const PhotoUploadSolver = ({
 
             <div className="photo-solver">
                 {/* Animated Background */}
-                <div className="bg-gradient">
+                <div className="bg-gradient" aria-hidden="true">
                     <div className="gradient-orb orb-1"></div>
                     <div className="gradient-orb orb-2"></div>
                     <div className="gradient-orb orb-3"></div>
@@ -283,7 +254,7 @@ const PhotoUploadSolver = ({
                 <div className="content-wrapper">
                     {/* Header */}
                     <div ref={headerRef} className="header-section">
-                        <button onClick={handleBackClick} className="back-button">
+                        <button type="button" onClick={handleBackClick} className="back-button">
                             <ArrowLeft size={18} />
                             <span>Back to Dashboard</span>
                         </button>
@@ -312,11 +283,15 @@ const PhotoUploadSolver = ({
                                         <Camera size={20} />
                                     </div>
                                     <h2>Upload Your Question</h2>
-                                    <p>Supported formats: PNG, JPG, JPEG (Max 10MB)</p>
+                                    <p>Supported formats: PNG, JPG, WebP (Max 10MB). HEIC: convert to JPG first.</p>
                                 </div>
                                 
-                                <div 
+                                <div
                                     ref={uploadAreaRef}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label="Upload a question photo. Press Enter to choose a PNG, JPG or WebP file."
+                                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleUploadClick(); } }}
                                     className={`upload-area ${dragActive ? 'drag-active' : ''}`}
                                     onDragEnter={handleDrag}
                                     onDragLeave={handleDrag}
@@ -324,7 +299,9 @@ const PhotoUploadSolver = ({
                                     onDrop={handleDrop}
                                     onClick={handleUploadClick}
                                 >
+                                    <label className="sr-only" htmlFor="photo-question-file">Question photo</label>
                                     <input
+                                        id="photo-question-file"
                                         type="file"
                                         ref={fileInputRef}
                                         onChange={handleFileChange}
@@ -337,11 +314,11 @@ const PhotoUploadSolver = ({
                                             <Upload size={48} />
                                         </div>
                                         <h3>{dragActive ? "Drop your image here" : "Drag & drop or click to upload"}</h3>
-                                        <p>PNG, JPG up to 10MB</p>
-                                        <button className="upload-button">
+                                        <p>PNG, JPG or WebP up to 10MB</p>
+                                        <span className="upload-button">
                                             <FileImage size={16} />
                                             Choose File
-                                        </button>
+                                        </span>
                                     </div>
                                 </div>
 
@@ -350,7 +327,7 @@ const PhotoUploadSolver = ({
                                     <div ref={previewRef} className="preview-section">
                                         <div className="preview-header">
                                             <h3>Preview</h3>
-                                            <button onClick={clearAll} className="clear-button">
+                                            <button type="button" onClick={clearAll} className="clear-button">
                                                 <Trash2 size={16} />
                                                 Clear
                                             </button>
@@ -369,7 +346,7 @@ const PhotoUploadSolver = ({
 
                                 {/* Submit Button */}
                                 <div className="submit-section">
-                                    <button 
+                                    <button type="button" 
                                         onClick={handleSubmit} 
                                         disabled={isLoading || !selectedFile} 
                                         className="solve-button"
@@ -422,7 +399,7 @@ const PhotoUploadSolver = ({
                         {/* Right Column - Solution Section */}
                         <div className="solution-section">
                             {error && (
-                                <div ref={errorRef} className="error-card">
+                                <div ref={errorRef} className="error-card" role="alert">
                                     <AlertTriangle size={20} />
                                     <div>
                                         <h4>Upload Error</h4>
@@ -448,13 +425,7 @@ const PhotoUploadSolver = ({
                                         </div>
                                     </div>
                                     <div className="solution-footer">
-                                        <button className="feedback-button helpful">
-                                            ✓ Helpful
-                                        </button>
-                                        <button className="feedback-button not-helpful">
-                                            ✗ Not Helpful
-                                        </button>
-                                        <button onClick={clearAll} className="feedback-button new">
+                                        <button type="button" onClick={clearAll} className="feedback-button new">
                                             <RefreshCw size={14} />
                                             New Question
                                         </button>
@@ -890,20 +861,7 @@ const PhotoUploadSolver = ({
                     to { transform: rotate(360deg); }
                 }
 
-                .progress-bar {
-                    position: absolute;
-                    bottom: 0;
-                    left: 0;
-                    right: 0;
-                    height: 3px;
-                    background: rgba(255, 255, 255, 0.2);
-                }
 
-                .progress-fill {
-                    height: 100%;
-                    background: white;
-                    transition: width 0.3s ease;
-                }
 
                 /* Tips Card */
                 .tips-card {
@@ -1039,17 +997,7 @@ const PhotoUploadSolver = ({
                     border: none;
                 }
 
-                .feedback-button.helpful {
-                    background: rgba(16, 185, 129, 0.2);
-                    color: #34d399;
-                    border: 1px solid rgba(16, 185, 129, 0.3);
-                }
 
-                .feedback-button.not-helpful {
-                    background: rgba(239, 68, 68, 0.2);
-                    color: #f87171;
-                    border: 1px solid rgba(239, 68, 68, 0.3);
-                }
 
                 .feedback-button.new {
                     background: rgba(59, 130, 246, 0.2);

@@ -13,8 +13,11 @@ const NotificationBell = () => {
   const [open, setOpen] = useState(false);
   const {
     items, unreadCount, status, setStatus, refresh, markRead,
+    markAllRead, markingAllRead,
   } = useNotifications();
   const rootRef = useRef(null);
+  const bellRef = useRef(null);
+  const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -23,7 +26,12 @@ const NotificationBell = () => {
         setOpen(false);
       }
     };
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        bellRef.current?.focus();
+      }
+    };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -51,14 +59,16 @@ const NotificationBell = () => {
     <div ref={rootRef} style={{ position: 'relative' }}>
       <button
         type="button"
+        ref={bellRef}
         aria-label={unreadCount > 0
           ? `Notifications, ${unreadCount} unread`
           : 'Notifications'}
         aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={toggle}
         style={{
           background: 'none', border: 'none', cursor: 'pointer',
-          color: 'inherit', position: 'relative', padding: '6px',
+          color: 'inherit', position: 'relative', padding: '10px', minWidth: 44, minHeight: 44, justifyContent: 'center',
           display: 'flex', alignItems: 'center',
         }}
       >
@@ -77,7 +87,7 @@ const NotificationBell = () => {
 
       {open && (
         <div
-          role="menu"
+          role="dialog"
           aria-label="Notifications"
           style={{
             position: 'absolute', right: 0, top: 'calc(100% + 8px)',
@@ -87,12 +97,34 @@ const NotificationBell = () => {
             zIndex: 60, padding: '10px',
           }}
         >
-          <p style={{
-            margin: '2px 6px 8px', fontWeight: 800, color: '#f8fafc',
-            fontSize: '0.95rem',
+          <div style={{
+            display: 'flex', alignItems: 'center',
+            justifyContent: 'space-between', gap: '8px',
+            margin: '2px 6px 8px',
           }}>
-            Notifications
-          </p>
+            <p style={{
+              margin: 0, fontWeight: 800, color: '#f8fafc',
+              fontSize: '0.95rem',
+            }}>
+              Notifications
+            </p>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllRead}
+                disabled={markingAllRead}
+                aria-busy={markingAllRead}
+                style={{
+                  background: 'none', border: 'none', color: '#93c5fd',
+                  fontWeight: 700, fontSize: '0.82rem', padding: '0 6px',
+                  cursor: markingAllRead ? 'wait' : 'pointer',
+                  opacity: markingAllRead ? 0.6 : 1,
+                }}
+              >
+                {markingAllRead ? 'Marking…' : 'Mark all read'}
+              </button>
+            )}
+          </div>
           {status === 'loading' && items.length === 0 && (
             <p role="status" style={{ color: '#94a3b8', margin: '6px' }}>
               Loading…
@@ -105,14 +137,22 @@ const NotificationBell = () => {
               </p>
               <button
                 type="button"
-                onClick={() => { setStatus('loading'); refresh(); }}
+                disabled={retrying}
+                aria-busy={retrying}
+                onClick={async () => {
+                  if (retrying) return;
+                  setRetrying(true);
+                  setStatus('loading');
+                  try { await refresh(); } finally { setRetrying(false); }
+                }}
                 style={{
                   background: '#2563eb', color: '#fff', border: 'none',
                   borderRadius: '8px', padding: '6px 14px',
-                  fontWeight: 700, cursor: 'pointer',
+                  fontWeight: 700, cursor: retrying ? 'wait' : 'pointer',
+                  opacity: retrying ? 0.6 : 1,
                 }}
               >
-                Retry
+                {retrying ? 'Retrying…' : 'Retry'}
               </button>
             </div>
           )}

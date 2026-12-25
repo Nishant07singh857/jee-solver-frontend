@@ -3,13 +3,12 @@ import React, { useEffect, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/router';
+import { parseAnimatedStat } from '../lib/uiLogic';
 // Landing CSS sirf is page ka CSS module hai (H-2): pehle _app se
 // har page par jaata tha.
 import styles from '../styles/landing.module.css';
 
 export default function Home() {
-    const router = useRouter();
     const cursorRef = useRef(null);
     const cursorFollowerRef = useRef(null);
     const navbarRef = useRef(null);
@@ -48,7 +47,7 @@ export default function Home() {
             document.addEventListener('mousemove', onMouseMove);
             animateCursor();
 
-            const hoverTargets = document.querySelectorAll(`a, button, .${styles['feature-card']}, .${styles.tcard}`);
+            const hoverTargets = document.querySelectorAll(`a, button, .${styles['feature-card']}`);
             const addHoverClass = () => {
                 cursor.classList.add(styles['cursor--hover']);
                 cursorFollower.classList.add(styles['cursor--hover']);
@@ -114,23 +113,36 @@ export default function Home() {
             const mobileLinks = document.querySelectorAll(`.${styles['mobile-nav-link']}`);
             const closeMenu = () => {
                 mobileNav.classList.remove(styles.open);
+                hamburger.setAttribute('aria-expanded', 'false');
                 const spans = hamburger.querySelectorAll('span');
                 spans[0].style.transform = '';
                 spans[1].style.opacity = '';
                 spans[2].style.transform = '';
             };
+            const onEscape = (e) => {
+                if (e.key === 'Escape' && mobileNav.classList.contains(styles.open)) {
+                    closeMenu();
+                    hamburger.focus();
+                }
+            };
 
             mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+            document.addEventListener('keydown', onEscape);
 
             return () => {
                 hamburger.removeEventListener('click', toggleMenu);
                 mobileLinks.forEach(link => link.removeEventListener('click', closeMenu));
+                document.removeEventListener('keydown', onEscape);
             };
         }
     }, []);
 
     // Scroll animations
     useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.querySelectorAll('[data-animate]').forEach(el => el.classList.add('animated'));
+            return undefined;
+        }
         const animatedElements = document.querySelectorAll('[data-animate]');
         const observerOptions = { root: null, rootMargin: '0px 0px -60px 0px', threshold: 0.1 };
         
@@ -181,12 +193,8 @@ export default function Home() {
 
     // Animated stat counter
     useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         const statNums = document.querySelectorAll(`.${styles['stat-num']}`);
-        const parseStatValue = (text) => {
-            const match = text.match(/^([\d.]+)(.*)$/);
-            if (match) return { value: parseFloat(match[1]), suffix: match[2] };
-            return { value: 0, suffix: text };
-        };
 
         const animateCounter = (el, target, suffix, duration = 1500) => {
             const start = performance.now();
@@ -206,8 +214,8 @@ export default function Home() {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     statNums.forEach(el => {
-                        const { value, suffix } = parseStatValue(el.textContent);
-                        animateCounter(el, value, suffix);
+                        const parsed = parseAnimatedStat(el.textContent);
+                        if (parsed) animateCounter(el, parsed.value, parsed.suffix);
                     });
                     statsObserver.disconnect();
                 }
@@ -222,6 +230,7 @@ export default function Home() {
 
     // Chart bar animation
     useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         const chartBars = document.querySelectorAll(`.${styles['chart-bar']}`);
         const chartObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -247,6 +256,7 @@ export default function Home() {
 
     // Parallax effect
     useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         let ticking = false;
         const handleParallaxScroll = () => {
             if (!ticking) {
@@ -262,13 +272,15 @@ export default function Home() {
             }
         };
 
-        window.addEventListener('scroll', handleParallaxScroll);
+        window.addEventListener('scroll', handleParallaxScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleParallaxScroll);
     }, []);
 
     // Feature card tilt effect
     useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         const featureCards = document.querySelectorAll(`.${styles['feature-card']}`);
+        const cleanups = [];
         featureCards.forEach(card => {
             const handleMouseMove = (e) => {
                 const rect = card.getBoundingClientRect();
@@ -283,26 +295,31 @@ export default function Home() {
             const handleMouseLeave = () => { card.style.transform = ''; };
             card.addEventListener('mousemove', handleMouseMove);
             card.addEventListener('mouseleave', handleMouseLeave);
+            cleanups.push(() => {
+                card.removeEventListener('mousemove', handleMouseMove);
+                card.removeEventListener('mouseleave', handleMouseLeave);
+                card.style.transform = '';
+            });
         });
+        return () => cleanups.forEach((cleanup) => cleanup());
     }, []);
 
     return (
         <>
             <Head>
                 <title>JEE Solver | Your AI-Powered Study Partner</title>
-                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
             </Head>
 
             <div>
                 {/* Cursor */}
-                <div className={`${styles.cursor}`} id="cursor" ref={cursorRef}></div>
-                <div className={`${styles['cursor-follower']}`} id="cursorFollower" ref={cursorFollowerRef}></div>
+                <div aria-hidden="true" className={`${styles.cursor}`} id="cursor" ref={cursorRef}></div>
+                <div aria-hidden="true" className={`${styles['cursor-follower']}`} id="cursorFollower" ref={cursorFollowerRef}></div>
 
                 {/* Noise Overlay */}
-                <div className={`${styles['noise-overlay']}`}></div>
+                <div aria-hidden="true" className={`${styles['noise-overlay']}`}></div>
 
                 {/* Animated BG Grid */}
-                <div className={`${styles['bg-grid']}`}></div>
+                <div aria-hidden="true" className={`${styles['bg-grid']}`}></div>
 
                 {/* ===== NAVBAR ===== */}
                 <header className={`${styles.navbar}`} id="navbar" ref={navbarRef}>
@@ -325,7 +342,7 @@ export default function Home() {
                         </nav>
 
                         <div className={`${styles['nav-actions']}`}>
-                            <Link href="/signup" className={`${styles['btn-signup']}`}>
+                            <Link href="/login?mode=signup" className={`${styles['btn-signup']}`}>
                                 <span>Get Started</span>
                                 <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                             </Link>
@@ -339,7 +356,7 @@ export default function Home() {
                     <div className={`${styles['mobile-nav']}`} id="mobileNav" ref={mobileNavRef}>
                         <a href="#features" className={`${styles['mobile-nav-link']}`}>Features</a>
                         <Link href="/login" className={`${styles['mobile-nav-link']}`}>Login</Link>
-                        <Link href="/signup" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Get Started →</Link>
+                        <Link href="/login?mode=signup" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Get Started →</Link>
                     </div>
                 </header>
 
@@ -362,7 +379,7 @@ export default function Home() {
                             </h1>
 
                             <p className={`${styles['hero-desc']}`} data-animate="fade-up" data-delay="200">
-                                From instant doubt solving to personalized progress tracking — get everything you need to ace the exam with your AI study partner.
+                                From photo doubt solving to progress tracking based on your own attempts — practice Physics, Chemistry and Maths with your AI study partner.
                             </p>
 
                             <div className={`${styles['hero-cta-group']}`} data-animate="fade-up" data-delay="300">
@@ -433,7 +450,7 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className={`${styles['scroll-hint']}`}>
+                    <div aria-hidden="true" className={`${styles['scroll-hint']}`}>
                         <div className={`${styles['scroll-line']}`}></div>
                         <span>Scroll</span>
                     </div>
@@ -487,7 +504,7 @@ export default function Home() {
                                 <h3 className={`${styles['feature-title']}`}>Photo Doubt Solver</h3>
                                 <p className={`${styles['feature-desc']}`}>Snap a question — from textbooks or handwritten notes — and receive step-by-step solutions with concept explanations.</p>
                                 <div className={`${styles['feature-footer']}`}>
-                                    <span>Works with any subject</span>
+                                    <span>Physics · Chemistry · Maths</span>
                                     <div className={`${styles['feature-arrow']}`}>→</div>
                                 </div>
                             </div>
@@ -590,7 +607,7 @@ export default function Home() {
                             <h2 className={`${styles['cta-title']}`}>Your IIT dream starts<br /><em>right here.</em></h2>
                             <p className={`${styles['cta-desc']}`}>Start practising with photo doubt solving, quizzes, mock tests, and revision tools built for JEE.</p>
                             <div className={`${styles['cta-buttons']}`}>
-                                <Link href="/signup" className={`${styles['btn-primary']} ${styles['btn-large']}`}>
+                                <Link href="/login?mode=signup" className={`${styles['btn-primary']} ${styles['btn-large']}`}>
                                     <span>Create Account</span>
                                     <div className={`${styles['btn-glow']}`}></div>
                                 </Link>
@@ -604,7 +621,7 @@ export default function Home() {
                 <footer className={`${styles.footer}`}>
                     <div className={`${styles['footer-container']}`}>
                         <div className={`${styles['footer-top']}`}>
-                            <div className={`footer-brand`}>
+                            <div>
                                 <div className={`${styles['nav-logo']}`} style={{marginBottom: '1rem'}}>
                                     <div className={`${styles['logo-icon']}`}>
                                         <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -629,7 +646,7 @@ export default function Home() {
                                 <div className={`${styles['footer-col']}`}>
                                     <h5>Account</h5>
                                     <Link href="/login">Login</Link>
-                                    <Link href="/signup">Sign Up</Link>
+                                    <Link href="/login?mode=signup">Sign Up</Link>
                                     <Link href="/dashboard">Dashboard</Link>
                                 </div>
                             </div>

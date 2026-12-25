@@ -3,8 +3,8 @@ import { Mic, MicOff, Loader, Sparkles, X } from 'lucide-react';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
-import { auth } from '../lib/firebaseAuth';
 import { useUnlocks } from '../lib/useUnlocks';
+import { apiErrorMessage } from '../lib/backendError';
 
 
 const VoiceMentor = () => {
@@ -25,6 +25,7 @@ const VoiceMentor = () => {
     const synthRef = useRef(null);
     const orbRef = useRef(null);
     const containerRef = useRef(null);
+    const finalTranscriptRef = useRef('');
 
     useEffect(() => {
         // Initialize Speech Recognition
@@ -35,11 +36,19 @@ const VoiceMentor = () => {
             recognitionRef.current.interimResults = true;
 
             recognitionRef.current.onresult = (event) => {
-                let currentTranscript = '';
+                let interimTranscript = '';
                 for (let i = event.resultIndex; i < event.results.length; ++i) {
-                    currentTranscript += event.results[i][0].transcript;
+                    const text = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) finalTranscriptRef.current += text;
+                    else interimTranscript += text;
                 }
-                setTranscript(currentTranscript);
+                setTranscript(`${finalTranscriptRef.current}${interimTranscript}`.trim());
+            };
+            recognitionRef.current.onerror = (event) => {
+                setIsListening(false);
+                setAiResponse(event.error === 'not-allowed' || event.error === 'service-not-allowed'
+                    ? 'Microphone permission was denied. Allow microphone access in your browser and try again.'
+                    : 'Voice recognition stopped. Please try again.');
             };
 
             recognitionRef.current.onend = () => {
@@ -48,10 +57,21 @@ const VoiceMentor = () => {
             };
         }
 
-        // Initialize Speech Synthesis
         if ('speechSynthesis' in window) {
             synthRef.current = window.speechSynthesis;
         }
+        const orbEl = orbRef.current;
+        const containerEl = containerRef.current;
+        return () => {
+            if (recognitionRef.current) {
+                recognitionRef.current.onresult = null;
+                recognitionRef.current.onerror = null;
+                recognitionRef.current.onend = null;
+                try { recognitionRef.current.stop(); } catch { /* already stopped */ }
+            }
+            if (synthRef.current) synthRef.current.cancel();
+            gsap.killTweensOf([orbEl, containerEl]);
+        };
     }, []);
 
     useEffect(() => {
@@ -89,6 +109,7 @@ const VoiceMentor = () => {
             processQuery(transcript);
         } else {
             if (synthRef.current) synthRef.current.cancel();
+            finalTranscriptRef.current = '';
             setTranscript('');
             setAiResponse('');
             setIsSpeaking(false);
@@ -97,22 +118,23 @@ const VoiceMentor = () => {
                 setIsListening(true);
             } catch (e) {
                 console.error(e);
+                setAiResponse('Voice recognition could not start. Please try again.');
             }
         }
     };
 
-    const processQuery = async (query) => {
-        if (!query.trim()) return;
+    const processQuery = async (rawQuery) => {
+        // Backend query limit 2000 chars hai; lambi transcript par
+        // 422 ki jagah yahin cap karo (koi text input nahi hai).
+        const query = String(rawQuery || '').trim().slice(0, 2000);
+        if (!query) return;
         
         setIsProcessing(true);
         try {
-            const user = auth?.currentUser;
-            const payload = { query };
-            if (user) {
-                payload.uid = user.uid;
-            }
-            const response = await apiPost(`${API_BASE_URL}/mentor/ask`, payload);
-            const replyText = response.data.response;
+            const response = await apiPost(`${API_BASE_URL}/mentor/ask`, { query });
+            const replyText = typeof response.data.response === 'string' && response.data.response.trim()
+                ? response.data.response
+                : 'I could not generate a response. Please try again.';
             setAiResponse(replyText);
             
             // Speak
@@ -135,15 +157,15 @@ const VoiceMentor = () => {
             }
         } catch (error) {
             console.error("Mentor Error:", error);
-            setAiResponse(error.code === 'AUTH_REQUIRED' ? error.message : "Sorry, I'm having trouble connecting to my neural network.");
+            setAiResponse(apiErrorMessage(error, "Sorry, I'm having trouble connecting. Please try again."));
         } finally {
             setIsProcessing(false);
             // Save to AI Memory in background (non-blocking)
-            const currentUser = auth?.currentUser;
-            if (currentUser && query.trim()) {
+            if (query.trim()) {
                 apiPost(`${API_BASE_URL}/users/save-memory`, {
-                    uid: currentUser.uid,
-                    topic: query.trim(),
+                    // Backend topic max 200 chars hai; poori lambi query
+                    // bhejne par 422 se memory chup-chaap fail hoti thi.
+                    topic: query.trim().slice(0, 200),
                     context: "Student asked JARVIS voice mentor about this topic"
                 }, {}, { redirectOnAuthRequired: false }).catch(() => {}); // silent fail
             }
@@ -162,16 +184,25 @@ const VoiceMentor = () => {
         }
     };
 
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') toggleMentor(); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+        // toggleMentor har render naya banta hai; isOpen hi asal gate hai.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen]);
+
     return (
-        <div style={{ position: 'fixed', bottom: '30px', right: '30px', zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '15px' }}>
+        <div style={{ position: 'fixed', bottom: '30px', right: '16px', zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '15px' }}>
             {isOpen && (
-                <div ref={containerRef} style={{ 
+                <div ref={containerRef} role="dialog" aria-modal="false" aria-label="JARVIS Mentor" style={{
                     background: 'rgba(15, 23, 42, 0.85)', 
                     backdropFilter: 'blur(12px)',
                     border: '1px solid rgba(255,255,255,0.1)',
                     borderRadius: '20px',
                     padding: '20px',
-                    width: '320px',
+                    width: 'min(320px, calc(100vw - 32px))',
                     boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -182,14 +213,14 @@ const VoiceMentor = () => {
                             <Sparkles size={18} color="#a855f7" />
                             <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#f8fafc', fontWeight: 700 }}>JARVIS Mentor</h3>
                         </div>
-                        <button onClick={toggleMentor} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
+                        <button type="button" className="icon-tap-target" aria-label="Close JARVIS mentor" onClick={toggleMentor} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
                             <X size={20} />
                         </button>
                     </div>
 
                     <div style={{ fontSize: '0.78rem', color: premiumUnlocked ? '#4ade80' : '#94a3b8' }}>
                         {premiumUnlocked
-                            ? '🔍 Premium RAG Search active'
+                            ? '🔍 Premium RAG unlocked — active only when the textbook index is deployed'
                             : premiumAvailable
                               ? '🔒 Premium RAG Search locked — unlock it in the Rewards Store'
                               : '🔒 Premium RAG Search — coming soon'}
@@ -203,7 +234,8 @@ const VoiceMentor = () => {
                         position: 'relative'
                     }}>
                         {/* JARVIS ORB */}
-                        <div ref={orbRef} style={{
+                        <button type="button" ref={orbRef} aria-label={isListening ? 'Stop listening and send question' : 'Start voice question'} aria-pressed={isListening} style={{
+                            border: 'none',
                             width: '80px',
                             height: '80px',
                             borderRadius: '50%',
@@ -217,13 +249,13 @@ const VoiceMentor = () => {
                             cursor: 'pointer',
                             transition: 'background 0.5s ease',
                         }} onClick={toggleListening}>
-                            {isProcessing ? <Loader className="spin" size={30} color="white" /> : 
-                             isListening ? <Mic size={30} color="white" /> : 
+                            {isProcessing ? <Loader className="spin" size={30} color="white" /> :
+                             isListening ? <Mic size={30} color="white" /> :
                              <MicOff size={30} color="white" />}
-                        </div>
+                        </button>
                     </div>
 
-                    <div style={{ 
+                    <div role="status" aria-live="polite" style={{
                         minHeight: '80px', 
                         maxHeight: '120px', 
                         overflowY: 'auto', 
@@ -247,7 +279,9 @@ const VoiceMentor = () => {
             )}
 
             {!isOpen && (
-                <button 
+                <button type="button"
+                    aria-label="Open JARVIS voice mentor"
+                    aria-expanded={isOpen}
                     onClick={toggleMentor}
                     style={{
                         width: '60px',

@@ -2,11 +2,12 @@ import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import {
   buildQuizSubmitPayload, normalizeQuizSubmitResult,
 } from '../lib/quizContract';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
+import { apiErrorMessage } from '../lib/backendError';
 
 const PageLayout = ({ children }) => (
   <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
@@ -16,9 +17,8 @@ const PageLayout = ({ children }) => (
         <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver AI</span>
       </Link>
       <div style={{ display: 'flex', gap: '12px' }}>
-        <Link href="/ncert-mock" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)' }}>📚 NCERT Mock</Link>
-        <Link href="/photo-ai?tab=ncert" style={{ color: '#fbbf24', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)' }}>📸 Photo Solver</Link>
-        <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+        <Link href="/photo-ai?tab=ncert" className="tap-target" style={{ color: '#fbbf24', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)' }}>📸 Photo Solver</Link>
+        <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
       </div>
     </nav>
     <main>{children}</main>
@@ -44,6 +44,8 @@ export default function NCERTMockTest() {
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState(null);
   const [error, setError] = useState('');
+  const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+  const startedAtRef = useRef(null);
 
   const generateTest = async () => {
     setLoading(true);
@@ -58,9 +60,14 @@ export default function NCERTMockTest() {
         chapter,
         num_questions: numQ,
       });
-      setQuiz(res.data);
+      if (!Array.isArray(res.data?.questions) || res.data.questions.length === 0) {
+        throw new Error('No questions were generated. Please try another chapter.');
+      }
+      startedAtRef.current = new Date();
+      setConfirmingSubmit(false);
+      setQuiz({ ...res.data, questions: res.data.questions.map((q) => ({ ...q, options: Array.isArray(q.options) ? q.options : [] })) });
     } catch (e) {
-      setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Failed to generate test. Try again!'));
+      setError(apiErrorMessage(e, 'Failed to generate test. Try again!'));
     } finally {
       setLoading(false);
     }
@@ -93,12 +100,16 @@ export default function NCERTMockTest() {
         quiz.sessionId, quiz.questions, answersByKey, (q) => q.id
       );
       const res = await apiPost(`${API_BASE_URL}/questions/quiz-submit`, payload);
-      setSubmitResult(normalizeQuizSubmitResult(res.data, quiz.questions));
+      const result = normalizeQuizSubmitResult(res.data, quiz.questions);
+      setSubmitResult(result);
       setSubmitted(true);
+      // History server quiz-submit khud likh chuka hai
+      // (quizResults server-written, client create deny) —
+      // dashboard/progress/results mein NCERT mock dikhega.
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       // Jawab page par rehte hain, dobara submit ho sakta hai.
-      setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Could not submit the test. Your answers are still here — please try again.'));
+      setError(apiErrorMessage(e, 'Could not submit the test. Your answers are still here — please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -130,9 +141,9 @@ export default function NCERTMockTest() {
         <Head>
           <title>NCERT Mock Test Generator | JEE Solver AI</title>
         </Head>
-        <main role="status" style={{ color: '#cbd5e1', textAlign: 'center', padding: 48 }}>
+        <div role="status" style={{ color: '#cbd5e1', textAlign: 'center', padding: 48 }}>
           <p>Checking your sign-in…</p>
-        </main>
+        </div>
       </PageLayout>
     );
   }
@@ -141,7 +152,7 @@ export default function NCERTMockTest() {
     <PageLayout>
       <Head>
         <title>NCERT Mock Test Generator | JEE Solver AI</title>
-        <meta name="description" content="Generate hard, NCERT-grounded JEE mock tests using AI" />
+        <meta name="description" content="Generate NCERT chapter-wise JEE practice tests using AI" />
       </Head>
 
       <div style={{ minHeight: '100vh', padding: '30px 20px', maxWidth: '900px', margin: '0 auto' }}>
@@ -149,12 +160,12 @@ export default function NCERTMockTest() {
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.4)', borderRadius: '50px', padding: '8px 20px', marginBottom: '20px' }}>
             <span style={{ fontSize: '20px' }}>📚</span>
-            <span style={{ color: '#a5b4fc', fontSize: '14px', fontWeight: 600, letterSpacing: '0.1em' }}>NCERT-GROUNDED AI</span>
+            <span style={{ color: '#a5b4fc', fontSize: '14px', fontWeight: 600, letterSpacing: '0.1em' }}>NCERT CHAPTER PRACTICE</span>
           </div>
           <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, background: 'linear-gradient(135deg, #e2e8f0, #a5b4fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>
             Custom Mock Test Generator
           </h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.1rem' }}>AI reads your NCERT books and creates exam-pattern questions grounded in official textbook content.</p>
+          <p style={{ color: '#94a3b8', fontSize: '1.1rem' }}>Generate exam-pattern AI practice questions for NCERT chapters. If textbook grounding is active, the generated test says so; otherwise it is labelled AI Generated.</p>
         </div>
 
         {/* Score Card */}
@@ -178,27 +189,27 @@ export default function NCERTMockTest() {
             <h2 style={{ color: '#f1f5f9', fontWeight: 700, marginBottom: '24px', fontSize: '1.3rem' }}>⚙️ Configure Your Test</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
               <div>
-                <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>SUBJECT</label>
-                <select aria-label="Subject" value={subject} onChange={e => { setSubject(e.target.value); setChapter(Object.values(SUBJECTS)[Object.keys(SUBJECTS).indexOf(e.target.value)][0]); }} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
+                <label htmlFor="ncert-subject" style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>SUBJECT</label>
+                <select id="ncert-subject" value={subject} onChange={e => { setSubject(e.target.value); setChapter(SUBJECTS[e.target.value][0]); }} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
                   {Object.keys(SUBJECTS).map(s => <option key={s} value={s} style={{ background: '#1e293b' }}>{s}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>CHAPTER / TOPIC</label>
-                <select aria-label="Chapter" value={chapter} onChange={e => setChapter(e.target.value)} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
+                <label htmlFor="ncert-chapter" style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>CHAPTER / TOPIC</label>
+                <select id="ncert-chapter" value={chapter} onChange={e => setChapter(e.target.value)} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
                   {SUBJECTS[subject].map(c => <option key={c} value={c} style={{ background: '#1e293b' }}>{c}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>NO. OF QUESTIONS</label>
-                <select aria-label="Number of questions" value={numQ} onChange={e => setNumQ(parseInt(e.target.value))} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
+                <label htmlFor="ncert-count" style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>NO. OF QUESTIONS</label>
+                <select id="ncert-count" value={numQ} onChange={e => setNumQ(parseInt(e.target.value))} style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#f1f5f9', fontSize: '1rem', cursor: 'pointer' }}>
                   {[3, 5, 8, 10].map(n => <option key={n} value={n} style={{ background: '#1e293b' }}>{n} Questions</option>)}
                 </select>
               </div>
             </div>
-            {error && <div style={{ marginTop: '16px', color: '#f87171', fontSize: '0.9rem', background: 'rgba(239,68,68,0.1)', padding: '10px 16px', borderRadius: '10px', border: '1px solid rgba(239,68,68,0.3)' }}>❌ {error}</div>}
+            {error && <div role="alert" style={{ marginTop: '16px', color: '#f87171', fontSize: '0.9rem', background: 'rgba(239,68,68,0.1)', padding: '10px 16px', borderRadius: '10px', border: '1px solid rgba(239,68,68,0.3)' }}>❌ {error}</div>}
             <button type="button" onClick={generateTest} disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', transition: 'all 0.3s', letterSpacing: '0.02em' }}>
-              {loading ? '🤖 AI is reading your NCERT books...' : `🚀 Generate ${numQ} NCERT-Grounded Questions`}
+              {loading ? '🤖 Generating your NCERT practice test...' : `🚀 Generate ${numQ} NCERT Chapter Questions`}
             </button>
           </div>
         )}
@@ -222,7 +233,7 @@ export default function NCERTMockTest() {
                 <div style={{ display: 'grid', gap: '10px' }}>
                   {q.options.map((opt, optIdx) => (
                     <button type="button" key={optIdx} onClick={() => handleSelect(qIdx, optIdx)} style={{ textAlign: 'left', padding: '14px 18px', borderRadius: '12px', cursor: 'pointer', fontSize: '0.95rem', lineHeight: 1.5, transition: 'all 0.2s', ...getOptionStyle(qIdx, optIdx) }}>
-                      <strong>{['A', 'B', 'C', 'D'][optIdx]}.</strong> {opt}
+                      <strong>{String.fromCharCode(65 + optIdx)}.</strong> {opt}
                     </button>
                   ))}
                 </div>
@@ -231,8 +242,13 @@ export default function NCERTMockTest() {
             ))}
 
             {error && <div role="alert" style={{ marginBottom: '16px', color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px' }}>❌ {error}</div>}
-            <button type="button" onClick={submitTest} disabled={submitting || Object.keys(answers).length < quiz.questions.length} style={{ width: '100%', padding: '16px', background: Object.keys(answers).length < quiz.questions.length ? 'rgba(99,102,241,0.2)' : 'linear-gradient(135deg, #10b981, #059669)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: Object.keys(answers).length < quiz.questions.length ? 'not-allowed' : 'pointer', transition: 'all 0.3s' }}>
-              {submitting ? 'Submitting…' : Object.keys(answers).length < quiz.questions.length ? `Answer all questions (${Object.keys(answers).length}/${quiz.questions.length})` : '✅ Submit & See Results'}
+            <button type="button" onClick={() => {
+              const unanswered = quiz.questions.length - Object.keys(answers).length;
+              if (unanswered > 0 && !confirmingSubmit) { setConfirmingSubmit(true); return; }
+              setConfirmingSubmit(false);
+              submitTest();
+            }} disabled={submitting} style={{ width: '100%', padding: '16px', background: 'linear-gradient(135deg, #10b981, #059669)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer', transition: 'all 0.3s' }}>
+              {submitting ? 'Submitting…' : confirmingSubmit ? `Submit with ${quiz.questions.length - Object.keys(answers).length} unanswered? Tap again to confirm` : `✅ Submit & See Results (${Object.keys(answers).length}/${quiz.questions.length} answered)`}
             </button>
           </div>
         )}
@@ -245,7 +261,7 @@ export default function NCERTMockTest() {
               const r = submitResult?.resultsById.get(String(q.id));
               const correctText = r?.correctAnswer ||
                 (r && r.correctIndex !== null && q.options[r.correctIndex]
-                  ? `${['A', 'B', 'C', 'D'][r.correctIndex]}. ${q.options[r.correctIndex]}`
+                  ? `${String.fromCharCode(65 + r.correctIndex)}. ${q.options[r.correctIndex]}`
                   : 'Not available');
               return (
               <div key={q.id || qIdx} style={{ background: 'rgba(15,23,42,0.7)', border: `1px solid ${r?.isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: '16px', padding: '24px', marginBottom: '16px', backdropFilter: 'blur(12px)' }}>

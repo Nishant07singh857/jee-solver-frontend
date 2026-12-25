@@ -7,11 +7,11 @@ import { apiGet } from '../lib/apiAuth';
 import { cachedFetch } from '../lib/clientCache';
 import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
+import { getCurrentUid } from '../lib/sessionCleanup';
 
 
 const LeaderboardPage = () => {
     const router = useRouter();
-    const [user, setUser] = useState(null);
     const [leaderboard, setLeaderboard] = useState([]);
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth));
     const [loadError, setLoadError] = useState(() => (!isFirebaseInitialized || !auth)
@@ -25,11 +25,13 @@ const LeaderboardPage = () => {
             // coins ~1 minute purane dikhte the. Client TTL ab 15s
             // hai aur tab focus/wapas aane par force refresh hota
             // hai; server cache backend ka hissa hai.
-            const data = await cachedFetch('leaderboard:25', 15000, async () => {
+            // Cache key mein UID: data mein isCurrentUser hai, account
+            // switch par purana "You" nahi dikhna chahiye (F5).
+            const data = await cachedFetch(`leaderboard:25:${getCurrentUid() || 'anon'}`, 15000, async () => {
                 const res = await apiGet(`${API_BASE_URL}/users/leaderboard?limit=25`);
                 return res.data;
             }, { force });
-            setLeaderboard(data.leaderboard);
+            setLeaderboard(Array.isArray(data?.leaderboard) ? data.leaderboard : []);
         } catch (err) {
             console.error("Leaderboard fetch error:", err);
             setLoadError('Could not load the leaderboard. Please check your connection and try again.');
@@ -41,7 +43,7 @@ const LeaderboardPage = () => {
     useEffect(() => {
         if (!isFirebaseInitialized || !auth) return undefined;
         const unsub = auth.onAuthStateChanged((u) => {
-            if (u) { setUser(u); fetchLeaderboard(); }
+            if (u) { fetchLeaderboard(); }
             else {
                 const next = encodeURIComponent(router.asPath || '/leaderboard');
                 router.replace(`/login?next=${next}`);
@@ -60,7 +62,7 @@ const LeaderboardPage = () => {
     }, [fetchLeaderboard, router]);
 
     useEffect(() => {
-        if (!loading && leaderboard.length > 0) {
+        if (!loading && leaderboard.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             gsap.fromTo(".lb-row", { opacity: 0, x: -30 }, { opacity: 1, x: 0, stagger: 0.05, duration: 0.4, ease: "power2.out" });
         }
     }, [loading, leaderboard]);
@@ -112,7 +114,7 @@ const LeaderboardPage = () => {
 
             <div className="lb-container">
                 <div className="lb-header">
-                    <button className="btn-back" onClick={() => router.push('/dashboard')}>
+                    <button type="button" className="btn-back" onClick={() => router.push('/dashboard')}>
                         <ArrowLeft size={20} /> Dashboard
                     </button>
                     <div className="lb-title">
@@ -129,7 +131,7 @@ const LeaderboardPage = () => {
                 ) : loadError ? (
                     <div className="loading-box" role="alert">
                         <p>{loadError}</p>
-                        <button type="button" onClick={() => fetchLeaderboard(true)} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
+                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={loading} aria-busy={loading} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
                     </div>
                 ) : leaderboard.length === 0 ? (
                     <div className="loading-box">No players yet. Be the first to earn JEE Coins!</div>
@@ -142,11 +144,11 @@ const LeaderboardPage = () => {
                                     <td>
                                         <div className="player-info">
                                             <div className="player-avatar" style={{ background: `hsl(${player.rank * 40}, 70%, 50%)` }}>
-                                                {player.name.charAt(0).toUpperCase()}
+                                                {String(player.name || '?').trim().charAt(0).toUpperCase() || '?'}
                                             </div>
                                             <div>
                                                 <div style={{ fontWeight: 700 }}>
-                                                    {player.name} {player.isCurrentUser && <span style={{ color: '#60a5fa', fontSize: '0.8rem' }}>(You)</span>}
+                                                    {player.name || 'Student'} {player.isCurrentUser && <span style={{ color: '#60a5fa', fontSize: '0.8rem' }}>(You)</span>}
                                                 </div>
                                                 <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
                                                     {player.battleWins || 0} wins

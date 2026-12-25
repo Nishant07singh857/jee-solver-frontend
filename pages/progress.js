@@ -19,9 +19,10 @@ const WeeklyProgressChart = dynamic(
   { ssr: false, loading: () => <p role="status">Loading chart…</p> }
 );
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
-import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs, orderBy, limit, doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/router';
 import { normalizeSubject } from '../lib/quizContract';
+import { localDateKey, safePercent } from '../lib/uiLogic';
 
 // Register GSAP plugins
 if (typeof window !== 'undefined') {
@@ -46,7 +47,7 @@ const ProgressPage = () => {
         correctAnswers: 0,
         accuracy: 0,
         streak: 0,
-        rank: "N/A"
+        performanceLabel: "N/A"
     });
     const [subjectPerformance, setSubjectPerformance] = useState([
         { name: 'Physics', accuracy: 0, color: '#3b82f6' },
@@ -70,38 +71,35 @@ const ProgressPage = () => {
     const lenisRef = useRef(null);
 
     useEffect(() => {
-        // Initialize Lenis for smooth scrolling
-        const initSmoothScroll = async () => {
-            if (typeof window !== 'undefined') {
-                const Lenis = (await import('lenis')).default;
-                
-                lenisRef.current = new Lenis({
-                    duration: 1.2,
-                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-                    orientation: 'vertical',
-                    gestureOrientation: 'vertical',
-                    smoothWheel: true,
-                    wheelMultiplier: 1,
-                    touchMultiplier: 2,
-                });
-
-                function raf(time) {
-                    lenisRef.current.raf(time);
-                    requestAnimationFrame(raf);
-                }
-
-                requestAnimationFrame(raf);
-
-                // Cleanup on unmount
-                return () => {
-                    if (lenisRef.current) {
-                        lenisRef.current.destroy();
-                    }
-                };
-            }
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        let cancelled = false;
+        let rafId = null;
+        let lenis = null;
+        (async () => {
+            const Lenis = (await import('lenis')).default;
+            if (cancelled) return;
+            lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                orientation: 'vertical',
+                gestureOrientation: 'vertical',
+                smoothWheel: true,
+                wheelMultiplier: 1,
+                touchMultiplier: 2,
+            });
+            lenisRef.current = lenis;
+            const raf = (time) => {
+                lenis.raf(time);
+                rafId = requestAnimationFrame(raf);
+            };
+            rafId = requestAnimationFrame(raf);
+        })().catch(() => { /* Native scrolling remains available. */ });
+        return () => {
+            cancelled = true;
+            if (rafId !== null) cancelAnimationFrame(rafId);
+            if (lenis) lenis.destroy();
+            lenisRef.current = null;
         };
-
-        initSmoothScroll();
     }, []);
 
     // Helper function to calculate weekly progress
@@ -112,13 +110,12 @@ const ProgressPage = () => {
         for (let i = 6; i >= 0; i--) {
             const date = new Date();
             date.setDate(today.getDate() - i);
-            const dateStr = date.toISOString().split('T')[0];
+            const dateStr = localDateKey(date);
             
             const dayResults = results.filter(result => {
                 if (!result.completedAt) return false;
-                const resultDate = result.completedAt.toDate ? 
-                    result.completedAt.toDate().toISOString().split('T')[0] :
-                    new Date(result.completedAt).toISOString().split('T')[0];
+                const resultDate = localDateKey(result.completedAt.toDate ?
+                    result.completedAt.toDate() : result.completedAt);
                 return resultDate === dateStr;
             });
             
@@ -132,7 +129,7 @@ const ProgressPage = () => {
                 }
             });
             
-            const dayAccuracy = dayQuestions > 0 ? Math.round((dayCorrect / dayQuestions) * 100) : 0;
+            const dayAccuracy = safePercent(dayCorrect, dayQuestions);
             
             weeklyData.push({
                 day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()],
@@ -144,44 +141,9 @@ const ProgressPage = () => {
         return weeklyData;
     }, []);
 
-    // Helper function to calculate streak
-    const calculateStreak = useCallback((results) => {
-        if (results.length === 0) return 0;
-        
-        let streak = 0;
-        const today = new Date().toISOString().split('T')[0];
-        const uniqueDays = [...new Set(results
-            .filter(result => result.completedAt)
-            .map(result => {
-                const date = result.completedAt.toDate ? 
-                    result.completedAt.toDate() : 
-                    new Date(result.completedAt);
-                return date.toISOString().split('T')[0];
-            })
-        )].sort().reverse();
-        
-        if (uniqueDays.length > 0 && uniqueDays[0] === today) {
-            streak = 1;
-            for (let i = 1; i < uniqueDays.length; i++) {
-                const prevDate = new Date(uniqueDays[i-1]);
-                const currDate = new Date(uniqueDays[i]);
-                const diffTime = Math.abs(prevDate - currDate);
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                
-                if (diffDays === 1) {
-                    streak++;
-                } else {
-                    break;
-                }
-            }
-        }
-        
-        return streak;
-    }, []);
-
     // Accuracy label — cohort data hai hi nahi, isliye "Top X%"
     // jaisa nakli rank dawa nahi; sirf apni accuracy ka label hai.
-    const calculateRank = useCallback((accuracy) => {
+    const calculatePerformanceLabel = useCallback((accuracy) => {
         if (accuracy >= 90) return "Excellent";
         if (accuracy >= 80) return "Very Good";
         if (accuracy >= 70) return "Good";
@@ -197,15 +159,18 @@ const ProgressPage = () => {
             setLoading(true);
             
             // Fetch quiz results instead of quiz attempts
+            // Bounded read (F12): recent 200 results.
             const resultsQuery = query(
                 collection(db, 'quizResults'),
                 where('userId', '==', userId),
-                orderBy('completedAt', 'desc')
+                orderBy('completedAt', 'desc'),
+                limit(200)
             );
             
             const resultsSnapshot = await getDocs(resultsQuery);
             
             if (resultsSnapshot.empty) {
+                setWeeklyProgress(calculateWeeklyProgress([]));
                 setLoading(false);
                 return;
             }
@@ -332,8 +297,16 @@ const ProgressPage = () => {
             // Calculate weekly progress (last 7 days)
             const weeklyData = calculateWeeklyProgress(results);
             
-            // Calculate streak
-            const streak = calculateStreak(results);
+            // Streak ek hi hisab: server ka users/{uid}.streak
+            // (dashboard bhi wahi dikhata hai; pehle progress quiz
+            // dates se alag number banata tha).
+            let streak = 0;
+            try {
+                const userSnap = await getDoc(doc(db, 'users', userId));
+                if (userSnap.exists() && typeof userSnap.data().streak === 'number') {
+                    streak = userSnap.data().streak;
+                }
+            } catch { /* streak na mile toh 0, baaki stats chalein */ }
             
             // Set all state with calculated data
             setOverallStats({
@@ -341,7 +314,7 @@ const ProgressPage = () => {
                 correctAnswers,
                 accuracy,
                 streak,
-                rank: calculateRank(accuracy)
+                performanceLabel: calculatePerformanceLabel(accuracy)
             });
             
             setSubjectPerformance(subjectPerformanceData);
@@ -357,7 +330,7 @@ const ProgressPage = () => {
         } finally {
             setLoading(false);
         }
-    }, [calculateWeeklyProgress, calculateStreak, calculateRank]);
+    }, [calculateWeeklyProgress, calculatePerformanceLabel]);
 
     useEffect(() => {
         if (!isFirebaseInitialized || !auth || !db) return undefined;
@@ -374,7 +347,7 @@ const ProgressPage = () => {
     }, [fetchUserProgress, router]);
 
     useEffect(() => {
-        // Initialize animations after component mounts
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         const initAnimations = () => {
             // Animate ambient lights
             lightsRef.current.forEach((light, index) => {
@@ -461,12 +434,19 @@ const ProgressPage = () => {
         };
 
         const timer = setTimeout(initAnimations, 100);
-        return () => clearTimeout(timer);
+        const animatedEls = [...lightsRef.current, ...particlesRef.current];
+        return () => {
+            clearTimeout(timer);
+            animatedEls.forEach((el) => {
+                if (el) gsap.killTweensOf(el);
+            });
+            ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+            gsap.killTweensOf('.progress-section, .stat-card');
+        };
     }, [loading]);
 
     useEffect(() => {
-        // Animate content sections when data is loaded
-        if (!loading) {
+        if (!loading && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             gsap.to(".progress-section", {
                 opacity: 1,
                 y: 0,
@@ -638,8 +618,7 @@ const ProgressPage = () => {
                         border-radius: 1rem; 
                         border: 1px solid rgba(96, 165, 250, 0.2); 
                         transition: all 0.3s ease; 
-                        cursor: pointer; 
-                        backdrop-filter: blur(10px); 
+                                                backdrop-filter: blur(10px); 
                         font-weight: 500; 
                         font-size: 0.875rem;
                     }
@@ -712,7 +691,7 @@ const ProgressPage = () => {
                         gap: 1rem; 
                         transition: all 0.3s ease; 
                         backdrop-filter: blur(10px); 
-                        opacity: 0; 
+                        opacity: 1; 
                         transform: translateY(20px); 
                         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); 
                     }
@@ -958,8 +937,7 @@ const ProgressPage = () => {
                         transition: all 0.3s ease; 
                         background: linear-gradient(135deg, var(--tw-gradient-stops)); 
                         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
-                        cursor: pointer; 
-                        min-height: 80px;
+                                                min-height: 80px;
                         display: flex;
                         flex-direction: column;
                         justify-content: center;
@@ -1015,7 +993,7 @@ const ProgressPage = () => {
                     }
                     
                     .progress-section { 
-                        opacity: 0; 
+                        opacity: 1; 
                         transform: translateY(20px); 
                     }
                     
@@ -1178,16 +1156,16 @@ const ProgressPage = () => {
             
             <div className="app-container">
                 {/* Ambient Light Elements */}
-                <div ref={el => lightsRef.current[0] = el} className="ambient-light -top-20 -left-20 w-80 h-80 bg-blue-500"></div>
-                <div ref={el => lightsRef.current[1] = el} className="ambient-light -bottom-20 -right-20 w-80 h-80 bg-purple-500"></div>
-                <div ref={el => lightsRef.current[2] = el} className="ambient-light top-1/2 right-1/4 w-60 h-60 bg-cyan-500"></div>
+                <div ref={el => lightsRef.current[0] = el} aria-hidden="true" className="ambient-light -top-20 -left-20 w-80 h-80 bg-blue-500"></div>
+                <div ref={el => lightsRef.current[1] = el} aria-hidden="true" className="ambient-light -bottom-20 -right-20 w-80 h-80 bg-purple-500"></div>
+                <div ref={el => lightsRef.current[2] = el} aria-hidden="true" className="ambient-light top-1/2 right-1/4 w-60 h-60 bg-cyan-500"></div>
                 
                 {/* Floating Particles */}
                 {PREDEFINED_PARTICLES.map((particle, i) => (
                     <div
                         key={i}
                         ref={el => particlesRef.current[i] = el}
-                        className="particle"
+                        aria-hidden="true" className="particle"
                         style={particle}
                     ></div>
                 ))}
@@ -1195,7 +1173,7 @@ const ProgressPage = () => {
                 <div className="max-width-container">
                     {/* Header */}
                     <div className="header">
-                        <button onClick={handleBackClick} className="back-button">
+                        <button type="button" onClick={handleBackClick} className="back-button">
                             <ArrowLeft size={18} />
                             <span className="hidden sm:inline">Back to </span>
                             <span className="sm:hidden">Dashboard</span>
@@ -1203,18 +1181,20 @@ const ProgressPage = () => {
                         
                         <h1 className="title">Performance Analytics</h1>
                         
-                        <button 
+                        <button type="button" 
                             onClick={toggleMobileMenu}
                             className="mobile-menu-button"
                             aria-label="Toggle menu"
+                            aria-expanded={mobileMenuOpen}
+                            aria-controls="progress-mobile-menu"
                         >
                             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
                         </button>
                     </div>
                     
                     {/* Mobile Menu */}
-                    <div className={`mobile-menu ${mobileMenuOpen ? '' : 'hidden'}`}>
-                        <button onClick={handleBackClick} className="back-button text-lg">
+                    <div id="progress-mobile-menu" className={`mobile-menu ${mobileMenuOpen ? '' : 'hidden'}`}>
+                        <button type="button" onClick={handleBackClick} className="back-button text-lg">
                             <ArrowLeft size={20} />
                             Back to Dashboard
                         </button>
@@ -1227,7 +1207,7 @@ const ProgressPage = () => {
                                 <div className="stat-icon text-blue-400">
                                     <Target size={20} className="sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="stat-badge">{overallStats.totalQuestions > 0 ? '+0%' : 'New'}</div>
+                                <div className="stat-badge">{overallStats.totalQuestions > 0 ? 'Recent 200 quizzes' : 'New'}</div>
                             </div>
                             <div className="stat-content">
                                 <p className="stat-label">Total Questions</p>
@@ -1241,7 +1221,7 @@ const ProgressPage = () => {
                                 <div className="stat-icon text-green-400">
                                     <CheckCircle size={20} className="sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="stat-badge">{overallStats.correctAnswers > 0 ? '+0%' : '0%'}</div>
+                                <div className="stat-badge">{overallStats.correctAnswers > 0 ? `${overallStats.accuracy}%` : '0%'}</div>
                             </div>
                             <div className="stat-content">
                                 <p className="stat-label">Correct Answers</p>
@@ -1258,7 +1238,7 @@ const ProgressPage = () => {
                                 <div className="stat-badge">{overallStats.streak > 0 ? '🔥' : '💤'}</div>
                             </div>
                             <div className="stat-content">
-                                <p className="stat-label">Current Streak</p>
+                                <p className="stat-label">Daily Streak (server)</p>
                                 <p className="stat-value">{overallStats.streak} days</p>
                                 <p className="stat-subvalue">{overallStats.streak > 0 ? 'Keep it up!' : 'Start a streak today!'}</p>
                             </div>
@@ -1272,9 +1252,9 @@ const ProgressPage = () => {
                                 <div className="stat-badge">🎯</div>
                             </div>
                             <div className="stat-content">
-                                <p className="stat-label">Your Rank</p>
-                                <p className="stat-value">{overallStats.rank}</p>
-                                <p className="stat-subvalue">Among all students</p>
+                                <p className="stat-label">Performance Level</p>
+                                <p className="stat-value">{overallStats.performanceLabel}</p>
+                                <p className="stat-subvalue">Based only on your accuracy</p>
                             </div>
                         </div>
                     </div>
@@ -1359,7 +1339,7 @@ const ProgressPage = () => {
                 </div>
 
                 {/* Animated background grid */}
-                <div className="background-grid"></div>
+                <div className="background-grid" aria-hidden="true"></div>
             </div>
         </>
     );
