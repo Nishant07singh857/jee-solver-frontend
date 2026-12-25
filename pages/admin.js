@@ -36,6 +36,7 @@ import {
 } from '../lib/adminPanel';
 import { CountUp, PillBars, RoleDonut, subjectRows } from '../components/premium/AdminPremium';
 import styles from '../styles/AdminPremium.module.css';
+import ThemeToggle from '../components/ThemeToggle';
 
 const NO_REDIRECT = { redirectOnAuthRequired: false };
 
@@ -374,8 +375,13 @@ export default function AdminPage() {
               Open queue <Icon d={ICONS.arrowRight} size={16} />
             </a>
           ) : (
-            <Link href="/dashboard" className={styles.promoBtn}>
-              Back to dashboard <Icon d={ICONS.arrowRight} size={16} />
+            <Link
+              href="/dashboard"
+              className={`${styles.promoBtn} ${styles.promoBtnIcon}`}
+              aria-label="Back to dashboard"
+              title="Back to dashboard"
+            >
+              <Icon d={ICONS.home} size={19} />
             </Link>
           )}
         </div>
@@ -398,6 +404,7 @@ export default function AdminPage() {
             <kbd className={styles.kbd} aria-hidden="true">⌘K</kbd>
           </div>
           <div className={styles.topSpacer} />
+          <ThemeToggle className={styles.themeToggle} />
           {ready && (
             <button
               type="button"

@@ -11,6 +11,7 @@ import {
   Coins, Play, Pause, Square, Check, TrendingUp, Timer,
 } from 'lucide-react';
 import { localDateKey } from '../lib/uiLogic';
+import ThemeToggle from './ThemeToggle';
 
 const VoiceMentor = dynamic(() => import('./VoiceMentor'), { ssr: false });
 const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false });
@@ -291,7 +292,7 @@ function ProgressDonut({ dailyGoal, accuracy, handleCardClick }) {
             : `Overall accuracy ${percent} percent from your recent quizzes.`}
         >
           <svg className={styles.donutSvg} width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
-            <circle cx="74" cy="74" r={radius} fill="none" stroke="#E3ECFE" strokeWidth="15" />
+            <circle className={styles.donutTrack} cx="74" cy="74" r={radius} fill="none" stroke="#E3ECFE" strokeWidth="15" />
             <circle
               cx="74" cy="74" r={radius} fill="none"
               stroke="url(#donutGradient)" strokeWidth="15" strokeLinecap="round"
@@ -300,8 +301,8 @@ function ProgressDonut({ dailyGoal, accuracy, handleCardClick }) {
             />
             <defs>
               <linearGradient id="donutGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#3B82F6" />
-                <stop offset="100%" stopColor="#0B2A5B" />
+                <stop className={styles.donutStopA} offset="0%" stopColor="#3B82F6" />
+                <stop className={styles.donutStopB} offset="100%" stopColor="#0B2A5B" />
               </linearGradient>
             </defs>
           </svg>
@@ -448,11 +449,11 @@ function HeatmapWidget({ quizDates }) {
     if (key) counts[key] = (counts[key] || 0) + 1;
   });
   const colorFor = (count) => {
-    if (!count) return '#E9EEF6';
-    if (count >= 5) return '#0B2A5B';
-    if (count >= 3) return '#2563EB';
-    if (count >= 2) return '#60A5FA';
-    return '#BFDBFE';
+    if (!count) return 'var(--heat-0)';
+    if (count >= 5) return 'var(--heat-4)';
+    if (count >= 3) return 'var(--heat-3)';
+    if (count >= 2) return 'var(--heat-2)';
+    return 'var(--heat-1)';
   };
   const firstDay = new Date(`${days[0]}T00:00:00`).getDay();
   const paddedDays = [...Array(firstDay).fill(null), ...days];
@@ -490,7 +491,7 @@ function HeatmapWidget({ quizDates }) {
       </div>
       <div className={styles.heatmapLegend} aria-hidden="true">
         <span>Less</span>
-        {['#E9EEF6', '#BFDBFE', '#60A5FA', '#2563EB', '#0B2A5B'].map((color) => (
+        {['var(--heat-0)', 'var(--heat-1)', 'var(--heat-2)', 'var(--heat-3)', 'var(--heat-4)'].map((color) => (
           <span key={color} className={styles.heatmapLegendCell} style={{ background: color }} />
         ))}
         <span>More</span>
@@ -645,7 +646,7 @@ export default function DashboardLayout({
                   {retrying ? 'Retrying…' : 'Retry'}
                 </button>
               )}
-              <button type="button" onClick={() => setError(null)} className={styles.dismissButton} style={{ background: 'transparent', border: '1px solid #E7A6A6', color: '#991B1B' }}>Dismiss</button>
+              <button type="button" onClick={() => setError(null)} className={`${styles.dismissButton} ${styles.dismissGhost}`}>Dismiss</button>
             </div>
           </div>
         )}
@@ -674,6 +675,7 @@ export default function DashboardLayout({
               <span aria-hidden="true">🪙</span>
               <span aria-hidden="true">{(stats.jeeCoins || 0).toLocaleString('en-IN')}</span>
             </span>
+            <ThemeToggle className={styles.themeToggle} />
             <NotificationBell />
             <button
               type="button"

@@ -19,6 +19,18 @@ export default function Document() {
         />
       </Head>
       <body>
+        {/* Theme flash rokna: saved pasand, warna device ki
+            prefers-color-scheme — pehle paint se pehle lag jaaye.
+            Key lib/theme.js wali hi hai (jee-solver-theme). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=window.localStorage.getItem('jee-solver-theme');" +
+              "if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}" +
+              "document.documentElement.setAttribute('data-premium-theme',t);" +
+              "document.documentElement.style.colorScheme=t;}catch(e){}})();",
+          }}
+        />
         <Main />
         <NextScript />
       </body>

@@ -275,13 +275,13 @@ const DashboardPage = () => {
                 <div style={{ width: 'min(720px, 92vw)' }}>
                     <p className={styles.loadingText} style={{ textAlign: 'center' }}>Loading your dashboard…</p>
                     <div aria-hidden="true" style={{ display: 'grid', gap: 16, marginTop: 20 }}>
-                        <div className="skeleton" style={{ height: 44, borderRadius: 12, background: '#E4EBF6' }} />
+                        <div className="skeleton" style={{ height: 44, borderRadius: 12, background: 'var(--skeleton, #E4EBF6)' }} />
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 16 }}>
-                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: '#E4EBF6' }} />
-                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: '#E4EBF6' }} />
-                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: '#E4EBF6' }} />
+                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: 'var(--skeleton, #E4EBF6)' }} />
+                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: 'var(--skeleton, #E4EBF6)' }} />
+                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: 'var(--skeleton, #E4EBF6)' }} />
                         </div>
-                        <div className="skeleton" style={{ height: 180, borderRadius: 16, background: '#E4EBF6' }} />
+                        <div className="skeleton" style={{ height: 180, borderRadius: 16, background: 'var(--skeleton, #E4EBF6)' }} />
                     </div>
                 </div>
             </main>
@@ -314,69 +314,19 @@ const DashboardPage = () => {
             isAdmin={isAdmin}
         />
 
-        {/* D1: ek saaf primary action — aaj ka kaam. Baaki 17 cards
-            DashboardLayout mein hain; ye bar roz ke sabse zaroori
-            kaam ko sabse aage rakhta hai. */}
-        <div
-            role="region" aria-label="Today's main action"
-            style={{
-                position: 'fixed', left: 16, bottom: 16, zIndex: 90,
-                display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center',
-                background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(10px)',
-                border: '1px solid #E6EBF4', borderRadius: 18,
-                padding: 12, maxWidth: 'calc(100vw - 110px)',
-                boxShadow: '0 20px 40px -16px rgba(11,42,91,0.35)',
-            }}
-        >
-            <span style={{ color: '#0B2A5B', fontWeight: 800 }}>
-                {stats.problemsSolved > 0 ? "Aaj ka kaam" : 'Shuruaat yahan se'}
-            </span>
-            <button
-                type="button" className="btn-primary"
-                onClick={() => handleCardClick('practice')}
-                style={{
-                    minHeight: 48, padding: '12px 20px', borderRadius: 999,
-                    border: 'none', background: '#0B2A5B', color: '#fff',
-                    fontWeight: 800, cursor: 'pointer',
-                }}
-            >
-                {stats.problemsSolved > 0 ? 'Start today’s practice' : 'Start your first quiz'}
-            </button>
-            <button
-                type="button" className="btn-secondary"
-                onClick={() => handleCardClick('revision?tab=mistakes')}
-                style={{
-                    minHeight: 48, padding: '12px 16px', borderRadius: 999,
-                    border: '1px solid #D7E0EF',
-                    background: '#fff', color: '#0B2A5B',
-                    fontWeight: 700, cursor: 'pointer',
-                }}
-            >
-                Revise mistakes
-            </button>
-        </div>
-
         {confirmingLogout && (
             <div
-                style={{
-                    position: 'fixed', inset: 0, zIndex: 300,
-                    background: 'rgba(11,42,91,0.45)', display: 'flex',
-                    alignItems: 'center', justifyContent: 'center', padding: 16,
-                }}
+                className={styles.modalOverlay}
                 onClick={(e) => { if (e.target === e.currentTarget) setConfirmingLogout(false); }}
             >
                 <div
                     role="dialog" aria-modal="true"
                     aria-labelledby="logout-confirm-title"
                     aria-describedby="logout-confirm-desc"
-                    style={{
-                        background: '#ffffff', color: '#0B2A5B', borderRadius: 20,
-                        padding: 24, maxWidth: 420, width: '100%',
-                        border: '1px solid #E6EBF4', boxShadow: '0 24px 48px -20px rgba(11,42,91,0.45)',
-                    }}
+                    className={styles.modalCard}
                 >
                     <h2 id="logout-confirm-title" style={{ marginTop: 0 }}>Log out?</h2>
-                    <p id="logout-confirm-desc" style={{ color: '#64748B', lineHeight: 1.6 }}>
+                    <p id="logout-confirm-desc" className={styles.modalText}>
                         Your progress, coins and streak stay saved on your account.
                         You will need to sign in again to continue.
                     </p>
@@ -384,13 +334,13 @@ const DashboardPage = () => {
                         <button
                             type="button" autoFocus
                             onClick={() => setConfirmingLogout(false)}
-                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 999, border: '1px solid #D7E0EF', background: '#fff', color: '#0B2A5B', fontWeight: 700, cursor: 'pointer' }}
+                            className={styles.modalGhost}
                         >
                             Stay signed in
                         </button>
                         <button
                             type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy}
-                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 999, border: 'none', background: '#b91c1c', color: '#fff', fontWeight: 800, cursor: 'pointer' }}
+                            className={styles.modalDanger}
                         >
                             {logoutBusy ? 'Logging out…' : 'Yes, log out'}
                         </button>

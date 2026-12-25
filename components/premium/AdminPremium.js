@@ -129,13 +129,14 @@ export function RoleDonut({ users }) {
           aria-label={`Users by role: ${students} students, ${admins} admins, ${total} total`}
         >
           <circle
+            className={styles.donutTrack}
             cx="84" cy="84" r={radius} fill="none"
             stroke="#edf2fa" strokeWidth="20"
           />
           {arcs.filter((a) => a.count > 0).map((arc) => (
             <circle
               key={arc.key}
-              className={styles.donutArc}
+              className={`${styles.donutArc} ${arc.key === 'admin' ? styles.donutSegAdmin : styles.donutSegStudent}`}
               cx="84" cy="84" r={radius} fill="none"
               stroke={arc.color} strokeWidth="20" strokeLinecap="butt"
               strokeDasharray={circumference}
@@ -158,7 +159,8 @@ export function RoleDonut({ users }) {
         {segments.map((seg) => (
           <li key={seg.key} className={styles.legendRow}>
             <span
-              className={styles.legendDot} aria-hidden="true"
+              className={`${styles.legendDot} ${seg.key === 'admin' ? styles.legendDotAdmin : styles.legendDotStudent}`}
+              aria-hidden="true"
               style={{ background: seg.color }}
             />
             <span className={styles.legendName}>{seg.name}</span>
