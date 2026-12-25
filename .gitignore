@@ -76,3 +76,13 @@ serviceAccountKey.json
 playwright-report/
 test-results/
 .vercel/
+
+# Firebase Console se download hui key ka default naam
+# (<project>-firebase-adminsdk-<random>.json) upar wale
+# *serviceAccount* pattern se match nahi karta (leak audit F4).
+*firebase-adminsdk*.json
+*service-account*.json
+credentials*.json
+id_rsa*
+id_ed25519*
+*.ppk

@@ -13,10 +13,20 @@ import { sanitizeHtml } from '../lib/sanitize';
 import { clampIndex, validTab } from '../lib/uiLogic';
 import { ErrorState } from '../components/PageStates';
 import { toast } from '../lib/toast';
+import {
+  bookmarksToArray,
+  canonicalBookmarkDoc,
+  hasLegacyBookmarkShape,
+  legacyBookmarkDetails,
+  loadBookmarkDetails,
+  mergeBookmarkDetails,
+} from '../lib/bookmarks';
+import { dedupeMistakes } from '../lib/mistakeBank';
+import { isTopicAggregateDoc, REVISION_PROGRESS_KIND } from '../lib/userProgress';
 import Link from 'next/link';
-import { 
+import {
   doc, getDoc, setDoc, collection, query, where, getDocs,
-  updateDoc, deleteField, onSnapshot, limit
+  updateDoc, deleteField, onSnapshot, limit, orderBy
 } from 'firebase/firestore';
 
 const REVISION_TABS = ['mistakes', 'bookmarks', 'weakAreas'];
@@ -26,20 +36,18 @@ const RECOMMENDED_RESOURCES = {
     Maths: ['RD Sharma', 'Cengage', 'Arihant'],
     General: ['Previous Year Papers', 'Mock Tests', 'Video Lectures'],
 };
-function bookmarksToArray(bookmarksData) {
-    return Object.entries(bookmarksData || {})
-        .filter(([, value]) => value && typeof value === 'object' && value.question)
-        .map(([id, bookmark]) => ({
-            id,
-            question: bookmark.question,
-            topic: bookmark.topic || bookmark.subject || 'General',
-            correctAnswer: bookmark.correctAnswer,
-            subject: bookmark.subject || 'General',
-            options: bookmark.options || [],
-            hint: bookmark.hint || '',
-            explanation: bookmark.explanation || '',
-            bookmarkedAt: bookmark.bookmarkedAt || null,
-        }));
+// Dual-shape reader lib/bookmarks mein hai (DB-01): canonical
+// details object (aur legacy object) details khud deta hai,
+// legacy `true`/minimal object local details cache se bharta
+// hai, legacy `false` absent hai. Object details dikhte hi
+// cache mein bacha lo taaki legacy doc ki migration write par
+// `true` wale bookmarks cache se bhar sakein.
+function readBookmarks(bookmarksData, uid) {
+    const legacy = legacyBookmarkDetails(bookmarksData);
+    const cached = Object.keys(legacy).length > 0
+        ? mergeBookmarkDetails(window.localStorage, uid, legacy)
+        : loadBookmarkDetails(window.localStorage, uid);
+    return bookmarksToArray(bookmarksData, cached);
 }
 function subjectsFromBookmarks(bookmarksArray) {
     return ['All', ...new Set(bookmarksArray.map((bookmark) => bookmark.subject).filter(Boolean))];
@@ -120,7 +128,7 @@ const RevisionPage = () => {
                 
                 if (bookmarksDoc.exists()) {
                     const bookmarksData = bookmarksDoc.data();
-                    const bookmarksArray = bookmarksToArray(bookmarksData);
+                    const bookmarksArray = readBookmarks(bookmarksData, currentUser.uid);
                     
                     loadedBookmarks = bookmarksArray;
                     setBookmarkedQuestions(bookmarksArray);
@@ -128,11 +136,16 @@ const RevisionPage = () => {
                     setSubjects(subjectsFromBookmarks(bookmarksArray));
                 }
 
-                // 1b. Fetch Mistake Bank
+                // 1b. Fetch Mistake Bank. orderBy nextReviewDate:
+                // backend firestore.indexes.json mein composite
+                // index (userId, mastered, nextReviewDate) declared
+                // hai, isliye due-first order server se hi aata hai
+                // aur limit(200) window sabse due wale rakhti hai.
                 const mistakesQuery = query(
                     collection(db, 'mistakeBank'),
                     where('userId', '==', currentUser.uid),
                     where('mastered', '==', false),
+                    orderBy('nextReviewDate', 'asc'),
                     limit(200)
                 );
                 const mistakesSnapshot = await getDocs(mistakesQuery);
@@ -140,9 +153,13 @@ const RevisionPage = () => {
                 mistakesSnapshot.forEach(doc => {
                     mistakesArray.push({ id: doc.id, ...doc.data() });
                 });
-                // Sort mistakes by nextReviewDate
-                mistakesArray.sort((a, b) => new Date(a.nextReviewDate) - new Date(b.nextReviewDate));
-                setMistakes(mistakesArray);
+                // Purane auto-id duplicates ek hi sawal ko kai baar
+                // dikhate the (DB-04) — display mein ek, sabse pehle
+                // due wala. Server orderBy ke baad bhi sort rakha
+                // hai: dedupe ke baad order pakka rahe.
+                const uniqueMistakes = dedupeMistakes(mistakesArray);
+                uniqueMistakes.sort((a, b) => new Date(a.nextReviewDate) - new Date(b.nextReviewDate));
+                setMistakes(uniqueMistakes);
 
                 // 2. Fetch user progress and calculate weak subjects
                 const progressQuery = query(
@@ -158,9 +175,12 @@ const RevisionPage = () => {
                 progressSnapshot.forEach(doc => {
                     const data = doc.data();
                     progressData[doc.id] = data;
-                    // Revision-tracking docs mein subject/counters nahi
-                    // hote; unhe subject performance mein mat gino.
-                    if (!data.subject || typeof data.totalAttempts !== 'number') return;
+                    // DB-05: revision docs ({uid}_revision_*) mein bhi
+                    // subject/topic/totalAttempts=0 hota hai — woh
+                    // 0% wale nakli weak topic ghusa dete the. Sirf
+                    // asal topic aggregates gino.
+                    if (!isTopicAggregateDoc(doc.id, data, currentUser.uid)) return;
+                    if (!data.subject) return;
                     
                     const subject = data.subject;
                     const accuracy = data.totalAttempts > 0 
@@ -246,7 +266,7 @@ const RevisionPage = () => {
             const unsubscribe = onSnapshot(bookmarksRef, (doc) => {
                 if (doc.exists()) {
                     const bookmarksData = doc.data();
-                    const bookmarksArray = bookmarksToArray(bookmarksData);
+                    const bookmarksArray = readBookmarks(bookmarksData, currentUser.uid);
                     
                     setBookmarkedQuestions(bookmarksArray);
                     
@@ -311,6 +331,9 @@ const RevisionPage = () => {
                     ? progressDoc.data().revisedAt
                     : [];
                 await updateDoc(progressRef, {
+                    // DB-05: kind discriminator rules allowlist
+                    // mein hai; legacy doc par bhi stamp kar do.
+                    kind: REVISION_PROGRESS_KIND,
                     revisedCount: (progressDoc.data().revisedCount || 0) + 1,
                     lastRevised: now,
                     // Bounded history: sirf aakhri 20 revision dates.
@@ -319,6 +342,7 @@ const RevisionPage = () => {
             } else {
                 await setDoc(progressRef, {
                     userId: currentUser.uid,
+                    kind: REVISION_PROGRESS_KIND,
                     questionId,
                     subject: question.subject || 'General',
                     topic: question.topic || 'Unknown',
@@ -366,11 +390,38 @@ const RevisionPage = () => {
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
             const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
-            // Atomic single-key delete: poora doc rewrite karne se
-            // dusre tab ke naye bookmarks ud sakte the.
-            await updateDoc(bookmarksRef, { [questionId]: deleteField() });
+            // Canonical doc par atomic single-key delete (dusre tab
+            // ke bookmarks na udein). Legacy doc (true/false/
+            // legacy-object mix) par poora doc ek write mein
+            // canonical object shape mein badal kar key hatao —
+            // `true` wale details local cache se bhar kar (DB-01).
+            const snap = await getDoc(bookmarksRef);
+            const currentData = snap.exists() ? snap.data() : {};
+            if (hasLegacyBookmarkShape(currentData)) {
+                mergeBookmarkDetails(
+                    window.localStorage,
+                    currentUser.uid,
+                    legacyBookmarkDetails(currentData),
+                    [questionId]
+                );
+                const detailsById = {
+                    ...loadBookmarkDetails(window.localStorage, currentUser.uid),
+                    ...legacyBookmarkDetails(currentData),
+                };
+                await setDoc(
+                    bookmarksRef,
+                    canonicalBookmarkDoc(currentData, questionId, false, detailsById).doc
+                );
+            } else {
+                await updateDoc(bookmarksRef, { [questionId]: deleteField() });
+                mergeBookmarkDetails(window.localStorage, currentUser.uid, {}, [questionId]);
+            }
             const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
-            await setDoc(progressRef, { isBookmarked: false }, { merge: true });
+            await setDoc(
+                progressRef,
+                { kind: REVISION_PROGRESS_KIND, isBookmarked: false },
+                { merge: true }
+            );
             setBookmarkedQuestions(prev => prev.filter(q => q.id !== questionId));
             setConfirmRemoveId(null);
             toast('Bookmark removed.', 'success');
@@ -386,7 +437,8 @@ const RevisionPage = () => {
             if (!currentUser || !db) return;
             
             const progressRef = doc(db, 'userProgress', `${currentUser.uid}_revision_${questionId}`);
-            await setDoc(progressRef, { 
+            await setDoc(progressRef, {
+                kind: REVISION_PROGRESS_KIND,
                 isMastered: true,
                 masteredAt: new Date()
             }, { merge: true });
@@ -740,7 +792,9 @@ const RevisionPage = () => {
                                                             Question
                                                         </div>
                                                         <p className="question-text">
-                                                            {filteredBookmarks[safeCardIndex]?.question}
+                                                            {filteredBookmarks[safeCardIndex]?.hasDetails
+                                                                ? filteredBookmarks[safeCardIndex]?.question
+                                                                : 'Saved question — its text is not available on this device. The bookmark itself is safe; open it from the device where you saved it, or remove it below.'}
                                                         </p>
                                                         <div className="topic-tag">
                                                             <Layers size={12} />
@@ -757,7 +811,8 @@ const RevisionPage = () => {
                                                             Answer
                                                         </div>
                                                         <p className="answer-text">
-                                                            {filteredBookmarks[safeCardIndex]?.correctAnswer}
+                                                            {filteredBookmarks[safeCardIndex]?.correctAnswer
+                                                                || 'Answer not available on this device.'}
                                                         </p>
                                                         <div className="action-buttons-flashcard">
                                                             <button type="button"
@@ -844,11 +899,11 @@ const RevisionPage = () => {
                                                     <div className="catalog-content">
                                                         {items.map((bookmark) => (
                                                             <div key={bookmark.id} id={`bookmark-${bookmark.id}`} className="question-item">
-                                                                <p className="question-preview">{bookmark.question}</p>
+                                                                <p className="question-preview">{bookmark.hasDetails ? bookmark.question : 'Saved question (text not available on this device)'}</p>
                                                                 <div className="question-meta">
                                                                     <span className="topic">{bookmark.topic}</span>
                                                                     {revealedAnswers.has(bookmark.id) ? (
-                                                                        <span className="answer">Answer: {bookmark.correctAnswer}</span>
+                                                                        <span className="answer">Answer: {bookmark.correctAnswer || 'not available on this device'}</span>
                                                                     ) : (
                                                                         <button type="button" style={{ minHeight: 44, padding: '8px 14px', borderRadius: 10, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)', color: '#e2e8f0', fontWeight: 600, cursor: 'pointer' }}
                                                                             aria-expanded={false}

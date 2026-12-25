@@ -1,0 +1,5 @@
+#!/bin/sh
+# Secret-scan guard (leak audit F5): staged files par wahi scan jo
+# npm test chalata hai. Enable karne ke liye ek baar:
+#   git config core.hooksPath .githooks
+exec node scripts/check-secrets.mjs --staged

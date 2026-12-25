@@ -42,3 +42,12 @@ npm-debug.log*
 # Firebase service-account keys must never be in an image.
 serviceAccountKey.json
 *serviceAccount*.json
+
+# Leak audit F4: default Firebase download naam + baaki key shapes
+# image context mein kabhi na aayein.
+*firebase-adminsdk*.json
+*service-account*.json
+credentials*.json
+id_rsa*
+id_ed25519*
+*.ppk
