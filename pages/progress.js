@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { 
   ArrowLeft, BarChart2, CheckCircle, Target, 
   Award, Calendar, Zap, Star, 
-  Atom, FlaskConical, Sigma, Menu, X
+  Atom, FlaskConical, Sigma
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 // Recharts lazy chunk mein hai (components/ProgressCharts.js) —
@@ -21,6 +21,7 @@ const WeeklyProgressChart = dynamic(
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { collection, query, where, getDocs, orderBy, limit, doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import { normalizeSubject } from '../lib/quizContract';
 import { localDateKey, safePercent } from '../lib/uiLogic';
 
@@ -64,7 +65,6 @@ const ProgressPage = () => {
     const [loadError, setLoadError] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your progress cannot load.'
         : '');
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const router = useRouter();
     const particlesRef = useRef([]);
     const lightsRef = useRef([]);
@@ -276,7 +276,9 @@ const ProgressPage = () => {
                     if (stats.total >= 2 && topic !== 'Unknown' && topic !== 'General') {
                         heatmapData[subject].push({
                             topic: topic,
-                            score: topicAccuracy
+                            score: topicAccuracy,
+                            attempts: stats.total,
+                            correct: stats.correct
                         });
                     }
                 });
@@ -468,7 +470,6 @@ const ProgressPage = () => {
     }, [loading]);
 
     const handleBackClick = () => router.push("/dashboard");
-    const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
 
     const getHeatmapColor = (score) => {
         if (score >= 90) return 'from-emerald-400 to-green-600';
@@ -480,15 +481,15 @@ const ProgressPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
-                    <title>Performance Analytics | JEE Solver</title>
+                    <title>Your progress | JEE Solver</title>
                 </Head>
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-                    <p className="mt-4">Loading your progress data...</p>
+                <div className="text-center w-full max-w-md" role="status">
+                    <p>Loading your progress…</p>
+                    <div aria-hidden="true" className="skeleton mt-4" style={{ height: 200, borderRadius: 20, background: 'rgba(255,255,255,0.08)' }} />
                 </div>
-            </div>
+            </main>
         );
     }
 
@@ -496,12 +497,12 @@ const ProgressPage = () => {
         return (
             <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
-                    <title>Performance Analytics | JEE Solver</title>
+                    <title>Your progress | JEE Solver</title>
                 </Head>
                 <div className="text-center" style={{ maxWidth: 520 }}>
                     <p role="alert" style={{ lineHeight: 1.7 }}>{loadError}</p>
                     <button type="button" onClick={() => window.location.reload()} style={{ marginTop: 16, padding: '12px 28px', minHeight: 44, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
-                        Try Again
+                        Try again
                     </button>
                 </div>
             </main>
@@ -511,7 +512,7 @@ const ProgressPage = () => {
     return (
         <>
             <Head>
-                <title>Performance Analytics | JEE Solver</title>
+                <title>Your progress | JEE Solver</title>
                 
                 <style>{`
                     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -731,7 +732,7 @@ const ProgressPage = () => {
                     .stat-badge { 
                         padding: 0.25rem 0.6rem; 
                         border-radius: 1.5rem; 
-                        font-size: 0.7rem; 
+                        font-size: 0.75rem; 
                         font-weight: 600; 
                         background: rgba(255, 255, 255, 0.1); 
                     }
@@ -958,7 +959,7 @@ const ProgressPage = () => {
                     }
                     
                     .topic-name { 
-                        font-size: 0.7rem; 
+                        font-size: 0.75rem; 
                         margin-bottom: 0.4rem; 
                         opacity: 0.9; 
                         line-height: 1.2;
@@ -1113,7 +1114,7 @@ const ProgressPage = () => {
                         }
                         
                         .topic-name {
-                            font-size: 0.65rem;
+                            font-size: 0.75rem;
                         margin-bottom: 0.25rem;
                         -webkit-line-clamp: 2;
                         line-clamp: 2;
@@ -1170,35 +1171,20 @@ const ProgressPage = () => {
                     ></div>
                 ))}
                 
-                <div className="max-width-container">
+                <main className="max-width-container">
                     {/* Header */}
                     <div className="header">
                         <button type="button" onClick={handleBackClick} className="back-button">
                             <ArrowLeft size={18} />
-                            <span className="hidden sm:inline">Back to </span>
-                            <span className="sm:hidden">Dashboard</span>
+                            Dashboard
                         </button>
-                        
-                        <h1 className="title">Performance Analytics</h1>
-                        
-                        <button type="button" 
-                            onClick={toggleMobileMenu}
-                            className="mobile-menu-button"
-                            aria-label="Toggle menu"
-                            aria-expanded={mobileMenuOpen}
-                            aria-controls="progress-mobile-menu"
-                        >
-                            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-                        </button>
+
+                        <h1 className="title">Your progress</h1>
+                        <span aria-hidden="true" style={{ minWidth: 44 }} />
                     </div>
-                    
-                    {/* Mobile Menu */}
-                    <div id="progress-mobile-menu" className={`mobile-menu ${mobileMenuOpen ? '' : 'hidden'}`}>
-                        <button type="button" onClick={handleBackClick} className="back-button text-lg">
-                            <ArrowLeft size={20} />
-                            Back to Dashboard
-                        </button>
-                    </div>
+                    <p style={{ color: '#cbd5e1', lineHeight: 1.7, margin: '0 0 24px' }}>
+                        Based on your most recent 200 saved quizzes. The weekly chart covers the last 7 days.
+                    </p>
                     
                     {/* Overall Stats Section */}
                     <div className="stats-grid">
@@ -1207,12 +1193,12 @@ const ProgressPage = () => {
                                 <div className="stat-icon text-blue-400">
                                     <Target size={20} className="sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="stat-badge">{overallStats.totalQuestions > 0 ? 'Recent 200 quizzes' : 'New'}</div>
+                                <div className="stat-badge">{overallStats.totalQuestions > 0 ? 'Last 200 quizzes' : 'No quizzes yet'}</div>
                             </div>
                             <div className="stat-content">
-                                <p className="stat-label">Total Questions</p>
+                                <p className="stat-label">Total questions</p>
                                 <p className="stat-value">{overallStats.totalQuestions}</p>
-                                <p className="stat-subvalue">Start practicing to see progress</p>
+                                <p className="stat-subvalue">{overallStats.totalQuestions > 0 ? 'Across your recent saved quizzes' : 'Start practising to see progress'}</p>
                             </div>
                         </div>
                         
@@ -1224,7 +1210,7 @@ const ProgressPage = () => {
                                 <div className="stat-badge">{overallStats.correctAnswers > 0 ? `${overallStats.accuracy}%` : '0%'}</div>
                             </div>
                             <div className="stat-content">
-                                <p className="stat-label">Correct Answers</p>
+                                <p className="stat-label">Correct answers</p>
                                 <p className="stat-value">{overallStats.correctAnswers}</p>
                                 <p className="stat-subvalue">Accuracy: {overallStats.accuracy}%</p>
                             </div>
@@ -1235,12 +1221,12 @@ const ProgressPage = () => {
                                 <div className="stat-icon text-yellow-400">
                                     <Award size={20} className="sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="stat-badge">{overallStats.streak > 0 ? '🔥' : '💤'}</div>
+                                <div className="stat-badge">{overallStats.streak > 0 ? 'Active' : 'Not started'}</div>
                             </div>
                             <div className="stat-content">
-                                <p className="stat-label">Daily Streak (server)</p>
+                                <p className="stat-label">Daily streak</p>
                                 <p className="stat-value">{overallStats.streak} days</p>
-                                <p className="stat-subvalue">{overallStats.streak > 0 ? 'Keep it up!' : 'Start a streak today!'}</p>
+                                <p className="stat-subvalue">{overallStats.streak > 0 ? 'One quiz today keeps it going' : 'A quiz today starts your streak'}</p>
                             </div>
                         </div>
                         
@@ -1249,10 +1235,10 @@ const ProgressPage = () => {
                                 <div className="stat-icon text-purple-400">
                                     <Star size={20} className="sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="stat-badge">🎯</div>
+                                <div className="stat-badge">Accuracy based</div>
                             </div>
                             <div className="stat-content">
-                                <p className="stat-label">Performance Level</p>
+                                <p className="stat-label">Performance level</p>
                                 <p className="stat-value">{overallStats.performanceLabel}</p>
                                 <p className="stat-subvalue">Based only on your accuracy</p>
                             </div>
@@ -1264,7 +1250,7 @@ const ProgressPage = () => {
                         <section className="chart-container progress-section">
                             <h2 className="chart-title">
                                 <BarChart2 className="text-orange-400 w-5 h-5 sm:w-7 sm:h-7" />
-                                Subject Performance
+                                Subject performance (recent quizzes)
                             </h2>
                             {subjectPerformance.some(subject => subject.accuracy > 0) ? (
                                 <div className="trend-chart">
@@ -1272,8 +1258,9 @@ const ProgressPage = () => {
                                 </div>
                             ) : (
                                 <div className="no-data-message">
-                                    <p>Complete quizzes to see subject performance</p>
-                                    <p className="text-sm mt-2">Practice different subjects to populate this chart</p>
+                                    <p>No subject data yet.</p>
+                                    <p className="text-sm mt-2">Complete a quiz and your Physics, Chemistry and Maths accuracy will appear here.</p>
+                                    <Link href="/practice" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 48, marginTop: 16, padding: '12px 24px', borderRadius: 12, background: '#2563eb', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>Start practice</Link>
                                 </div>
                             )}
                         </section>
@@ -1282,7 +1269,7 @@ const ProgressPage = () => {
                         <section className="chart-container progress-section">
                             <h2 className="chart-title">
                                 <Calendar className="text-cyan-400 w-5 h-5 sm:w-7 sm:h-7" />
-                                Weekly Progress
+                                Last 7 days
                             </h2>
                             {weeklyProgress.some(day => day.questions > 0) ? (
                                 <div className="trend-chart">
@@ -1290,8 +1277,9 @@ const ProgressPage = () => {
                                 </div>
                             ) : (
                                 <div className="no-data-message">
-                                    <p>Practice daily to see weekly progress</p>
-                                    <p className="text-sm mt-2">Your last 7 days of practice will appear here</p>
+                                    <p>No practice in the last 7 days.</p>
+                                    <p className="text-sm mt-2">One short quiz today will start this chart.</p>
+                                    <Link href="/practice" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 48, marginTop: 16, padding: '12px 24px', borderRadius: 12, background: '#2563eb', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>Practise today</Link>
                                 </div>
                             )}
                         </section>
@@ -1301,7 +1289,7 @@ const ProgressPage = () => {
                     <section className="heatmap-container progress-section">
                         <h2 className="heatmap-title">
                             <Zap className="text-yellow-400 w-5 h-5 sm:w-7 sm:h-7" />
-                            Topic Performance Heatmap
+                            Topic performance
                         </h2>
                         {Object.values(topicHeatmapData).some(subject => 
                             subject.length > 0 && subject[0].topic !== 'Practice more to see topics'
@@ -1323,6 +1311,9 @@ const ProgressPage = () => {
                                                 >
                                                     <p className="topic-name">{item.topic}</p>
                                                     <p className="topic-score">{item.score}%</p>
+                                                    <p style={{ fontSize: '0.85rem', fontWeight: 600, margin: '4px 0 0' }}>
+                                                        {item.attempts ? `${item.correct}/${item.attempts} correct${item.attempts < 5 ? ' · few attempts, treat with care' : ''}` : ''}
+                                                    </p>
                                                 </div>
                                             ))}
                                         </div>
@@ -1331,12 +1322,13 @@ const ProgressPage = () => {
                             </div>
                         ) : (
                             <div className="no-data-message">
-                                <p>Practice topic-wise questions to see performance heatmap</p>
-                                <p className="text-sm mt-2">Complete at least 2 questions per topic to see data</p>
+                                <p>No topic data yet.</p>
+                                <p className="text-sm mt-2">Answer at least 2 questions in a topic and it will appear here with its attempt count.</p>
+                                <Link href="/practice" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 48, marginTop: 16, padding: '12px 24px', borderRadius: 12, background: '#2563eb', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>Start topic practice</Link>
                             </div>
                         )}
                     </section>
-                </div>
+                </main>
 
                 {/* Animated background grid */}
                 <div className="background-grid" aria-hidden="true"></div>

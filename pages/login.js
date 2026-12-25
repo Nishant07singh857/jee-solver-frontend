@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import { gsap } from 'gsap';
 import { Mail, Lock, User, AlertTriangle, ChevronRight, Brain, CheckCircle2 } from 'lucide-react';
 // Runtime fix H-2: login public page hai — Firebase/Firestore SDK
@@ -38,6 +39,11 @@ const LoginPage = () => {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // L1/G3: error field se juda — inline message + aria-invalid +
+  // aria-describedby, aur focus pehle galat field par.
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [capsLockOn, setCapsLockOn] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -105,12 +111,22 @@ const LoginPage = () => {
       ...prev,
       [name]: value
     }));
+    // Sudhaarte hi us field ka error hatao.
+    setFieldErrors(prev => (prev[name] ? { ...prev, [name]: '' } : prev));
+  };
+
+  const failField = (field, message) => {
+    setFieldErrors({ [field]: message });
+    setError('');
+    document.getElementById(field)?.focus();
+    return false;
   };
 
   // Switch between login and signup views
   const switchView = (view) => {
     setError('');
     setSuccess('');
+    setFieldErrors({});
     if ((view === 'login' && !isLoginView) || (view === 'signup' && isLoginView)) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         setIsLoginView(view === 'login');
@@ -142,33 +158,27 @@ const LoginPage = () => {
     }
   };
 
-  // Validate form
+  // Validate form — har galti apne field ke neeche, focus wahi.
   const validateForm = () => {
-    if (!isLoginView) {
-      if (!formData.fullName.trim()) {
-        setError('Full name is required');
-        return false;
-      }
-      if (formData.password.length < 8) {
-        setError('Password must be at least 8 characters long');
-        return false;
-      }
-      if (formData.password !== formData.confirmPassword) {
-        setError('Passwords do not match');
-        return false;
-      }
+    if (!isLoginView && !formData.fullName.trim()) {
+      return failField('fullName', 'Enter your full name so we know what to call you.');
     }
-    
-    if (!formData.email || !formData.password) {
-      setError('Please fill in all fields');
-      return false;
+    if (!formData.email.trim()) {
+      return failField('email', 'Enter your email address.');
     }
-    
     if (!/\S+@\S+\.\S+/.test(normalizedEmail())) {
-      setError('Please enter a valid email address');
-      return false;
+      return failField('email', 'That email does not look complete. Check it and try again, for example you@example.com.');
     }
-    
+    if (!formData.password) {
+      return failField('password', 'Enter your password.');
+    }
+    if (!isLoginView && formData.password.length < 8) {
+      return failField('password', 'Use at least 8 characters for your password.');
+    }
+    if (!isLoginView && formData.password !== formData.confirmPassword) {
+      return failField('confirmPassword', 'These passwords do not match. Type the same password again.');
+    }
+    setFieldErrors({});
     return true;
   };
 
@@ -177,6 +187,7 @@ const LoginPage = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+    setFieldErrors({});
     if (!isFirebaseConfigured) {
       setError(isDemoMode
         ? 'Demo mode: there is no real account here, so sign-in is disabled in this local demo.'
@@ -278,35 +289,35 @@ const LoginPage = () => {
       // Enhanced error handling
       switch (error.code) {
         case 'auth/invalid-email':
-          setError('Invalid email address format');
+          failField('email', 'That email does not look complete. Check it and try again.');
           break;
         case 'auth/user-disabled':
-          setError('This account has been disabled');
+          setError('This account has been disabled. Contact the owner if you think this is a mistake.');
           break;
         case 'auth/user-not-found':
         case 'auth/wrong-password':
         case 'auth/invalid-credential':
-          setError('Email or password is incorrect');
+          failField('password', 'That email and password do not match an account. Check both, or use Forgot password below.');
           break;
         case 'auth/email-already-in-use':
           // Enumeration-safe: account hai ya nahi, seedha mat batao;
           // login/reset ka rasta do.
-          setError('Could not create an account with that email. Try logging in, or use Forgot password if you already have an account.');
+          failField('email', 'Could not create an account with that email. Try logging in, or use Forgot password if you already have an account.');
           break;
         case 'auth/weak-password':
-          setError('Password should be at least 8 characters');
+          failField('password', 'Use at least 8 characters for your password.');
           break;
         case 'auth/network-request-failed':
-          setError('Network error. Please check your connection');
+          setError('You seem to be offline, so sign-in could not reach the server. Check your connection and try again.');
           break;
         case 'auth/too-many-requests':
-          setError('Too many attempts. Please try again later');
+          setError('Too many attempts for now. Wait a few minutes, then try again.');
           break;
         case 'auth/operation-not-allowed':
           setError('Email/password accounts are not enabled');
           break;
         default:
-          setError('Authentication failed. Please try again.');
+          setError('Sign-in did not go through. Check your details and try again in a moment.');
       }
       
       shakeForm();
@@ -324,12 +335,12 @@ const LoginPage = () => {
       return;
     }
     if (!normalizedEmail()) {
-      setError('Please enter your email address first');
+      failField('email', 'Enter your email address first, then tap Forgot password and we will send a reset link there.');
       return;
     }
-    
+
     if (!/\S+@\S+\.\S+/.test(normalizedEmail())) {
-      setError('Please enter a valid email address');
+      failField('email', 'That email does not look complete. Check it, then tap Forgot password again.');
       return;
     }
     
@@ -349,9 +360,9 @@ const LoginPage = () => {
       if (error.code === 'auth/user-not-found') {
         setSuccess('If an account exists for that email, a password reset link has been sent.');
       } else if (error.code === 'auth/invalid-email') {
-        setError('Invalid email address format');
+        failField('email', 'That email does not look complete. Check it and try again.');
       } else {
-        setError('Failed to send password reset email. Please try again.');
+        setError('The reset email could not be sent. Check your connection and try again.');
       }
     } finally {
       setLoading(false);
@@ -463,37 +474,42 @@ const LoginPage = () => {
         zIndex: 1
       }} />
       
-      <div 
+      <main
         className="container"
         ref={containerRef}
         style={{ position: 'relative', zIndex: 2 }}
       >
         <div className="header">
-          <div className="logo">
+          <Link href="/" className="logo" aria-label="JEE Solver home" style={{ textDecoration: 'none', minHeight: 44 }}>
             <Brain aria-hidden="true" />
             <span>JEE Solver</span>
-          </div>
+          </Link>
         </div>
         
         <div className="auth-container" ref={formRef}>
           <div className="auth-header">
-            <h1>{isLoginView ? 'Welcome Back' : 'Create Account'}</h1>
+            <h1>{isLoginView ? 'Welcome back' : 'Create account'}</h1>
             <p>{isLoginView ? 'Sign in to continue your JEE preparation' : 'Sign up to start your JEE preparation'}</p>
+            {nextPath && nextPath !== '/dashboard' && (
+              <p role="status" style={{ color: '#a5b4fc', marginTop: 8 }}>
+                Sign in to open that page — we will take you straight there after login.
+              </p>
+            )}
           </div>
           
-          <div className="view-toggle">
+          <div className="view-toggle" role="group" aria-label="Log in or sign up">
             <button type="button" aria-pressed={isLoginView} className={`toggle-btn ${isLoginView ? 'active' : ''}`} onClick={() => switchView('login')}>
               Login
             </button>
             <button type="button" aria-pressed={!isLoginView} className={`toggle-btn ${!isLoginView ? 'active' : ''}`} onClick={() => switchView('signup')}>
-              Sign Up
+              Sign up
             </button>
           </div>
           
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             {!isLoginView && (
               <div className="form-group">
-                <label htmlFor="fullName">Full Name</label>
+                <label htmlFor="fullName">Full name</label>
                 <div className="input-wrapper">
                   <User className="input-icon" size={20} />
                   <input 
@@ -504,12 +520,17 @@ const LoginPage = () => {
                     placeholder="Rohan Sharma" 
                     value={formData.fullName}
                     onChange={handleInputChange}
-                    required 
+                    aria-invalid={fieldErrors.fullName ? true : undefined}
+                    aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined}
+                    required
                   />
                 </div>
+                {fieldErrors.fullName && (
+                  <p id="fullName-error" role="alert" className="field-error">{fieldErrors.fullName}</p>
+                )}
               </div>
             )}
-            
+
             <div className="form-group">
               <label htmlFor="email">Email</label>
               <div className="input-wrapper">
@@ -522,11 +543,16 @@ const LoginPage = () => {
                   placeholder="you@example.com" 
                   value={formData.email}
                   onChange={handleInputChange}
-                  required 
+                  aria-invalid={fieldErrors.email ? true : undefined}
+                  aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                  required
                 />
               </div>
+              {fieldErrors.email && (
+                <p id="email-error" role="alert" className="field-error">{fieldErrors.email}</p>
+              )}
             </div>
-            
+
             <div className="form-group">
               <label htmlFor="password">Password</label>
               <div className="input-wrapper">
@@ -539,38 +565,70 @@ const LoginPage = () => {
                   placeholder={isLoginView ? "••••••••" : "Create a strong password"} 
                   value={formData.password}
                   onChange={handleInputChange}
-                  required 
+                  onKeyUp={(e) => setCapsLockOn(Boolean(e.getModifierState && e.getModifierState('CapsLock')))}
+                  onKeyDown={(e) => setCapsLockOn(Boolean(e.getModifierState && e.getModifierState('CapsLock')))}
+                  aria-invalid={fieldErrors.password ? true : undefined}
+                  aria-describedby={[
+                    !isLoginView ? 'password-help' : null,
+                    fieldErrors.password ? 'password-error' : null,
+                    capsLockOn ? 'password-caps' : null,
+                  ].filter(Boolean).join(' ') || undefined}
+                  required
                 />
               </div>
-              <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)} style={{ background: 'none', border: 'none', color: '#a5b4fc', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0' }}>
+              <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)} style={{ background: 'none', border: 'none', color: '#a5b4fc', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
                 {showPassword ? 'Hide password' : 'Show password'}
               </button>
               {!isLoginView && (
-                <p className="password-requirement">
-                  Minimum 8 characters
+                <p id="password-help" className="password-requirement">
+                  At least 8 characters. Longer is stronger.
                 </p>
+              )}
+              {capsLockOn && (
+                <p id="password-caps" role="status" className="password-requirement" style={{ color: '#fbbf24' }}>
+                  Caps Lock is on — passwords are case-sensitive.
+                </p>
+              )}
+              {fieldErrors.password && (
+                <p id="password-error" role="alert" className="field-error">{fieldErrors.password}</p>
               )}
             </div>
             
             {!isLoginView && (
               <div className="form-group">
-                <label htmlFor="confirmPassword">Confirm Password</label>
+                <label htmlFor="confirmPassword">Confirm password</label>
                 <div className="input-wrapper">
                   <Lock className="input-icon" size={20} />
                   <input 
-                    type="password" 
+                    type={showConfirmPassword ? 'text' : 'password'}
                     id="confirmPassword"
                     name="confirmPassword"
                     autoComplete="new-password"
                     placeholder="Confirm your password" 
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
-                    required 
+                    aria-invalid={fieldErrors.confirmPassword ? true : undefined}
+                    aria-describedby={fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined}
+                    required
                   />
                 </div>
+                <button type="button" aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((v) => !v)} style={{ background: 'none', border: 'none', color: '#a5b4fc', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
+                  {showConfirmPassword ? 'Hide password' : 'Show password'}
+                </button>
+                {fieldErrors.confirmPassword && (
+                  <p id="confirmPassword-error" role="alert" className="field-error">{fieldErrors.confirmPassword}</p>
+                )}
               </div>
             )}
-            
+
+            {!isLoginView && (
+              <p style={{ color: '#94a3b8', fontSize: '0.85rem', lineHeight: 1.6, marginBottom: 16 }}>
+                By creating an account you agree to use JEE Solver for your own
+                study. After sign-up we email you a verification link — check
+                your inbox (and spam folder) to confirm your email.
+              </p>
+            )}
+
             {isLoginView && (
               <div className="forgot-password">
                 <button type="button" onClick={handlePasswordReset} disabled={loading}>
@@ -583,6 +641,7 @@ const LoginPage = () => {
               type="submit" 
               className={`submit-btn ${loading ? 'loading' : ''}`}
               disabled={loading}
+              aria-busy={loading}
             >
               {loading ? (
                 <>
@@ -591,7 +650,7 @@ const LoginPage = () => {
                 </>
               ) : (
                 <>
-                  <span>{isLoginView ? 'Login to Dashboard' : 'Create Account'}</span>
+                  <span>{isLoginView ? 'Log in' : 'Create account'}</span>
                   <ChevronRight size={18} />
                 </>
               )}
@@ -612,24 +671,12 @@ const LoginPage = () => {
             </div>
           )}
           
-          <div className="switch-view">
-            <p>
-              {isLoginView ? "Don't have an account?" : "Already have an account?"}
-              <button 
-                type="button"
-                onClick={() => switchView(isLoginView ? 'signup' : 'login')}
-                disabled={loading}
-              >
-                {isLoginView ? 'Sign up now' : 'Login now'}
-              </button>
-            </p>
-          </div>
         </div>
         
         <footer>
           <p>© {new Date().getFullYear()} NISHANT SINGH RAGHUVANSHI</p>
         </footer>
-      </div>
+      </main>
 
       <style jsx global>{`
         * {
@@ -673,7 +720,7 @@ const LoginPage = () => {
           gap: 12px;
           font-size: 28px;
           font-weight: 700;
-          background: linear-gradient(to right, #4f46e5, #0891b2);
+          background: linear-gradient(to right, #a5b4fc, #67e8f9); /* dark par AA */
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
@@ -699,7 +746,7 @@ const LoginPage = () => {
           font-size: 2.2rem;
           font-weight: 800;
           margin-bottom: 10px;
-          background: linear-gradient(to right, #4f46e5, #0891b2);
+          background: linear-gradient(to right, #a5b4fc, #67e8f9); /* dark par AA */
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
@@ -777,14 +824,27 @@ const LoginPage = () => {
           transition: all 0.3s ease;
         }
         
-        .input-wrapper input:focus {
-          outline: none;
-          border-color: #4f46e5;
-          box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+        .input-wrapper input {
+          min-height: 48px;
         }
+        .input-wrapper input:focus {
+          border-color: #818cf8;
+          box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.45);
+        }
+        .input-wrapper input[aria-invalid="true"] {
+          border-color: #f87171;
+        }
+        .field-error {
+          color: #fca5a5;
+          font-size: 0.875rem;
+          line-height: 1.5;
+          margin-top: 6px;
+        }
+        .toggle-btn { min-height: 44px; }
+        .submit-btn { min-height: 48px; }
         
         .password-requirement {
-          font-size: 0.75rem;
+          font-size: 0.85rem;
           color: #94a3b8;
           margin-top: 5px;
         }
@@ -797,13 +857,14 @@ const LoginPage = () => {
         .forgot-password button {
           background: none;
           border: none;
-          color: #4f46e5;
+          min-height: 44px;
+          color: #a5b4fc; /* #4f46e5 dark par 2.84:1 fail tha */
           cursor: pointer;
           font-size: 0.9rem;
         }
         
         .forgot-password button:hover:not(:disabled) {
-          color: #6366f1;
+          color: #c7d2fe;
           text-decoration: underline;
         }
         
@@ -825,7 +886,7 @@ const LoginPage = () => {
         }
         
         .submit-btn:hover:not(:disabled) {
-          background: linear-gradient(to right, #6366f1, #8b5cf6);
+          background: linear-gradient(to right, #4338ca, #6d28d9); /* hover gehra: white AA */
           transform: translateY(-2px);
         }
         
@@ -879,14 +940,14 @@ const LoginPage = () => {
         .switch-view button {
           background: none;
           border: none;
-          color: #4f46e5;
+          color: #a5b4fc;
           cursor: pointer;
           font-weight: 600;
           margin-left: 5px;
         }
         
         .switch-view button:hover:not(:disabled) {
-          color: #6366f1;
+          color: #c7d2fe;
           text-decoration: underline;
         }
         

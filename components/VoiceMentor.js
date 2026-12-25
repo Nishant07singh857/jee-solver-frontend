@@ -13,6 +13,10 @@ const VoiceMentor = () => {
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [transcript, setTranscript] = useState('');
+    // C3: bolne ka text alternative — type karke bhi poochh sakte
+    // hain; voice transcript bhi yahin aata hai taaki bhejne se
+    // pehle sudhara ja sake.
+    const [typedQuestion, setTypedQuestion] = useState('');
     const [aiResponse, setAiResponse] = useState('');
     // P2: premium_rag unlock state server se — unlock na ho toh
     // feature band dikhta hai (asal context-size enforcement
@@ -26,6 +30,9 @@ const VoiceMentor = () => {
     const orbRef = useRef(null);
     const containerRef = useRef(null);
     const finalTranscriptRef = useRef('');
+    const fabRef = useRef(null);
+    const headingRef = useRef(null);
+    const textInputRef = useRef(null);
 
     useEffect(() => {
         // Initialize Speech Recognition
@@ -47,8 +54,8 @@ const VoiceMentor = () => {
             recognitionRef.current.onerror = (event) => {
                 setIsListening(false);
                 setAiResponse(event.error === 'not-allowed' || event.error === 'service-not-allowed'
-                    ? 'Microphone permission was denied. Allow microphone access in your browser and try again.'
-                    : 'Voice recognition stopped. Please try again.');
+                    ? 'Microphone permission was denied. Allow microphone access in your browser, or type your question below.'
+                    : 'Voice recognition stopped. Try again, or type your question below.');
             };
 
             recognitionRef.current.onend = () => {
@@ -99,14 +106,20 @@ const VoiceMentor = () => {
     const toggleListening = () => {
         if (!recognitionRef.current) {
             // Inline message, browser alert nahi (baaki pages jaisa pattern).
-            setAiResponse("Your browser doesn't support voice recognition. Please use Chrome.");
+            setAiResponse("Voice recognition is not available in this browser. Type your question below instead — that works everywhere.");
             return;
         }
 
         if (isListening) {
             recognitionRef.current.stop();
             setIsListening(false);
-            processQuery(transcript);
+            // Transcript seedha bhejne ke bajaye editable box mein:
+            // galat suna gaya shabd sudhar kar bhejo (C3).
+            setTypedQuestion(transcript);
+            setAiResponse(transcript
+                ? 'Check your question below, edit it if needed, then tap Ask.'
+                : 'I did not catch that. Type your question below, or tap the orb to try again.');
+            setTimeout(() => textInputRef.current?.focus(), 50);
         } else {
             if (synthRef.current) synthRef.current.cancel();
             finalTranscriptRef.current = '';
@@ -171,7 +184,7 @@ const VoiceMentor = () => {
                     // Backend topic max 200 chars hai; poori lambi query
                     // bhejne par 422 se memory chup-chaap fail hoti thi.
                     topic: query.trim().slice(0, 200),
-                    context: "Student asked JARVIS voice mentor about this topic"
+                    context: "Student asked the voice mentor about this topic"
                 }, {}, { redirectOnAuthRequired: false }).catch(() => {}); // silent fail
             }
         }
@@ -186,16 +199,30 @@ const VoiceMentor = () => {
         setIsListening(false);
     };
 
+    const submitTypedQuestion = (e) => {
+        e.preventDefault();
+        const q = typedQuestion.trim();
+        if (!q || isProcessing) return;
+        setTranscript(q);
+        processQuery(q);
+    };
+
     const toggleMentor = () => {
         if (isOpen) {
             stopListening();
             if (synthRef.current) synthRef.current.cancel();
             setIsSpeaking(false);
-            gsap.to(containerRef.current, { y: 20, opacity: 0, duration: 0.3, onComplete: () => setIsOpen(false) });
+            gsap.to(containerRef.current, { y: 20, opacity: 0, duration: 0.3, onComplete: () => {
+                setIsOpen(false);
+                // Band hone par focus wapas FAB par (G13).
+                setTimeout(() => fabRef.current?.focus(), 30);
+            } });
         } else {
             setIsOpen(true);
             setTimeout(() => {
                 gsap.fromTo(containerRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.5)" });
+                // Khulne par focus dialog ke andar (heading par).
+                headingRef.current?.focus();
             }, 10);
         }
     };
@@ -212,7 +239,7 @@ const VoiceMentor = () => {
     return (
         <div style={{ position: 'fixed', bottom: '30px', right: '16px', zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '15px' }}>
             {isOpen && (
-                <div ref={containerRef} role="dialog" aria-modal="false" aria-label="JARVIS Mentor" style={{
+                <div ref={containerRef} role="dialog" aria-modal="false" aria-label="Voice mentor" style={{
                     background: 'rgba(15, 23, 42, 0.85)', 
                     backdropFilter: 'blur(12px)',
                     border: '1px solid rgba(255,255,255,0.1)',
@@ -226,20 +253,20 @@ const VoiceMentor = () => {
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <Sparkles size={18} color="#a855f7" />
-                            <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#f8fafc', fontWeight: 700 }}>JARVIS Mentor</h3>
+                            <Sparkles size={18} color="#c084fc" aria-hidden="true" />
+                            <h3 ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: '1.1rem', color: '#f8fafc', fontWeight: 700 }}>Voice mentor</h3>
                         </div>
-                        <button type="button" className="icon-tap-target" aria-label="Close JARVIS mentor" onClick={toggleMentor} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
+                        <button type="button" className="icon-tap-target" aria-label="Close voice mentor" onClick={toggleMentor} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
                             <X size={20} />
                         </button>
                     </div>
 
-                    <div style={{ fontSize: '0.78rem', color: premiumUnlocked ? '#4ade80' : '#94a3b8' }}>
+                    <div style={{ fontSize: '0.8rem', color: premiumUnlocked ? '#4ade80' : '#94a3b8' }}>
                         {premiumUnlocked
-                            ? '🔍 Premium RAG unlocked — active only when the textbook index is deployed'
+                            ? 'Premium RAG unlocked — active only when the textbook index is deployed'
                             : premiumAvailable
-                              ? '🔒 Premium RAG Search locked — unlock it in the Rewards Store'
-                              : '🔒 Premium RAG Search — coming soon'}
+                              ? 'Premium RAG search locked — unlock it in the Rewards Store'
+                              : 'Premium RAG search — coming soon'}
                     </div>
 
                     <div style={{ 
@@ -288,22 +315,67 @@ const VoiceMentor = () => {
                         ) : aiResponse ? (
                             <p>{aiResponse}</p>
                         ) : (
-                            <p style={{ color: '#94a3b8' }}>Tap the orb and ask me a question like &quot;Explain Rotational Mechanics&quot;. Tap again to send.</p>
+                            <p style={{ color: '#94a3b8' }}>Tap the orb and ask a question like &quot;Explain rotational mechanics&quot;, or type it below. Either way works.</p>
                         )}
                     </div>
+
+                    <form onSubmit={submitTypedQuestion}>
+                        <label htmlFor="voice-mentor-question" style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#f1f5f9', marginBottom: 6 }}>
+                            Type your question
+                        </label>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <input
+                                id="voice-mentor-question"
+                                ref={textInputRef}
+                                type="text"
+                                value={typedQuestion}
+                                onChange={(e) => setTypedQuestion(e.target.value)}
+                                maxLength={2000}
+                                autoComplete="off"
+                                placeholder="Explain rotational mechanics"
+                                aria-describedby="voice-mentor-question-help"
+                                style={{
+                                    flex: 1, minWidth: 0, minHeight: 44,
+                                    borderRadius: 10, padding: '10px 12px',
+                                    border: '1px solid rgba(255,255,255,0.28)',
+                                    background: 'rgba(2,6,23,0.65)', color: '#f8fafc',
+                                    fontSize: '1rem',
+                                }}
+                            />
+                            <button
+                                type="submit"
+                                disabled={!typedQuestion.trim() || isProcessing}
+                                aria-busy={isProcessing}
+                                style={{
+                                    minHeight: 44, padding: '10px 16px',
+                                    borderRadius: 10, border: 'none',
+                                    background: '#4f46e5', color: '#fff',
+                                    fontWeight: 700,
+                                    cursor: !typedQuestion.trim() || isProcessing ? 'not-allowed' : 'pointer',
+                                    opacity: !typedQuestion.trim() || isProcessing ? 0.55 : 1,
+                                }}
+                            >
+                                {isProcessing ? 'Asking…' : 'Ask'}
+                            </button>
+                        </div>
+                        <p id="voice-mentor-question-help" style={{ margin: '6px 0 0', fontSize: '0.8rem', color: '#94a3b8' }}>
+                            No microphone needed. Voice transcripts land here too, so you can fix them before sending.
+                        </p>
+                    </form>
                 </div>
             )}
 
             {!isOpen && (
                 <button type="button"
-                    aria-label="Open JARVIS voice mentor"
+                    ref={fabRef}
+                    aria-label="Open voice mentor"
                     aria-expanded={isOpen}
                     onClick={toggleMentor}
                     style={{
                         width: '60px',
                         height: '60px',
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #a855f7, #6366f1)',
+                        background: 'linear-gradient(135deg, #9333ea, #4f46e5)',
                         border: 'none',
                         color: 'white',
                         display: 'flex',

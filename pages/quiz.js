@@ -6,6 +6,7 @@ import { ChevronRight, ChevronLeft, Clock, Lightbulb, Sparkles, Bookmark, Home, 
 import dynamic from 'next/dynamic';
 const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false, loading: () => <p role="status" style={{ color: '#cbd5e1', padding: 16 }}>Loading rough pad…</p> });
 import { apiPost } from '../lib/apiAuth';
+import { toast } from '../lib/toast';
 import { sanitizeHtml } from '../lib/sanitize';
 import { API_BASE_URL } from '../lib/config';
 // Firestore lazy hai: quiz first-load mein Firebase chunk nahi
@@ -91,6 +92,16 @@ const QuizPage = () => {
     const chatEndRef = useRef(null);
 
     const [showRoughPad, setShowRoughPad] = useState(false);
+    // Q5: rough pad ka typed-notes alternative (keyboard/SR ke liye).
+    const [roughMode, setRoughMode] = useState('draw'); // draw | type
+    const [roughNotes, setRoughNotes] = useState('');
+    const [roughCleared, setRoughCleared] = useState(null); // undo ke liye dataURL/notes
+    // Q2: beech quiz mein bahar jaane par confirm.
+    const [leavingTo, setLeavingTo] = useState(null); // {label, go}
+    const questionHeadingRef = useRef(null);
+    const navFocusRef = useRef(false);
+    const roughHeadingRef = useRef(null);
+    const chatInputRef = useRef(null);
     const [bookmarkBusy, setBookmarkBusy] = useState(false);
     const bookmarkBusyRef = useRef(false);
     // Chup-chaap fail ki jagah imaandaar note (panel F8).
@@ -188,7 +199,7 @@ const QuizPage = () => {
             loadBookmarks();
             setLoading(false);
         } catch {
-            setError('Invalid quiz data');
+            setError('This quiz could not be opened — its data looks incomplete. Start a fresh quiz from Practice, or go to your dashboard.');
             setLoading(false);
         }
     }, [authState, router, loadBookmarks]);
@@ -242,7 +253,33 @@ const QuizPage = () => {
         questionStartTimeRef.current = Date.now();
         setShowHint(false);
         setChatMessages([]);
+        // Next/Previous ke baad focus naye sawal par (pehli baar nahi).
+        if (navFocusRef.current) {
+            navFocusRef.current = false;
+            questionHeadingRef.current?.focus();
+        }
     }, [currentQuestionIndex, quizData]);
+
+    // Q1: A-D / 1-4 keyboard shortcut (type karte waqt nahi).
+    useEffect(() => {
+        if (!quizData?.questions || submitResult || submitting) return undefined;
+        const onKey = (e) => {
+            const tag = e.target?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const letters = ['a', 'b', 'c', 'd'];
+            let idx = letters.indexOf(String(e.key).toLowerCase());
+            if (idx === -1 && ['1', '2', '3', '4'].includes(e.key)) idx = Number(e.key) - 1;
+            const q = quizData.questions[currentQuestionIndex];
+            if (idx >= 0 && q?.options?.[idx] !== undefined) {
+                handleAnswerSelect(getQuestionKey(q), q.options[idx], idx);
+            }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+        // handleAnswerSelect har render naya hai; deps asal gate hain.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [quizData, currentQuestionIndex, submitResult, submitting, userAnswers]);
 
     useEffect(() => {
         if (chatEndRef.current) {
@@ -515,6 +552,9 @@ const QuizPage = () => {
             if (!ok) {
                 setBookmarks(bookmarks);
                 setBookmarkNote('That bookmark could not be removed (you may be offline). It is still saved.');
+                toast('Bookmark could not be removed. It is still saved.', 'error');
+            } else {
+                toast('Bookmark removed. Tap the bookmark icon again to save it back.', 'success');
             }
             return;
         }
@@ -540,6 +580,9 @@ const QuizPage = () => {
         if (!ok) {
             setBookmarks(bookmarks);
             setBookmarkNote('That bookmark could not be saved (you may be offline). Tap the bookmark icon to try again.');
+            toast('Bookmark could not be saved. Try again.', 'error');
+        } else {
+            toast('Bookmarked. Find it later in Revision.', 'success');
         }
         } finally {
             bookmarkBusyRef.current = false;
@@ -549,6 +592,7 @@ const QuizPage = () => {
 
     const goToNextQuestion = async () => {
         if (currentQuestionIndex < quizData.questions.length - 1) {
+            navFocusRef.current = true;
             setConfirmingFinish(false);
             setShowHint(false);
             setCurrentQuestionIndex((prev) => prev + 1);
@@ -566,6 +610,7 @@ const QuizPage = () => {
     const goToPreviousQuestion = () => {
         setConfirmingFinish(false);
         if (currentQuestionIndex > 0) {
+            navFocusRef.current = true;
             setShowHint(false);
             setCurrentQuestionIndex((prev) => prev - 1);
         }
@@ -574,6 +619,11 @@ const QuizPage = () => {
     const goToDashboard = () => router.push('/dashboard');
     const goToPractice = () => router.push('/practice');
     const goToRevision = () => router.push('/revision');
+    // Submit ke baad seedha jao; beech mein confirm (jawab save hain).
+    const requestLeave = (label, go) => {
+        if (submitResult) { go(); return; }
+        setLeavingTo({ label, go });
+    };
 
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
@@ -583,13 +633,17 @@ const QuizPage = () => {
 
     if (loading || !isAuthReady(authState)) {
         return (
-            <div className="quiz-container">
+            <main className="quiz-container" role="status" aria-label="Loading quiz">
                 <Head>
-                    <title>Loading Quiz | JEE Solver</title>
+                    <title>Loading quiz | JEE Solver</title>
                 </Head>
                 <div className="loading-spinner">
-                    <div className="spinner"></div>
-                    <p>Loading quiz questions...</p>
+                    <p>Loading quiz questions…</p>
+                    <div aria-hidden="true" style={{ display: 'grid', gap: 12, width: 'min(640px, 92vw)' }}>
+                        <div className="skeleton" style={{ height: 90, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
+                        <div className="skeleton" style={{ height: 56, borderRadius: 12, background: 'rgba(255,255,255,0.08)' }} />
+                        <div className="skeleton" style={{ height: 56, borderRadius: 12, background: 'rgba(255,255,255,0.08)' }} />
+                    </div>
                 </div>
                 <style jsx>{`
                     .quiz-container {
@@ -621,19 +675,24 @@ const QuizPage = () => {
                         to { transform: rotate(360deg); }
                     }
                 `}</style>
-            </div>
+            </main>
         );
     }
 
     if (error) {
         return (
-            <div className="quiz-container">
+            <main className="quiz-container">
                 <Head>
-                    <title>Error | JEE Solver</title>
+                    <title>Quiz could not load | JEE Solver</title>
                 </Head>
-                <div className="error-message">
+                <div className="error-message" role="alert">
+                    <h1 style={{ fontSize: '1.5rem', margin: 0 }}>This quiz could not load</h1>
                     <p>{error}</p>
-                    <button type="button" onClick={() => window.location.reload()}>Try Again</button>
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <button type="button" onClick={() => window.location.reload()}>Try again</button>
+                        <button type="button" onClick={() => router.push('/practice')}>Go to practice</button>
+                        <button type="button" onClick={() => router.push('/dashboard')}>Dashboard</button>
+                    </div>
                 </div>
                 <style jsx>{`
                     .quiz-container {
@@ -653,7 +712,8 @@ const QuizPage = () => {
                     }
                     
                     .error-message button {
-                        background: #3b82f6;
+                        min-height: 48px;
+                        background: #2563eb;
                         color: white;
                         border: none;
                         padding: 0.75rem 1.5rem;
@@ -661,18 +721,23 @@ const QuizPage = () => {
                         cursor: pointer;
                     }
                 `}</style>
-            </div>
+            </main>
         );
     }
 
     if (!quizData) {
         return (
-            <div className="quiz-container">
+            <main className="quiz-container">
                 <Head>
-                    <title>Error | JEE Solver</title>
+                    <title>No quiz here | JEE Solver</title>
                 </Head>
                 <div className="error-message">
-                    <p>No quiz data available.</p>
+                    <h1 style={{ fontSize: '1.5rem' }}>No quiz is loaded</h1>
+                    <p>There is no quiz to attempt on this page yet. Start one from Practice — it takes a few seconds to set up.</p>
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <button type="button" onClick={() => router.push('/practice')} style={{ minHeight: 48, padding: '12px 24px', borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Go to practice</button>
+                        <button type="button" onClick={() => router.push('/dashboard')} style={{ minHeight: 48, padding: '12px 24px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#e2e8f0', fontWeight: 700, cursor: 'pointer' }}>Dashboard</button>
+                    </div>
                 </div>
                 <style jsx>{`
                     .quiz-container {
@@ -684,7 +749,7 @@ const QuizPage = () => {
                         align-items: center;
                     }
                 `}</style>
-            </div>
+            </main>
         );
     }
 
@@ -697,35 +762,63 @@ const QuizPage = () => {
     const isLastQuestion = currentQuestionIndex === quizData.questions.length - 1;
 
     return (
-        <div className="quiz-container">
+        <main className="quiz-container">
             <Head>
-                <title>{`${quizData.quizTitle || 'AI Quiz'} | JEE Solver`}</title>
+                <title>{`${quizData.quizTitle || 'AI quiz'} | JEE Solver`}</title>
             </Head>
             
             <div className="quiz-header">
                 <div className="header-left">
-                    <button type="button" className="back-button" onClick={goToPractice} title="Back to Practice" aria-label="Back to Practice">
-                        <ArrowLeft size={20} />
+                    <button type="button" className="back-button" onClick={() => requestLeave('Practice', goToPractice)} aria-label="Leave quiz and go back to practice" style={{ minWidth: 44, minHeight: 44 }}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Practice</span>
                     </button>
                     <h1 className="quiz-title">{quizData.quizTitle}</h1>
                 </div>
                 <div className="header-right">
-                    <button type="button" className="revision-button" onClick={() => setShowRoughPad(!showRoughPad)} title="Rough Pad" aria-label="Rough Pad">
-                        <PenTool size={20} />
+                    <button type="button" className="revision-button" aria-expanded={showRoughPad} onClick={() => { setShowRoughPad(!showRoughPad); if (!showRoughPad) setTimeout(() => roughHeadingRef.current?.focus(), 50); }} aria-label="Rough pad for working" style={{ minWidth: 44, minHeight: 44 }}>
+                        <PenTool size={20} aria-hidden="true" />
+                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Rough</span>
                     </button>
-                    <div className="timer" role="timer" aria-label={`${formatTime(timeLeft)} remaining`}>
-                        <Clock size={20} />
+                    <div className="timer" role="timer" aria-label={`${formatTime(timeLeft)} remaining`} style={timeLeft <= 60 && !submitResult ? { color: '#fca5a5', fontWeight: 800 } : timeLeft <= 300 && !submitResult ? { color: '#fbbf24', fontWeight: 700 } : undefined}>
+                        <Clock size={20} aria-hidden="true" />
                         <span>{formatTime(timeLeft)}</span>
                     </div>
-                    <button type="button" className="revision-button" onClick={goToRevision} title="View Bookmarks" aria-label="View Bookmarks">
-                        <Bookmark size={20} />
-                        <span className="bookmark-count">{countEnabledFlags(bookmarks)}</span>
+                    <span role="status" className="sr-only">
+                        {!submitResult && timeLeft <= 60 && timeLeft > 0 ? 'Less than 1 minute left. The quiz will submit automatically when time runs out.'
+                            : !submitResult && timeLeft <= 300 && timeLeft > 240 ? 'About 5 minutes left.' : ''}
+                    </span>
+                    <button type="button" className="revision-button" onClick={() => requestLeave('Revision', goToRevision)} aria-label={`Leave quiz and view bookmarks, ${countEnabledFlags(bookmarks)} saved`} style={{ minWidth: 44, minHeight: 44 }}>
+                        <Bookmark size={20} aria-hidden="true" />
+                        <span className="bookmark-count" aria-hidden="true">{countEnabledFlags(bookmarks)}</span>
                     </button>
-                    <button type="button" className="dashboard-button" onClick={goToDashboard} title="Back to Dashboard" aria-label="Back to Dashboard">
-                        <Home size={20} />
+                    <button type="button" className="dashboard-button" onClick={() => requestLeave('Dashboard', goToDashboard)} aria-label="Leave quiz and go to dashboard" style={{ minWidth: 44, minHeight: 44 }}>
+                        <Home size={20} aria-hidden="true" />
+                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Home</span>
                     </button>
                 </div>
             </div>
+
+            {leavingTo && (
+                <div role="alertdialog" aria-labelledby="quiz-leave-title" aria-describedby="quiz-leave-desc"
+                    style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.45)', borderRadius: 12, padding: '14px 16px', marginBottom: '1rem' }}>
+                    <p id="quiz-leave-title" style={{ margin: '0 0 6px', fontWeight: 800 }}>Leave this quiz?</p>
+                    <p id="quiz-leave-desc" style={{ margin: '0 0 12px', color: '#e2e8f0' }}>
+                        Your answers so far are saved on this device, so you can come back and resume.
+                        The timer keeps running while you are away.
+                    </p>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                        <button type="button" autoFocus onClick={() => setLeavingTo(null)}
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                            Stay in quiz
+                        </button>
+                        <button type="button" onClick={() => { const go = leavingTo.go; setLeavingTo(null); go(); }}
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                            Leave to {leavingTo.label}
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* ✍️ Digital Rough Pad Modal */}
             {showRoughPad && (
@@ -736,20 +829,68 @@ const QuizPage = () => {
                     boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)'
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 15px', borderBottom: '1px solid #334155', backgroundColor: '#0f172a' }}>
-                        <h3 style={{ margin: 0, color: '#e2e8f0', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><PenTool size={16}/> Digital Rough Pad</h3>
+                        <h3 ref={roughHeadingRef} tabIndex={-1} style={{ margin: 0, color: '#e2e8f0', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><PenTool size={16} aria-hidden="true"/> Rough pad</h3>
                         <div style={{ display: 'flex', gap: '10px' }}>
-                            <button type="button" className="icon-tap-target" aria-label="Clear rough pad" onClick={() => roughPadRef.current?.clear()} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={18} /></button>
-                            <button type="button" className="icon-tap-target" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><X size={18} /></button>
+                            <button type="button" className="icon-tap-target" aria-label="Clear rough pad" onClick={() => {
+                                setRoughCleared({
+                                    drawing: roughPadRef.current?.toDataURL ? roughPadRef.current.toDataURL() : null,
+                                    notes: roughNotes,
+                                });
+                                roughPadRef.current?.clear();
+                                setRoughNotes('');
+                                toast('Rough pad cleared. Use Undo in the pad to bring it back.', 'success');
+                            }} style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', minWidth: 44, minHeight: 44 }}><Trash2 size={18} aria-hidden="true" /></button>
+                            <button type="button" className="icon-tap-target" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', minWidth: 44, minHeight: 44 }}><X size={18} aria-hidden="true" /></button>
                         </div>
                     </div>
-                    <div style={{ flex: 1, backgroundColor: '#000000', cursor: 'crosshair' }}>
-                        <SignatureCanvas ref={roughPadRef} penColor="#38bdf8" canvasProps={{ width: 400, height: 450, className: 'sigCanvas', style: { width: '100%', height: '100%' } }} />
+                    <div role="tablist" aria-label="Rough work mode" style={{ display: 'flex', gap: 8, padding: '10px 15px 0' }}>
+                        {[['draw', 'Draw'], ['type', 'Type notes']].map(([mode, label]) => (
+                            <button key={mode} type="button" role="tab" aria-selected={roughMode === mode}
+                                onClick={() => setRoughMode(mode)}
+                                style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.3)', background: roughMode === mode ? '#4f46e5' : 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                {label}
+                            </button>
+                        ))}
+                        {roughCleared && (
+                            <button type="button" onClick={() => {
+                                if (roughCleared.drawing && roughPadRef.current?.fromDataURL) {
+                                    roughPadRef.current.fromDataURL(roughCleared.drawing);
+                                }
+                                setRoughNotes(roughCleared.notes || '');
+                                setRoughCleared(null);
+                                toast('Rough work restored.', 'success');
+                            }} style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#a5b4fc', fontWeight: 700, cursor: 'pointer' }}>
+                                Undo clear
+                            </button>
+                        )}
                     </div>
+                    {roughMode === 'draw' ? (
+                        <div style={{ flex: 1, backgroundColor: '#000000', cursor: 'crosshair' }}>
+                            <SignatureCanvas ref={roughPadRef} penColor="#38bdf8" canvasProps={{ width: 400, height: 450, className: 'sigCanvas', style: { width: '100%', height: '100%' }, 'aria-label': 'Drawing area for rough work. Switch to Type notes if you use a keyboard.' }} />
+                        </div>
+                    ) : (
+                        <div style={{ flex: 1, padding: 15, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            <label htmlFor="quiz-rough-notes" style={{ color: '#e2e8f0', fontWeight: 600 }}>Typed rough notes</label>
+                            <textarea
+                                id="quiz-rough-notes" value={roughNotes}
+                                onChange={(e) => setRoughNotes(e.target.value)}
+                                rows={10} placeholder="Write your working here, step by step…"
+                                aria-describedby="quiz-rough-notes-help"
+                                style={{ flex: 1, borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: '#020617', color: '#f8fafc', padding: 12, fontSize: '1rem', lineHeight: 1.6 }}
+                            />
+                            <p id="quiz-rough-notes-help" style={{ margin: 0, color: '#94a3b8', fontSize: '0.85rem' }}>
+                                Notes stay while you move between questions in this quiz.
+                            </p>
+                        </div>
+                    )}
                 </div>
             )}
 
             <div className="progress-container">
-                <div className="progress-bar">
+                <div className="progress-bar" role="progressbar" aria-label="Quiz progress"
+                    aria-valuemin={0} aria-valuemax={quizData.questions.length}
+                    aria-valuenow={currentQuestionIndex + 1}
+                    aria-valuetext={`Question ${currentQuestionIndex + 1} of ${quizData.questions.length}`}>
                     <div className="progress-fill" style={{width: `${progress}%`}}></div>
                 </div>
                 <span>Question {currentQuestionIndex + 1} of {quizData.questions.length} · {Object.keys(userAnswers).length} answered{submitting ? ' · Submitting…' : ''}</span>
@@ -782,9 +923,12 @@ const QuizPage = () => {
                 {bookmarkNote && (
                     <p role="alert" style={{ color: '#fcd34d', fontSize: '0.9rem' }}>{bookmarkNote}</p>
                 )}
-                <div className="question-text" style={{ whiteSpace: 'pre-wrap' }}>{currentQuestion.question}</div>
+                <h2 ref={questionHeadingRef} tabIndex={-1} className="question-text" style={{ whiteSpace: 'pre-wrap' }}>{currentQuestion.question}</h2>
+                <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 10px' }}>
+                    Choose one answer. You can change it before submitting. Keyboard: press A, B, C or D.
+                </p>
 
-                <div className="options-grid">
+                <div className="options-grid" role="radiogroup" aria-label="Answer options">
                     {currentQuestion.options.map((option, index) => {
                         const isSelected = answered?.selectedIndex === index;
                         const resultForQ = submitResult?.resultsById.get(String(currentQuestion.id));
@@ -806,16 +950,22 @@ const QuizPage = () => {
                                 type="button"
                                 key={index}
                                 className={buttonClass}
-                                aria-pressed={isSelected}
+                                role="radio"
+                                aria-checked={isSelected}
+                                aria-label={`Option ${'ABCD'[index] || index + 1}: ${option}${submitResult && isCorrectOption ? ' (correct answer)' : ''}${submitResult && isSelected && !isCorrectOption ? ' (your answer, incorrect)' : ''}`}
                                 onClick={() => handleAnswerSelect(currentQuestionKey, option, index)}
                                 disabled={Boolean(submitResult) || submitting}
+                                style={{ minHeight: 52, textAlign: 'left' }}
                             >
+                                <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, borderRadius: '50%', border: '2px solid currentColor', fontWeight: 800, marginRight: 10, flexShrink: 0 }}>
+                                    {'ABCD'[index] || index + 1}
+                                </span>
                                 {option}
                                 {submitResult && isCorrectOption && (
-                                    <span className="correct-indicator"> ✓</span>
+                                    <span className="correct-indicator"> ✓ correct</span>
                                 )}
                                 {submitResult && isSelected && !isCorrectOption && (
-                                    <span className="incorrect-indicator"> ✗</span>
+                                    <span className="incorrect-indicator"> ✗ your answer</span>
                                 )}
                             </button>
                         );
@@ -829,12 +979,12 @@ const QuizPage = () => {
                 )}
                 {currentQuestion.hint && (
                 <div className="hint-section">
-                    <button type="button" className="hint-btn" onClick={() => setShowHint(!showHint)}>
-                        <Lightbulb size={18} />
-                        {showHint ? 'Hide Hint' : 'Show Hint'}
+                    <button type="button" className="hint-btn" aria-expanded={showHint} aria-controls="quiz-hint" onClick={() => setShowHint(!showHint)} style={{ minHeight: 44 }}>
+                        <Lightbulb size={18} aria-hidden="true" />
+                        {showHint ? 'Hide hint' : 'Show hint'}
                     </button>
                     {showHint && (
-                        <div className="hint-content">
+                        <div className="hint-content" id="quiz-hint">
                             <strong>Hint:</strong> {currentQuestion.hint}
                         </div>
                     )}
@@ -909,7 +1059,7 @@ const QuizPage = () => {
                                 className="nav-btn next-btn"
                                 onClick={goToPractice}
                             >
-                                Practice More
+                                Practice more
                                 <ChevronRight size={20} />
                             </button>
                         ) : (
@@ -919,7 +1069,7 @@ const QuizPage = () => {
                                 onClick={goToNextQuestion}
                                 disabled={submitting}
                             >
-                                {isLastQuestion ? (submitting ? 'Submitting…' : submitError ? 'Retry Submit' : confirmingFinish ? `Submit with ${quizData.questions.length - Object.keys(userAnswers).length} unanswered? Tap again` : 'Finish Quiz') : 'Next Question'}
+                                {isLastQuestion ? (submitting ? 'Submitting…' : submitError ? 'Retry submit' : confirmingFinish ? `Submit now? ${quizData.questions.length - Object.keys(userAnswers).length} unanswered will score 0 — tap again to confirm` : 'Finish Quiz') : 'Next Question'}
                                 <ChevronRight size={20} />
                             </button>
                         )}
@@ -930,38 +1080,43 @@ const QuizPage = () => {
             {/* 🤖 AI Doubt Solver - Floating Chat */}
             <button type="button"
                 className="chat-fab"
-                onClick={() => setChatOpen(o => !o)}
-                title="Ask AI Tutor" aria-label="Ask AI Tutor"
+                aria-expanded={chatOpen}
+                onClick={() => { setChatOpen(o => !o); if (!chatOpen) setTimeout(() => chatInputRef.current?.focus(), 60); }}
+                aria-label="Ask AI tutor about this question"
+                style={{ minWidth: 52, minHeight: 52, marginBottom: 72 }}
             >
                 {chatOpen ? <X size={22} /> : <MessageCircle size={22} />}
                 {!chatOpen && <span className="chat-fab-label">Ask AI</span>}
             </button>
 
             {chatOpen && (
-                <div className="chat-panel" role="dialog" aria-modal="false" aria-label="AI Doubt Solver">
+                <div className="chat-panel" role="dialog" aria-modal="false" aria-label="AI doubt solver" style={{ marginBottom: 72 }}>
                     <div className="chat-header">
                         <Sparkles size={16} />
-                        <span>AI Doubt Solver</span>
+                        <span>AI doubt solver</span>
                         <button type="button" aria-label="Close AI tutor" onClick={() => setChatOpen(false)} className="chat-close icon-tap-target"><X size={16} /></button>
                     </div>
                     <div className="chat-messages" aria-live="polite">
                         {chatMessages.length === 0 && (
                             <div className="chat-empty">
-                                <p>Ask me anything about this question! 🧠</p>
-                                <p style={{ fontSize: '0.75rem', marginTop: '0.4rem', opacity: 0.6 }}>e.g. &quot;Why is option B wrong?&quot; or &quot;Explain the concept used here&quot;</p>
+                                <p>Ask me anything about this question.</p>
+                                <p style={{ fontSize: '0.85rem', marginTop: '0.4rem', color: '#94a3b8' }}>For example: &quot;Why is option B wrong?&quot; or &quot;Explain the concept used here&quot;</p>
                             </div>
                         )}
                         {chatMessages.map((msg, i) => (
                             <div key={i} className={`chat-msg ${msg.role}`}>
-                                {msg.role === 'ai' && <span className="chat-avatar">🤖</span>}
+                                {msg.role === 'ai' && <span aria-hidden="true" className="chat-avatar">🤖</span>}
                                 <div className="chat-bubble">{msg.text}</div>
-                                {msg.role === 'user' && <span className="chat-avatar">👤</span>}
+                                {msg.role === 'user' && <span aria-hidden="true" className="chat-avatar">👤</span>}
                             </div>
                         ))}
                         {chatLoading && (
                             <div className="chat-msg ai">
-                                <span className="chat-avatar">🤖</span>
-                                <div className="chat-bubble chat-typing"><span></span><span></span><span></span></div>
+                                <span aria-hidden="true" className="chat-avatar">🤖</span>
+                                <div className="chat-bubble chat-typing" role="status" aria-label="AI tutor is thinking">
+                                    <span className="sr-only">AI tutor is thinking…</span>
+                                    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+                                </div>
                             </div>
                         )}
                         <div ref={chatEndRef} />
@@ -970,17 +1125,25 @@ const QuizPage = () => {
                         <label className="sr-only" htmlFor="quiz-chat-input">Ask the AI tutor</label>
                         <input
                             id="quiz-chat-input"
+                            ref={chatInputRef}
                             type="text"
                             value={chatInput}
+                            maxLength={1000}
+                            autoComplete="off"
                             onChange={e => setChatInput(e.target.value)}
                             onKeyDown={e => e.key === 'Enter' && sendChatMessage()}
-                            placeholder="Type your doubt..."
+                            placeholder="Type your doubt…"
+                            aria-describedby="quiz-chat-help"
                             className="chat-input"
+                            style={{ minHeight: 48 }}
                         />
-                        <button type="button" aria-label="Send question to AI tutor" onClick={sendChatMessage} disabled={chatLoading} className="chat-send">
+                        <button type="button" aria-label="Send question to AI tutor" onClick={sendChatMessage} disabled={chatLoading || !chatInput.trim()} aria-busy={chatLoading} className="chat-send" style={{ minWidth: 48, minHeight: 48 }}>
                             <Send size={16} />
                         </button>
                     </div>
+                    <p id="quiz-chat-help" style={{ margin: '6px 12px 10px', color: '#94a3b8', fontSize: '0.8rem' }}>
+                        Up to 1000 characters. The tutor explains — it does not submit your answer.
+                    </p>
                 </div>
             )}
 
@@ -1059,7 +1222,7 @@ const QuizPage = () => {
                     border-radius: 50%;
                     width: 18px;
                     height: 18px;
-                    font-size: 0.7rem;
+                    font-size: 0.75rem;
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -1544,7 +1707,7 @@ const QuizPage = () => {
                     .chat-fab { right: 1rem; bottom: 1rem; }
                 }
             `}</style>
-        </div>
+        </main>
     );
 };
 

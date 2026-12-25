@@ -5,7 +5,7 @@
 // dikhane ki jagah saaf batao aur AI Generate ki taraf bhejo.
 const QuestionForm = () => (
   <div className="bg-white rounded-lg shadow-md p-6 max-w-2xl mx-auto text-center">
-    <h2 className="text-2xl font-bold mb-4 text-gray-800">Add Manually — Not Available Yet</h2>
+    <h2 className="text-2xl font-bold mb-4 text-gray-800">Add manually — not available yet</h2>
     <p className="text-gray-600">
       Manual question entry is not built yet, so there is no form here that
       pretends to save. Use the <strong>AI Generate</strong> tab to create

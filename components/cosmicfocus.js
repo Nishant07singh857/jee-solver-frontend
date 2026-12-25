@@ -28,6 +28,9 @@ const CosmicFocus = () => {
   const [remainingSeconds, setRemainingSeconds] = useState(25 * 60);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [timerPulse, setTimerPulse] = useState(false);
+  const [sessionComplete, setSessionComplete] = useState(false);
+  const [loadingSound, setLoadingSound] = useState(null);
+  const [breathCycles, setBreathCycles] = useState(0);
   
   // Breathing State
   const [isBreathing, setIsBreathing] = useState(false);
@@ -44,6 +47,25 @@ const CosmicFocus = () => {
   const [audioError, setAudioError] = useState('');
   const timerEndRef = useRef(null);
   const pulseTimeoutRef = useRef(null);
+
+  // W4: theme choice yaad rahe (sirf is screen ki hai, ye
+  // baat button ke paas likhi bhi hai).
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('cosmic-focus-theme');
+      // SSR par localStorage nahi hai; mount ke baad hi padh
+      // sakte hain, isliye ek baar ka setState yahan sahi hai.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved === 'light') setIsDarkMode(false);
+      if (saved === 'dark') setIsDarkMode(true);
+    } catch { /* private mode — default dark hi rahega */ }
+  }, []);
+  const toggleTheme = () => {
+    setIsDarkMode((prev) => {
+      try { window.localStorage.setItem('cosmic-focus-theme', prev ? 'light' : 'dark'); } catch { /* ignore */ }
+      return !prev;
+    });
+  };
 
   // Audio Initialization
   useEffect(() => {
@@ -82,11 +104,13 @@ const CosmicFocus = () => {
       audioRef.current.src = SOUND_URLS[soundKey];
       audioRef.current.volume = volume / 100;
       setAudioError('');
+      setLoadingSound(soundKey);
       audioRef.current.play()
-        .then(() => setActiveSound(soundKey))
+        .then(() => { setActiveSound(soundKey); setLoadingSound(null); })
         .catch((e) => {
           console.error('Audio playback failed', e);
           setActiveSound(null);
+          setLoadingSound(null);
           setAudioError('That ambient sound could not play. Check your connection and try again.');
         });
     }
@@ -103,6 +127,7 @@ const CosmicFocus = () => {
         timerEndRef.current = null;
         setIsTimerRunning(false);
         setTimerPulse(true);
+        setSessionComplete(true);
         if (completionAudioRef.current) {
           completionAudioRef.current.volume = 0.7;
           completionAudioRef.current.play().catch((e) => {
@@ -127,6 +152,7 @@ const CosmicFocus = () => {
   };
 
   const startTimer = () => {
+    setSessionComplete(false);
     if (remainingSeconds <= 0) setRemainingSeconds(totalSeconds);
     timerEndRef.current = Date.now() + (remainingSeconds <= 0 ? totalSeconds : remainingSeconds) * 1000;
     setIsTimerRunning(true);
@@ -139,11 +165,20 @@ const CosmicFocus = () => {
     setIsTimerRunning(false);
   };
   const resetTimer = () => {
+    // W3: chalta session galti se reset na ho.
+    if (isTimerRunning && !window.confirm('Reset the timer? The running session will stop.')) return;
+    setSessionComplete(false);
     timerEndRef.current = null;
     setIsTimerRunning(false);
     setRemainingSeconds(totalSeconds);
   };
   const setPreset = (mins) => {
+    // W3: chalte/beech session mein preset badalna restart hai —
+    // chup-chaap nahi, pehle poochho.
+    const midSession = isTimerRunning || (remainingSeconds < totalSeconds && remainingSeconds > 0);
+    if (midSession && mins * 60 !== totalSeconds
+        && !window.confirm(`Switch to a ${mins} minute session? The current timer will restart.`)) return;
+    setSessionComplete(false);
     timerEndRef.current = null;
     setIsTimerRunning(false);
     setTotalSeconds(mins * 60);
@@ -155,12 +190,16 @@ const CosmicFocus = () => {
   useEffect(() => {
     if (!isBreathing) return undefined;
     const interval = setInterval(() => {
-      setBreathPhase(prev => (prev === 'inhale' ? 'exhale' : 'inhale'));
+      setBreathPhase(prev => {
+        if (prev === 'exhale') setBreathCycles(c => c + 1);
+        return prev === 'inhale' ? 'exhale' : 'inhale';
+      });
     }, 4000);
     return () => clearInterval(interval);
   }, [isBreathing]);
 
   const startBreathing = () => {
+    setBreathCycles(0);
     setBreathPhase('inhale');
     setIsBreathing(true);
   };
@@ -245,40 +284,45 @@ const CosmicFocus = () => {
         <header>
           <div className="header-left">
             <button type="button" className="back-btn" onClick={() => router.push('/dashboard')}>
-              <ArrowLeft size={18} aria-hidden="true" /> Back to Dashboard
+              <ArrowLeft size={18} aria-hidden="true" /> Back to dashboard
             </button>
-            <div className="logo">
+            <h1 className="logo">
               <Brain aria-hidden="true" />
-              <span>Cosmic Focus</span>
-            </div>
+              <span>Cosmic focus</span>
+            </h1>
           </div>
-          <button type="button" className="theme-switcher" onClick={() => setIsDarkMode(!isDarkMode)}>
+          <button type="button" className="theme-switcher" onClick={toggleTheme} aria-pressed={!isDarkMode} aria-label={isDarkMode ? 'Switch this screen to light mode' : 'Switch this screen to dark mode'}>
             {isDarkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-            {isDarkMode ? 'Light Mode' : 'Dark Mode'}
+            {isDarkMode ? 'Light mode' : 'Dark mode'}
           </button>
         </header>
 
-        <div className="dashboard">
+        <main className="dashboard">
           {/* Focus Timer */}
           <div className="card focus-card">
             <div className="card-header">
               <Clock aria-hidden="true" />
-              <h2>Deep Focus Timer</h2>
+              <h2>Deep focus timer</h2>
             </div>
-            <p>Immerse yourself in distraction-free study sessions with our cosmic timer.</p>
+            <p>Pick a session length, start the timer, and study without distractions. You can pause or reset any time.</p>
             
             <div className={`timer-display ${timerPulse ? 'celebrate' : ''}`} role="timer" aria-label={`${formatTime(remainingSeconds)} remaining`}>
               {formatTime(remainingSeconds)}
             </div>
             
-            <div className="focus-progress">
+            <div className="focus-progress" role="progressbar" aria-label="Focus session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progressPercent)}>
               <div className="focus-progress-bar" style={{ width: `${progressPercent}%` }}></div>
             </div>
+            <p className="session-status" role="status">
+              {sessionComplete
+                ? 'Session complete. Take a short break, stretch, and look away from the screen.'
+                : `${Math.round(totalSeconds / 60)} minute session · ${isTimerRunning ? 'Running' : remainingSeconds < totalSeconds && remainingSeconds > 0 ? 'Paused' : 'Ready when you are'}`}
+            </p>
             
             <div className="timer-controls">
               {!isTimerRunning ? (
                 <button type="button" className="btn btn-primary" onClick={startTimer}>
-                  <Play size={18} aria-hidden="true" /> {remainingSeconds <= 0 ? 'Start Again' : remainingSeconds === totalSeconds ? 'Start Focus' : 'Resume'}
+                  <Play size={18} aria-hidden="true" /> {remainingSeconds <= 0 ? 'Start again' : remainingSeconds === totalSeconds ? 'Start focus' : 'Resume'}
                 </button>
               ) : (
                 <button type="button" className="btn btn-secondary" onClick={pauseTimer}>
@@ -292,7 +336,7 @@ const CosmicFocus = () => {
             
             <div className="presets">
               {[25, 45, 60, 90].map(mins => (
-                <button type="button" key={mins} className="preset-btn" onClick={() => setPreset(mins)}>{mins} min</button>
+                <button type="button" key={mins} className={`preset-btn ${totalSeconds === mins * 60 ? 'active' : ''}`} aria-pressed={totalSeconds === mins * 60} onClick={() => setPreset(mins)}>{mins} min</button>
               ))}
             </div>
           </div>
@@ -301,9 +345,9 @@ const CosmicFocus = () => {
           <div className="card breathing-card">
             <div className="card-header">
               <Wind aria-hidden="true" />
-              <h2>Cosmic Breathing</h2>
+              <h2>Cosmic breathing</h2>
             </div>
-            <p>Sync your breathing with the pulsating cosmic rhythm to center your mind.</p>
+            <p>Follow the circle: breathe in for 4 seconds, then out for 4 seconds. Stop whenever you like — there is no fixed session length.</p>
             
             <div className="breathing-circle-wrapper">
               <div 
@@ -313,11 +357,14 @@ const CosmicFocus = () => {
                 <span>{breathText}</span>
               </div>
             </div>
+            <p className="session-status" role="status" aria-live="polite">
+              {isBreathing ? `${breathText} · ${breathCycles} full breath${breathCycles === 1 ? '' : 's'} so far` : 'Ready. Each phase lasts 4 seconds.'}
+            </p>
             
             <div className="breathing-controls">
               {!isBreathing ? (
                 <button type="button" className="btn btn-success" onClick={startBreathing}>
-                  <Play size={18} aria-hidden="true" /> Start Session
+                  <Play size={18} aria-hidden="true" /> Start breathing
                 </button>
               ) : (
                 <button type="button" className="btn btn-danger" onClick={stopBreathing}>
@@ -331,27 +378,28 @@ const CosmicFocus = () => {
           <div className="card sounds-card">
             <div className="card-header">
               <Music aria-hidden="true" />
-              <h2>Ambient Soundscape</h2>
+              <h2>Ambient soundscape</h2>
             </div>
-            <p>Enhance your focus with immersive ambient sound environments.</p>
+            <p>Optional background sound while you study. Tap a sound to play it, tap again to stop. Sounds stream online, so they need a connection.</p>
             
             <div className="sounds-grid">
               {[
-                { id: 'rain', icon: CloudRain, name: 'Cosmic Rain', desc: 'Ethereal rainfall' },
-                { id: 'forest', icon: TreePine, name: 'Nebula Forest', desc: 'Mystical woodland' },
-                { id: 'waves', icon: Waves, name: 'Stellar Waves', desc: 'Celestial ocean' },
-                { id: 'fire', icon: Flame, name: 'Solar Flare', desc: 'Cosmic energy' },
-                { id: 'space', icon: Star, name: 'Deep Space', desc: 'Ethereal ambience' }
+                { id: 'rain', icon: CloudRain, name: 'Cosmic rain', desc: 'Soft rainfall' },
+                { id: 'forest', icon: TreePine, name: 'Nebula forest', desc: 'Woodland sounds' },
+                { id: 'waves', icon: Waves, name: 'Stellar waves', desc: 'Ocean waves' },
+                { id: 'fire', icon: Flame, name: 'Solar flare', desc: 'Crackling fire' },
+                { id: 'space', icon: Star, name: 'Deep space', desc: 'Quiet ambience' }
               ].map(s => (
                 <button type="button"
                   key={s.id}
                   className={`sound-btn ${activeSound === s.id ? 'active' : ''}`}
                   aria-pressed={activeSound === s.id}
+                  aria-busy={loadingSound === s.id}
                   onClick={() => toggleSound(s.id)}
                 >
                   {React.createElement(s.icon, { size: 22, 'aria-hidden': true })}
                   <span className="sound-name">{s.name}</span>
-                  <span className="sound-desc">{s.desc}</span>
+                  <span className="sound-desc">{loadingSound === s.id ? 'Loading…' : activeSound === s.id ? 'Playing — tap to stop' : s.desc}</span>
                 </button>
               ))}
             </div>
@@ -367,7 +415,7 @@ const CosmicFocus = () => {
               />
             </div>
           </div>
-        </div>
+        </main>
       </div>
 
       <style jsx>{`
@@ -500,9 +548,24 @@ const CosmicFocus = () => {
           margin-bottom: 1rem;
         }
         
-        .focus-card .card-header { color: var(--primary); }
-        .breathing-card .card-header { color: var(--secondary); }
-        .sounds-card .card-header { color: var(--accent); }
+        .focus-card .card-header { color: #c4b5fd; }
+        .breathing-card .card-header { color: #67e8f9; }
+        .sounds-card .card-header { color: #fda4af; }
+        .light-mode .focus-card .card-header { color: #6d28d9; }
+        .light-mode .breathing-card .card-header { color: #0e7490; }
+        .light-mode .sounds-card .card-header { color: #be185d; }
+        .session-status { text-align: center; font-size: 0.95rem; line-height: 1.5; margin: 0 0 1.25rem; }
+        .preset-btn.active { background: rgba(138, 43, 226, 0.35); border-color: #c4b5fd; font-weight: 700; }
+        .light-mode .preset-btn.active { background: rgba(109, 40, 217, 0.18); border-color: #6d28d9; }
+        .back-btn, .theme-switcher, .preset-btn, .btn { min-height: 44px; }
+        .volume-slider { min-height: 44px; }
+        @media (prefers-reduced-motion: reduce) {
+          .timer-display.celebrate { animation: none; }
+          .card:hover { transform: none; }
+          .card, .back-btn, .btn, .sound-btn { transition: none; }
+          .breathing-circle { transition: none; transform: none !important; }
+          .focus-progress-bar { transition: none; }
+        }
 
 
         .timer-display {
@@ -529,7 +592,7 @@ const CosmicFocus = () => {
           height: 8px;
           background: rgba(255, 255, 255, 0.1);
           border-radius: 4px;
-          margin-bottom: 2rem;
+          margin-bottom: 1rem;
           overflow: hidden;
         }
 
@@ -561,8 +624,9 @@ const CosmicFocus = () => {
 
         .btn-primary { background: linear-gradient(135deg, #8a2be2, #4b0082); }
         .btn-secondary { background: rgba(255, 255, 255, 0.1); color: var(--starlight); border: 1px solid var(--card-border); }
-        .btn-danger { background: rgba(255, 64, 129, 0.2); color: #ff4081; }
-        .btn-success { background: linear-gradient(135deg, #00bcd4, #009688); }
+        .btn-danger { background: rgba(255, 64, 129, 0.2); color: #fda4af; }
+        .light-mode .btn-danger { color: #be123c; }
+        .btn-success { background: linear-gradient(135deg, #0e7490, #0f766e); }
 
         .presets {
           display: flex;
@@ -637,8 +701,8 @@ const CosmicFocus = () => {
         }
 
         .sound-desc {
-          font-size: 0.8rem;
-          opacity: 0.6;
+          font-size: 0.85rem;
+          opacity: 0.85;
         }
 
         .volume-control {

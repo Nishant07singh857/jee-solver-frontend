@@ -43,6 +43,15 @@ const BattlePage = () => {
     const exitingRef = useRef(false);
     const [exiting, setExiting] = useState(false);
     const [confirmingLeave, setConfirmingLeave] = useState(false);
+    const questionHeadingRef = useRef(null);
+    const prevQuestionIndexRef = useRef(null);
+    useEffect(() => {
+        const idx = battleData?.currentQuestionIndex;
+        if (status === 'playing' && idx !== undefined && prevQuestionIndexRef.current !== null && prevQuestionIndexRef.current !== idx) {
+            questionHeadingRef.current?.focus();
+        }
+        if (idx !== undefined) prevQuestionIndexRef.current = idx;
+    }, [battleData?.currentQuestionIndex, status]);
     const rematchForRef = useRef(null);
 
     const applyBattle = useCallback((data) => {
@@ -254,6 +263,16 @@ const BattlePage = () => {
         router.push('/dashboard');
     };
 
+    const rematch = () => {
+        setSelected({ index: null, option: null });
+        setConfirmingLeave(false);
+        setBattleData(null);
+        setStatus('finding');
+        statusRef.current = 'finding';
+        setWaitingSince(Date.now());
+        matchmake();
+    };
+
     const waitingSeconds = waitingSince
         ? Math.max(0, Math.floor((nowMs - waitingSince) / 1000))
         : 0;
@@ -267,7 +286,7 @@ const BattlePage = () => {
         : null;
 
     return (
-        <div className="battle-container">
+        <main className="battle-container">
             <Head>
                 <title>1v1 Quiz Battle | JEE Solver</title>
                 <style>{`
@@ -275,7 +294,7 @@ const BattlePage = () => {
                     .battle-container { min-height: 100vh; padding: 20px; position: relative; }
                     .bg-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80vw; height: 80vw; background: radial-gradient(circle, rgba(220,38,38,0.1) 0%, rgba(0,0,0,0) 70%); z-index: -1; }
                     .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: rgba(15,23,42,0.8); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
-                    .btn-back { background: none; border: none; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+                    .btn-back { background: none; border: none; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 48px; padding: 10px; }
                     .btn-back:hover { color: white; }
                     
                     .finding-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 70vh; }
@@ -301,51 +320,63 @@ const BattlePage = () => {
                     .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; color: #94a3b8; font-weight: 600; }
                     .q-text { font-size: 1.2rem; line-height: 1.6; margin-bottom: 30px; }
                     .options-grid { display: grid; gap: 15px; }
-                    .option-btn { background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.1); padding: 15px 20px; border-radius: 12px; color: white; font-size: 1.1rem; cursor: pointer; text-align: left; transition: all 0.2s; }
+                    .option-btn { min-height: 56px; background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.25); padding: 15px 20px; border-radius: 12px; color: white; font-size: 1.1rem; cursor: pointer; text-align: left; transition: all 0.2s; }
                     .option-btn:hover:not(:disabled) { background: rgba(59,130,246,0.2); border-color: #3b82f6; }
                     .option-btn.selected { background: rgba(59,130,246,0.4); border-color: #3b82f6; }
                     .option-btn.correct { background: rgba(34,197,94,0.3); border-color: #22c55e; }
                     .option-btn.wrong { background: rgba(239,68,68,0.3); border-color: #ef4444; }
                     
                     .finished-screen { text-align: center; margin-top: 50px; }
-                    .winner-text { font-size: 3rem; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, #fcd34d, #f59e0b); -webkit-background-clip: text; color: transparent; }
-                    .btn-primary { background: linear-gradient(to right, #4f46e5, #7c3aed); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
+                    .winner-text { font-size: clamp(1.8rem, 6vw, 3rem); overflow-wrap: anywhere; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, #fcd34d, #f59e0b); -webkit-background-clip: text; color: transparent; }
+                    .btn-primary { min-height: 52px; background: linear-gradient(to right, #4f46e5, #7c3aed); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
                     .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(124,58,237,0.3); }
                     .btn-primary:disabled { opacity: 0.6; cursor: wait; }
                 `}</style>
             </Head>
 
-            <div className="bg-glow"></div>
+            <div aria-hidden="true" className="bg-glow"></div>
 
             <nav className="top-nav">
-                <button type="button" className="btn-back" onClick={exitBattle} disabled={exiting}>
-                    <ArrowLeft size={20} /> {confirmingLeave ? 'Forfeit? Tap again to leave' : 'Leave Battle'}
+                <button type="button" className="btn-back" onClick={exitBattle} disabled={exiting} aria-busy={exiting}>
+                    <ArrowLeft size={20} aria-hidden="true" />
+                    {exiting ? 'Leaving…'
+                        : status === 'playing'
+                            ? (confirmingLeave ? 'Forfeit this battle? Tap again to leave' : 'Leave battle (forfeit)')
+                            : (status === 'finding' || status === 'waiting') ? 'Cancel search'
+                            : 'Back to dashboard'}
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Swords size={24} color="#f87171" />
-                    <span style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '1px' }}>1V1 BATTLE</span>
+                    <Swords size={24} color="#f87171" aria-hidden="true" />
+                    <h1 style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '1px', margin: 0 }}>1v1 battle</h1>
                 </div>
-                <div style={{ width: '100px' }}></div>
             </nav>
 
             {error && (
-                <div style={{ maxWidth: '800px', margin: '20px auto 0', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '12px 16px', color: '#fecaca' }}>
+                <div role="alert" style={{ maxWidth: '800px', margin: '20px auto 0', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '12px 16px', color: '#fecaca' }}>
                     {error}
                 </div>
             )}
 
             {(status === 'finding' || status === 'waiting') && (!error || battleData) && (
-                <div className="finding-screen">
-                    <div className="radar">
+                <div className="finding-screen" role="status" aria-live="polite">
+                    <div aria-hidden="true" className="radar">
                         <Swords size={40} color="#60a5fa" />
                     </div>
-                    <h2 style={{ marginTop: '30px', color: '#93c5fd' }}>Searching for an opponent...</h2>
-                    <p style={{ color: '#94a3b8', maxWidth: '480px', textAlign: 'center' }}>
+                    <h2 style={{ marginTop: '30px', color: '#93c5fd' }}>Searching for an opponent…</h2>
+                    <p style={{ color: '#cbd5e1', maxWidth: '520px', textAlign: 'center', lineHeight: 1.7 }}>
                         You will be matched with the next real player who joins.
-                        There is no bot opponent and no rating system yet, so
-                        waiting depends on another student being online.
-                        {status === 'waiting' && ` Waiting ${waitingSeconds}s — your room refreshes automatically.`}
+                        There is no bot opponent and no rating system yet, so the
+                        wait depends on another student being online — it can take
+                        a while at quiet hours.
+                        {status === 'waiting' && ` Waiting ${waitingSeconds} second${waitingSeconds === 1 ? '' : 's'} so far; your room refreshes automatically and re-queues if it expires.`}
                     </p>
+                    <p style={{ color: '#94a3b8', maxWidth: '520px', textAlign: 'center' }}>
+                        How it works: each question gives you {QUESTION_SECONDS} seconds.
+                        Tap an answer once and it locks — it cannot be changed, so read all options first.
+                    </p>
+                    <button type="button" className="btn-primary" onClick={exitBattle} disabled={exiting}>
+                        {exiting ? 'Cancelling…' : 'Cancel search'}
+                    </button>
                 </div>
             )}
             {(status === 'finding' || status === 'waiting') && error && !battleData && (
@@ -355,16 +386,16 @@ const BattlePage = () => {
                         Matchmaking has not started. Fix the problem above and try again.
                     </p>
                     <button type="button" className="btn-primary" disabled={matchmaking} onClick={() => { matchmakeStartedRef.current = true; matchmake(); }}>
-                        {matchmaking ? 'Searching…' : 'Try Again'}
+                        {matchmaking ? 'Searching…' : 'Try again'}
                     </button>
                 </div>
             )}
 
             {status === 'cancelled' && (
                 <div className="finished-screen">
-                    <h1 className="winner-text">Battle Cancelled</h1>
+                    <h2 className="winner-text">Battle cancelled</h2>
                     <p style={{ fontSize: '1.2rem', color: '#cbd5e1' }}>No opponent joined in time. No coins were awarded or deducted.</p>
-                    <button type="button" className="btn-primary" onClick={() => router.push('/dashboard')}>Back to Dashboard</button>
+                    <button type="button" className="btn-primary" onClick={() => router.push('/dashboard')}>Back to dashboard</button>
                 </div>
             )}
 
@@ -372,22 +403,39 @@ const BattlePage = () => {
                 <>
                     <div className="vs-board">
                         <div className="player-card">
-                            <div className="p-avatar p1-av">{displayInitial(battleData.player1?.name)}</div>
-                            <h3>{battleData.player1.name} {user?.uid === battleData.player1.uid && '(You)'}</h3>
-                            <div className="score p1">{battleData.player1.score}</div>
-                            {battleData.player1.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{ marginTop: '10px' }} />}
+                            <div aria-hidden="true" className="p-avatar p1-av">{displayInitial(battleData.player1?.name)}</div>
+                            <h2 style={{ overflowWrap: 'anywhere', fontSize: '1.1rem' }}>{battleData.player1.name} {user?.uid === battleData.player1.uid && '(You)'}</h2>
+                            <div className="score p1" aria-label={`${battleData.player1.name} score ${battleData.player1.score}`}>{battleData.player1.score}</div>
+                            {battleData.player1.answered && status === 'playing' && (
+                                <p style={{ color: '#4ade80', fontWeight: 700 }}>
+                                    <CheckCircle size={18} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Answered
+                                </p>
+                            )}
                         </div>
-                        <div className="vs-text">VS</div>
+                        <div aria-hidden="true" className="vs-text">VS</div>
                         <div className="player-card">
-                            <div className="p-avatar p2-av">{displayInitial(battleData.player2?.name)}</div>
-                            <h3>{battleData.player2.name} {user?.uid === battleData.player2.uid && '(You)'}</h3>
-                            <div className="score p2">{battleData.player2.score}</div>
-                            {battleData.player2.answered && status === 'playing' && <CheckCircle size={20} color="#22c55e" style={{ marginTop: '10px' }} />}
+                            <div aria-hidden="true" className="p-avatar p2-av">{displayInitial(battleData.player2?.name)}</div>
+                            <h2 style={{ overflowWrap: 'anywhere', fontSize: '1.1rem' }}>{battleData.player2.name} {user?.uid === battleData.player2.uid && '(You)'}</h2>
+                            <div className="score p2" aria-label={`${battleData.player2.name} score ${battleData.player2.score}`}>{battleData.player2.score}</div>
+                            {battleData.player2.answered && status === 'playing' && (
+                                <p style={{ color: '#4ade80', fontWeight: 700 }}>
+                                    <CheckCircle size={18} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Answered
+                                </p>
+                            )}
                         </div>
                     </div>
 
+                    <p role="status" aria-live="polite" className="sr-only">
+                        {status === 'playing'
+                            ? `Score: you ${myPlayer?.score ?? 0}. ${bothAnswered ? 'Both players have answered.' : myPlayer?.answered ? 'Your answer is locked. Waiting for your opponent.' : (isPlayer1 ? battleData.player2 : battleData.player1)?.answered ? 'Your opponent has answered. Your turn.' : ''}`
+                            : ''}
+                    </p>
+
                     {status === 'playing' && (
                         <div className="game-area">
+                            <p role="status" style={{ textAlign: 'center', fontWeight: 800, fontSize: timer <= 5 ? '1.4rem' : '1.05rem', color: timer <= 5 ? '#fca5a5' : '#e2e8f0', margin: '0 0 8px' }}>
+                                {timer} second{timer === 1 ? '' : 's'} left{timer <= 5 && timer > 0 ? ' — answer now or it counts as blank' : ''}
+                            </p>
                             <div className="timer-bar" role="timer" aria-label={`${timer} seconds remaining`}>
                                 <div className="timer-fill" style={{ width: `${(timer / QUESTION_SECONDS) * 100}%` }}></div>
                             </div>
@@ -395,13 +443,16 @@ const BattlePage = () => {
                             <div className="question-card">
                                 <div className="q-header">
                                     <span>Question {currentIndex + 1} of {battleData.questions.length}</span>
-                                    <span><Clock size={16} style={{ verticalAlign: 'middle', marginRight: '5px' }} /> {timer}s</span>
+                                    <span><Clock size={16} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '5px' }} /> {timer}s</span>
                                 </div>
-                                <div className="q-text" style={{ whiteSpace: 'pre-wrap' }}>
+                                <h2 ref={questionHeadingRef} tabIndex={-1} className="q-text" style={{ whiteSpace: 'pre-wrap' }}>
                                     {battleData.questions?.[currentIndex]?.question || 'Waiting for the next question…'}
-                                </div>
+                                </h2>
+                                <p style={{ color: '#cbd5e1', marginTop: '-16px', marginBottom: '20px' }}>
+                                    One tap locks your answer — it cannot be changed.
+                                </p>
 
-                                <div className="options-grid">
+                                <div className="options-grid" role="radiogroup" aria-label="Answer options">
                                     {(battleData.questions?.[currentIndex]?.options || []).map((opt, i) => {
                                         let btnClass = 'option-btn';
                                         if (selectedOption === i) btnClass += ' selected';
@@ -415,16 +466,21 @@ const BattlePage = () => {
                                             <button type="button"
                                                 key={i}
                                                 className={btnClass}
+                                                role="radio"
+                                                aria-checked={selectedOption === i}
+                                                aria-label={`Option ${'ABCD'[i] || i + 1}: ${opt}${bothAnswered && battleData.revealedCorrectIndex === i ? ' (correct answer)' : ''}${bothAnswered && selectedOption === i && battleData.revealedCorrectIndex !== i ? ' (your answer, incorrect)' : ''}`}
                                                 onClick={() => handleAnswer(i)}
                                                 disabled={Boolean(myPlayer?.answered) || selectedOption !== null || timer <= 0}
                                             >
-                                                {opt}
+                                                <strong>{'ABCD'[i] || i + 1}.</strong> {opt}
+                                                {bothAnswered && battleData.revealedCorrectIndex === i && <span> ✓ correct</span>}
+                                                {bothAnswered && selectedOption === i && battleData.revealedCorrectIndex !== i && <span> ✗ your answer</span>}
                                             </button>
                                         );
                                     })}
                                 </div>
                                 {myPlayer?.answered && !bothAnswered && (
-                                    <p style={{ color: '#94a3b8', marginTop: '16px' }}>Answer locked. Waiting for your opponent...</p>
+                                    <p role="status" style={{ color: '#cbd5e1', marginTop: '16px' }}>Answer locked. Waiting for your opponent to answer…</p>
                                 )}
                             </div>
                         </div>
@@ -432,25 +488,49 @@ const BattlePage = () => {
 
                     {status === 'finished' && (
                         <div className="finished-screen">
-                            <Zap size={60} color="#f59e0b" />
-                            <h1 className="winner-text">
-                                {winnerName ? `${winnerName} Wins!` : "It's a Tie!"}
-                            </h1>
+                            <Zap size={60} color="#f59e0b" aria-hidden="true" />
+                            <h2 className="winner-text">
+                                {winnerName ? `${winnerName} wins!` : "It's a tie!"}
+                            </h2>
                             {battleData.finishReason === 'forfeit' && (
                                 <p style={{ color: '#cbd5e1' }}>The battle ended because a player left.</p>
                             )}
                             {coinsEarned > 0 && (
-                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', background: 'linear-gradient(135deg, #f59e0b, #fbbf24)', padding: '12px 24px', borderRadius: '30px', color: '#78350f', fontWeight: 900, fontSize: '1.3rem', boxShadow: '0 8px 25px rgba(245,158,11,0.4)', marginBottom: '15px' }}>
-                                    <span>+{coinsEarned} JEE Coins Earned!</span>
+                                <p style={{ color: '#fbbf24', fontWeight: 700 }}>Bonus: +{coinsEarned} JEE Coins earned.</p>
+                            )}
+                            <p style={{ fontSize: '1.1rem', color: '#cbd5e1' }}>Scores and coins were decided by the server. Review the questions below, then rematch or revise your mistakes.</p>
+                            {Array.isArray(battleData.questions) && battleData.questions.length > 0 && (
+                                <div style={{ maxWidth: 800, margin: '24px auto', textAlign: 'left' }}>
+                                    <h3>Questions in this battle</h3>
+                                    <ol style={{ lineHeight: 1.8, color: '#e2e8f0', paddingLeft: '1.4rem' }}>
+                                        {battleData.questions.map((q, i) => (
+                                            <li key={i} style={{ marginBottom: 10, whiteSpace: 'pre-wrap' }}>{q.question}</li>
+                                        ))}
+                                    </ol>
+                                    <p style={{ color: '#94a3b8' }}>
+                                        Correct answers are revealed question by question during the battle.
+                                        Wrong ones are saved to your mistake bank for revision.
+                                    </p>
                                 </div>
                             )}
-                            <p style={{ fontSize: '1.2rem', color: '#cbd5e1' }}>Scores and coins were decided by the server.</p>
-                            <button type="button" className="btn-primary" onClick={exitBattle} disabled={exiting}>{exiting ? 'Leaving…' : 'Back to Dashboard'}</button>
+                            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center' }}>
+                                <button type="button" className="btn-primary" onClick={rematch} disabled={matchmaking} aria-busy={matchmaking}>
+                                    {matchmaking ? 'Finding opponent…' : 'Rematch — find a new opponent'}
+                                </button>
+                                <button type="button" onClick={() => router.push('/revision?tab=mistakes')}
+                                    style={{ minHeight: 52, marginTop: 30, padding: '14px 24px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                                    Revise mistakes
+                                </button>
+                                <button type="button" onClick={exitBattle} disabled={exiting}
+                                    style={{ minHeight: 52, marginTop: 30, padding: '14px 24px', borderRadius: 12, border: 'none', background: 'transparent', color: '#a5b4fc', fontWeight: 700, cursor: 'pointer' }}>
+                                    {exiting ? 'Leaving…' : 'Back to dashboard'}
+                                </button>
+                            </div>
                         </div>
                     )}
                 </>
             )}
-        </div>
+        </main>
     );
 };
 

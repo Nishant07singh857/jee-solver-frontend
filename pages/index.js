@@ -336,14 +336,14 @@ export default function Home() {
                             <span className={`${styles['logo-text']}`}>JEE Solver</span>
                         </Link>
 
-                        <nav className={`${styles['nav-links']}`}>
+                        <nav className={`${styles['nav-links']}`} aria-label="Main">
                             <a href="#features" className={`${styles['nav-link']}`}>Features</a>
                             <Link href="/login" className={`${styles['nav-link']}`}>Login</Link>
                         </nav>
 
                         <div className={`${styles['nav-actions']}`}>
                             <Link href="/login?mode=signup" className={`${styles['btn-signup']}`}>
-                                <span>Get Started</span>
+                                <span>Get started</span>
                                 <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                             </Link>
                         </div>
@@ -356,20 +356,21 @@ export default function Home() {
                     <div className={`${styles['mobile-nav']}`} id="mobileNav" ref={mobileNavRef}>
                         <a href="#features" className={`${styles['mobile-nav-link']}`}>Features</a>
                         <Link href="/login" className={`${styles['mobile-nav-link']}`}>Login</Link>
-                        <Link href="/login?mode=signup" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Get Started →</Link>
+                        <Link href="/login?mode=signup" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Get started →</Link>
                     </div>
                 </header>
 
+                <main>
                 {/* ===== HERO SECTION ===== */}
                 <section className={`${styles.hero}`}>
-                    <div className={`${styles.orb} ${styles['orb-1']}`}></div>
-                    <div className={`${styles.orb} ${styles['orb-2']}`}></div>
-                    <div className={`${styles.orb} ${styles['orb-3']}`}></div>
+                    <div aria-hidden="true" className={`${styles.orb} ${styles['orb-1']}`}></div>
+                    <div aria-hidden="true" className={`${styles.orb} ${styles['orb-2']}`}></div>
+                    <div aria-hidden="true" className={`${styles.orb} ${styles['orb-3']}`}></div>
 
                     <div className={`${styles['hero-container']}`}>
                         <div className={`${styles['hero-left']}`}>
                             <div className={`${styles['hero-badge']}`} data-animate="fade-up" data-delay="0">
-                                <span className={`${styles['badge-dot']}`}></span>
+                                <span aria-hidden="true" className={`${styles['badge-dot']}`}></span>
                                 <span>AI-Powered JEE Prep</span>
                             </div>
 
@@ -383,16 +384,17 @@ export default function Home() {
                             </p>
 
                             <div className={`${styles['hero-cta-group']}`} data-animate="fade-up" data-delay="300">
-                                <Link href="/login" className={`${styles['btn-primary']}`}>
-                                    <span>Start Learning</span>
+                                <Link href="/login?mode=signup" className={`${styles['btn-primary']}`}>
+                                    <span>Start learning free</span>
                                     <div className={`${styles['btn-glow']}`}></div>
                                 </Link>
                                 <a href="#features" className={`${styles['btn-ghost']}`}>
-                                    <div className={`${styles['play-icon']}`}>
-                                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 3l10 5-10 5V3z"/></svg>
-                                    </div>
-                                    <span>See How It Works</span>
+                                    <span>See how it works</span>
+                                    <span aria-hidden="true">↓</span>
                                 </a>
+                                <Link href="/login" className={`${styles['btn-ghost']}`}>
+                                    <span>Already have an account? Log in</span>
+                                </Link>
                             </div>
 
                             <div className={`${styles['hero-stats']}`} data-animate="fade-up" data-delay="400">
@@ -403,12 +405,12 @@ export default function Home() {
                                 <div className={`${styles['stat-divider']}`}></div>
                                 <div className={`${styles.stat}`}>
                                     <span className={`${styles['stat-num']}`}>AI</span>
-                                    <span className={`${styles['stat-label']}`}>Photo Doubt Solving</span>
+                                    <span className={`${styles['stat-label']}`}>Photo doubt solving</span>
                                 </div>
                                 <div className={`${styles['stat-divider']}`}></div>
                                 <div className={`${styles.stat}`}>
                                     <span className={`${styles['stat-num']}`}>1v1</span>
-                                    <span className={`${styles['stat-label']}`}>Quiz Battles</span>
+                                    <span className={`${styles['stat-label']}`}>Quiz battles</span>
                                 </div>
                             </div>
                         </div>
@@ -420,7 +422,7 @@ export default function Home() {
                                 <div className={`${styles['visual-bg-ring']} ${styles['ring-3']}`}></div>
 
                                 <div className={`${styles['float-card']} ${styles['card-top-left']}`}>
-                                    <div className={`${styles['fcard-icon']} ${styles.blue}`}>📷</div>
+                                    <div aria-hidden="true" className={`${styles['fcard-icon']} ${styles.blue}`}>📷</div>
                                     <div>
                                         <div className={`${styles['fcard-title']}`}>Photo Solver</div>
                                         <div className={`${styles['fcard-sub']}`}>Upload a doubt, get steps</div>
@@ -428,7 +430,7 @@ export default function Home() {
                                 </div>
 
                                 <div className={`${styles['float-card']} ${styles['card-bottom-right']}`}>
-                                    <div className={`${styles['fcard-icon']} ${styles.green}`}>📈</div>
+                                    <div aria-hidden="true" className={`${styles['fcard-icon']} ${styles.green}`}>📈</div>
                                     <div>
                                         <div className={`${styles['fcard-title']}`}>Progress Tracking</div>
                                         <div className={`${styles['fcard-sub']}`}>See your weak topics</div>
@@ -442,7 +444,7 @@ export default function Home() {
                                         if (fallback) fallback.style.display = 'flex';
                                     }} />
                                     <div className={`${styles['hero-fallback']}`} id="heroFallback" style={{display: 'none'}}>
-                                        <div className={`${styles['fallback-icon']}`}>🎓</div>
+                                        <div aria-hidden="true" className={`${styles['fallback-icon']}`}>🎓</div>
                                         <div className={`${styles['fallback-text']}`}>Your Study<br />Partner</div>
                                     </div>
                                 </div>
@@ -458,7 +460,8 @@ export default function Home() {
 
                 {/* ===== MARQUEE STRIP ===== */}
                 <div className={`${styles['marquee-wrap']}`}>
-                    <div className={`${styles['marquee-track']}`}>
+                    <p className="sr-only">Subjects and tools: Physics, Chemistry, Mathematics, photo solver, mock tests, AI mentor, analytics and mistake bank.</p>
+                    <div aria-hidden="true" className={`${styles['marquee-track']}`}>
                         <span>Physics</span><span className={`${styles.dot}`}>·</span>
                         <span>Chemistry</span><span className={`${styles.dot}`}>·</span>
                         <span>Mathematics</span><span className={`${styles.dot}`}>·</span>
@@ -482,14 +485,14 @@ export default function Home() {
                 <section id="features" className={`${styles['features-section']}`}>
                     <div className={`${styles['section-container']}`}>
                         <div className={`${styles['section-header']}`}>
-                            <span className={`${styles['section-tag']}`} data-animate="fade-up">Core Features</span>
-                            <h2 className={`${styles['section-title']}`} data-animate="fade-up" data-delay="100">Everything You Need,<br /><em>All in One Place</em></h2>
+                            <span className={`${styles['section-tag']}`} data-animate="fade-up">Core features</span>
+                            <h2 className={`${styles['section-title']}`} data-animate="fade-up" data-delay="100">Everything you need,<br /><em>all in one place</em></h2>
                             <p className={`${styles['section-desc']}`} data-animate="fade-up" data-delay="200">Three powerful tools designed specifically to maximize your JEE performance and confidence.</p>
                         </div>
 
                         <div className={`${styles['features-grid']}`}>
                             {/* Feature 1 */}
-                            <div className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="0">
+                            <Link href="/login?next=%2Fphoto-ai" className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="0" aria-label="Photo doubt solver — sign in to open" style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.blue}`}>
                                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -501,16 +504,16 @@ export default function Home() {
                                     </div>
                                     <div className={`${styles['feature-tag']} ${styles.blue}`}>Photo AI</div>
                                 </div>
-                                <h3 className={`${styles['feature-title']}`}>Photo Doubt Solver</h3>
+                                <h3 className={`${styles['feature-title']}`}>Photo doubt solver</h3>
                                 <p className={`${styles['feature-desc']}`}>Snap a question — from textbooks or handwritten notes — and receive step-by-step solutions with concept explanations.</p>
                                 <div className={`${styles['feature-footer']}`}>
                                     <span>Physics · Chemistry · Maths</span>
-                                    <div className={`${styles['feature-arrow']}`}>→</div>
+                                    <div aria-hidden="true" className={`${styles['feature-arrow']}`}>→</div>
                                 </div>
-                            </div>
+                            </Link>
 
                             {/* Feature 2 */}
-                            <div className={`${styles['feature-card']} ${styles['feature-card--featured']}`} data-animate="fade-up" data-delay="150">
+                            <Link href="/login?next=%2Fprogress" className={`${styles['feature-card']} ${styles['feature-card--featured']}`} data-animate="fade-up" data-delay="150" aria-label="Performance analytics — sign in to open" style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['feature-featured-bg']}`}></div>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.orange}`}>
@@ -522,7 +525,7 @@ export default function Home() {
                                     </div>
                                     <div className={`${styles['feature-tag']} ${styles.orange}`}>AI-Driven</div>
                                 </div>
-                                <h3 className={`${styles['feature-title']}`}>Performance Analytics</h3>
+                                <h3 className={`${styles['feature-title']}`}>Performance analytics</h3>
                                 <p className={`${styles['feature-desc']}`}>See chapter-wise accuracy and weak topics calculated from your own quiz attempts, so you know what to revise next.</p>
                                 <div className={`${styles['mini-chart']}`}>
                                     <div className={`${styles['chart-bar']}`} style={{height: '40%'}} data-subject="P"></div>
@@ -532,12 +535,12 @@ export default function Home() {
                                 </div>
                                 <div className={`${styles['feature-footer']}`}>
                                     <span>Based on your attempts</span>
-                                    <div className={`${styles['feature-arrow']}`}>→</div>
+                                    <div aria-hidden="true" className={`${styles['feature-arrow']}`}>→</div>
                                 </div>
-                            </div>
+                            </Link>
 
                             {/* Feature 3 */}
-                            <div className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="300">
+                            <Link href="/login?next=%2Frevision%3Ftab%3Dmistakes" className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="300" aria-label="Mistake bank and revision — sign in to open" style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.purple}`}>
                                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -549,13 +552,13 @@ export default function Home() {
                                     </div>
                                     <div className={`${styles['feature-tag']} ${styles.purple}`}>Revision</div>
                                 </div>
-                                <h3 className={`${styles['feature-title']}`}>Mistake Bank &amp; Revision</h3>
+                                <h3 className={`${styles['feature-title']}`}>Mistake bank &amp; revision</h3>
                                 <p className={`${styles['feature-desc']}`}>Wrong answers from your quizzes are saved automatically and scheduled for revision, so the same mistake does not repeat in the exam.</p>
                                 <div className={`${styles['feature-footer']}`}>
                                     <span>3 · 7 · 14 day reviews</span>
-                                    <div className={`${styles['feature-arrow']}`}>→</div>
+                                    <div aria-hidden="true" className={`${styles['feature-arrow']}`}>→</div>
                                 </div>
-                            </div>
+                            </Link>
                         </div>
                     </div>
                 </section>
@@ -564,8 +567,8 @@ export default function Home() {
                 <section className={`${styles['how-section']}`}>
                     <div className={`${styles['section-container']}`}>
                         <div className={`${styles['section-header']}`}>
-                            <span className={`${styles['section-tag']}`} data-animate="fade-up">Simple Process</span>
-                            <h2 className={`${styles['section-title']}`} data-animate="fade-up" data-delay="100">Start in <em>3 Steps</em></h2>
+                            <span className={`${styles['section-tag']}`} data-animate="fade-up">Simple process</span>
+                            <h2 className={`${styles['section-title']}`} data-animate="fade-up" data-delay="100">Start in <em>3 steps</em></h2>
                         </div>
 
                         <div className={`${styles['steps-wrap']}`}>
@@ -574,21 +577,21 @@ export default function Home() {
                                 <div className={`${styles.step}`} data-animate="fade-up" data-delay="0">
                                     <div className={`${styles['step-num']}`}>01</div>
                                     <div className={`${styles['step-body']}`}>
-                                        <h4>Create Account</h4>
+                                        <h3>Create your account</h3>
                                         <p>Create your account with your name and email.</p>
                                     </div>
                                 </div>
                                 <div className={`${styles.step}`} data-animate="fade-up" data-delay="150">
                                     <div className={`${styles['step-num']}`}>02</div>
                                     <div className={`${styles['step-body']}`}>
-                                        <h4>Pick a Feature</h4>
+                                        <h3>Pick a feature</h3>
                                         <p>Start with practice quizzes, photo doubt solving, or a mock test.</p>
                                     </div>
                                 </div>
                                 <div className={`${styles.step}`} data-animate="fade-up" data-delay="300">
                                     <div className={`${styles['step-num']}`}>03</div>
                                     <div className={`${styles['step-body']}`}>
-                                        <h4>Study Smarter</h4>
+                                        <h3>Study smarter</h3>
                                         <p>Solve doubts, revise your mistakes, and track your progress.</p>
                                     </div>
                                 </div>
@@ -603,20 +606,21 @@ export default function Home() {
                     <div className={`${styles['cta-orb']} ${styles['cta-orb-2']}`}></div>
                     <div className={`${styles['section-container']}`}>
                         <div className={`${styles['cta-box']}`} data-animate="fade-up">
-                            <span className={`${styles['section-tag']}`}>Ready to Begin?</span>
+                            <span className={`${styles['section-tag']}`}>Ready to begin?</span>
                             <h2 className={`${styles['cta-title']}`}>Your IIT dream starts<br /><em>right here.</em></h2>
                             <p className={`${styles['cta-desc']}`}>Start practising with photo doubt solving, quizzes, mock tests, and revision tools built for JEE.</p>
                             <div className={`${styles['cta-buttons']}`}>
                                 <Link href="/login?mode=signup" className={`${styles['btn-primary']} ${styles['btn-large']}`}>
-                                    <span>Create Account</span>
+                                    <span>Create account</span>
                                     <div className={`${styles['btn-glow']}`}></div>
                                 </Link>
-                                <Link href="/login" className={`${styles['btn-text-link']}`}>Already have an account? Login →</Link>
+                                <Link href="/login" className={`${styles['btn-text-link']}`}>Already have an account? Log in →</Link>
                             </div>
                         </div>
                     </div>
                 </section>
 
+                </main>
                 {/* ===== FOOTER ===== */}
                 <footer className={`${styles.footer}`}>
                     <div className={`${styles['footer-container']}`}>
@@ -637,23 +641,23 @@ export default function Home() {
                             </div>
                             <div className={`${styles['footer-links-group']}`}>
                                 <div className={`${styles['footer-col']}`}>
-                                    <h5>Product</h5>
+                                    <h3>Product</h3>
                                     <a href="#features">Features</a>
-                                    <Link href="/mock-test">Mock Tests</Link>
-                                    <Link href="/progress">Progress</Link>
+                                    <Link href="/mock-test">Mock tests (sign-in needed)</Link>
+                                    <Link href="/progress">Progress (sign-in needed)</Link>
                                     <Link href="/formulas">Formulas</Link>
                                 </div>
                                 <div className={`${styles['footer-col']}`}>
-                                    <h5>Account</h5>
+                                    <h3>Account</h3>
                                     <Link href="/login">Login</Link>
-                                    <Link href="/login?mode=signup">Sign Up</Link>
-                                    <Link href="/dashboard">Dashboard</Link>
+                                    <Link href="/login?mode=signup">Sign up</Link>
+                                    <Link href="/dashboard">Dashboard (sign-in needed)</Link>
                                 </div>
                             </div>
                         </div>
                         <div className={`${styles['footer-bottom']}`}>
                             <span>© {new Date().getFullYear()} NISHANT SINGH RAGHUVANSHI.</span>
-                            <span>Made with ❤️ for IIT aspirants</span>
+                            <span>Made with <span aria-hidden="true">❤️</span> for IIT aspirants</span>
                         </div>
                     </div>
                 </footer>

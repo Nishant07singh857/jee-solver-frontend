@@ -1,45 +1,396 @@
-/* styles/globals.css — P2: Tailwind entry + base.
-   Runtime fix H-2: landing.css ka base hissa (reset/:root/body)
-   yahan aa gaya hai kyunki har page use istemal karta tha; landing
-   ke component classes styles/landing.module.css mein sirf index
-   page par load hote hain.
+/* styles/globals.css — design system ki ek hi source of truth.
+   UI/UX guide starter spec par based:
+   Inter, type 12/14/16/20/24/32/48, body line-height 1.5,
+   heading 1.2, weights 400/500/600/700, spacing
+   4/8/12/16/24/32/48/64, radius 4/8/12/16/full,
+   1 primary + neutrals + 4 semantic, button 44–48px,
+   motion 150/250/400ms, WCAG AA contrast, touch target 44px.
+
+   Token ke 3 level (§18):
+   1. Primitive — asal rang/naap, sirf yahin HEX hai.
+   2. Semantic  — matlab wala naam (action/surface/text/...).
+   3. Component — button/input/card ke token, semantic se bane.
+   Component/page mein seedha HEX ki jagah semantic ya utility
+   class (.btn-primary, .card, .input, .badge, .link) use karo.
+   Tailwind theme (tailwind.config.js) bhi inhi vars se map hai.
+
    Preflight band hai (tailwind.config.js dekho), isliye border
-   utilities ke liye sirf ye chhota base chahiye — bina iske
-   `border` class width deti hai lekin style none rehta hai. */
+   utilities ke liye chhota base neeche hai. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   1) PRIMITIVE TOKENS
+   ============================================================ */
+:root {
+  color-scheme: dark;
+
+  /* Neutrals (slate ramp) */
+  --slate-50: #F8FAFC;
+  --slate-100: #F1F5F9;
+  --slate-200: #E2E8F0;
+  --slate-300: #CBD5E1;
+  --slate-400: #94A3B8;
+  --slate-500: #64748B;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1E293B;
+  --slate-900: #0F172A;
+  --slate-950: #080B10;
+
+  /* Primary — ek hi primary: indigo. 600/700/800 shade button
+     background ke liye hain (safed text AA pass), 300/400 shade
+     dark surface par text/icon ke liye. 500 shade par safed text
+     kabhi nahi (contrast fail hota hai). */
+  --indigo-200: #C7D2FE;
+  --indigo-300: #A5B4FC;
+  --indigo-400: #818CF8;
+  --indigo-500: #6366F1;
+  --indigo-600: #4F46E5;
+  --indigo-700: #4338CA;
+  --indigo-800: #3730A3;
+
+  /* Semantic ramp — har rang ke do roop: halka shade dark par
+     text/icon ke liye, gehra shade safed text wale bg ke liye. */
+  --green-400: #4ADE80;
+  --green-700: #15803D;
+  --green-800: #166534;
+  --green-900: #14532D;
+  --amber-400: #FBBF24;
+  --amber-700: #B45309;
+  --amber-800: #92400E;
+  --amber-900: #78350F;
+  --red-300: #FCA5A5;
+  --red-400: #F87171;
+  --red-600: #DC2626;
+  --red-700: #B91C1C;
+  --red-800: #991B1B;
+  --blue-400: #60A5FA;
+  --blue-500: #3B82F6;
+  --blue-600: #2563EB;
+  --blue-700: #1D4ED8;
+  --blue-800: #1E40AF;
+
+  /* Landing accent ramp (purane --orange/--purple ke primitive) */
+  --orange-500: #F97316;
+  --purple-500: #A855F7;
+
+  --white: #FFFFFF;
+  --black: #000000;
+
+  /* ==========================================================
+     2) SEMANTIC TOKENS (dark theme)
+     ========================================================== */
+  --color-bg: var(--slate-950);
+  --color-bg-elevated: #0D1117;
+  --color-surface: #111827;
+  --color-surface-2: #1A2436;
+  --color-surface-hover: #22304A;
+  --color-surface-active: #2A3A57;
+
+  --color-text: var(--slate-300);          /* body text, dark par ~13:1 */
+  --color-text-strong: #F0F4FF;            /* heading, ~17.9:1 */
+  --color-text-muted: var(--slate-400);    /* helper/meta, ~7.7:1 */
+  --color-text-link: var(--indigo-300);    /* dark par link, ~9.9:1 */
+  --color-text-link-hover: var(--indigo-200);
+
+  --color-border: rgba(255, 255, 255, 0.08);         /* decorative divider */
+  --color-border-2: rgba(255, 255, 255, 0.14);
+  --color-border-strong: rgba(255, 255, 255, 0.34);  /* input/card pehchan, ~3:1 */
+
+  /* Action — hover/active hamesha gehra, halka kabhi nahi,
+     taaki safed text ka contrast hover par gire nahi. */
+  --color-action-primary: var(--indigo-600);        /* safed 6.29:1 */
+  --color-action-primary-hover: var(--indigo-700);  /* safed 7.90:1 */
+  --color-action-primary-active: var(--indigo-800); /* safed 9.93:1 */
+  --color-on-primary: var(--white);
+  --color-action-soft: rgba(99, 102, 241, 0.16);    /* tonal/ghost hover */
+
+  --color-success: var(--green-400);
+  --color-success-bg: var(--green-700);       /* safed 5.02:1 */
+  --color-success-bg-hover: var(--green-800); /* safed 7.13:1 */
+  --color-success-bg-active: var(--green-900);
+  --color-on-success: var(--white);
+  --color-success-soft: rgba(34, 197, 94, 0.14);
+
+  --color-warning: var(--amber-400);
+  --color-warning-bg: var(--amber-700);       /* safed 5.02:1 */
+  --color-warning-bg-hover: var(--amber-800); /* safed 7.09:1 */
+  --color-warning-bg-active: var(--amber-900);
+  --color-on-warning: var(--white);
+  --color-warning-soft: rgba(245, 158, 11, 0.14);
+
+  --color-error: var(--red-400);
+  --color-error-bg: var(--red-600);           /* safed 4.83:1 */
+  --color-error-bg-hover: var(--red-700);     /* safed 6.47:1 */
+  --color-error-bg-active: var(--red-800);
+  --color-on-error: var(--white);
+  --color-error-soft: rgba(239, 68, 68, 0.14);
+
+  --color-info: var(--blue-400);
+  --color-info-bg: var(--blue-600);           /* safed 5.17:1 */
+  --color-info-bg-hover: var(--blue-700);     /* safed 6.70:1 */
+  --color-info-bg-active: var(--blue-800);
+  --color-on-info: var(--white);
+  --color-info-soft: rgba(59, 130, 246, 0.14);
+
+  /* Focus ring ke do rang: halka dark surface par, gehra light
+     surface par — dono apni jagah 3:1 se upar (dual ring neeche). */
+  --focus-ring: var(--indigo-400);        /* dark par 6.61:1 */
+  --focus-ring-strong: var(--indigo-600); /* safed par 6.29:1 */
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Syne', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-display: 48px;
+  --leading-tight: 1.2;   /* heading */
+  --leading-body: 1.5;    /* body */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --measure: 65ch;        /* lambi reading ki chaudi seema */
+
+  /* Spacing — 8-point grid (4 half-step ke saath) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  /* Elevation — 3 level; glow sirf primary CTA/hero ke liye */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 0 24px rgba(79, 70, 229, 0.35);
+  --blur-sm: 8px;
+  --blur-md: 16px;
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 400ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layering — tay kram, manmaane z-index nahi */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-skip: 500;
+
+  /* Layout */
+  --container: 1200px;
+  --container-wide: 1400px;
+  --touch-target: 44px;
+
+  /* ==========================================================
+     3) COMPONENT TOKENS
+     ========================================================== */
+  --button-height: 48px;
+  --button-height-sm: 44px;
+  --button-padding-x: var(--space-6);
+  --button-radius: var(--radius-lg);
+  --button-font-size: var(--text-base);
+  --button-font-weight: var(--weight-semibold);
+  --button-bg: var(--color-action-primary);
+  --button-bg-hover: var(--color-action-primary-hover);
+  --button-bg-active: var(--color-action-primary-active);
+  --button-color: var(--color-on-primary);
+
+  --input-height: 48px;
+  --input-radius: var(--radius-lg);
+  --input-bg: var(--color-surface);
+  --input-color: var(--color-text-strong);
+  --input-border: var(--color-border-strong);
+  --input-placeholder: var(--color-text-muted);
+
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-radius: var(--radius-xl);
+  --card-padding: var(--space-6);
+  --card-shadow: var(--shadow-1);
+
+  --badge-radius: var(--radius-full);
+  --badge-font-size: var(--text-xs);
+
+  /* ==========================================================
+     Purane var naam — naye tokens ke alias, taaki landing aur
+     purane page na tootein. Naya code upar wale naam use kare.
+     --blue/--orange/--purple/--green accent text/icon shade
+     hain (dark par AA); safed text wale button ke liye ye nahi,
+     .btn-primary / --color-action-primary use karo.
+     ========================================================== */
+  --bg: var(--color-bg);
+  --bg-2: var(--color-bg-elevated);
+  --bg-3: #111620;
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-2);
+  --border: var(--color-border);
+  --border-2: var(--color-border-2);
+  --blue: var(--blue-500);
+  --blue-glow: rgba(59, 130, 246, 0.35);
+  --blue-soft: var(--color-info-soft);
+  --orange: var(--orange-500);
+  --orange-soft: rgba(249, 115, 22, 0.12);
+  --purple: var(--purple-500);
+  --purple-soft: rgba(168, 85, 247, 0.12);
+  --green: #22C55E;
+  --green-soft: var(--color-success-soft);
+  --text-1: var(--color-text-strong);
+  --text-2: #A0AABB;
+  --text-3: var(--color-text-muted);
+  --font-body: var(--font-sans);
+  --r-sm: var(--radius-md);
+  --r-md: var(--radius-lg);
+  --r-lg: var(--radius-xl);
+  --r-xl: var(--radius-xl);
+  --r-full: var(--radius-full);
+  --transition: var(--motion-base) var(--ease-out);
+  --transition-slow: var(--motion-slow) var(--ease-out);
+}
+
+/* Light surface ke liye semantic badlav (data-theme="light" wale
+   hisse par). Poora app abhi dark hai; ye token taiyaari hai taaki
+   light page/section ek hi system se bane, alag palette se nahi. */
+[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: var(--slate-50);
+  --color-surface: var(--white);
+  --color-surface-2: var(--slate-100);
+  --color-surface-hover: var(--slate-200);
+  --color-text: var(--slate-700);
+  --color-text-strong: var(--slate-900);
+  --color-text-muted: var(--slate-500); /* safed par 4.76:1 */
+  --color-text-link: var(--indigo-600);
+  --color-text-link-hover: var(--indigo-700);
+  --color-border: var(--slate-200);
+  --color-border-strong: var(--slate-400);
+  --color-success: var(--green-700);
+  --color-warning: var(--amber-700);
+  --color-error: var(--red-600);
+  --color-info: var(--blue-600);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
 *,
 *::before,
 *::after {
-  border: 0 solid #e5e7eb;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* Default border rang dark+light dono par dikhne wala —
+     pehle #e5e7eb dark page par near-white border deta tha. */
+  border: 0 solid var(--slate-600);
 }
 
-/* P3 accessibility + mobile base (big-company bar):
-   - keyboard focus hamesha dikhe (pehle kai jagah outline:none tha
-     aur focus gayab ho jaata tha)
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text-strong);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, h5, h6 { line-height: var(--leading-tight); }
+img { max-width: 100%; }
+html, body { overflow-x: hidden; }
+
+/* Form controls page ka font lein (preflight band hai) */
+button, input, select, textarea { font: inherit; }
+
+/* ============================================================
+   Accessibility base
+   - keyboard focus hamesha dikhe, light+dark dono par
    - skip-link, sr-only
-   - touch targets kam se kam 44px (WCAG 2.5.8 / Apple HIG)
+   - touch target kam se kam 44px
    - reduced-motion ka samman
-   - chhoti screen par horizontal overflow na ho */
+   ============================================================ */
 .skip-link {
-  position: absolute; left: -9999px; top: 0; z-index: 1000;
-  background: #4f46e5; color: #fff; padding: 12px 20px;
-  border-radius: 0 0 12px 0; font-weight: 700; text-decoration: none;
+  position: absolute; left: -9999px; top: 0; z-index: var(--z-skip);
+  background: var(--color-action-primary); color: var(--color-on-primary);
+  padding: var(--space-3) var(--space-6);
+  border-radius: 0 0 var(--radius-lg) 0;
+  font-weight: var(--weight-bold); text-decoration: none;
+  min-height: var(--touch-target);
 }
 .skip-link:focus { left: 0; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+
+/* Dual focus ring: andar halka (dark par 6.61:1), bahar gehra
+   (light par 6.29:1) — kisi bhi surface par ek hissa 3:1 se
+   upar rehta hai. */
 :focus-visible {
-  outline: 3px solid #818cf8 !important;
+  outline: 3px solid var(--focus-ring) !important;
   outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--focus-ring-strong) !important;
 }
-button, [role="button"], input[type="submit"] { min-height: 44px; }
-/* Pill/plain links aur icon-only buttons ke 44px tap targets —
-   per-link inline hack ki jagah yahi do class har jagah. */
+
+/* Touch targets: button/link-role ke saath ab input/select/
+   textarea bhi 44px. Checkbox/radio chhote rehte hain lekin
+   unka label poora 44px tap area deta hai (neeche). */
+button, [role="button"], input[type="submit"], input[type="button"] {
+  min-height: var(--touch-target);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+select,
+textarea {
+  min-height: var(--touch-target);
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--color-action-primary);
+  cursor: pointer;
+}
+:where(label:has(> input[type="checkbox"], > input[type="radio"])) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+/* Pressed state har button par — dabne ka turant jawab */
+button:not(:disabled):active, [role="button"]:active {
+  filter: brightness(0.94);
+}
+
+/* Pill/plain links aur icon-only buttons ke 44px tap targets */
 .tap-target {
   display: inline-flex;
   align-items: center;
@@ -52,78 +403,400 @@ button, [role="button"], input[type="submit"] { min-height: 44px; }
   min-width: 44px;
   min-height: 44px;
 }
+
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-img { max-width: 100%; }
-html, body { overflow-x: hidden; }
+
 @media (prefers-reduced-motion: reduce) {
   [data-animate] { opacity: 1 !important; transform: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  .skeleton::after { animation: none !important; display: none; }
+  .btn:active, .btn-primary:active, .btn-secondary:active,
+  .btn-danger:active, .btn-success:active, .btn-ghost:active {
+    transform: none;
   }
 }
 
-/* Base (purane landing.css se, har page ke liye) */
-*, *::before, *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ============================================================
+   Utility components — AA contrast wale tay pattern.
+   Hover par rang gehra hota hai, isliye contrast girta nahi.
+   ============================================================ */
+.btn, .btn-primary, .btn-secondary, .btn-danger,
+.btn-success, .btn-warning, .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--button-height);
+  padding: var(--space-3) var(--button-padding-x);
+  border: 1px solid transparent;
+  border-radius: var(--button-radius);
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: var(--leading-body);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+.btn-sm { min-height: var(--button-height-sm); padding: var(--space-2) var(--space-4); font-size: var(--text-sm); }
+
+.btn-primary {
+  background: var(--button-bg);
+  color: var(--button-color);
+}
+.btn-secondary {
+  background: var(--color-surface-2);
+  color: var(--color-text-strong);
+  border-color: var(--color-border-strong);
+}
+.btn-danger { background: var(--color-error-bg); color: var(--color-on-error); }
+.btn-success { background: var(--color-success-bg); color: var(--color-on-success); }
+.btn-warning { background: var(--color-warning-bg); color: var(--color-on-warning); }
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-link);
 }
 
-:root {
-    --bg: #080B10;
-    --bg-2: #0D1117;
-    --bg-3: #111620;
-    --surface: #141922;
-    --surface-2: #1A2130;
-    --border: rgba(255,255,255,0.07);
-    --border-2: rgba(255,255,255,0.12);
-    --blue: #3B82F6;
-    --blue-glow: rgba(59, 130, 246, 0.35);
-    --blue-soft: rgba(59, 130, 246, 0.12);
-    --orange: #F97316;
-    --orange-soft: rgba(249, 115, 22, 0.12);
-    --purple: #A855F7;
-    --purple-soft: rgba(168, 85, 247, 0.12);
-    --green: #22C55E;
-    --green-soft: rgba(34, 197, 94, 0.12);
-    --text-1: #F0F4FF;
-    --text-2: #A0AABB;
-    --text-3: #94A3B8; /* AA: pehle #5C6B80 dark par ~3:1 tha */
-    --font-display: 'Syne', sans-serif;
-    --font-body: 'DM Sans', sans-serif;
-    --r-sm: 8px;
-    --r-md: 14px;
-    --r-lg: 20px;
-    --r-xl: 28px;
-    --r-full: 999px;
-    --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    --transition-slow: 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+@media (hover: hover) {
+  .btn-primary:hover { background: var(--button-bg-hover); }
+  .btn-secondary:hover { background: var(--color-surface-hover); }
+  .btn-danger:hover { background: var(--color-error-bg-hover); }
+  .btn-success:hover { background: var(--color-success-bg-hover); }
+  .btn-warning:hover { background: var(--color-warning-bg-hover); }
+  .btn-ghost:hover { background: var(--color-action-soft); color: var(--color-text-link-hover); }
+}
+.btn-primary:active { background: var(--button-bg-active); transform: scale(0.98); }
+.btn-secondary:active { background: var(--color-surface-active); transform: scale(0.98); }
+.btn-danger:active { background: var(--color-error-bg-active); transform: scale(0.98); }
+.btn-success:active { background: var(--color-success-bg-active); transform: scale(0.98); }
+.btn-warning:active { background: var(--color-warning-bg-active); transform: scale(0.98); }
+.btn-ghost:active { background: var(--color-action-soft); transform: scale(0.98); }
+
+.btn:disabled, .btn-primary:disabled, .btn-secondary:disabled,
+.btn-danger:disabled, .btn-success:disabled, .btn-warning:disabled,
+.btn-ghost:disabled,
+.btn[aria-disabled="true"], .btn-primary[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
-html {
-    scroll-behavior: smooth;
-    overflow-x: hidden;
+/* Text link — dark par AA; rang ke saath underline bhi */
+.link {
+  color: var(--color-text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .link:hover { color: var(--color-text-link-hover); text-decoration-thickness: 2px; }
+}
+.link:active { color: var(--color-text-link-hover); }
+
+/* Badge — 12px se chhota kabhi nahi, solid variant par safed
+   text AA pass; soft variant dark par halka text. Matlab sirf
+   rang se nahi — badge ke andar shabd hamesha rakho. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--badge-radius);
+  background: var(--color-surface-2);
+  color: var(--color-text-strong);
+  font-size: var(--badge-font-size);
+  font-weight: var(--weight-bold);
+  line-height: 1.33;
+  white-space: nowrap;
+}
+.badge-primary { background: var(--color-action-primary); color: var(--color-on-primary); }
+.badge-success { background: var(--color-success-bg); color: var(--color-on-success); }
+.badge-warning { background: var(--color-warning-bg); color: var(--color-on-warning); }
+.badge-error, .badge-danger { background: var(--color-error-bg); color: var(--color-on-error); }
+.badge-info { background: var(--color-info-bg); color: var(--color-on-info); }
+.badge-soft-success { background: var(--color-success-soft); color: var(--color-success); }
+.badge-soft-warning { background: var(--color-warning-soft); color: var(--color-warning); }
+.badge-soft-error { background: var(--color-error-soft); color: var(--color-error); }
+.badge-soft-info { background: var(--color-info-soft); color: var(--color-info); }
+
+/* Card / input / form text */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  box-shadow: var(--card-shadow);
+  color: var(--color-text);
+}
+.input {
+  width: 100%;
+  min-height: var(--input-height);
+  padding: var(--space-3) var(--space-4);
+  background: var(--input-bg);
+  color: var(--input-color);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+.input::placeholder { color: var(--input-placeholder); opacity: 1; }
+.input:focus { border-color: var(--color-text-link); }
+.input[aria-invalid="true"] { border-color: var(--color-error); }
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.helper-text { color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+.error-text { color: var(--color-error); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
+
+/* Page container — ek chaudi seema, safe-area padding ke saath */
+.page-container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left));
+}
+.page-container-wide { max-width: var(--container-wide); }
+
+/* Breadcrumb — gehre page par "kahan hoon" ka jawab */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.breadcrumb a {
+  color: var(--color-text-link);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+.breadcrumb [aria-current="page"] { color: var(--color-text-strong); font-weight: var(--weight-semibold); }
+
+/* ============================================================
+   Skeleton loading — layout pehle se tay, data aane par shift
+   nahi. Shimmer reduced-motion mein band (upar).
+   ============================================================ */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  min-height: var(--space-4);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.2s var(--ease-in-out) infinite;
+}
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+.skeleton-text { height: var(--space-4); margin-bottom: var(--space-3); }
+.skeleton-title { height: var(--space-6); width: 55%; margin-bottom: var(--space-4); }
+.skeleton-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
 }
 
-body {
-    background: var(--bg);
-    color: var(--text-1);
-    font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.6;
-    overflow-x: hidden;
+/* ============================================================
+   Persistent navigation — desktop par upar ki patti, mobile
+   par bottom nav (3–5 main section, safe-area ke saath).
+   Active state sirf rang se nahi: mota text + nishaan + aria.
+   ============================================================ */
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.app-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .app-nav-link:hover { background: var(--color-surface-2); color: var(--color-text-strong); }
+}
+.app-nav-link[aria-current="page"] {
+  background: var(--color-action-soft);
+  color: var(--color-text-link-hover);
+  font-weight: var(--weight-bold);
+  box-shadow: inset 0 0 0 1px var(--color-action-primary);
+}
+
+.app-bottom-nav { display: none; }
+.app-bottom-nav-spacer { display: none; }
+@media (max-width: 768px) {
+  .app-nav { display: none; }
+  .app-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    background: rgba(13, 17, 23, 0.92);
+    backdrop-filter: blur(var(--blur-md));
+    border-top: 1px solid var(--color-border-2);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-inline: max(var(--space-2), env(safe-area-inset-left));
+  }
+  .app-bottom-nav-link {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    min-width: var(--touch-target);
+    padding: var(--space-2) var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    border-top: 2px solid transparent;
+  }
+  .app-bottom-nav-link[aria-current="page"] {
+    color: var(--color-text-link-hover);
+    font-weight: var(--weight-bold);
+    border-top-color: var(--color-action-primary);
+  }
+  .app-bottom-nav-spacer {
+    display: block;
+    height: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ============================================================
+   Toast — lib/toast.js + components/Toast.js ke saath.
+   Type ka matlab icon + shabd se bhi, sirf rang se nahi.
+   ============================================================ */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: min(440px, calc(100vw - var(--space-8)));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+  color: var(--color-text-strong);
+  border: 1px solid var(--color-border-strong);
+  border-left: 4px solid var(--color-info);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  animation: toast-in var(--motion-base) var(--ease-out);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.toast-success { border-left-color: var(--color-success); }
+.toast-error { border-left-color: var(--color-error); }
+.toast-warning { border-left-color: var(--color-warning); }
+.toast-info { border-left-color: var(--color-info); }
+.toast-icon { flex: none; display: inline-flex; }
+.toast-success .toast-icon { color: var(--color-success); }
+.toast-error .toast-icon { color: var(--color-error); }
+.toast-warning .toast-icon { color: var(--color-warning); }
+.toast-info .toast-icon { color: var(--color-info); }
+.toast-message { flex: 1 1 auto; overflow-wrap: anywhere; }
+.toast-action {
+  flex: none;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-link);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.toast-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .toast-action:hover { color: var(--color-text-link-hover); }
+  .toast-close:hover { color: var(--color-text-strong); background: var(--color-surface-hover); }
+}
+@media (max-width: 768px) {
+  /* Mobile par bottom nav ke upar rahe */
+  .toast-region { bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
 
 /* Landing scroll-reveal (purane landing.css se; chhota hai) */
 [data-animate] {
     opacity: 0;
     transform: translateY(24px);
-    transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition: opacity var(--motion-slow) var(--ease-out),
+                transform var(--motion-slow) var(--ease-out);
 }
 
 [data-animate="fade-left"] {
@@ -134,7 +807,6 @@ body {
     opacity: 1;
     transform: translateY(0) translateX(0);
 }
-
 
 @media (max-width: 640px) {
   body { cursor: auto; }

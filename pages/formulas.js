@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ArrowLeft, BookOpen, Search, Atom, FlaskConical, SquareRadical, ChevronDown, ChevronUp } from 'lucide-react';
+import { toast } from '../lib/toast';
 
 const FORMULAS = {
   Physics: [
@@ -293,6 +294,15 @@ const FormulasPage = () => {
       )
     }))
   ).filter(section => section.formulas.length > 0);
+  const resultCount = filtered.reduce((n, section) => n + section.formulas.length, 0);
+  const copyFormula = async (f) => {
+    try {
+      await navigator.clipboard.writeText(`${f.name}: ${f.formula}`);
+      toast(`Copied “${f.name}”. Paste it into your notes.`, 'success');
+    } catch {
+      toast('Copy did not work in this browser. Select the formula text manually.', 'error');
+    }
+  };
 
   return (
     <>
@@ -301,35 +311,57 @@ const FormulasPage = () => {
         <meta name="description" content="Quick-reference formula cheat sheets for JEE Mains - Physics, Chemistry and Maths." />
       </Head>
 
-      <div className="page">
+      <main className="page">
         {/* Header */}
         <div className="header">
-          <button type="button" className="back-btn" onClick={() => router.push('/dashboard')}>
-            <ArrowLeft size={18} aria-hidden="true" /> Dashboard
+          <button type="button" className="back-btn" onClick={() => router.push('/')} style={{ minHeight: 44 }}>
+            <ArrowLeft size={18} aria-hidden="true" /> Home
           </button>
           <div className="header-center">
             <BookOpen size={22} style={{ color: '#f59e0b', marginRight: '0.5rem' }} aria-hidden="true" />
-            <h1 className="title">Formula Library</h1>
+            <h1 className="title">Formula library</h1>
           </div>
           <div className="search-box">
             <Search size={18} aria-hidden="true" />
+            <label className="sr-only" htmlFor="formula-search">Search formulas in all subjects</label>
             <input
+              id="formula-search"
               type="search"
-              aria-label="Search formulas"
-              placeholder="Search formulas..."
+              placeholder="Search all subjects…"
               value={search}
               onChange={e => setSearch(e.target.value)}
+              aria-describedby="formula-search-status"
+              style={{ minHeight: 44 }}
             />
+            {search && (
+              <button type="button" aria-label="Clear search" onClick={() => setSearch('')}
+                style={{ minWidth: 44, minHeight: 44, background: 'none', border: 'none', color: '#cbd5e1', cursor: 'pointer', fontSize: '1.1rem' }}>
+                ×
+              </button>
+            )}
           </div>
         </div>
 
         {/* Subject Tabs */}
-        <div className="tabs">
+        <div className="tabs" role="tablist" aria-label="Subject">
           {Object.keys(FORMULAS).map(sub => (
             <button type="button"
               key={sub}
-              className={`tab ${activeSubject === sub ? 'active' : ''}`} aria-pressed={activeSubject === sub}
-              onClick={() => setActiveSubject(sub)}
+              role="tab"
+              id={`formula-tab-${sub}`}
+              aria-selected={activeSubject === sub && !query}
+              tabIndex={activeSubject === sub ? 0 : -1}
+              className={`tab ${activeSubject === sub && !query ? 'active' : ''}`}
+              style={{ minHeight: 48 }}
+              onClick={() => { setActiveSubject(sub); setSearch(''); }}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                const subs = Object.keys(FORMULAS);
+                const next = subs[(subs.indexOf(sub) + (e.key === 'ArrowRight' ? 1 : subs.length - 1)) % subs.length];
+                setActiveSubject(next); setSearch('');
+                document.getElementById(`formula-tab-${next}`)?.focus();
+              }}
             >
               {sub === 'Physics' && <Atom size={16} style={{ marginRight: '0.4rem', verticalAlign: '-2px' }} aria-hidden="true" />}
               {sub === 'Chemistry' && <FlaskConical size={16} style={{ marginRight: '0.4rem', verticalAlign: '-2px' }} aria-hidden="true" />}
@@ -339,28 +371,41 @@ const FormulasPage = () => {
           ))}
         </div>
 
+        <p id="formula-search-status" role="status" style={{ color: '#cbd5e1', marginBottom: '1rem' }}>
+          {query
+            ? `Searching all three subjects for “${search.trim()}” — ${resultCount} formula${resultCount === 1 ? '' : 's'} found.`
+            : `Showing ${activeSubject} formulas. Search looks across Physics, Chemistry and Maths.`}
+        </p>
+
         {/* Formula Sections */}
         <div className="sections">
           {filtered.map(section => (
             <div className="section-card" key={`${section.subject}-${section.topic}`} style={{ borderLeft: `4px solid ${section.color}` }}>
-              <button type="button"
-                className="section-header"
-                onClick={() => toggleTopic(`${section.subject}:${section.topic}`)}
-                aria-expanded={expandedTopics[`${section.subject}:${section.topic}`] !== false}
-                style={{ color: section.color }}
-              >
-                <span>{query ? `${section.subject} · ${section.topic}` : section.topic}</span>
-                {expandedTopics[`${section.subject}:${section.topic}`] === false ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
-              </button>
+              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>
+                <button type="button"
+                  className="section-header"
+                  onClick={() => toggleTopic(`${section.subject}:${section.topic}`)}
+                  aria-expanded={expandedTopics[`${section.subject}:${section.topic}`] !== false}
+                  style={{ color: '#f1f5f9', minHeight: 52 }}
+                >
+                  <span>{query ? `${section.subject} · ${section.topic}` : section.topic}</span>
+                  {expandedTopics[`${section.subject}:${section.topic}`] === false ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
+                </button>
+              </h2>
 
               {expandedTopics[`${section.subject}:${section.topic}`] !== false && (
                 <div className="formula-grid">
                   {section.formulas.map((f, i) => (
                     <div className="formula-item" key={i}>
                       <div className="formula-name">{f.name}</div>
-                      <div className="formula-value" style={{ color: section.color }}>
+                      <div className="formula-value" aria-label={`${f.name}: ${f.formula}`}>
                         {f.formula}
                       </div>
+                      <button type="button" onClick={() => copyFormula(f)}
+                        aria-label={`Copy ${f.name} formula`}
+                        style={{ minHeight: 44, marginTop: '0.5rem', padding: '8px 14px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#a5b4fc', fontWeight: 700, cursor: 'pointer' }}>
+                        Copy
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -368,13 +413,18 @@ const FormulasPage = () => {
             </div>
           ))}
           {filtered.length === 0 && (
-            <div className="empty">
+            <div className="empty" role="status">
               <Search size={32} style={{ marginBottom: '1rem', opacity: 0.4 }} aria-hidden="true" />
-              <p>No formulas found for &quot;{search}&quot;</p>
+              <p>No formulas match &quot;{search}&quot; in any subject.</p>
+              <p style={{ marginTop: '0.5rem' }}>Check the spelling, or try a topic name like &quot;optics&quot; or &quot;integration&quot;.</p>
+              <button type="button" onClick={() => setSearch('')}
+                style={{ minHeight: 48, marginTop: '1rem', padding: '12px 22px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                Clear search and show {activeSubject}
+              </button>
             </div>
           )}
         </div>
-      </div>
+      </main>
 
       <style jsx>{`
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -451,7 +501,7 @@ const FormulasPage = () => {
           transition: all 0.3s;
         }
         .tab.active {
-          background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+          background: linear-gradient(135deg, #2563eb, #7c3aed); /* white AA */
           border-color: transparent;
           color: white;
           box-shadow: 0 4px 15px rgba(59,130,246,0.35);
@@ -493,18 +543,18 @@ const FormulasPage = () => {
         }
         .formula-item:hover { transform: translateY(-2px); }
         .formula-name {
-          font-size: 0.78rem;
-          color: #94a3b8;
-          text-transform: uppercase;
+          font-size: 0.85rem;
+          color: #cbd5e1;
           letter-spacing: 0.05em;
           margin-bottom: 0.35rem;
           font-weight: 600;
         }
         .formula-value {
+          color: #f8fafc;
           font-size: 1rem;
           font-family: 'Courier New', monospace;
           font-weight: 700;
-          word-break: break-all;
+          overflow-wrap: anywhere;
         }
         .empty {
           text-align: center;

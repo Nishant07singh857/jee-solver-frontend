@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { 
   Camera, Upload, Loader, AlertTriangle, Sparkles, ArrowLeft, 
   CheckCircle, Zap, ChevronRight,
-  Cpu, Brain, Lightbulb, FileImage, Trash2, RefreshCw 
+  Cpu, Brain, Lightbulb, FileImage, Trash2, RefreshCw, Copy, X 
 } from 'lucide-react';
 import { gsap } from 'gsap';
 import { authFetch } from '../lib/apiAuth';
@@ -41,7 +41,13 @@ const PhotoUploadSolver = ({
     const [solution, setSolution] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const [errorTitle, setErrorTitle] = useState('Something went wrong');
+    const [notice, setNotice] = useState('');
+    const [copied, setCopied] = useState(false);
     const [dragActive, setDragActive] = useState(false);
+    const abortRef = useRef(null);
+    // S3/E1: galti ka sahi naam — photo reject hua ya server/AI fail.
+    const fail = (title, message) => { setErrorTitle(title); setError(message); };
     
     const previewUrlRef = useRef(null);
     const setPreviewUrl = (url) => {
@@ -122,7 +128,7 @@ const PhotoUploadSolver = ({
         if (check.ok) {
             handleFile(file);
         } else {
-            setError(check.error);
+            fail('Photo not accepted', check.error);
         }
     };
 
@@ -132,41 +138,61 @@ const PhotoUploadSolver = ({
         if (check.ok) {
             handleFile(file);
         } else {
-            setError(check.error);
+            fail('Photo not accepted', check.error);
             event.target.value = '';
         }
     };
 
     const handleFile = async (file) => {
         const dimCheck = await validatePhotoDimensions(file);
-        if (!dimCheck.ok) { setError(dimCheck.error); return; }
+        if (!dimCheck.ok) { fail('Photo not accepted', dimCheck.error); return; }
         setSelectedFile(file);
         setPreviewUrl(URL.createObjectURL(file));
         setSolution(null);
         setError('');
+        setNotice('');
         
     };
 
-    const handleUploadClick = () => {
-        fileInputRef.current.click();
-    };
+    const handleFileRef = useRef(handleFile);
+    useEffect(() => { handleFileRef.current = handleFile; });
+
+    // S2: screenshot paste (Ctrl+V) bhi chalega — wahi validation.
+    useEffect(() => {
+        const onPaste = (e) => {
+            const item = Array.from(e.clipboardData?.items || [])
+                .find((i) => i.type.startsWith('image/'));
+            const file = item?.getAsFile();
+            if (!file) return;
+            const check = validatePhotoFile(file);
+            if (check.ok) handleFileRef.current(file);
+            else fail('Photo not accepted', check.error);
+        };
+        window.addEventListener('paste', onPaste);
+        return () => window.removeEventListener('paste', onPaste);
+    }, []);
+
 
     const handleSubmit = async () => {
         if (isLoading) return;
         if (!selectedFile) {
-            setError("Please upload an image first.");
+            fail('Photo not accepted', 'Choose a photo first, then tap the button again.');
             return;
         }
 
         // Dobara validate karo (file kisi aur rasta se aaya ho toh bhi).
         const check = validatePhotoFile(selectedFile);
         if (!check.ok) {
-            setError(check.error);
+            fail('Photo not accepted', check.error);
             return;
         }
         setIsLoading(true);
         setError('');
+        setNotice('');
+        setCopied(false);
         setSolution(null);
+        const controller = new AbortController();
+        abortRef.current = controller;
         // Nakli progress bar hata diya: asal upload/AI time ka
         // percentage humein pata nahi, spinner + imaandaar text hi
         // sahi hai.
@@ -178,6 +204,7 @@ const PhotoUploadSolver = ({
             const response = await authFetch(`${API_BASE_URL}${endpointPath}`, {
                 method: 'POST',
                 body: formData,
+                signal: controller.signal,
             });
             
             if (!response.ok) {
@@ -195,19 +222,39 @@ const PhotoUploadSolver = ({
             
 
         } catch (err) {
-            const errorMessage = err.code === 'AUTH_REQUIRED'
-                ? err.message
-                : err.message || "An unexpected error occurred. Please try again.";
-            setError(errorMessage);
-            console.error("API Error:", err);
+            if (err.name === 'AbortError' && controller.signal.aborted) {
+                // User ne khud cancel kiya — ye galti nahi hai.
+                setNotice('Cancelled. Your photo is still here — tap again whenever you are ready.');
+            } else {
+                const errorMessage = err.code === 'AUTH_REQUIRED'
+                    ? err.message
+                    : err.message || 'An unexpected error occurred. Please try again.';
+                fail('Could not finish that', errorMessage);
+                console.error('API Error:', err);
+            }
         } finally {
+            abortRef.current = null;
             setIsLoading(false);
         }
     };
 
     const handleBackClick = () => router.push('/dashboard');
 
+    const cancelSubmit = () => { abortRef.current?.abort(); };
+
+    const copySolution = async () => {
+        try {
+            await navigator.clipboard.writeText(solution || '');
+            setCopied(true);
+            setNotice('Copied. Paste it into your notes or revision list.');
+        } catch {
+            setNotice('Copy did not work in this browser. Long-press or select the text to copy it manually.');
+        }
+    };
+
     const clearAll = () => {
+        // S4: solution maujood ho toh galti se kho na jaaye.
+        if (solution && !window.confirm('Start a new question? The current solution will be cleared. Copy it first if you want to keep it.')) return;
         gsap.to(previewRef.current, {
             opacity: 0,
             scale: 0.8,
@@ -217,6 +264,8 @@ const PhotoUploadSolver = ({
                 setPreviewUrl(null);
                 setSolution(null);
                 setError('');
+                setNotice('');
+                setCopied(false);
                 if (fileInputRef.current) fileInputRef.current.value = '';
                 gsap.set(previewRef.current, { opacity: 1, scale: 1 });
             }
@@ -251,17 +300,17 @@ const PhotoUploadSolver = ({
                     <div className="grid-pattern"></div>
                 </div>
 
-                <div className="content-wrapper">
+                <main className="content-wrapper">
                     {/* Header */}
                     <div ref={headerRef} className="header-section">
                         <button type="button" onClick={handleBackClick} className="back-button">
                             <ArrowLeft size={18} />
-                            <span>Back to Dashboard</span>
+                            <span>Back to dashboard</span>
                         </button>
                         
                         <div className="hero-badge">
                             <Brain size={16} />
-                            <span>AI-Powered Solver</span>
+                            <span>AI-powered solver</span>
                         </div>
                         
                         <h1 className="hero-title">
@@ -282,43 +331,55 @@ const PhotoUploadSolver = ({
                                     <div className="card-icon">
                                         <Camera size={20} />
                                     </div>
-                                    <h2>Upload Your Question</h2>
+                                    <h2>Upload your question</h2>
                                     <p>Supported formats: PNG, JPG, WebP (Max 10MB). HEIC: convert to JPG first.</p>
                                 </div>
                                 
                                 <div
                                     ref={uploadAreaRef}
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-label="Upload a question photo. Press Enter to choose a PNG, JPG or WebP file."
-                                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleUploadClick(); } }}
                                     className={`upload-area ${dragActive ? 'drag-active' : ''}`}
                                     onDragEnter={handleDrag}
                                     onDragLeave={handleDrag}
                                     onDragOver={handleDrag}
                                     onDrop={handleDrop}
-                                    onClick={handleUploadClick}
                                 >
-                                    <label className="sr-only" htmlFor="photo-question-file">Question photo</label>
-                                    <input
-                                        id="photo-question-file"
-                                        type="file"
-                                        ref={fileInputRef}
-                                        onChange={handleFileChange}
-                                        accept={PHOTO_ACCEPT}
-                                        className="hidden-input"
-                                    />
-                                    
                                     <div className="upload-content">
-                                        <div className="upload-icon-wrapper">
-                                            <Upload size={48} />
+                                        <div className="upload-icon-wrapper" aria-hidden="true">
+                                            <Upload size={48} aria-hidden="true" />
                                         </div>
-                                        <h3>{dragActive ? "Drop your image here" : "Drag & drop or click to upload"}</h3>
-                                        <p>PNG, JPG or WebP up to 10MB</p>
-                                        <span className="upload-button">
-                                            <FileImage size={16} />
-                                            Choose File
-                                        </span>
+                                        <h3>{dragActive ? 'Drop your image here' : 'Add a photo of your question'}</h3>
+                                        <p>Drag and drop, paste a screenshot (Ctrl+V), or use a button below. PNG, JPG or WebP up to 10MB.</p>
+                                        <div className="upload-actions">
+                                            <input
+                                                id="photo-question-camera"
+                                                type="file"
+                                                onChange={handleFileChange}
+                                                accept={PHOTO_ACCEPT}
+                                                capture="environment"
+                                                className="hidden-input"
+                                                aria-describedby="photo-upload-help"
+                                            />
+                                            <label className="upload-button" htmlFor="photo-question-camera">
+                                                <Camera size={16} aria-hidden="true" />
+                                                Take a photo
+                                            </label>
+                                            <input
+                                                id="photo-question-file"
+                                                type="file"
+                                                ref={fileInputRef}
+                                                onChange={handleFileChange}
+                                                accept={PHOTO_ACCEPT}
+                                                className="hidden-input"
+                                                aria-describedby="photo-upload-help"
+                                            />
+                                            <label className="upload-button secondary" htmlFor="photo-question-file">
+                                                <FileImage size={16} aria-hidden="true" />
+                                                Choose from gallery
+                                            </label>
+                                        </div>
+                                        <p id="photo-upload-help" className="upload-help">
+                                            Keep the whole question in frame, straight and well lit. There is no crop tool yet, so retake the photo if part of the question is cut off.
+                                        </p>
                                     </div>
                                 </div>
 
@@ -335,7 +396,7 @@ const PhotoUploadSolver = ({
                                         <div className="preview-image">
                                             {/* User-uploaded blob/data preview: dimensions unknown, next/image optimize nahi kar sakta. */}
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img src={preview} alt="Problem preview" />
+                                            <img src={preview} alt={selectedFile ? `Preview of your uploaded question photo (${selectedFile.name})` : 'Preview of your uploaded question photo'} />
                                         </div>
                                         <div className="file-info">
                                             <span>{selectedFile?.name}</span>
@@ -346,24 +407,38 @@ const PhotoUploadSolver = ({
 
                                 {/* Submit Button */}
                                 <div className="submit-section">
-                                    <button type="button" 
-                                        onClick={handleSubmit} 
-                                        disabled={isLoading || !selectedFile} 
+                                    <button type="button"
+                                        onClick={handleSubmit}
+                                        disabled={isLoading || !selectedFile}
+                                        aria-describedby={!selectedFile ? 'photo-submit-help' : undefined}
+                                        aria-busy={isLoading}
                                         className="solve-button"
                                     >
                                         {isLoading ? (
                                             <>
-                                                <Loader className="spin" size={20} />
-                                                <span>{analyzingText} — this can take a few seconds…</span>
+                                                <Loader className="spin" size={20} aria-hidden="true" />
+                                                <span>{analyzingText}…</span>
                                             </>
                                         ) : (
                                             <>
-                                                <Zap size={20} />
+                                                <Zap size={20} aria-hidden="true" />
                                                 <span>{submitLabel}</span>
-                                                <ChevronRight size={18} />
+                                                <ChevronRight size={18} aria-hidden="true" />
                                             </>
                                         )}
                                     </button>
+                                    {!selectedFile && !isLoading && (
+                                        <p id="photo-submit-help" className="submit-help">Choose a photo first — then this button turns on.</p>
+                                    )}
+                                    {isLoading && (
+                                        <div className="loading-row">
+                                            <p role="status">Reading your photo. This usually takes a few seconds, sometimes up to a minute.</p>
+                                            <button type="button" onClick={cancelSubmit} className="cancel-button">
+                                                <X size={16} aria-hidden="true" /> Cancel
+                                            </button>
+                                        </div>
+                                    )}
+                                    {notice && <p role="status" className="submit-help">{notice}</p>}
                                 </div>
                             </div>
 
@@ -373,7 +448,7 @@ const PhotoUploadSolver = ({
                                     <div className="card-icon purple">
                                         <Lightbulb size={20} />
                                     </div>
-                                    <h2>Tips for Best Results</h2>
+                                    <h2>Tips for best results</h2>
                                 </div>
                                 <ul className="tips-list">
                                     <li>
@@ -400,16 +475,24 @@ const PhotoUploadSolver = ({
                         <div className="solution-section">
                             {error && (
                                 <div ref={errorRef} className="error-card" role="alert">
-                                    <AlertTriangle size={20} />
+                                    <AlertTriangle size={20} aria-hidden="true" />
                                     <div>
-                                        <h4>Upload Error</h4>
+                                        <h3>{errorTitle}</h3>
                                         <p>{error}</p>
+                                        <div className="error-actions">
+                                            {selectedFile && !isLoading && (
+                                                <button type="button" onClick={handleSubmit} className="error-retry">
+                                                    <RefreshCw size={14} aria-hidden="true" /> Try again
+                                                </button>
+                                            )}
+                                            <button type="button" onClick={() => setError('')} className="error-dismiss">Dismiss</button>
+                                        </div>
                                     </div>
                                 </div>
                             )}
 
                             {solution ? (
-                                <div ref={solutionRef} className="solution-card">
+                                <div ref={solutionRef} className="solution-card" role="region" aria-live="polite" aria-label={resultTitle}>
                                     <div className="solution-header">
                                         <div className="solution-icon">
                                             <Sparkles size={24} />
@@ -425,9 +508,13 @@ const PhotoUploadSolver = ({
                                         </div>
                                     </div>
                                     <div className="solution-footer">
+                                        <button type="button" onClick={copySolution} className="feedback-button new">
+                                            <Copy size={14} aria-hidden="true" />
+                                            {copied ? 'Copied' : 'Copy solution'}
+                                        </button>
                                         <button type="button" onClick={clearAll} className="feedback-button new">
-                                            <RefreshCw size={14} />
-                                            New Question
+                                            <RefreshCw size={14} aria-hidden="true" />
+                                            New question
                                         </button>
                                     </div>
                                 </div>
@@ -436,18 +523,18 @@ const PhotoUploadSolver = ({
                                     <div className="placeholder-icon">
                                         <Cpu size={48} />
                                     </div>
-                                    <h3>Ready for Your Question</h3>
-                                    <p>Upload an image of your doubt and click &quot;Get Solution&quot; to see the AI-powered explanation here</p>
+                                    <h3>Ready for your question</h3>
+                                    <p>Add a photo of your doubt and tap &quot;{submitLabel}&quot;. The explanation will appear here — it usually takes a few seconds.</p>
                                     <div className="placeholder-features">
-                                        <span>✨ Instant Solutions</span>
-                                        <span>📝 Step-by-Step</span>
-                                        <span>🎯 JEE Focused</span>
+                                        <span>Step-by-step explanation</span>
+                                        <span>JEE focused</span>
+                                        <span>Copy and keep it</span>
                                     </div>
                                 </div>
                             )}
                         </div>
                     </div>
-                </div>
+                </main>
             </div>
 
             <style jsx>{`
@@ -542,6 +629,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .back-button {
+                    min-height: 44px;
                     position: absolute;
                     left: 2rem;
                     top: 2rem;
@@ -679,7 +767,6 @@ const PhotoUploadSolver = ({
                     border-radius: 16px;
                     padding: 2rem;
                     text-align: center;
-                    cursor: pointer;
                     transition: all 0.3s ease;
                     background: rgba(0, 0, 0, 0.2);
                 }
@@ -695,8 +782,64 @@ const PhotoUploadSolver = ({
                     transform: scale(1.02);
                 }
 
+                /* S1: display:none nahi — keyboard/screen-reader ke
+                   liye input zinda rahe, label dikhne wala button hai. */
                 .hidden-input {
-                    display: none;
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    opacity: 0;
+                    overflow: hidden;
+                }
+                .hidden-input:focus-visible + .upload-button {
+                    outline: 3px solid #93c5fd;
+                    outline-offset: 2px;
+                }
+                .upload-actions {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 0.75rem;
+                    justify-content: center;
+                }
+                .upload-help, .submit-help {
+                    font-size: 0.85rem;
+                    color: #b6c4d8;
+                    margin-top: 0.75rem;
+                    line-height: 1.5;
+                }
+                .loading-row {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 1rem;
+                    margin-top: 0.75rem;
+                    color: #b6c4d8;
+                    font-size: 0.9rem;
+                    text-align: left;
+                }
+                .cancel-button, .error-retry, .error-dismiss {
+                    min-height: 44px;
+                    padding: 0.5rem 1rem;
+                    border-radius: 10px;
+                    cursor: pointer;
+                    font-weight: 600;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.4rem;
+                    flex-shrink: 0;
+                }
+                .cancel-button {
+                    background: rgba(255,255,255,0.08);
+                    border: 1px solid rgba(255,255,255,0.3);
+                    color: #f1f5f9;
+                }
+                .error-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+                .error-retry { background: #b91c1c; border: none; color: #fff; }
+                .error-dismiss { background: transparent; border: 1px solid rgba(254,202,202,0.6); color: #fecaca; }
+                @media (prefers-reduced-motion: reduce) {
+                    .gradient-orb, .preview-section, .solution-card { animation: none; }
+                    .upload-area, .back-button, .upload-button, .solve-button, .feedback-button { transition: none; }
+                    .upload-button:hover, .solve-button:hover:not(:disabled), .feedback-button:hover { transform: none; }
                 }
 
                 .upload-content {
@@ -729,9 +872,10 @@ const PhotoUploadSolver = ({
                 }
 
                 .upload-button {
-                    background: linear-gradient(135deg, #3b82f6, #2563eb);
+                    background: linear-gradient(135deg, #2563eb, #1d4ed8);
                     color: white;
                     border: none;
+                    min-height: 44px;
                     padding: 0.6rem 1.5rem;
                     border-radius: 50px;
                     font-size: 0.85rem;
@@ -743,6 +887,10 @@ const PhotoUploadSolver = ({
                     gap: 0.5rem;
                 }
 
+                .upload-button.secondary {
+                    background: rgba(255,255,255,0.08);
+                    border: 1px solid rgba(255,255,255,0.35);
+                }
                 .upload-button:hover {
                     transform: translateY(-2px);
                     box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
@@ -781,7 +929,8 @@ const PhotoUploadSolver = ({
                 .clear-button {
                     background: rgba(239, 68, 68, 0.2);
                     border: 1px solid rgba(239, 68, 68, 0.3);
-                    color: #f87171;
+                    color: #fca5a5;
+                    min-height: 44px;
                     padding: 0.4rem 0.8rem;
                     border-radius: 8px;
                     font-size: 0.75rem;
@@ -814,8 +963,8 @@ const PhotoUploadSolver = ({
                 .file-info {
                     display: flex;
                     justify-content: space-between;
-                    font-size: 0.75rem;
-                    color: #94a3b8;
+                    font-size: 0.85rem;
+                    color: #b6c4d8;
                 }
 
                 /* Submit Button */
@@ -825,7 +974,7 @@ const PhotoUploadSolver = ({
 
                 .solve-button {
                     width: 100%;
-                    background: linear-gradient(135deg, #10b981, #059669);
+                    background: linear-gradient(135deg, #047857, #065f46);
                     border: none;
                     padding: 1rem;
                     border-radius: 12px;
@@ -916,7 +1065,7 @@ const PhotoUploadSolver = ({
                     flex-shrink: 0;
                 }
 
-                .error-card h4 {
+                .error-card h3 {
                     color: #fecaca;
                     font-size: 0.9rem;
                     font-weight: 600;
@@ -924,7 +1073,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .error-card p {
-                    color: #fca5a5;
+                    color: #fecaca;
                     font-size: 0.85rem;
                 }
 
@@ -988,6 +1137,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .feedback-button {
+                    min-height: 44px;
                     padding: 0.5rem 1rem;
                     border-radius: 8px;
                     font-size: 0.85rem;
@@ -1001,8 +1151,8 @@ const PhotoUploadSolver = ({
 
                 .feedback-button.new {
                     background: rgba(59, 130, 246, 0.2);
-                    color: #60a5fa;
-                    border: 1px solid rgba(59, 130, 246, 0.3);
+                    color: #93c5fd;
+                    border: 1px solid rgba(147, 197, 253, 0.45);
                     display: flex;
                     align-items: center;
                     gap: 0.5rem;
@@ -1057,8 +1207,8 @@ const PhotoUploadSolver = ({
                     padding: 0.4rem 1rem;
                     background: rgba(255, 255, 255, 0.05);
                     border-radius: 50px;
-                    font-size: 0.8rem;
-                    color: #94a3b8;
+                    font-size: 0.85rem;
+                    color: #cbd5e1;
                 }
             `}</style>
         </>

@@ -13,6 +13,7 @@ import { useUnlocks } from '../lib/useUnlocks';
 import { clampIndex } from '../lib/uiLogic';
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { apiErrorMessage } from '../lib/backendError';
+import { toast } from '../lib/toast';
 
 // P2: mock test ab poora server-scored hai.
 // - POST /users/mock/start {difficulty} -> attemptId + sawal BINA
@@ -48,6 +49,17 @@ const MockTestPage = () => {
     const submitRef = useRef(null);
     const [resumed, setResumed] = useState(false);
     const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+    const [confirmingLeave, setConfirmingLeave] = useState(false);
+    const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+    const submitBtnRef = useRef(null);
+    const questionHeadingRef = useRef(null);
+    const navFocusRef = useRef(false);
+    useEffect(() => {
+        if (navFocusRef.current) {
+            navFocusRef.current = false;
+            questionHeadingRef.current?.focus();
+        }
+    }, [currentIdx]);
     const [expiresAtMs, setExpiresAtMs] = useState(null);
     const resumeCheckedRef = useRef(false);
 
@@ -95,6 +107,8 @@ const MockTestPage = () => {
 
     const discardSavedAttempt = () => {
         if (submitting) return;
+        setConfirmingDiscard(false);
+        toast('Saved mock attempt discarded. You can start a fresh test.', 'success');
         clearAttempt(window.localStorage, MOCK_ATTEMPT_KEY);
         setResumed(false);
         setAttemptId(null);
@@ -134,7 +148,7 @@ const MockTestPage = () => {
             submittedRef.current = false;
             setPhase('test');
         } catch (err) {
-            setStartError(apiErrorMessage(err, 'Could not start the mock test. Please try again.'));
+            setStartError(apiErrorMessage(err, 'The mock test could not start. Check your connection and try again — no attempt was used up.'));
             setPhase('start');
         }
     };
@@ -164,11 +178,12 @@ const MockTestPage = () => {
                 'mockResults',
                 JSON.stringify({ ...res.data, questions, ownerUid: getCurrentUid() })
             );
+            toast('Mock test submitted. Here is your result.', 'success');
             router.push('/mock-results');
         } catch (err) {
             submittedRef.current = false;
             setSubmitting(false);
-            setSubmitError(apiErrorMessage(err, 'Could not submit the mock test. Please try again.'));
+            const msg = apiErrorMessage(err, 'Your mock test could not be submitted. Your answers are still here — check your connection and press Submit again.'); setSubmitError(msg); toast(msg, 'error');
         }
     }, [attemptId, questions, answers, router]);
 
@@ -220,6 +235,7 @@ const MockTestPage = () => {
 
     const navigateTo = (idx) => {
         setConfirmingSubmit(false);
+        if (idx !== currentIdx) navFocusRef.current = true;
         if (status[currentIdx] === 'not_visited' || status[currentIdx] === 'not_answered') {
             updateStatus(currentIdx, answers[currentIdx] !== undefined ? 'answered' : 'not_answered');
         }
@@ -260,26 +276,25 @@ const MockTestPage = () => {
 
     if (phase !== 'test') {
         return (
-            <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif", color: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+            <main style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif", color: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
                 <Head>
-                    <title>JEE Mock Test | JEE Solver</title>
+                    <title>Mock test | JEE Solver</title>
                 </Head>
                 <div style={{ maxWidth: '560px', width: '100%', textAlign: 'center' }}>
-                    <div style={{ fontSize: '3.5rem', marginBottom: '16px' }}>🎯</div>
-                    <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 12px' }}>NTA-Style Mock Test</h1>
-                    <p style={{ color: '#94a3b8', lineHeight: 1.7, margin: '0 0 8px' }}>
-                        Questions and scoring come from the server. The question bank
-                        is still growing, so this is not a full 75-question JEE Main
-                        paper yet — you will see exactly how many questions the test
-                        has when it starts. Scoring: +4 correct, −1 incorrect.
-                    </p>
+                    <div aria-hidden="true" style={{ fontSize: '3.5rem', marginBottom: '16px' }}>🎯</div>
+                    <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 12px' }}>NTA-style mock test</h1>
+                    <div role="status" style={{ textAlign: 'left', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '14px', padding: '16px 20px', margin: '0 0 20px', lineHeight: 1.8, color: '#e2e8f0' }}>
+                        <p style={{ margin: 0 }}><strong>Time:</strong> up to 3 hours — the exact timer and question count appear when the test starts, before you answer anything.</p>
+                        <p style={{ margin: 0 }}><strong>Marking:</strong> +4 for a correct answer, −1 for a wrong one, 0 if you leave it blank.</p>
+                        <p style={{ margin: 0 }}><strong>Questions:</strong> from the server bank, which is still growing — this is not a full 75-question JEE Main paper yet.</p>
+                        <p style={{ margin: 0 }}><strong>Leaving:</strong> you can leave mid-test; answers are saved on this device and the timer keeps running.</p>
+                    </div>
                     <p style={{ color: '#94a3b8', lineHeight: 1.7, margin: '0 0 28px' }}>
-                        Coins (50 + 2 per correct answer) are awarded by the server,
-                        once per day.
+                        Coins (50 + 2 per correct answer) are awarded by the server, once per day. They are a bonus — the score and review are the real result.
                     </p>
                     {startError && (
                         <p role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '20px' }}>
-                            ❌ {startError}
+                            {startError}
                         </p>
                     )}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -288,34 +303,34 @@ const MockTestPage = () => {
                             disabled={phase === 'loading'}
                             style={{ padding: '16px', background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
                         >
-                            {phase === 'loading' ? 'Starting…' : 'Start Mock Test'}
+                            {phase === 'loading' ? 'Starting your test…' : 'Start mock test'}
                         </button>
                         {hardMockAvailable && hardMockUnlocked ? (
                             <button type="button"
                                 onClick={() => startTest('advanced')}
                                 disabled={phase === 'loading'}
-                                style={{ padding: '16px', background: 'linear-gradient(135deg, #dc2626, #ef4444)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
+                                style={{ padding: '16px', background: 'linear-gradient(135deg, #b91c1c, #991b1b)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
                             >
-                                ☠️ Start Advanced Mock Test
+                                Start advanced mock test
                             </button>
                         ) : (
                             <div style={{ padding: '16px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', color: '#94a3b8', fontWeight: 600 }}>
                                 <Lock size={16} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
-                                Advanced Mock Test — {hardMockAvailable ? 'locked, unlock it in the store' : 'coming soon'}
+                                Advanced mock test — {hardMockAvailable ? 'locked. You can unlock it in the rewards store, or start the standard test above.' : 'coming soon. The standard test above is ready now.'}
                                 {hardMockAvailable && (
                                     <>
                                         {' '}
-                                        <Link href="/store" className="tap-target" style={{ color: '#fbbf24' }}>Open Store →</Link>
+                                        <Link href="/store" className="tap-target" style={{ color: '#fbbf24' }}>Open rewards store →</Link>
                                     </>
                                 )}
                             </div>
                         )}
-                        <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 600 }}>
-                            ← Dashboard
+                        <Link href="/dashboard" className="tap-target" style={{ color: '#cbd5e1', textDecoration: 'none', fontWeight: 600, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                            ← Back to dashboard
                         </Link>
                     </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
@@ -329,11 +344,11 @@ const MockTestPage = () => {
     };
 
     return (
-        <div className="nta-container">
+        <main className="nta-container">
             <Head>
-                <title>JEE Mock Test Simulator</title>
+                <title>Mock test in progress | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; font-family: Arial, sans-serif; background: #f0f0f0; }
+                    body { margin: 0; font-family: 'Inter', Arial, sans-serif; background: #f0f0f0; }
                     .nta-container { display: flex; flex-direction: column; height: 100vh; }
                     .top-bar { background: #1e3a8a; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
                     .timer-box { font-size: 1.2rem; font-weight: bold; display: flex; align-items: center; gap: 8px; }
@@ -342,29 +357,31 @@ const MockTestPage = () => {
                     .question-header { padding: 15px; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1rem; color: #1e3a8a; }
                     .question-body { padding: 20px; flex: 1; overflow-y: auto; font-size: 1.1rem; color: #222; }
                     .options-list { margin-top: 20px; }
-                    .option-item { margin-bottom: 15px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: #333; }
+                    .option-item { margin-bottom: 8px; min-height: 48px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: #222; padding: 8px; border-radius: 8px; }
+                    .option-item:hover { background: #eef2ff; }
+                    .option-item input { width: 22px; height: 22px; flex-shrink: 0; }
                     .option-item input { margin-top: 5px; }
                     .bottom-bar { padding: 15px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; background: #f9f9f9; }
-                    .btn { padding: 8px 16px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-weight: bold; }
-                    .btn-save { background: #22c55e; color: white; border: none; }
+                    .btn { min-height: 48px; padding: 10px 16px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-weight: bold; }
+                    .btn-save { background: #15803d; color: white; border: none; } /* white 5.02:1 */
                     .btn-clear { background: white; color: #333; }
-                    .btn-review { background: #eab308; color: white; border: none; }
+                    .btn-review { background: #a16207; color: white; border: none; } /* white AA */
                     .right-panel { flex: 1; background: white; color: #000; margin: 10px 10px 10px 0; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
                     .profile-section { padding: 10px; text-align: center; border-bottom: 1px solid #ccc; color: #333; }
                     .status-legend { padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.85rem; border-bottom: 1px solid #ccc; color: #444; }
                     .legend-item { display: flex; align-items: center; gap: 5px; }
                     .badge { width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 4px; color: white; font-weight: bold; }
                     .b-not_visited { background: #e2e8f0; color: #333; }
-                    .b-not_answered { background: #ef4444; border-radius: 50% 50% 0 0; }
-                    .b-answered { background: #22c55e; border-radius: 50% 50% 0 0; clip-path: polygon(50% 0%, 100% 50%, 100% 100%, 0 100%, 0 50%); }
-                    .b-review { background: #a855f7; border-radius: 50%; }
-                    .b-answered_review { background: #a855f7; border-radius: 50%; position: relative; }
-                    .b-answered_review::after { content: '✓'; position: absolute; bottom: -5px; right: -5px; background: #22c55e; border-radius: 50%; width: 15px; height: 15px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+                    .b-not_answered { background: #b91c1c; border-radius: 50% 50% 0 0; }
+                    .b-answered { background: #15803d; border-radius: 50% 50% 0 0; clip-path: polygon(50% 0%, 100% 50%, 100% 100%, 0 100%, 0 50%); }
+                    .b-review { background: #7e22ce; border-radius: 50%; }
+                    .b-answered_review { background: #7e22ce; border-radius: 50%; position: relative; }
+                    .b-answered_review::after { content: '✓'; position: absolute; bottom: -5px; right: -5px; background: #15803d; border-radius: 50%; width: 16px; height: 15px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
                     .palette-section { padding: 15px; overflow-y: auto; flex: 1; }
                     .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
                     .palette-btn { width: 44px; height: 44px; border: none; cursor: pointer; font-weight: bold; display: flex; justify-content: center; align-items: center; }
-                    .submit-section { padding: 15px; border-top: 1px solid #ccc; text-align: center; }
-                    .btn-submit { background: #3b82f6; color: white; width: 100%; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 1.1rem; }
+                    .submit-section { padding: 15px; border-top: 1px solid #ccc; text-align: center; position: sticky; bottom: 0; background: white; }
+                    .btn-submit { min-height: 52px; background: #2563eb; color: white; width: 100%; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 1.1rem; }
                     /* Responsive Layout */
                     @media (max-width: 1024px) {
                         .main-content { flex-direction: column; overflow-y: auto; }
@@ -385,25 +402,65 @@ const MockTestPage = () => {
                 `}</style>
             </Head>
 
-            <div className="top-bar">
-                <h2>JEE Main - Mock Test ({questions.length} Questions)</h2>
-                <div className="timer-box">
-                    <Clock size={24} />
-                    {formatTime(timeLeft)}
+            <div className="top-bar" style={{ flexWrap: 'wrap', gap: 10 }}>
+                <h1 style={{ fontSize: '1.25rem', margin: 0 }}>Mock test ({questions.length} questions)</h1>
+                <div className="timer-box" role="timer" aria-label={`Time remaining ${formatTime(timeLeft)}`}
+                    style={timeLeft <= 300 ? { color: '#fca5a5' } : undefined}>
+                    <Clock size={24} aria-hidden="true" />
+                    <span>{formatTime(timeLeft)}{timeLeft <= 300 && timeLeft > 0 ? ' — under 5 minutes left' : ''}</span>
                 </div>
+                <button type="button" onClick={() => setConfirmingLeave(true)}
+                    style={{ minHeight: 48, padding: '10px 18px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.6)', background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                    Leave test
+                </button>
             </div>
+            <span role="status" className="sr-only">
+                {timeLeft <= 60 && timeLeft > 0 ? 'Less than 1 minute left. The test will submit automatically.' : timeLeft <= 300 && timeLeft > 240 ? 'About 5 minutes left.' : ''}
+            </span>
+            {confirmingLeave && (
+                <div role="alertdialog" aria-labelledby="mock-leave-title" aria-describedby="mock-leave-desc"
+                    style={{ background: '#fffbeb', color: '#78350f', padding: '14px 20px', fontWeight: 600 }}>
+                    <p id="mock-leave-title" style={{ margin: '0 0 6px', fontWeight: 800 }}>Leave this mock test?</p>
+                    <p id="mock-leave-desc" style={{ margin: '0 0 12px' }}>
+                        Your answers are saved on this device, so you can resume from this page.
+                        The timer keeps running while you are away, and the test auto-submits when it ends.
+                    </p>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                        <button type="button" autoFocus onClick={() => setConfirmingLeave(false)}
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 8, border: 'none', background: '#1e3a8a', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                            Stay in test
+                        </button>
+                        <button type="button" onClick={() => router.push('/dashboard')}
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 8, border: '1px solid #92400e', background: 'transparent', color: '#78350f', fontWeight: 700, cursor: 'pointer' }}>
+                            Leave to dashboard
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {resumed && (
                 <div role="status" style={{ background: '#fffbeb', color: '#92400e', padding: '12px 20px', fontWeight: 600, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                     <span>Resumed your in-progress mock test — your saved answers and remaining time are restored.</span>
-                    <button type="button" onClick={discardSavedAttempt} disabled={submitting} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #92400e', background: 'transparent', color: '#92400e', fontWeight: 700, cursor: 'pointer' }}>
-                        Discard and start over
-                    </button>
+                    {confirmingDiscard ? (
+                        <>
+                            <span>Discard this saved attempt and all its answers? This cannot be undone.</span>
+                            <button type="button" onClick={discardSavedAttempt} disabled={submitting} style={{ minHeight: 48, padding: '10px 16px', borderRadius: 8, border: 'none', background: '#b91c1c', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                Yes, discard it
+                            </button>
+                            <button type="button" autoFocus onClick={() => setConfirmingDiscard(false)} style={{ minHeight: 48, padding: '10px 16px', borderRadius: 8, border: '1px solid #92400e', background: 'transparent', color: '#78350f', fontWeight: 700, cursor: 'pointer' }}>
+                                Keep my attempt
+                            </button>
+                        </>
+                    ) : (
+                        <button type="button" onClick={() => setConfirmingDiscard(true)} disabled={submitting} style={{ minHeight: 48, padding: '10px 16px', borderRadius: 8, border: '1px solid #92400e', background: 'transparent', color: '#78350f', fontWeight: 700, cursor: 'pointer' }}>
+                            Discard and start over
+                        </button>
+                    )}
                 </div>
             )}
             {submitError && (
-                <div style={{ background: '#fef2f2', color: '#b91c1c', padding: '12px 20px', fontWeight: 600 }}>
-                    ❌ {submitError} Your answers are still here — press Submit Test to retry.
+                <div role="alert" style={{ background: '#fef2f2', color: '#991b1b', padding: '12px 20px', fontWeight: 600 }}>
+                    {submitError}
                 </div>
             )}
 
@@ -414,48 +471,60 @@ const MockTestPage = () => {
                         <span>{currentQ?.subject || 'Subject'}{currentQ?.topic ? ` · ${currentQ.topic}` : ''}</span>
                     </div>
                     <div className="question-body">
-                        <div style={{ whiteSpace: 'pre-wrap', marginBottom: '20px' }}>
-                            {currentQ?.question}
-                        </div>
-                        <div className="options-list">
-                            {currentQ?.options?.map((opt, i) => (
-                                <label key={i} className="option-item">
-                                    <input
-                                        type="radio"
-                                        name="option"
-                                        checked={answers[currentIdx] === i}
-                                        onChange={() => handleOptionSelect(i)}
-                                    />
-                                    <span>{opt}</span>
-                                </label>
-                            ))}
-                        </div>
+                        <fieldset style={{ border: 'none', margin: 0, padding: 0 }}>
+                            <legend style={{ whiteSpace: 'pre-wrap', marginBottom: '20px', fontWeight: 600 }}>
+                                <span ref={questionHeadingRef} tabIndex={-1} style={{ display: 'block' }}>
+                                    {currentQ?.question}
+                                </span>
+                            </legend>
+                            <div className="options-list">
+                                {currentQ?.options?.map((opt, i) => (
+                                    <label key={i} className="option-item">
+                                        <input
+                                            type="radio"
+                                            name="option"
+                                            checked={answers[currentIdx] === i}
+                                            onChange={() => handleOptionSelect(i)}
+                                        />
+                                        <span><strong>{'ABCD'[i] || i + 1}.</strong> {opt}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
                     </div>
                     <div className="bottom-bar">
                         <div style={{ display: 'flex', gap: '10px' }}>
-                            <button type="button" className="btn btn-save" onClick={handleSaveAndNext}>Save &amp; Next</button>
-                            <button type="button" className="btn btn-clear" onClick={handleClearResponse}>Clear</button>
-                            <button type="button" className="btn btn-review" onClick={handleMarkForReviewAndNext}>Mark for Review &amp; Next</button>
+                            {currentIdx === questions.length - 1 ? (
+                                <button type="button" className="btn btn-save" onClick={() => { handleSaveAndNext(); submitBtnRef.current?.focus(); submitBtnRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
+                                    Save &amp; review before submit
+                                </button>
+                            ) : (
+                                <button type="button" className="btn btn-save" onClick={handleSaveAndNext}>Save &amp; next</button>
+                            )}
+                            <button type="button" className="btn btn-clear" onClick={handleClearResponse}>Clear answer</button>
+                            <button type="button" className="btn btn-review" onClick={handleMarkForReviewAndNext}>Mark for review &amp; next</button>
                         </div>
-                        <button type="button" className="btn btn-clear" onClick={() => navigateTo(Math.min(questions.length - 1, currentIdx + 1))}>Next &gt;&gt;</button>
+                        {currentIdx < questions.length - 1 && (
+                            <button type="button" className="btn btn-clear" onClick={() => navigateTo(currentIdx + 1)}>Skip to next question</button>
+                        )}
                     </div>
                 </div>
 
                 <div className="right-panel">
                     <div className="profile-section">
-                        <h3>Test Profile</h3>
-                        <p>Total Questions: {questions.length}</p>
-                        <p>Max Score: {questions.length * 4}</p>
+                        <h2>Test profile</h2>
+                        <p>Total questions: {questions.length}</p>
+                        <p>Maximum score: {questions.length * 4}</p>
                     </div>
                     <div className="status-legend">
-                        <div className="legend-item"><div className="badge b-not_visited">{counts.not_visited}</div> Not Visited</div>
-                        <div className="legend-item"><div className="badge b-not_answered">{counts.not_answered}</div> Not Answered</div>
+                        <div className="legend-item"><div className="badge b-not_visited">{counts.not_visited}</div> Not visited</div>
+                        <div className="legend-item"><div className="badge b-not_answered">{counts.not_answered}</div> Not answered</div>
                         <div className="legend-item"><div className="badge b-answered">{counts.answered}</div> Answered</div>
-                        <div className="legend-item"><div className="badge b-review">{counts.review}</div> Marked for Review</div>
-                        <div className="legend-item" style={{ gridColumn: '1 / -1' }}><div className="badge b-answered_review">{counts.answered_review}</div> Answered &amp; Marked for Review</div>
+                        <div className="legend-item"><div className="badge b-review">{counts.review}</div> Marked for review</div>
+                        <div className="legend-item" style={{ gridColumn: '1 / -1' }}><div className="badge b-answered_review">{counts.answered_review}</div> Answered &amp; Marked for review</div>
                     </div>
                     <div className="palette-section">
-                        <h4>Question Palette</h4>
+                        <h2>Question palette</h2>
                         <div className="palette-grid">
                             {questions.map((_, i) => (
                                 <button type="button"
@@ -472,13 +541,19 @@ const MockTestPage = () => {
                         </div>
                     </div>
                     <div className="submit-section">
-                        <button type="button" className="btn-submit" onClick={() => confirmingSubmit ? submitTest() : setConfirmingSubmit(true)} disabled={submitting}>
-                            {submitting ? 'Submitting…' : confirmingSubmit ? `Confirm submit (${Object.keys(answers).length}/${questions.length} answered)` : 'Submit Test'}
+                        <button type="button" ref={submitBtnRef} className="btn-submit" aria-busy={submitting} onClick={() => confirmingSubmit ? submitTest() : setConfirmingSubmit(true)} disabled={submitting}>
+                            {submitting ? 'Submitting…' : confirmingSubmit ? `Confirm submit — ${Object.keys(answers).length} of ${questions.length} answered, ${questions.length - Object.keys(answers).length} blank` : 'Submit test'}
                         </button>
+                        {confirmingSubmit && !submitting && (
+                            <button type="button" onClick={() => setConfirmingSubmit(false)}
+                                style={{ width: '100%', minHeight: 48, marginTop: 8, padding: '10px', borderRadius: 4, border: '1px solid #999', background: 'white', color: '#222', fontWeight: 700, cursor: 'pointer' }}>
+                                Keep answering
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     );
 };
 

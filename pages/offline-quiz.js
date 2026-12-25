@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ArrowLeft, Home, ChevronLeft, ChevronRight, BookOpen, CheckCircle, XCircle, Lightbulb, WifiOff, Shuffle } from 'lucide-react';
@@ -57,6 +57,11 @@ const OfflineQuizPage = () => {
     const [savedNote, setSavedNote] = useState('');
     // idle | saving | saved | auth (guest) | error
     const [saveState, setSaveState] = useState('idle');
+    const [confirmLeave, setConfirmLeave] = useState(false);
+    const questionRef = useRef(null);
+    useEffect(() => {
+        if (step === 'quiz' && questionRef.current) questionRef.current.focus({ preventScroll: true });
+    }, [currentIndex, step]);
 
     // ── Start Quiz ────────────────────────────────────────────────────────
     const startQuiz = (selectedQs) => {
@@ -68,6 +73,7 @@ const OfflineQuizPage = () => {
         setUserAnswers({});
         setShowHint(false);
         setShowExplanation(false);
+        setConfirmLeave(false);
         setStep('quiz');
     };
 
@@ -167,13 +173,13 @@ const OfflineQuizPage = () => {
     // ─────────────────────────────────────────────────────────────────────
     if (step === 'select') {
         return (
-            <div style={S.page}>
+            <main style={S.page}>
                 <Head><title>Offline Quiz | JEE Solver</title></Head>
                 <div style={S.header}>
                     <button type="button" style={S.backBtn} onClick={() => router.push('/practice')}>
                         <ArrowLeft size={18} /> Back
                     </button>
-                    <h1 style={S.pageTitle}>📚 Offline Question Bank</h1>
+                    <h1 style={S.pageTitle}><span aria-hidden="true">📚</span> Offline question bank</h1>
                     <button type="button" aria-label="Go to dashboard" style={S.homeBtn} onClick={() => router.push('/dashboard')}>
                         <Home size={18} />
                     </button>
@@ -183,14 +189,19 @@ const OfflineQuizPage = () => {
                     <div style={S.sourceBadge}>
                         <WifiOff size={14} /> Bundled offline bank • {allQuestions.length} questions (Physics, Chemistry, Maths)
                     </div>
-                    <p style={S.subtitle}>Select a subject to choose a quiz set. Quick Mixed and Randomized sets shuffle the questions to keep it fresh!</p>
+                    <p style={S.subtitle}>Select a subject to choose a quiz set. Quick mixed and randomised sets shuffle the questions to keep it fresh.</p>
+                    <p style={{ color: '#cbd5e1', fontSize: '0.95rem', lineHeight: 1.6, maxWidth: 560, margin: '0 auto 1.5rem' }}>
+                        How it works: each answer is checked immediately and locks once chosen,
+                        so pick carefully. If you are not signed in, you can still play —
+                        you will be asked to log in at the end only if you want the result saved.
+                    </p>
 
                     <div style={S.cardsGrid}>
                         <button type="button" style={{ ...S.subjectCard, borderColor: 'rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.1)' }}
                             onClick={() => startQuiz(shuffleArray(allQuestions).slice(0, 15))}>
-                            <div style={S.cardIcon}>🔀</div>
-                            <div style={S.cardTitle}>Quick Mixed Test</div>
-                            <div style={S.cardCount}>{Math.min(15, allQuestions.length)} Random Questions</div>
+                            <div style={S.cardIcon} aria-hidden="true">🔀</div>
+                            <div style={S.cardTitle}>Quick mixed test</div>
+                            <div style={S.cardCount}>{Math.min(15, allQuestions.length)} random questions</div>
                         </button>
 
                         {Object.entries(grouped).map(([subject, qs]) => (
@@ -202,14 +213,14 @@ const OfflineQuizPage = () => {
                                     {subject === 'Physics' ? '⚛️' : subject === 'Chemistry' ? '🧪' : subject === 'Maths' ? '📐' : '📝'}
                                 </div>
                                 <div style={S.cardTitle}>{subject}</div>
-                                <div style={S.cardCount}>{qs.length} Questions</div>
+                                <div style={S.cardCount}>{qs.length} questions</div>
                                 <div style={S.cardMeta}>Divided into sets →</div>
                             </button>
                         ))}
                     </div>
                 </div>
                 <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-            </div>
+            </main>
         );
     }
 
@@ -222,13 +233,13 @@ const OfflineQuizPage = () => {
         const sets = chunkArray(subjectQs, SET_SIZE);
 
         return (
-            <div style={S.page}>
+            <main style={S.page}>
                 <Head><title>{`${selectedSubject} Sets | JEE Solver`}</title></Head>
                 <div style={S.header}>
                     <button type="button" style={S.backBtn} onClick={() => setStep('select')}>
                         <ArrowLeft size={18} /> Back
                     </button>
-                    <h1 style={S.pageTitle}>{selectedSubject} Question Sets</h1>
+                    <h1 style={S.pageTitle}>{selectedSubject} question sets</h1>
                     <button type="button" aria-label="Go to dashboard" style={S.homeBtn} onClick={() => router.push('/dashboard')}>
                         <Home size={18} />
                     </button>
@@ -241,20 +252,20 @@ const OfflineQuizPage = () => {
                         <button type="button" style={{ ...S.subjectCard, background: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.3)' }}
                             onClick={() => startQuiz(shuffleArray(subjectQs).slice(0, SET_SIZE))}>
                             <div style={S.cardIcon}><Shuffle size={28} color="#fbbf24" /></div>
-                            <div style={S.cardTitle}>Randomized Set</div>
-                            <div style={S.cardCount}>{Math.min(SET_SIZE, subjectQs.length)} Questions</div>
+                            <div style={S.cardTitle}>Randomised set</div>
+                            <div style={S.cardCount}>{Math.min(SET_SIZE, subjectQs.length)} questions</div>
                         </button>
 
                         {sets.map((setQs, i) => (
                             <button type="button" key={i} style={S.subjectCard} onClick={() => startQuiz(setQs)}>
-                                <div style={S.cardIcon}>📚</div>
+                                <div style={S.cardIcon} aria-hidden="true">📚</div>
                                 <div style={S.cardTitle}>Set {i + 1}</div>
-                                <div style={S.cardCount}>{setQs.length} Questions</div>
+                                <div style={S.cardCount}>{setQs.length} questions</div>
                             </button>
                         ))}
                     </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
@@ -266,13 +277,13 @@ const OfflineQuizPage = () => {
         const total = activeQuestions.length;
         const pct = safePercent(score, total);
         const emoji = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📖';
-        const grade = pct >= 80 ? 'Excellent!' : pct >= 60 ? 'Good Job!' : 'Keep Practicing!';
+        const grade = pct >= 80 ? 'Excellent work.' : pct >= 60 ? 'Good job — review the misses to push higher.' : 'Every attempt counts. Review the answers, then try again.';
         return (
-            <div style={{ ...S.page, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <main style={{ ...S.page, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Head><title>Result | JEE Solver</title></Head>
                 <div style={S.resultCard}>
-                    <div style={{ fontSize: '4rem', marginBottom: '0.75rem' }}>{emoji}</div>
-                    <h2 style={S.resultTitle}>Quiz Complete!</h2>
+                    <div aria-hidden="true" style={{ fontSize: '4rem', marginBottom: '0.75rem' }}>{emoji}</div>
+                    <h1 style={S.resultTitle}>Quiz complete</h1>
                     <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>{grade}</p>
                     {saveState === 'saving' && <p role="status" style={{ color: '#94a3b8', fontSize: '0.88rem' }}>Saving to your history…</p>}
                     {savedNote && saveState !== 'saving' && <p role="status" style={{ color: '#94a3b8', fontSize: '0.88rem' }}>{savedNote}</p>}
@@ -290,15 +301,15 @@ const OfflineQuizPage = () => {
                     )}
                     <div style={S.scoreBox}>
                         <div style={S.scoreNum}>{score}/{total}</div>
-                        <div style={{ color: '#94a3b8' }}>{pct}% Accuracy</div>
+                        <div style={{ color: '#94a3b8' }}>{pct}% accuracy</div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1.5rem' }}>
-                        <button type="button" style={S.btnPrimary} onClick={() => startQuiz(shuffleArray(activeQuestions))}>Retry Set (Shuffled)</button>
-                        <button type="button" style={S.btnSecondary} onClick={() => { setStep('quiz'); setCurrentIndex(0); setShowExplanation(true); }}>Review Answers</button>
-                        <button type="button" style={S.btnGhost} onClick={() => setStep('select')}>Back to Subjects</button>
+                        <button type="button" style={S.btnPrimary} onClick={() => startQuiz(shuffleArray(activeQuestions))}>Retry set (shuffled)</button>
+                        <button type="button" style={S.btnSecondary} onClick={() => { setStep('quiz'); setCurrentIndex(0); setShowExplanation(true); }}>Review answers</button>
+                        <button type="button" style={S.btnGhost} onClick={() => setStep('select')}>Back to subjects</button>
                     </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
@@ -311,16 +322,20 @@ const OfflineQuizPage = () => {
     const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
 
     return (
-        <div style={S.page}>
+        <main style={S.page}>
             <Head><title>Offline Quiz | JEE Solver</title></Head>
 
             {/* Header */}
             <div style={S.quizHeader}>
-                <button type="button" style={S.backBtn} onClick={() => setStep(selectedSubject ? 'select_sets' : 'select')}>
-                    <ArrowLeft size={18} /> Back
+                <button type="button" style={S.backBtn} onClick={() => {
+                    if (Object.keys(userAnswers).length > 0 && !confirmLeave) { setConfirmLeave(true); return; }
+                    setConfirmLeave(false);
+                    setStep(selectedSubject ? 'select_sets' : 'select');
+                }}>
+                    <ArrowLeft size={18} /> {confirmLeave ? 'Tap again to leave' : 'Back'}
                 </button>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                    <span style={S.offlineBadge}>⚡ OFFLINE · NO AI</span>
+                    <span style={S.offlineBadge}>Offline bank · instant check</span>
                     <span style={{ fontWeight: 700, color: '#e2e8f0' }}>{q.subject || 'Questions'}</span>
                 </div>
                 <button type="button" aria-label="Go to dashboard" style={S.homeBtn} onClick={() => router.push('/dashboard')}>
@@ -328,9 +343,18 @@ const OfflineQuizPage = () => {
                 </button>
             </div>
 
+            {confirmLeave && (
+                <p role="alert" style={{ maxWidth: 750, margin: '0 auto 1rem', color: '#fcd34d', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 12, padding: '12px 16px' }}>
+                    Leave this set? Answers you have given in this attempt will be cleared and no result will be saved.
+                    Tap “Tap again to leave” to confirm, or keep answering to stay.
+                </p>
+            )}
+
             {/* Progress */}
             <div style={S.progressWrap}>
-                <div style={S.progressBar}>
+                <div style={S.progressBar} role="progressbar" aria-label="Quiz progress"
+                    aria-valuemin={0} aria-valuemax={activeQuestions.length} aria-valuenow={currentIndex + 1}
+                    aria-valuetext={`Question ${currentIndex + 1} of ${activeQuestions.length}`}>
                     <div style={{ ...S.progressFill, width: `${progress}%` }} />
                 </div>
                 <span style={{ color: '#94a3b8', fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
@@ -345,7 +369,7 @@ const OfflineQuizPage = () => {
                     {q.topic && <span style={S.topicTag}>{q.topic}</span>}
                 </div>
 
-                <p style={S.qText}>{q.question}</p>
+                <h2 ref={questionRef} tabIndex={-1} style={S.qText}>{q.question}</h2>
 
                 {/* Options */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem' }}>
@@ -369,7 +393,8 @@ const OfflineQuizPage = () => {
 
                         return (
                             <button type="button" key={i}
-                                style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem 1.25rem', border: `2px solid ${border}`, borderRadius: '12px', background: bg, color, fontSize: '1rem', textAlign: 'left', cursor: answered ? 'default' : 'pointer', transition: 'all 0.25s', width: '100%' }}
+                                aria-label={`Option ${String.fromCharCode(65 + i)}: ${opt}${answered ? (opt === q.correctAnswer ? ' (correct answer)' : opt === answered.selected ? ' (your answer)' : '') : ''}`}
+                                style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem 1.25rem', minHeight: 52, border: `2px solid ${border}`, borderRadius: '12px', background: bg, color, fontSize: '1rem', textAlign: 'left', cursor: answered ? 'default' : 'pointer', transition: 'all 0.25s', width: '100%' }}
                                 onClick={() => handleAnswer(opt)}
                                 disabled={!!answered}
                             >
@@ -383,10 +408,10 @@ const OfflineQuizPage = () => {
 
                 {/* Result banner */}
                 {answered && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.9rem 1.25rem', borderRadius: '10px', border: `1px solid ${answered.isCorrect ? '#22c55e' : '#ef4444'}`, background: answered.isCorrect ? 'rgba(22,163,74,0.12)' : 'rgba(220,38,38,0.12)', marginBottom: '1rem', fontSize: '0.95rem', color: '#e2e8f0' }}>
+                    <div role="status" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.9rem 1.25rem', borderRadius: '10px', border: `1px solid ${answered.isCorrect ? '#22c55e' : '#ef4444'}`, background: answered.isCorrect ? 'rgba(22,163,74,0.12)' : 'rgba(220,38,38,0.12)', marginBottom: '1rem', fontSize: '0.95rem', color: '#e2e8f0' }}>
                         {answered.isCorrect
-                            ? <><CheckCircle size={20} style={{ color: '#22c55e' }} /><strong style={{ color: '#4ade80' }}>Correct!</strong> Great job!</>
-                            : <><XCircle size={20} style={{ color: '#ef4444' }} /><strong style={{ color: '#f87171' }}>Wrong!</strong>&nbsp;Correct:&nbsp;<strong style={{ color: '#4ade80' }}>{q.correctAnswer}</strong></>
+                            ? <><CheckCircle size={20} style={{ color: '#22c55e' }} /><strong style={{ color: '#4ade80' }}>Correct.</strong> Nice work.</>
+                            : <><XCircle size={20} style={{ color: '#ef4444' }} /><span>Not quite — the correct answer is <strong style={{ color: '#4ade80' }}>{q.correctAnswer}</strong>. Read the explanation, then move on.</span></>
                         }
                     </div>
                 )}
@@ -394,13 +419,14 @@ const OfflineQuizPage = () => {
                 {/* Hint */}
                 {!answered && q.hint && (
                     <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-                        <button type="button" style={{ background: 'none', border: 'none', color: '#a78bfa', cursor: 'pointer', fontSize: '0.95rem', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px' }}
+                        <button type="button" aria-expanded={showHint} aria-controls="offline-hint"
+                            style={{ background: 'none', border: 'none', color: '#c4b5fd', cursor: 'pointer', fontSize: '0.95rem', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '10px 14px', minHeight: 44, borderRadius: '8px' }}
                             onClick={() => setShowHint(h => !h)}>
-                            <Lightbulb size={16} /> {showHint ? 'Hide Hint' : 'Show Hint'}
+                            <Lightbulb size={16} /> {showHint ? 'Hide hint' : 'Show hint'}
                         </button>
                         {showHint && (
-                            <div style={{ marginTop: '0.75rem', background: 'rgba(167,139,250,0.1)', border: '1px solid rgba(167,139,250,0.25)', borderRadius: '10px', padding: '1rem', fontSize: '0.9rem', color: '#c4b5fd', textAlign: 'left' }}>
-                                💡 {q.hint}
+                            <div id="offline-hint" style={{ marginTop: '0.75rem', background: 'rgba(167,139,250,0.1)', border: '1px solid rgba(167,139,250,0.25)', borderRadius: '10px', padding: '1rem', fontSize: '0.9rem', color: '#c4b5fd', textAlign: 'left' }}>
+                                <span aria-hidden="true">💡</span> {q.hint}
                             </div>
                         )}
                     </div>
@@ -425,13 +451,19 @@ const OfflineQuizPage = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', marginTop: '1.25rem' }}>
                     <button type="button" style={{ ...S.navBtn, background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', opacity: currentIndex === 0 ? 0.4 : 1 }}
                         onClick={goPrev} disabled={currentIndex === 0}>
-                        <ChevronLeft size={20} /> Prev
+                        <ChevronLeft size={20} /> Previous
                     </button>
-                    <button type="button" style={{ ...S.navBtn, background: 'linear-gradient(to right,#6366f1,#8b5cf6)', color: 'white', opacity: !answered ? 0.45 : 1, marginLeft: 'auto' }}
-                        onClick={goNext} disabled={!answered}>
-                        {currentIndex === activeQuestions.length - 1 ? 'Finish' : 'Next'} <ChevronRight size={20} />
+                    <button type="button" style={{ ...S.navBtn, background: 'linear-gradient(to right,#4f46e5,#7c3aed)', color: 'white', opacity: !answered ? 0.45 : 1, marginLeft: 'auto' }}
+                        onClick={goNext} disabled={!answered}
+                        aria-describedby={!answered ? 'offline-next-help' : undefined}>
+                        {currentIndex === activeQuestions.length - 1 ? 'Finish' : 'Next question'} <ChevronRight size={20} />
                     </button>
                 </div>
+                {!answered && (
+                    <p id="offline-next-help" style={{ color: '#94a3b8', fontSize: '0.9rem', textAlign: 'right', margin: '8px 0 0' }}>
+                        Choose an option above to continue — answers lock once chosen.
+                    </p>
+                )}
             </div>
 
             <style>{`
@@ -439,7 +471,7 @@ const OfflineQuizPage = () => {
                 body { margin: 0; background: #0f172a; font-family: 'Inter', sans-serif; }
                 * { box-sizing: border-box; }
             `}</style>
-        </div>
+        </main>
     );
 };
 
@@ -447,12 +479,12 @@ const OfflineQuizPage = () => {
 const S = {
     page: { minHeight: '100vh', background: 'linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%)', color: '#e2e8f0', padding: '1rem' },
     centered: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' },
-    header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.5rem', background: 'rgba(30,41,59,0.6)', borderRadius: '14px', marginBottom: '2rem', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(10px)' },
-    quizHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.5rem', background: 'rgba(30,41,59,0.6)', borderRadius: '14px', marginBottom: '1.5rem', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(10px)' },
+    header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', padding: '1rem 1.5rem', background: 'rgba(30,41,59,0.6)', borderRadius: '14px', marginBottom: '2rem', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(10px)' },
+    quizHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', padding: '1rem 1.5rem', background: 'rgba(30,41,59,0.6)', borderRadius: '14px', marginBottom: '1.5rem', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(10px)' },
     pageTitle: { margin: 0, fontSize: '1.4rem', fontWeight: 700, background: 'linear-gradient(to right,#60a5fa,#a78bfa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' },
-    backBtn: { display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#93c5fd', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer', fontSize: '0.9rem' },
-    homeBtn: { display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', borderRadius: '8px', padding: '8px', cursor: 'pointer' },
-    offlineBadge: { fontSize: '0.7rem', background: 'rgba(34,197,94,0.12)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '20px', padding: '2px 10px', fontWeight: 700 },
+    backBtn: { display: 'flex', alignItems: 'center', gap: '6px', minHeight: 44, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#93c5fd', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer', fontSize: '0.9rem' },
+    homeBtn: { display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#cbd5e1', borderRadius: '8px', padding: '8px', cursor: 'pointer' },
+    offlineBadge: { fontSize: '0.75rem', background: 'rgba(34,197,94,0.12)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '20px', padding: '2px 10px', fontWeight: 700 },
     warnBanner: { background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '10px', padding: '0.75rem 1.25rem', color: '#fbbf24', fontSize: '0.9rem', marginBottom: '1rem', maxWidth: '700px', margin: '0 auto 1rem' },
     selectWrap: { maxWidth: '700px', margin: '0 auto', textAlign: 'center' },
     sourceBadge: { display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(99,102,241,0.12)', color: '#a5b4fc', border: '1px solid rgba(99,102,241,0.25)', borderRadius: '20px', padding: '5px 14px', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' },
@@ -462,22 +494,22 @@ const S = {
     cardIcon: { fontSize: '2rem', marginBottom: '0.5rem' },
     cardTitle: { fontSize: '1.05rem', fontWeight: 700, color: '#93c5fd', marginBottom: '0.3rem' },
     cardCount: { fontSize: '0.9rem', color: '#4ade80', fontWeight: 600 },
-    cardMeta: { fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.2rem' },
+    cardMeta: { fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' },
     progressWrap: { display: 'flex', alignItems: 'center', gap: '1rem', maxWidth: '750px', margin: '0 auto 1.5rem' },
     progressBar: { flex: 1, height: '8px', background: 'rgba(255,255,255,0.08)', borderRadius: '4px', overflow: 'hidden' },
-    progressFill: { height: '100%', background: 'linear-gradient(to right,#6366f1,#a855f7)', borderRadius: '4px', transition: 'width 0.5s ease' },
+    progressFill: { height: '100%', background: 'linear-gradient(to right,#4f46e5,#7c3aed)', borderRadius: '4px', transition: 'width 0.5s ease' },
     card: { maxWidth: '750px', margin: '0 auto', background: 'rgba(30,41,59,0.7)', borderRadius: '20px', padding: '2rem', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(10px)' },
-    qNum: { background: 'linear-gradient(to right,#6366f1,#a855f7)', borderRadius: '8px', padding: '4px 12px', fontSize: '0.85rem', fontWeight: 700, color: 'white' },
+    qNum: { background: 'linear-gradient(to right,#4f46e5,#7c3aed)', borderRadius: '8px', padding: '4px 12px', fontSize: '0.85rem', fontWeight: 700, color: 'white' },
     topicTag: { background: 'rgba(245,158,11,0.1)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '20px', padding: '4px 12px', fontSize: '0.8rem', fontWeight: 600 },
     qText: { fontSize: '1.2rem', lineHeight: 1.65, marginBottom: '1.75rem', fontWeight: 500, whiteSpace: 'pre-wrap' },
-    navBtn: { display: 'flex', alignItems: 'center', gap: '6px', padding: '0.75rem 1.5rem', borderRadius: '12px', border: 'none', fontSize: '1rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' },
+    navBtn: { display: 'flex', alignItems: 'center', gap: '6px', minHeight: 48, padding: '0.75rem 1.5rem', borderRadius: '12px', border: 'none', fontSize: '1rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' },
     resultCard: { background: 'rgba(30,41,59,0.9)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px', padding: '3rem 2.5rem', textAlign: 'center', maxWidth: '420px', width: '100%' },
     resultTitle: { fontSize: '1.8rem', fontWeight: 800, margin: '0 0 0.25rem', color: '#e2e8f0' },
     scoreBox: { background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: '16px', padding: '1.5rem', margin: '1rem 0' },
     scoreNum: { fontSize: '3rem', fontWeight: 900, color: '#a5b4fc' },
-    btnPrimary: { background: 'linear-gradient(to right,#6366f1,#8b5cf6)', color: 'white', border: 'none', padding: '0.9rem', borderRadius: '12px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer' },
-    btnSecondary: { background: 'rgba(245,158,11,0.12)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.25)', padding: '0.9rem', borderRadius: '12px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer' },
-    btnGhost: { background: 'rgba(255,255,255,0.05)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.08)', padding: '0.9rem', borderRadius: '12px', fontSize: '1rem', cursor: 'pointer' },
+    btnPrimary: { background: 'linear-gradient(to right,#4f46e5,#7c3aed)', color: 'white', border: 'none', minHeight: 48, padding: '0.9rem', borderRadius: '12px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer' },
+    btnSecondary: { minHeight: 48, background: 'rgba(245,158,11,0.12)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.25)', padding: '0.9rem', borderRadius: '12px', fontSize: '1rem', fontWeight: 600, cursor: 'pointer' },
+    btnGhost: { minHeight: 48, background: 'rgba(255,255,255,0.05)', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.08)', padding: '0.9rem', borderRadius: '12px', fontSize: '1rem', cursor: 'pointer' },
 };
 
 export default OfflineQuizPage;

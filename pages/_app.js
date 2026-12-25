@@ -25,6 +25,7 @@ import { initErrorTracking } from '../lib/errorTracking';
 import { API_BASE_URL } from '../lib/config';
 import ErrorBoundary from '../components/ErrorBoundary';
 import OfflineBanner from '../components/OfflineBanner';
+import Toast from '../components/Toast';
 import { useRouter } from 'next/router';
 import { setCurrentUid, clearClientSessionData } from '../lib/sessionCleanup';
 import { createAuthGateListener, needsAuthSdk } from '../lib/authGate';
@@ -42,7 +43,7 @@ const PROTECTED_TITLES = {
   '/mock-results': 'Mock Test Results | JEE Solver',
   '/mock-test': 'JEE Mock Test | JEE Solver',
   '/ncert-mock': 'NCERT Mock Test | JEE Solver',
-  '/photo-ai': 'Photo AI Hub | JEE Solver AI',
+  '/photo-ai': 'Photo AI Hub | JEE Solver',
   '/practice': 'Start Practice | JEE Solver',
   '/profile': 'My Profile | JEE Solver',
   '/progress': 'Performance Analytics | JEE Solver',
@@ -52,7 +53,7 @@ const PROTECTED_TITLES = {
   '/revision': 'Smart Revision Hub | JEE Solver',
   '/revision-shorts': 'Revision Shorts | JEE Solver',
   '/solve': 'Photo Doubt Solver | JEE Solver',
-  '/store': 'Rewards Store | JEE Solver AI',
+  '/store': 'Rewards Store | JEE Solver',
 };
 
 function MyApp({ Component, pageProps }) {
@@ -125,9 +126,13 @@ function MyApp({ Component, pageProps }) {
   return (
     <>
       <Head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* viewport-fit=cover: notch wale phone par safe-area
+            padding (bottom nav/toast) kaam kare. theme-color
+            globals ke --color-bg (#080B10) se match hai, taaki
+            browser chrome aur page ke beech patti na dikhe. */}
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#0f172a" />
+        <meta name="theme-color" content="#080B10" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <meta name="description" content="JEE Solver — practice Physics, Chemistry and Maths with server-scored mocks, photo doubt solving and honest progress tracking." />
@@ -135,13 +140,16 @@ function MyApp({ Component, pageProps }) {
       </Head>
       <a href="#main-content" className="skip-link">Skip to main content</a>
       {!isFirebaseConfigured && (
-        <div role="status" style={{ background: '#78350f', color: '#fef3c7', textAlign: 'center', padding: '10px 16px', fontFamily: "'Inter', sans-serif", fontSize: '0.9rem', fontWeight: 600 }}>
+        <div role="status" style={{ background: 'var(--amber-900)', color: '#fef3c7', textAlign: 'center', padding: '12px 16px', fontFamily: 'var(--font-sans)', fontSize: 'var(--text-sm)', fontWeight: 600 }}>
           {isDemoMode
             ? 'Demo mode: this is a local demo without a real account. Account features and server data are unavailable, and nothing you do here is saved to an account.'
             : `Sign-in is unavailable: ${firebaseConfigError || 'Firebase is not configured on this deployment.'} Account features and server data are unavailable.`}
         </div>
       )}
       <OfflineBanner />
+      {/* Toast region ek baar yahan — lib/toast.js se kahin se
+          bhi toast() bulaya ja sakta hai. */}
+      <Toast />
       {/* key=pathname: crash ke baad dusre page par jaane se boundary
           reset ho jaati hai, warna error screen har route par atki rehti.
           tabIndex=-1: skip-link ka focus asal mein yahan move ho (L-4). */}
@@ -151,9 +159,9 @@ function MyApp({ Component, pageProps }) {
             <main
               role="status"
               style={{
-                minHeight: '100vh', background: '#0f172a', color: '#cbd5e1',
+                minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center',
+                fontFamily: 'var(--font-sans)', padding: 24, textAlign: 'center',
               }}
             >
               <p>{authState === 'guest' ? 'Taking you to sign in…' : 'Checking your sign-in…'}</p>
