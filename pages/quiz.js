@@ -93,6 +93,9 @@ const QuizPage = () => {
     const [showRoughPad, setShowRoughPad] = useState(false);
     const [bookmarkBusy, setBookmarkBusy] = useState(false);
     const bookmarkBusyRef = useRef(false);
+    // Chup-chaap fail ki jagah imaandaar note (panel F8).
+    const [bookmarkNote, setBookmarkNote] = useState('');
+    const [mistakeNote, setMistakeNote] = useState('');
 
     // Panels Escape se band hon (chat pehle, phir rough pad).
     useEffect(() => {
@@ -123,6 +126,7 @@ const QuizPage = () => {
             if (bookmarksDoc.exists()) setBookmarks(bookmarksDoc.data());
         } catch (err) {
             console.error('Error loading bookmarks:', err);
+            setBookmarkNote('Your saved bookmarks could not load, so bookmark icons may not reflect what is saved. The quiz itself is unaffected.');
         }
     }, []);
 
@@ -277,7 +281,7 @@ const QuizPage = () => {
         try {
             const { auth, db, collection, addDoc, serverTimestamp } = await loadFirebaseDb();
             const currentUser = auth?.currentUser;
-            if (!currentUser || !db) return;
+            if (!currentUser || !db) return false;
             const reviewDates = [
                 new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
                 new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
@@ -298,13 +302,20 @@ const QuizPage = () => {
                 reviewCount: 0,
                 mastered: false,
             });
+            return true;
         } catch (err) {
             console.error('Error saving to mistake bank:', err);
+            return false;
         }
     };
 
-    // Submit ke baad galat jawab mistake bank mein (ek baar).
-    const saveMistakes = (result) => {
+    // Submit ke baad galat jawab mistake bank mein (sirf ek baar —
+    // history retry par dobara chal kar duplicate nahi daalta, F2).
+    const mistakesSavedRef = useRef(false);
+    const saveMistakes = async (result) => {
+        if (mistakesSavedRef.current) return;
+        mistakesSavedRef.current = true;
+        const jobs = [];
         quizData.questions.forEach((q) => {
             const key = getQuestionKey(q);
             const mine = userAnswers[key];
@@ -313,9 +324,13 @@ const QuizPage = () => {
                 const correctAnswer = r.correctAnswer ||
                     (r.correctIndex !== null && q.options ? q.options[r.correctIndex] : '') ||
                     q.correctAnswer || '';
-                saveMistakeToBank(q, mine.answer, correctAnswer, r.explanation || q.explanation || '');
+                jobs.push(saveMistakeToBank(q, mine.answer, correctAnswer, r.explanation || q.explanation || ''));
             }
         });
+        const outcomes = await Promise.all(jobs);
+        if (outcomes.some((ok) => !ok)) {
+            setMistakeNote('Some wrong answers could not be saved to your Mistake Bank (you may be offline). Your quiz result above is unaffected.');
+        }
     };
 
     // Offline/local attempt ki history: client quizResults likh hi
@@ -326,6 +341,10 @@ const QuizPage = () => {
     // note dikhta hai, jhootha "saved" nahi.
     const offlineAttemptIdRef = useRef(null);
     const [historyNote, setHistoryNote] = useState('');
+    // '' | saving | saved | failed — failed par asal Retry button
+    // dikhta hai (pehle note "submit again" kehta tha par button
+    // tha hi nahi, panel F2).
+    const [historySaveState, setHistorySaveState] = useState('');
     const saveOfflineResult = async () => {
         if (!offlineAttemptIdRef.current) {
             offlineAttemptIdRef.current = newAttemptId();
@@ -396,14 +415,16 @@ const QuizPage = () => {
                 // offline ho toh imaandaar note, result phir bhi
                 // screen par rehta hai.
                 try {
+                    setHistorySaveState('saving');
                     await saveOfflineResult();
+                    setHistorySaveState('saved');
                     setHistoryNote('Saved to your quiz history.');
                 } catch (saveErr) {
                     console.error('Offline result save failed:', saveErr);
+                    setHistorySaveState('failed');
                     setHistoryNote(
-                        'Not saved to your history yet — you appear to be offline. Reconnect and submit again to save it.'
+                        'Not saved to your history yet — you appear to be offline. Reconnect and tap "Retry saving to history" below.'
                     );
-                    submittedRef.current = false;
                 }
             }
             sessionStorage.removeItem('currentQuiz');
@@ -421,8 +442,27 @@ const QuizPage = () => {
 
     useEffect(() => { submitRef.current = submitQuiz; }, [submitQuiz]);
 
+    // Sirf history save dobara — poora quiz submit nahi, isliye
+    // mistake bank mein duplicate nahi jaata. attemptId wahi
+    // rehta hai (server exactly-once).
+    const retryHistorySave = async () => {
+        if (historySaveState === 'saving' || historySaveState === 'saved') return;
+        setHistorySaveState('saving');
+        try {
+            await saveOfflineResult();
+            setHistorySaveState('saved');
+            setHistoryNote('Saved to your quiz history.');
+        } catch (saveErr) {
+            console.error('Offline result save retry failed:', saveErr);
+            setHistorySaveState('failed');
+            setHistoryNote('Still not saved to your history — check your connection and tap "Retry saving to history" again.');
+        }
+    };
+
     const handleAnswerSelect = (questionId, option, optionIndex) => {
         if (submitResult || submitting) return;
+        // Confirm-submit stale na rahe: jawab badla toh dobara confirm.
+        setConfirmingFinish(false);
         const currentQuestion = quizData.questions[currentQuestionIndex];
         if (!currentQuestion) return;
         const key = getQuestionKey(currentQuestion);
@@ -443,12 +483,14 @@ const QuizPage = () => {
         try {
             const { auth, db, doc, setDoc } = await loadFirebaseDb();
             const currentUser = auth?.currentUser;
-            if (!currentUser || !db) return;
+            if (!currentUser || !db) return false;
             // Sirf ek key merge karo: poora map rewrite karne se
             // dusre tab/device ke bookmarks ud sakte the.
             await setDoc(doc(db, 'userBookmarks', currentUser.uid), { [key]: value }, { merge: true });
+            return true;
         } catch (err) {
             console.error('Error saving bookmark:', err);
+            return false;
         }
     };
 
@@ -465,10 +507,15 @@ const QuizPage = () => {
         const newBookmarkState = !bookmarks[key];
         // Bookmark toggle progress NAHI bhejta (pehle teesri baar
         // count hota tha).
+        setBookmarkNote('');
         if (!newBookmarkState) {
             const updated = { ...bookmarks, [key]: false };
             setBookmarks(updated);
-            await saveBookmarkKeyToFirebase(key, updated[key]);
+            const ok = await saveBookmarkKeyToFirebase(key, updated[key]);
+            if (!ok) {
+                setBookmarks(bookmarks);
+                setBookmarkNote('That bookmark could not be removed (you may be offline). It is still saved.');
+            }
             return;
         }
         const known = submitResult?.resultsById.get(String(currentQuestion.id));
@@ -489,7 +536,11 @@ const QuizPage = () => {
         };
         const updated = { ...bookmarks, [key]: details };
         setBookmarks(updated);
-        await saveBookmarkKeyToFirebase(key, updated[key]);
+        const ok = await saveBookmarkKeyToFirebase(key, updated[key]);
+        if (!ok) {
+            setBookmarks(bookmarks);
+            setBookmarkNote('That bookmark could not be saved (you may be offline). Tap the bookmark icon to try again.');
+        }
         } finally {
             bookmarkBusyRef.current = false;
             setBookmarkBusy(false);
@@ -498,6 +549,7 @@ const QuizPage = () => {
 
     const goToNextQuestion = async () => {
         if (currentQuestionIndex < quizData.questions.length - 1) {
+            setConfirmingFinish(false);
             setShowHint(false);
             setCurrentQuestionIndex((prev) => prev + 1);
         } else if (!submitResult) {
@@ -512,6 +564,7 @@ const QuizPage = () => {
     };
 
     const goToPreviousQuestion = () => {
+        setConfirmingFinish(false);
         if (currentQuestionIndex > 0) {
             setShowHint(false);
             setCurrentQuestionIndex((prev) => prev - 1);
@@ -726,6 +779,9 @@ const QuizPage = () => {
                     </button>
                 </div>
 
+                {bookmarkNote && (
+                    <p role="alert" style={{ color: '#fcd34d', fontSize: '0.9rem' }}>{bookmarkNote}</p>
+                )}
                 <div className="question-text" style={{ whiteSpace: 'pre-wrap' }}>{currentQuestion.question}</div>
 
                 <div className="options-grid">
@@ -804,8 +860,21 @@ const QuizPage = () => {
                             </>
                         );
                     })()}
+                    {mistakeNote && (
+                        <p role="alert" style={{ color: '#fcd34d', fontSize: '0.9rem' }}>{mistakeNote}</p>
+                    )}
                     {historyNote && (
                         <p role="status" style={{ color: '#94a3b8', fontSize: '0.9rem' }}>{historyNote}</p>
+                    )}
+                    {(historySaveState === 'failed' || historySaveState === 'saving') && (
+                        <p>
+                            <button type="button" onClick={retryHistorySave}
+                                disabled={historySaveState === 'saving'}
+                                aria-busy={historySaveState === 'saving'}
+                                style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontWeight: 700, cursor: historySaveState === 'saving' ? 'wait' : 'pointer', opacity: historySaveState === 'saving' ? 0.6 : 1 }}>
+                                {historySaveState === 'saving' ? 'Saving…' : 'Retry saving to history'}
+                            </button>
+                        </p>
                     )}
                     {submitError && (
                         <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>

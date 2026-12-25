@@ -64,17 +64,24 @@ export default function AssessmentPage() {
   const [result, setResult] = useState(null);
   const [meta, setMeta] = useState(null); // start response ke baaki fields
   const [history, setHistory] = useState(null);
+  const [historyError, setHistoryError] = useState('');
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
   const [restoredCount, setRestoredCount] = useState(0);
 
-  // Pichhle attempts (history) intro par dikhao; fail ho toh chup —
-  // assessment shuru karna is par nirbhar nahi hai.
+  // Pichhle attempts (history) intro par dikhao; fail ho toh
+  // imaandaar note (panel F8) — assessment shuru karna is par
+  // nirbhar nahi hai.
   useEffect(() => {
     if (!isAuthReady(authState)) return undefined;
     let cancelled = false;
     apiGet(`${API_BASE_URL}/users/assessment/history`, {}, { redirectOnAuthRequired: false })
-      .then((res) => { if (!cancelled) setHistory(res.data); })
-      .catch(() => { if (!cancelled) setHistory(null); });
+      .then((res) => { if (!cancelled) { setHistory(res.data); setHistoryError(''); } })
+      .catch(() => {
+        if (!cancelled) {
+          setHistory(null);
+          setHistoryError('Your previous assessment history could not load. You can still start a new assessment.');
+        }
+      });
     return () => { cancelled = true; };
   }, [authState]);
 
@@ -109,7 +116,7 @@ export default function AssessmentPage() {
   }, [phase]);
 
   const start = async () => {
-    setPhase('loading'); setError('');
+    setPhase('loading'); setError(''); setConfirmingSubmit(false);
     try {
       const res = await apiPost(`${API_BASE_URL}/users/assessment/start`, {});
       const qs = res.data.questions || [];
@@ -213,6 +220,7 @@ export default function AssessmentPage() {
               it does not predict a rank or percentile. No coins are awarded.
             </p>
             {error && <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>{error}</p>}
+            {historyError && <p role="alert" style={{ color: '#fcd34d', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 12, padding: '12px 16px' }}>{historyError}</p>}
             {history?.lastAssessment && (
               <div style={{ marginTop: 16, color: '#cbd5e1', lineHeight: 1.7 }}>
                 <p style={{ margin: '0 0 6px' }}>
@@ -257,13 +265,13 @@ export default function AssessmentPage() {
                     <div style={{ display: 'grid', gap: 10 }}>
                       {(q.options || []).map((opt, oi) => (
                         <label key={oi} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 10, border: `1px solid ${answers[i] === oi ? '#818cf8' : 'rgba(255,255,255,0.15)'}`, background: answers[i] === oi ? 'rgba(99,102,241,0.15)' : 'transparent', cursor: 'pointer' }}>
-                          <input type="radio" name={`q-${q.id}`} checked={answers[i] === oi} onChange={() => setAnswers((a) => ({ ...a, [i]: oi }))} style={{ marginTop: 3, width: 18, height: 18 }} />
+                          <input type="radio" name={`q-${q.id}`} checked={answers[i] === oi} onChange={() => { setConfirmingSubmit(false); setAnswers((a) => ({ ...a, [i]: oi })); }} style={{ marginTop: 3, width: 18, height: 18 }} />
                           <span>{String.fromCharCode(65 + oi)}. {opt}</span>
                         </label>
                       ))}
                     </div>
                     {answers[i] !== undefined && (
-                      <button type="button" onClick={() => setAnswers((a) => { const n = { ...a }; delete n[i]; return n; })} style={{ ...ghostBtn, marginTop: 10 }}>Clear answer</button>
+                      <button type="button" onClick={() => { setConfirmingSubmit(false); setAnswers((a) => { const n = { ...a }; delete n[i]; return n; }); }} style={{ ...ghostBtn, marginTop: 10 }}>Clear answer</button>
                     )}
                   </fieldset>
                 </li>

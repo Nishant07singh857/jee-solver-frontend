@@ -102,6 +102,7 @@ const MockTestPage = () => {
         setAnswers({});
         setStatus({});
         setCurrentIdx(0);
+        setConfirmingSubmit(false);
         setPhase('start');
     };
 
@@ -208,6 +209,8 @@ const MockTestPage = () => {
     };
 
     const handleOptionSelect = (optionIndex) => {
+        // Confirm-submit stale na rahe (panel F9).
+        setConfirmingSubmit(false);
         setAnswers((prev) => ({ ...prev, [currentIdx]: optionIndex }));
     };
 
@@ -216,6 +219,7 @@ const MockTestPage = () => {
     };
 
     const navigateTo = (idx) => {
+        setConfirmingSubmit(false);
         if (status[currentIdx] === 'not_visited' || status[currentIdx] === 'not_answered') {
             updateStatus(currentIdx, answers[currentIdx] !== undefined ? 'answered' : 'not_answered');
         }
@@ -231,6 +235,7 @@ const MockTestPage = () => {
     };
 
     const handleClearResponse = () => {
+        setConfirmingSubmit(false);
         const newAnswers = { ...answers };
         delete newAnswers[currentIdx];
         setAnswers(newAnswers);
