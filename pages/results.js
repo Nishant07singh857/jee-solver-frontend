@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { safePercent } from '../lib/uiLogic';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
 import { Award, CheckCircle, XCircle, Target, Repeat, LayoutDashboard, ArrowLeft, Home, BookOpen } from 'lucide-react';
@@ -209,7 +210,13 @@ const ResultsPage = () => {
                             >
                                 <BookOpen size={18} /> Start Practice
                             </button>
-                            <button type="button" 
+                            <Link
+                                href="/progress"
+                                className="tap-target justify-center bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                            >
+                                View My Progress
+                            </Link>
+                            <button type="button"
                                 onClick={handleDashboard}
                                 className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
                             >
@@ -240,6 +247,12 @@ const ResultsPage = () => {
                             >
                                 Try Again
                             </button>
+                            <Link
+                                href="/progress"
+                                className="tap-target justify-center bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                            >
+                                View My Progress
+                            </Link>
                             <button type="button" 
                                 onClick={handleDashboard}
                                 className="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition-all"

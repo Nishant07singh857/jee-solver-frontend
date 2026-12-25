@@ -4,6 +4,7 @@ import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
 import { useUnlocks } from '../lib/useUnlocks';
+import { apiErrorMessage } from '../lib/backendError';
 
 
 const VoiceMentor = () => {
@@ -122,8 +123,11 @@ const VoiceMentor = () => {
         }
     };
 
-    const processQuery = async (query) => {
-        if (!query.trim()) return;
+    const processQuery = async (rawQuery) => {
+        // Backend query limit 2000 chars hai; lambi transcript par
+        // 422 ki jagah yahin cap karo (koi text input nahi hai).
+        const query = String(rawQuery || '').trim().slice(0, 2000);
+        if (!query) return;
         
         setIsProcessing(true);
         try {
@@ -153,7 +157,7 @@ const VoiceMentor = () => {
             }
         } catch (error) {
             console.error("Mentor Error:", error);
-            setAiResponse(error.code === 'AUTH_REQUIRED' ? error.message : (error.response?.data?.detail || "Sorry, I'm having trouble connecting. Please try again."));
+            setAiResponse(apiErrorMessage(error, "Sorry, I'm having trouble connecting. Please try again."));
         } finally {
             setIsProcessing(false);
             // Save to AI Memory in background (non-blocking)
@@ -180,10 +184,19 @@ const VoiceMentor = () => {
         }
     };
 
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') toggleMentor(); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+        // toggleMentor har render naya banta hai; isOpen hi asal gate hai.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen]);
+
     return (
         <div style={{ position: 'fixed', bottom: '30px', right: '16px', zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '15px' }}>
             {isOpen && (
-                <div ref={containerRef} style={{ 
+                <div ref={containerRef} role="dialog" aria-modal="false" aria-label="JARVIS Mentor" style={{
                     background: 'rgba(15, 23, 42, 0.85)', 
                     backdropFilter: 'blur(12px)',
                     border: '1px solid rgba(255,255,255,0.1)',
@@ -200,7 +213,7 @@ const VoiceMentor = () => {
                             <Sparkles size={18} color="#a855f7" />
                             <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#f8fafc', fontWeight: 700 }}>JARVIS Mentor</h3>
                         </div>
-                        <button type="button" aria-label="Close JARVIS mentor" onClick={toggleMentor} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
+                        <button type="button" className="icon-tap-target" aria-label="Close JARVIS mentor" onClick={toggleMentor} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
                             <X size={20} />
                         </button>
                     </div>

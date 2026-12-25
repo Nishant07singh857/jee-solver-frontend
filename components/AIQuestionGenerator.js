@@ -9,6 +9,7 @@ import { useRouter } from 'next/router';
 import { apiPost } from '../lib/apiAuth';
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { API_BASE_URL } from '../lib/config';
+import { apiErrorMessage } from '../lib/backendError';
 
 const AIQuestionGenerator = () => {
   const router = useRouter();
@@ -37,11 +38,7 @@ const AIQuestionGenerator = () => {
       });
       setResult(res.data);
     } catch (err) {
-      setError(
-        err.code === 'AUTH_REQUIRED'
-          ? err.message
-          : err.response?.data?.detail || 'Could not generate questions. Please try again.'
-      );
+      setError(apiErrorMessage(err, 'Could not generate questions. Please try again.'));
     } finally {
       setIsGenerating(false);
     }
@@ -62,6 +59,7 @@ const AIQuestionGenerator = () => {
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             required
+            maxLength={200}
             placeholder="e.g., Thermodynamics, Calculus, Organic Chemistry"
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />

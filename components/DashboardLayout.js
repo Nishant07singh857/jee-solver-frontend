@@ -5,6 +5,7 @@ import {
   Brain, User, LogOut, ChartLine, CheckCircle2, Clock, Target,
   Camera, BookOpen, ChartColumn, GraduationCap, Layers, Sparkles,
   Swords, Wind, SquareRadical, Store, Trophy, Flame,
+  ScanLine, ClipboardCheck, Library,
 } from 'lucide-react';
 import { localDateKey } from '../lib/uiLogic';
 
@@ -13,7 +14,10 @@ const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: fals
 
 const CARDS = [
   { path: 'photo-ai', icon: Camera, tone: 'cardBlue', title: 'Photo AI Hub', badge: '3-in-1 ✨', badgeColor: '#6366f1', description: 'Solve doubts, find mistakes in your attempt & get NCERT-style AI solutions — all in one place.', cta: 'Open Hub →' },
+  { path: 'solve', icon: ScanLine, tone: 'cardBlue', title: 'Photo Doubt Solver', description: 'Upload a photo of a question and get a step-by-step AI solution.', cta: 'Solve a doubt →' },
+  { path: 'examiner', icon: ClipboardCheck, tone: 'cardPurple', title: 'AI Examiner', description: 'Upload your handwritten attempt and find exactly where you went wrong.', cta: 'Check my attempt →' },
   { path: 'practice', icon: BookOpen, tone: 'cardGreen', title: 'Start Practice', description: 'Practice Physics, Chemistry & Maths with AI-generated questions.', cta: 'Practice now →' },
+  { path: 'questions', icon: Library, tone: 'cardCyan', title: 'Question Generator & Bank', description: 'Generate AI questions on any topic, or browse the built-in question bank.', cta: 'Open questions →' },
   { path: 'mock-test', icon: Target, tone: 'cardRed', title: 'NTA Mock Test', badge: 'Server-scored', badgeColor: '#ef4444', description: 'NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.', cta: 'Start Mock Test →' },
   { path: 'progress', icon: ChartColumn, tone: 'cardYellow', title: 'View Progress', description: 'Track your real quiz performance with heatmaps and analytics.', cta: 'View stats →' },
   { path: 'assessment', icon: Brain, tone: 'cardPurple', title: 'Diagnostic Assessment', badge: 'Server-scored', badgeColor: '#7c3aed', description: '29-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.', cta: 'Start assessment →' },

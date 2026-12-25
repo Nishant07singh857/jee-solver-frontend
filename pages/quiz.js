@@ -38,6 +38,7 @@ import { countEnabledFlags, safePercent } from '../lib/uiLogic';
 import { buildOfflineResultPayload, newAttemptId } from '../lib/quizResultRecord';
 import { QUIZ_PROGRESS_KEY } from '../lib/attemptStorage';
 import { getCurrentUid } from '../lib/sessionCleanup';
+import { apiErrorMessage } from '../lib/backendError';
 
 // Runtime fix (flows audit #3/#7/#12): quiz ab server-scored hai.
 // - generate-quiz {sessionId, questions:[{id,question,options,
@@ -90,6 +91,20 @@ const QuizPage = () => {
     const chatEndRef = useRef(null);
 
     const [showRoughPad, setShowRoughPad] = useState(false);
+    const [bookmarkBusy, setBookmarkBusy] = useState(false);
+    const bookmarkBusyRef = useRef(false);
+
+    // Panels Escape se band hon (chat pehle, phir rough pad).
+    useEffect(() => {
+        if (!chatOpen && !showRoughPad) return undefined;
+        const onKey = (e) => {
+            if (e.key !== 'Escape') return;
+            if (chatOpen) setChatOpen(false);
+            else setShowRoughPad(false);
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [chatOpen, showRoughPad]);
     const roughPadRef = useRef(null);
 
     const quizStartedAtRef = useRef(null);
@@ -395,11 +410,7 @@ const QuizPage = () => {
         } catch (err) {
             // Jawab page par rehte hain; dobara submit ho sakta hai.
             submittedRef.current = false;
-            setSubmitError(
-                err.code === 'AUTH_REQUIRED'
-                    ? err.message
-                    : err.response?.data?.detail || 'Could not submit the quiz. Your answers are still here — please try again.'
-            );
+            setSubmitError(apiErrorMessage(err, 'Could not submit the quiz. Your answers are still here — please try again.'));
         } finally {
             setSubmitting(false);
         }
@@ -442,6 +453,11 @@ const QuizPage = () => {
     };
 
     const toggleBookmark = async (questionId) => {
+        // Rapid taps par writes interleave na hon: ek toggle ek baar.
+        if (bookmarkBusyRef.current) return;
+        bookmarkBusyRef.current = true;
+        setBookmarkBusy(true);
+        try {
         const currentQuestion = quizData.questions.find((q) => getQuestionKey(q) === questionId)
             || quizData.questions[currentQuestionIndex];
         if (!currentQuestion) return;
@@ -474,6 +490,10 @@ const QuizPage = () => {
         const updated = { ...bookmarks, [key]: details };
         setBookmarks(updated);
         await saveBookmarkKeyToFirebase(key, updated[key]);
+        } finally {
+            bookmarkBusyRef.current = false;
+            setBookmarkBusy(false);
+        }
     };
 
     const goToNextQuestion = async () => {
@@ -626,7 +646,7 @@ const QuizPage = () => {
     return (
         <div className="quiz-container">
             <Head>
-                <title>{quizData.quizTitle || 'AI Quiz'} | JEE Solver</title>
+                <title>{`${quizData.quizTitle || 'AI Quiz'} | JEE Solver`}</title>
             </Head>
             
             <div className="quiz-header">
@@ -665,8 +685,8 @@ const QuizPage = () => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 15px', borderBottom: '1px solid #334155', backgroundColor: '#0f172a' }}>
                         <h3 style={{ margin: 0, color: '#e2e8f0', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><PenTool size={16}/> Digital Rough Pad</h3>
                         <div style={{ display: 'flex', gap: '10px' }}>
-                            <button type="button" aria-label="Clear rough pad" onClick={() => roughPadRef.current?.clear()} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={18} /></button>
-                            <button type="button" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><X size={18} /></button>
+                            <button type="button" className="icon-tap-target" aria-label="Clear rough pad" onClick={() => roughPadRef.current?.clear()} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={18} /></button>
+                            <button type="button" className="icon-tap-target" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><X size={18} /></button>
                         </div>
                     </div>
                     <div style={{ flex: 1, backgroundColor: '#000000', cursor: 'crosshair' }}>
@@ -693,8 +713,10 @@ const QuizPage = () => {
             <div className="question-card">
                 <div className="question-header">
                     <div className="question-number">Question #{currentQuestionIndex + 1}</div>
-                    <button type="button" 
-                        className={`bookmark-btn ${isBookmarked ? 'active' : ''}`}
+                    <button type="button"
+                        className={`bookmark-btn icon-tap-target ${isBookmarked ? 'active' : ''}`}
+                        disabled={bookmarkBusy}
+                        aria-busy={bookmarkBusy}
                         onClick={() => toggleBookmark(currentQuestionKey)}
                         title={isBookmarked ? "Remove Bookmark" : "Bookmark Question"}
                         aria-label={isBookmarked ? "Remove bookmark" : "Bookmark question"}
@@ -797,6 +819,9 @@ const QuizPage = () => {
                             {submitResult.alreadySubmitted ? ' · This quiz was already submitted earlier; showing the stored result, progress was not counted twice.' : ''}
                             {!quizData.sessionId ? ' · Offline practice — saved to your quiz history only; dashboard progress was not updated.' : ''}
                             {' '}Use Previous/Next to review each explanation.
+                            {(quizData.sessionId || historyNote === 'Saved to your quiz history.') && (
+                                <> <button type="button" onClick={() => router.push('/results')} style={{ background: 'none', border: 'none', color: '#6ee7b7', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: '0 4px' }}>View result in your history</button></>
+                            )}
                         </div>
                     )}
                     <div className="navigation-buttons">
@@ -844,11 +869,11 @@ const QuizPage = () => {
             </button>
 
             {chatOpen && (
-                <div className="chat-panel">
+                <div className="chat-panel" role="dialog" aria-modal="false" aria-label="AI Doubt Solver">
                     <div className="chat-header">
                         <Sparkles size={16} />
                         <span>AI Doubt Solver</span>
-                        <button type="button" aria-label="Close AI tutor" onClick={() => setChatOpen(false)} className="chat-close"><X size={16} /></button>
+                        <button type="button" aria-label="Close AI tutor" onClick={() => setChatOpen(false)} className="chat-close icon-tap-target"><X size={16} /></button>
                     </div>
                     <div className="chat-messages" aria-live="polite">
                         {chatMessages.length === 0 && (

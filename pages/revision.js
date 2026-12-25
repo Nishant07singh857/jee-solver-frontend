@@ -59,6 +59,21 @@ const RevisionPage = () => {
     const [revisionProgress, setRevisionProgress] = useState(0);
 
     const cardRef = useRef(null);
+    // Async actions (review/mastered/remove) ka double-tap guard:
+    // ref turant rokta hai, state button ko disabled dikhata hai.
+    const busyKeysRef = useRef(new Set());
+    const [busyKeys, setBusyKeys] = useState(() => new Set());
+    const withBusy = async (key, fn) => {
+        if (!key || busyKeysRef.current.has(key)) return;
+        busyKeysRef.current.add(key);
+        setBusyKeys(new Set(busyKeysRef.current));
+        try {
+            await fn();
+        } finally {
+            busyKeysRef.current.delete(key);
+            setBusyKeys(new Set(busyKeysRef.current));
+        }
+    };
     const router = useRouter();
 
     // Tab URL se aata hai (?tab=mistakes), click par override hota hai.
@@ -322,7 +337,7 @@ const RevisionPage = () => {
         });
     };
 
-    const removeBookmark = async (questionId) => {
+    const removeBookmark = (questionId) => withBusy(`remove:${questionId}`, async () => {
         try {
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
@@ -337,9 +352,9 @@ const RevisionPage = () => {
             console.error("Error removing bookmark:", error);
             setLoadError('That bookmark could not be removed. Please try again.');
         }
-    };
+    });
 
-    const markAsMastered = async (questionId) => {
+    const markAsMastered = (questionId) => withBusy(`mastered:${questionId}`, async () => {
         try {
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
@@ -355,8 +370,9 @@ const RevisionPage = () => {
             
         } catch (error) {
             console.error("Error marking as mastered:", error);
+            setLoadError('That could not be marked as mastered. Please try again.');
         }
-    };
+    });
 
     const getSubjectPerformance = (subject) => {
         const subjectData = weakSubjects.find(s => s.name === subject);
@@ -594,9 +610,11 @@ const RevisionPage = () => {
                                                         </div>
                                                     </div>
                                                     {isDue && (
-                                                        <button type="button" 
+                                                        <button type="button"
                                                             className="mark-reviewed-btn"
-                                                            onClick={async () => {
+                                                            disabled={busyKeys.has(`review:${mistake.id}`)}
+                                                            aria-busy={busyKeys.has(`review:${mistake.id}`)}
+                                                            onClick={() => withBusy(`review:${mistake.id}`, async () => {
                                                                 const newCount = reviewCount + 1;
                                                                 const mastered = newCount >= 3;
                                                                 const updateData = { 
@@ -617,9 +635,9 @@ const RevisionPage = () => {
                                                                     console.error('Error marking mistake reviewed:', error);
                                                                     setLoadError('That review could not be saved. Please try again.');
                                                                 }
-                                                            }}
+                                                            })}
                                                         >
-                                                            Mark as Reviewed <ChevronRight size={16} />
+                                                            {busyKeys.has(`review:${mistake.id}`) ? 'Saving…' : <>Mark as Reviewed <ChevronRight size={16} /></>}
                                                         </button>
                                                     )}
                                                 </div>
@@ -701,7 +719,9 @@ const RevisionPage = () => {
                                                             {filteredBookmarks[safeCardIndex]?.correctAnswer}
                                                         </p>
                                                         <div className="action-buttons-flashcard">
-                                                            <button type="button" 
+                                                            <button type="button"
+                                                                disabled={busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) || busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
+                                                                aria-busy={busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`)}
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     markAsMastered(filteredBookmarks[safeCardIndex]?.id);
@@ -709,9 +729,11 @@ const RevisionPage = () => {
                                                                 className="mastered-btn"
                                                             >
                                                                 <Trophy size={14} />
-                                                                Mastered
+                                                                {busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Saving…' : 'Mastered'}
                                                             </button>
-                                                            <button type="button" 
+                                                            <button type="button"
+                                                                disabled={busyKeys.has(`mastered:${filteredBookmarks[safeCardIndex]?.id}`) || busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
+                                                                aria-busy={busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`)}
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     removeBookmark(filteredBookmarks[safeCardIndex]?.id);
@@ -719,7 +741,7 @@ const RevisionPage = () => {
                                                                 className="remove-btn"
                                                             >
                                                                 <X size={14} />
-                                                                Remove
+                                                                {busyKeys.has(`remove:${filteredBookmarks[safeCardIndex]?.id}`) ? 'Removing…' : 'Remove'}
                                                             </button>
                                                         </div>
                                                     </div>
@@ -777,9 +799,11 @@ const RevisionPage = () => {
                                                                 <div className="question-meta">
                                                                     <span className="topic">{bookmark.topic}</span>
                                                                     <span className="answer">Answer: {bookmark.correctAnswer}</span>
-                                                                    <button type="button" 
+                                                                    <button type="button"
                                                                         onClick={() => removeBookmark(bookmark.id)}
-                                                                        className="remove-icon"
+                                                                        disabled={busyKeys.has(`remove:${bookmark.id}`) || busyKeys.has(`mastered:${bookmark.id}`)}
+                                                                        aria-busy={busyKeys.has(`remove:${bookmark.id}`)}
+                                                                        className="remove-icon icon-tap-target"
                                                                         aria-label={`Remove bookmark: ${bookmark.question}`}
                                                                     >
                                                                         <X size={14} />

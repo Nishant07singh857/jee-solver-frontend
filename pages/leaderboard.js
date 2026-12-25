@@ -131,7 +131,7 @@ const LeaderboardPage = () => {
                 ) : loadError ? (
                     <div className="loading-box" role="alert">
                         <p>{loadError}</p>
-                        <button type="button" onClick={() => fetchLeaderboard(true)} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
+                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={loading} aria-busy={loading} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try Again</button>
                     </div>
                 ) : leaderboard.length === 0 ? (
                     <div className="loading-box">No players yet. Be the first to earn JEE Coins!</div>

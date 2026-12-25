@@ -16,6 +16,7 @@ import {
     buildLocalBankQuizData,
 } from '../lib/quizContract';
 import { getCurrentUid } from '../lib/sessionCleanup';
+import { apiErrorMessage } from '../lib/backendError';
 
 // Import your JSON question data
 import physicsQuestions from '../data/physicsQuestions.json';
@@ -158,7 +159,7 @@ const PracticePage = () => {
             setNavigationStack((prev) => [...prev, step]);
             setStep(2);
         } catch (err) {
-            setError(err.code === 'AUTH_REQUIRED' ? err.message : 'Could not load topics. Please ensure the backend is running and the URL is correct.');
+            setError(apiErrorMessage(err, 'Could not load topics. Please ensure the backend is running and the URL is correct.'));
             console.error(err);
         } finally {
             setLoading(false);
@@ -293,7 +294,7 @@ const PracticePage = () => {
             }));
             router.push('/quiz');
         } catch (err) {
-            setError(err.code === 'AUTH_REQUIRED' ? err.message : (err.response?.data?.detail || 'Failed to generate quiz. Please try again.'));
+            setError(apiErrorMessage(err, 'Failed to generate quiz. Please try again.'));
             console.error(err);
         } finally {
             setLoading(false);
@@ -729,6 +730,8 @@ const PracticePage = () => {
                                     <button type="button" 
                                         key={mode.name} 
                                         onClick={() => handleModeSelect(mode)}
+                                        disabled={loading}
+                                        aria-busy={loading}
                                         className="mode-card"
                                         style={mode.mode === 'offline' ? {
                                             borderColor: 'rgba(34, 197, 94, 0.35)',
@@ -768,6 +771,8 @@ const PracticePage = () => {
                                     <button type="button" 
                                         key={topic} 
                                         onClick={() => handleTopicSelect(topic)}
+                                        disabled={loading}
+                                        aria-busy={loading}
                                         className="topic-button"
                                     >
                                         <h3 className="topic-name">{topic}</h3>
@@ -787,6 +792,8 @@ const PracticePage = () => {
                                     <button type="button" 
                                         key={year} 
                                         onClick={() => handleYearSelect(year)}
+                                        disabled={loading}
+                                        aria-busy={loading}
                                         className="year-button"
                                     >
                                         <Calendar size={24} className="year-icon" />
@@ -806,6 +813,8 @@ const PracticePage = () => {
                                     <button type="button" 
                                         key={institute} 
                                         onClick={() => handleInstituteSelect(institute)}
+                                        disabled={loading}
+                                        aria-busy={loading}
                                         className="institute-button"
                                     >
                                         <Award size={24} className="institute-icon" />
@@ -834,7 +843,9 @@ const PracticePage = () => {
                                             <button type="button" 
                                                 key={year} 
                                                 onClick={() => handleJsonYearSelect(year)}
-                                                className="json-year-button"
+                                                disabled={loading}
+                                        aria-busy={loading}
+                                        className="json-year-button"
                                             >
                                                 <Database size={24} className="json-year-icon" />
                                                 <h3 className="json-year-name">JEE {year}</h3>

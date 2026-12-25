@@ -77,6 +77,13 @@ try {
 if (validAuthDomain) {
   connectSrc.push(`https://${validAuthDomain}`);
 }
+// Dev mein NEXT_PUBLIC_API_URL na ho toh lib/config ka default
+// http://localhost:8000/api/v1 hai — CSP use bhi allow kare,
+// warna har local API call browser mein block hoti hai.
+// Production mein kabhi nahi.
+if (process.env.NODE_ENV === 'development' && !process.env.NEXT_PUBLIC_API_URL) {
+  connectSrc.push('http://localhost:8000');
+}
 const isDev = process.env.NODE_ENV === 'development';
 const csp = [
   "default-src 'self'",

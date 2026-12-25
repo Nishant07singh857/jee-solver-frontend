@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
+import { apiErrorMessage } from '../lib/backendError';
 
 
 // ── Shared Upload Component ─────────────────────────────────────────────────
@@ -114,7 +115,7 @@ const DoubtSolverTab = () => {
       const answer = res.data.solution || res.data.feedback || '';
       if (!String(answer).trim()) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
       setResult(answer);
-    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || e.message || 'Something went wrong. Try again!')); }
+    } catch (e) { setError(apiErrorMessage(e, 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
@@ -160,7 +161,7 @@ const NCERTSolverTab = () => {
       const res = await apiPost(`${API_BASE_URL}/rag/photo-solve`, fd, { timeout: 60000 });
       if (!res.data?.solution || !String(res.data.solution).trim()) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
       setResult(res.data);
-    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || e.message || 'Something went wrong. Try again!')); }
+    } catch (e) { setError(apiErrorMessage(e, 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
@@ -218,7 +219,7 @@ const MistakeFinderTab = () => {
       const res = await apiPost(`${API_BASE_URL}/examiner/check-attempt`, fd, { timeout: 60000 });
       if (!res.data.feedback || !String(res.data.feedback).trim()) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
       setResult(res.data.feedback);
-    } catch (e) { setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || e.message || 'Something went wrong. Try again!')); }
+    } catch (e) { setError(apiErrorMessage(e, 'Something went wrong. Try again!')); }
     finally { setLoading(false); }
   };
 
@@ -290,8 +291,8 @@ export default function PhotoAIHub() {
           <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver AI</span>
         </Link>
         <div style={{ display: 'flex', gap: '10px' }}>
-          <Link href="/ncert-mock" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)' }}>📝 Mock Test</Link>
-          <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+          <Link href="/ncert-mock" className="tap-target" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)' }}>📝 Mock Test</Link>
+          <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
         </div>
       </nav>
 
@@ -313,7 +314,7 @@ export default function PhotoAIHub() {
         {/* Tabs */}
         <div className="photo-ai-mode-grid" role="tablist" aria-label="Photo AI modes">
           {TABS.map(tab => (
-            <button type="button" key={tab.id} role="tab" id={`photo-ai-tab-${tab.id}`} aria-selected={activeTab === tab.id} aria-controls={`photo-ai-panel-${tab.id}`} onClick={() => setActiveTab(tab.id)} style={{
+            <button type="button" key={tab.id} role="tab" id={`photo-ai-tab-${tab.id}`} aria-selected={activeTab === tab.id} aria-controls={`photo-ai-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); const idx = TABS.findIndex((t) => t.id === tab.id); const nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (idx + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length; const next = TABS[nextIdx].id; setActiveTab(next); document.getElementById(`photo-ai-tab-${next}`)?.focus(); } }} style={{
               padding: '16px 6px', borderRadius: '16px', minWidth: 0, border: `1.5px solid ${activeTab === tab.id ? tab.color : 'rgba(255,255,255,0.08)'}`,
               background: activeTab === tab.id ? `${tab.color}18` : 'rgba(255,255,255,0.03)',
               cursor: 'pointer', textAlign: 'center', transition: 'all 0.25s',

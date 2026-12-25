@@ -113,17 +113,26 @@ export default function Home() {
             const mobileLinks = document.querySelectorAll(`.${styles['mobile-nav-link']}`);
             const closeMenu = () => {
                 mobileNav.classList.remove(styles.open);
+                hamburger.setAttribute('aria-expanded', 'false');
                 const spans = hamburger.querySelectorAll('span');
                 spans[0].style.transform = '';
                 spans[1].style.opacity = '';
                 spans[2].style.transform = '';
             };
+            const onEscape = (e) => {
+                if (e.key === 'Escape' && mobileNav.classList.contains(styles.open)) {
+                    closeMenu();
+                    hamburger.focus();
+                }
+            };
 
             mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+            document.addEventListener('keydown', onEscape);
 
             return () => {
                 hamburger.removeEventListener('click', toggleMenu);
                 mobileLinks.forEach(link => link.removeEventListener('click', closeMenu));
+                document.removeEventListener('keydown', onEscape);
             };
         }
     }, []);

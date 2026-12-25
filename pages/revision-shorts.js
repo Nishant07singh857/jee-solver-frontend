@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { normalizeFlashcards } from '../lib/uiLogic';
+import { apiErrorMessage } from '../lib/backendError';
 
 
 const SUBJECTS = {
@@ -21,7 +22,7 @@ const PageLayout = ({ children }) => (
         <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver AI</span>
       </Link>
       <div style={{ display: 'flex', gap: '12px' }}>
-        <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+        <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
       </div>
     </nav>
     <main>{children}</main>
@@ -51,7 +52,7 @@ export default function RevisionShorts() {
       setFlashcards(cards);
     } catch (e) {
       // Baaki pages jaisa inline error, browser alert nahi.
-      setError(e.code === 'AUTH_REQUIRED' ? e.message : 'Could not generate flashcards. Please check your connection and try again.');
+      setError(apiErrorMessage(e, 'Could not generate flashcards. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }

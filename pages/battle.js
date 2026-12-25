@@ -8,6 +8,7 @@ import { gsap } from 'gsap';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { displayInitial } from '../lib/uiLogic';
+import { apiErrorMessage } from '../lib/backendError';
 
 // Server-scored 1v1 battle (P3). The server matchmakes, picks the
 // questions (answer key never reaches the client -- no local question
@@ -211,14 +212,13 @@ const BattlePage = () => {
             // score sirf battle state se, reveal ke baad badhta hai.
             if (res.data.battle) applyBattle(res.data.battle);
         } catch (err) {
-            const detail = err?.response?.data?.detail;
             if (err?.response?.status === 410) {
                 setError('Time was up on the server, so that answer did not count.');
                 advanceForRef.current = null;
                 advance();
             } else {
                 setSelected({ index: null, option: null });
-                setError(detail || 'Could not record your answer. Please try again.');
+                setError(apiErrorMessage(err, 'Could not record your answer. Please try again.'));
             }
         }
     };

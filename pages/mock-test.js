@@ -12,6 +12,7 @@ import { API_BASE_URL } from '../lib/config';
 import { useUnlocks } from '../lib/useUnlocks';
 import { clampIndex } from '../lib/uiLogic';
 import { getCurrentUid } from '../lib/sessionCleanup';
+import { apiErrorMessage } from '../lib/backendError';
 
 // P2: mock test ab poora server-scored hai.
 // - POST /users/mock/start {difficulty} -> attemptId + sawal BINA
@@ -132,11 +133,7 @@ const MockTestPage = () => {
             submittedRef.current = false;
             setPhase('test');
         } catch (err) {
-            setStartError(
-                err.code === 'AUTH_REQUIRED'
-                    ? err.message
-                    : err.response?.data?.detail || err.message || 'Could not start the mock test. Please try again.'
-            );
+            setStartError(apiErrorMessage(err, 'Could not start the mock test. Please try again.'));
             setPhase('start');
         }
     };
@@ -170,11 +167,7 @@ const MockTestPage = () => {
         } catch (err) {
             submittedRef.current = false;
             setSubmitting(false);
-            setSubmitError(
-                err.code === 'AUTH_REQUIRED'
-                    ? err.message
-                    : err.response?.data?.detail || 'Could not submit the mock test. Please try again.'
-            );
+            setSubmitError(apiErrorMessage(err, 'Could not submit the mock test. Please try again.'));
         }
     }, [attemptId, questions, answers, router]);
 
@@ -307,12 +300,12 @@ const MockTestPage = () => {
                                 {hardMockAvailable && (
                                     <>
                                         {' '}
-                                        <Link href="/store" style={{ color: '#fbbf24' }}>Open Store →</Link>
+                                        <Link href="/store" className="tap-target" style={{ color: '#fbbf24' }}>Open Store →</Link>
                                     </>
                                 )}
                             </div>
                         )}
-                        <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 600 }}>
+                        <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 600 }}>
                             ← Dashboard
                         </Link>
                     </div>

@@ -200,7 +200,7 @@ const OfflineQuizPage = () => {
 
         return (
             <div style={S.page}>
-                <Head><title>{selectedSubject} Sets | JEE Solver</title></Head>
+                <Head><title>{`${selectedSubject} Sets | JEE Solver`}</title></Head>
                 <div style={S.header}>
                     <button type="button" style={S.backBtn} onClick={() => setStep('select')}>
                         <ArrowLeft size={18} /> Back

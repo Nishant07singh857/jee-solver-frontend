@@ -22,7 +22,7 @@ export default function OfflineBanner() {
       }}
     >
       You are offline. Server features will not work until your connection returns —{' '}
-      <Link href="/offline-quiz" style={{ color: '#fecaca', textDecoration: 'underline' }}>
+      <Link href="/offline-quiz" className="tap-target" style={{ color: '#fecaca', textDecoration: 'underline' }}>
         practice with offline questions
       </Link>{' '}
       meanwhile.

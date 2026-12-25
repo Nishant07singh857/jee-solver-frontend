@@ -166,11 +166,11 @@ const DashboardPage = () => {
             // Server streak + coins hi sach hain; newBalance bhi lo
             // (pehle ignore hota tha, coins stale rehte the).
             authFetch(`${API_BASE_URL}/users/update-streak?uid=${currentUser.uid}`, { method: 'POST' })
-                .then(r => r.json())
+                .then(r => (r.ok ? r.json() : null))
                 .then(d => {
+                    if (!d) return;
                     if (typeof d.streak === 'number') setDailyStreak(d.streak);
-                    const balance = d.newBalance ?? d.jeeCoins ?? d.coins;
-                    if (typeof balance === 'number') setServerCoins(balance);
+                    if (typeof d.newBalance === 'number') setServerCoins(d.newBalance);
                 })
                 .catch(() => {});
         };

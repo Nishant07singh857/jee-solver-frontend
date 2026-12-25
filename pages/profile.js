@@ -12,6 +12,7 @@ import { useUnlocks } from '../lib/useUnlocks';
 import NotificationPreferences from '../components/NotificationPreferences';
 import { parseDailyGoal } from '../lib/uiLogic';
 import { clearClientSessionData } from '../lib/sessionCleanup';
+import { apiErrorMessage } from '../lib/backendError';
 
 // P1: pehle ye page har user ko ek hi hardcoded nakli profile
 // dikhata tha aur save/logout/back sirf alert() the.
@@ -106,11 +107,7 @@ const ProfilePage = () => {
             await refreshUnlocks();
             setAvatarMessage('Avatar updated.');
         } catch (err) {
-            setAvatarMessage(
-                err.code === 'AUTH_REQUIRED'
-                    ? err.message
-                    : err.response?.data?.detail || 'Could not update avatar. Please try again.'
-            );
+            setAvatarMessage(apiErrorMessage(err, 'Could not update avatar. Please try again.'));
         } finally {
             setAvatarBusy(false);
         }

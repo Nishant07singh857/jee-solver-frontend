@@ -2,6 +2,7 @@ import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import React, { useEffect, useSyncExternalStore } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import { Award, Target, Home, Coins } from 'lucide-react';
 import { ErrorState } from '../components/PageStates';
 import { getCurrentUid } from '../lib/sessionCleanup';
@@ -196,7 +197,10 @@ const MockResultsPage = () => {
                 </div>
             )}
 
-            <div className="actions">
+            <div className="actions" style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <Link href="/progress" className="btn-home tap-target" style={{ textDecoration: 'none' }}>
+                    View My Progress
+                </Link>
                 <button type="button" className="btn-home" onClick={() => router.push('/dashboard')}>
                     <Home size={20} /> Back to Dashboard
                 </button>

@@ -435,7 +435,7 @@ const LoginPage = () => {
   return (
     <>
       <Head>
-        <title>{isLoginView ? 'Login' : 'Sign Up'} | JEE Solver</title>
+        <title>{`${isLoginView ? 'Login' : 'Sign Up'} | JEE Solver`}</title>
         <meta name="description" content="Access your JEE Solver account to get personalized problem solutions and learning resources." />
       </Head>
 

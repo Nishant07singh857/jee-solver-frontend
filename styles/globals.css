@@ -38,6 +38,20 @@
   outline-offset: 2px;
 }
 button, [role="button"], input[type="submit"] { min-height: 44px; }
+/* Pill/plain links aur icon-only buttons ke 44px tap targets —
+   per-link inline hack ki jagah yahi do class har jagah. */
+.tap-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.icon-tap-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 img { max-width: 100%; }

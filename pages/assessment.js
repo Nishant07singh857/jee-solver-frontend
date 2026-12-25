@@ -8,6 +8,7 @@ import {
   saveAttempt, loadAttempt, clearAttempt, ASSESSMENT_ATTEMPT_KEY,
 } from '../lib/attemptStorage';
 import { getCurrentUid } from '../lib/sessionCleanup';
+import { apiErrorMessage } from '../lib/backendError';
 
 // P3: assessment asal hai, maujooda 29-sawal bank par server-scored.
 // Contract (backend assessment.py se field-by-field milaya gaya,
@@ -146,7 +147,7 @@ export default function AssessmentPage() {
       setNowSec(Math.floor(Date.now() / 1000));
       setPhase('test');
     } catch (err) {
-      setError(err.code === 'AUTH_REQUIRED' ? err.message : err.response?.data?.detail || err.message || 'Could not start the assessment. Please try again.');
+      setError(apiErrorMessage(err, 'Could not start the assessment. Please try again.'));
       setPhase('intro');
     }
   };
@@ -176,7 +177,7 @@ export default function AssessmentPage() {
         return;
       }
       // Jawab page par rehte hain — network fail par mehnat nahi jaati.
-      setError(err.code === 'AUTH_REQUIRED' ? err.message : err.response?.data?.detail || 'Could not submit. Your answers are still here — please try again.');
+      setError(apiErrorMessage(err, 'Could not submit. Your answers are still here — please try again.'));
       setPhase('test');
     }
   };
@@ -200,7 +201,7 @@ export default function AssessmentPage() {
     <main style={shell}>
       <Head><title>Diagnostic Assessment | JEE Solver</title></Head>
       <div style={card}>
-        <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" style={{ color: '#a5b4fc' }}>← Dashboard</Link></p>
+        <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" className="tap-target" style={{ color: '#a5b4fc' }}>← Dashboard</Link></p>
         <h1 style={{ fontSize: '1.9rem', margin: '0 0 12px' }}>Diagnostic Assessment</h1>
 
         {phase === 'intro' || phase === 'loading' ? (

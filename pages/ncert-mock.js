@@ -7,6 +7,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
+import { apiErrorMessage } from '../lib/backendError';
 
 const PageLayout = ({ children }) => (
   <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
@@ -16,9 +17,8 @@ const PageLayout = ({ children }) => (
         <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver AI</span>
       </Link>
       <div style={{ display: 'flex', gap: '12px' }}>
-        <Link href="/ncert-mock" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)' }}>📚 NCERT Mock</Link>
-        <Link href="/photo-ai?tab=ncert" style={{ color: '#fbbf24', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)' }}>📸 Photo Solver</Link>
-        <Link href="/dashboard" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+        <Link href="/photo-ai?tab=ncert" className="tap-target" style={{ color: '#fbbf24', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)' }}>📸 Photo Solver</Link>
+        <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
       </div>
     </nav>
     <main>{children}</main>
@@ -67,7 +67,7 @@ export default function NCERTMockTest() {
       setConfirmingSubmit(false);
       setQuiz({ ...res.data, questions: res.data.questions.map((q) => ({ ...q, options: Array.isArray(q.options) ? q.options : [] })) });
     } catch (e) {
-      setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || e.message || 'Failed to generate test. Try again!'));
+      setError(apiErrorMessage(e, 'Failed to generate test. Try again!'));
     } finally {
       setLoading(false);
     }
@@ -109,7 +109,7 @@ export default function NCERTMockTest() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       // Jawab page par rehte hain, dobara submit ho sakta hai.
-      setError(e.code === 'AUTH_REQUIRED' ? e.message : (e.response?.data?.detail || 'Could not submit the test. Your answers are still here — please try again.'));
+      setError(apiErrorMessage(e, 'Could not submit the test. Your answers are still here — please try again.'));
     } finally {
       setSubmitting(false);
     }
