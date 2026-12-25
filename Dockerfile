@@ -25,7 +25,7 @@
 # Run:  docker run --rm -p 3000:3000 jee-solver-frontend
 
 # ---- Stage 1: install all dependencies (incl. dev, needed to build) ----
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # --no-audit/--no-fund: faster, quieter; the audit gate lives in CI
@@ -33,7 +33,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 # ---- Stage 2: production build ----
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -77,7 +77,7 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
 RUN npm run build && rm -rf .next/cache
 
 # ---- Stage 3: production-only dependencies ----
-FROM node:22-alpine AS prod-deps
+FROM node:26-alpine AS prod-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
@@ -89,7 +89,7 @@ RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 # runtime and cannot be verified without Docker here. Adopt it only
 # with a real build + smoke test of the service worker; the CI
 # docker job is where that proof would land.
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
