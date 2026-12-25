@@ -14,6 +14,7 @@ import { startParticleBackground } from '../lib/particleBackground';
 import { clearClientSessionData } from '../lib/sessionCleanup';
 import { dailyGoalProgress, localDateKey } from '../lib/uiLogic';
 import { toast } from '../lib/toast';
+import { isTopicAggregateDoc } from '../lib/userProgress';
 
 const DashboardPage = () => {
     const canvasRef = useRef(null);
@@ -50,12 +51,15 @@ const DashboardPage = () => {
             }
 
             // 🧠 Fetch AI Weaknesses from userProgress
-            const progressQuery = query(collection(db, 'userProgress'), where('userId', '==', currentUser.uid), limit(200));
+            // DB-05: collection mein revision docs bhi hain jo cap
+            // ki window khaate hain; revision page jitna cap rakho
+            // aur hisaab sirf topic aggregates par chalao.
+            const progressQuery = query(collection(db, 'userProgress'), where('userId', '==', currentUser.uid), limit(500));
             const progressSnap = await getDocs(progressQuery);
             const weakTopics = [];
             progressSnap.forEach(doc => {
                 const data = doc.data();
-                if (data.totalAttempts >= 2) {
+                if (isTopicAggregateDoc(doc.id, data, currentUser.uid) && data.totalAttempts >= 2) {
                     const accuracy = data.correctAttempts / data.totalAttempts;
                     if (accuracy <= 0.5) { // If accuracy is 50% or below, flag as weakness
                         weakTopics.push({
@@ -326,7 +330,8 @@ const DashboardPage = () => {
             handleCardClick={handleCardClick}
             onRetry={async () => {
                 setError(null);
-                if (auth?.currentUser) await fetchUserData(auth.currentUser);
+                const currentUser = auth?.currentUser;
+                if (currentUser) await fetchUserData(currentUser);
                 else window.location.reload();
             }}
             handleLogout={requestLogout}

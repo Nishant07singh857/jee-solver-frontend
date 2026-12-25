@@ -12,6 +12,7 @@ or deployed — most AI/coin features need it.
 ```bash
 npm ci                  # exact lockfile install (use this, not npm install)
 cp .env.example .env.local   # then fill in your own values
+git config core.hooksPath .githooks   # secret-scan pre-commit guard
 npm run dev
 ```
 
@@ -26,6 +27,7 @@ CI (`.github/workflows/ci.yml`) runs these gates; run them locally
 first so the PR is green the first time:
 
 ```bash
+npm test                # node:test suite, incl. secret-scan guard
 npm run lint            # ESLint, must be 0 problems
 npm run build           # production build, all routes
 npm audit --audit-level=high   # must pass; triage, don't silence

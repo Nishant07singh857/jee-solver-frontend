@@ -26,6 +26,8 @@ function loadFirebaseDb() {
             doc: fs.doc,
             setDoc: fs.setDoc,
             getDoc: fs.getDoc,
+            updateDoc: fs.updateDoc,
+            deleteField: fs.deleteField,
         }));
     }
     return firebaseDbPromise;
@@ -40,6 +42,18 @@ import { buildOfflineResultPayload, newAttemptId } from '../lib/quizResultRecord
 import { QUIZ_PROGRESS_KEY } from '../lib/attemptStorage';
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { apiErrorMessage } from '../lib/backendError';
+import {
+    bookmarkKeyForQuestion,
+    buildBookmarkValue,
+    canonicalBookmarkDoc,
+    hasLegacyBookmarkShape,
+    isBookmarkedValue,
+    legacyBookmarkDetails,
+    loadBookmarkDetails,
+    mergeBookmarkDetails,
+    normalizeBookmarkFlags,
+} from '../lib/bookmarks';
+import { buildMistakePayload, mistakeDocId, mistakeReviewReset } from '../lib/mistakeBank';
 
 // Runtime fix (flows audit #3/#7/#12): quiz ab server-scored hai.
 // - generate-quiz {sessionId, questions:[{id,question,options,
@@ -134,7 +148,20 @@ const QuizPage = () => {
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return;
             const bookmarksDoc = await getDoc(doc(db, 'userBookmarks', currentUser.uid));
-            if (bookmarksDoc.exists()) setBookmarks(bookmarksDoc.data());
+            if (bookmarksDoc.exists()) {
+                const data = bookmarksDoc.data();
+                // Dual-shape reader (DB-01): state hamesha {key: true}
+                // flags (sirf UI state); object details snapshots
+                // local cache mein bacha lo taaki legacy doc ki
+                // migration write par `true` wale bookmarks cache
+                // se bhar sakein. Server doc yahan rewrite NAHI
+                // hota — migration pehli write par hoga.
+                setBookmarks(normalizeBookmarkFlags(data));
+                const legacy = legacyBookmarkDetails(data);
+                if (Object.keys(legacy).length > 0) {
+                    mergeBookmarkDetails(window.localStorage, currentUser.uid, legacy);
+                }
+            }
         } catch (err) {
             console.error('Error loading bookmarks:', err);
             setBookmarkNote('Your saved bookmarks could not load, so bookmark icons may not reflect what is saved. The quiz itself is unaffected.');
@@ -316,7 +343,7 @@ const QuizPage = () => {
 
     const saveMistakeToBank = async (question, userAnswer, correctAnswer, explanation) => {
         try {
-            const { auth, db, collection, addDoc, serverTimestamp } = await loadFirebaseDb();
+            const { auth, db, collection, addDoc, doc, getDoc, setDoc, updateDoc, serverTimestamp } = await loadFirebaseDb();
             const currentUser = auth?.currentUser;
             if (!currentUser || !db) return false;
             const reviewDates = [
@@ -324,8 +351,13 @@ const QuizPage = () => {
                 new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
                 new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
             ];
-            await addDoc(collection(db, 'mistakeBank'), {
+            // Bounded payload (DB-08): rules ke caps se mila hua,
+            // lamba AI sawal truncate hoga, poora save deny nahi.
+            const payload = buildMistakePayload({
                 userId: currentUser.uid,
+                // Rules allowlist mein aa gaya hai; lib sirf stable
+                // non-temp id par field likhta hai (DB-04).
+                questionId: question.id,
                 question: question.question,
                 options: question.options,
                 correctAnswer: correctAnswer || '',
@@ -334,11 +366,30 @@ const QuizPage = () => {
                 subject: normalizeSubject(question.subject || quizData?.subject),
                 topic: question.topic || 'Unknown',
                 addedAt: serverTimestamp(),
-                nextReviewDate: reviewDates[0],
-                reviewSchedule: reviewDates,
-                reviewCount: 0,
-                mastered: false,
+                reviewDates,
             });
+            // DB-04: stable id par deterministic doc — ek sawal ek
+            // doc, dobara galat = duplicate nahi, review cycle
+            // restart (sirf rules-allowed update fields se).
+            const deterministicId = mistakeDocId(currentUser.uid, question.id);
+            if (!deterministicId) {
+                await addDoc(collection(db, 'mistakeBank'), payload);
+                return true;
+            }
+            const mistakeRef = doc(db, 'mistakeBank', deterministicId);
+            const existing = await getDoc(mistakeRef);
+            if (existing.exists()) {
+                await updateDoc(mistakeRef, mistakeReviewReset(reviewDates));
+            } else {
+                try {
+                    await setDoc(mistakeRef, payload);
+                } catch (createErr) {
+                    // Race: doosre tab ne beech mein bana diya hoga —
+                    // full-payload update rules deny karegi, isliye
+                    // reset-update se ek baar aur koshish.
+                    await updateDoc(mistakeRef, mistakeReviewReset(reviewDates)).catch(() => { throw createErr; });
+                }
+            }
             return true;
         } catch (err) {
             console.error('Error saving to mistake bank:', err);
@@ -516,18 +567,76 @@ const QuizPage = () => {
         }));
     };
 
-    const saveBookmarkKeyToFirebase = async (key, value) => {
+    // Canonical bookmark write (DB-01 reconcile): server par
+    // backend wala details object jaata hai {questionId,
+    // question, options, correctAnswer, hint, explanation,
+    // subject, topic, bookmarkedAtEpoch}, remove par field
+    // delete — `true`/`false` kabhi nahi.
+    // Legacy doc (true/false/legacy-object mix) mile toh poora
+    // doc ek write mein canonical object shape mein badal do:
+    // object details wahi se, `true` wale local cache se jahan
+    // milein, warna minimal object. Canonical doc par single-key
+    // merge hi rehta hai taaki dusre tab/device ke bookmarks na
+    // udein aur offline queue bhi chale (transaction offline
+    // nahi chalta).
+    const saveBookmarkToFirebase = async (key, bookmarked, details) => {
         try {
-            const { auth, db, doc, setDoc } = await loadFirebaseDb();
+            const { auth, db, doc, setDoc, getDoc, deleteField } = await loadFirebaseDb();
             const currentUser = auth?.currentUser;
-            if (!currentUser || !db) return false;
-            // Sirf ek key merge karo: poora map rewrite karne se
-            // dusre tab/device ke bookmarks ud sakte the.
-            await setDoc(doc(db, 'userBookmarks', currentUser.uid), { [key]: value }, { merge: true });
-            return true;
+            if (!currentUser || !db) return { ok: false };
+            const bookmarksRef = doc(db, 'userBookmarks', currentUser.uid);
+            let currentData = null;
+            try {
+                const snap = await getDoc(bookmarksRef);
+                currentData = snap.exists() ? snap.data() : {};
+            } catch {
+                // Offline + cache nahi: canonical single-key write
+                // queue kar do; rules legacy shapes transition
+                // mein allow karti hain, isliye sync par deny
+                // nahi hoga, aur agla online toggle baaki doc
+                // migrate kar dega.
+                currentData = null;
+            }
+            if (currentData && hasLegacyBookmarkShape(currentData)) {
+                const detailsById = {
+                    ...loadBookmarkDetails(window.localStorage, currentUser.uid),
+                    ...legacyBookmarkDetails(currentData),
+                    ...(bookmarked && details ? { [key]: details } : {}),
+                };
+                const { doc: canonical, overLimit } = canonicalBookmarkDoc(
+                    currentData, key, bookmarked, detailsById
+                );
+                if (overLimit) return { ok: false, overLimit: true };
+                mergeBookmarkDetails(
+                    window.localStorage,
+                    currentUser.uid,
+                    { ...legacyBookmarkDetails(currentData), ...(bookmarked && details ? { [key]: details } : {}) },
+                    bookmarked ? [] : [key]
+                );
+                await setDoc(bookmarksRef, canonical);
+                return { ok: true };
+            }
+            if (currentData && bookmarked && !isBookmarkedValue(currentData[key])) {
+                const { overLimit } = canonicalBookmarkDoc(
+                    currentData, key, true, details ? { [key]: details } : {}
+                );
+                if (overLimit) return { ok: false, overLimit: true };
+            }
+            await setDoc(
+                bookmarksRef,
+                { [key]: bookmarked ? buildBookmarkValue(key, details) : deleteField() },
+                { merge: true }
+            );
+            mergeBookmarkDetails(
+                window.localStorage,
+                currentUser.uid,
+                bookmarked && details ? { [key]: details } : {},
+                bookmarked ? [] : [key]
+            );
+            return { ok: true };
         } catch (err) {
             console.error('Error saving bookmark:', err);
-            return false;
+            return { ok: false };
         }
     };
 
@@ -540,15 +649,16 @@ const QuizPage = () => {
         const currentQuestion = quizData.questions.find((q) => getQuestionKey(q) === questionId)
             || quizData.questions[currentQuestionIndex];
         if (!currentQuestion) return;
-        const key = getQuestionKey(currentQuestion);
-        const newBookmarkState = !bookmarks[key];
+        const key = bookmarkKeyForQuestion(currentQuestion);
+        const newBookmarkState = !isBookmarkedValue(bookmarks[key]);
         // Bookmark toggle progress NAHI bhejta (pehle teesri baar
         // count hota tha).
         setBookmarkNote('');
         if (!newBookmarkState) {
-            const updated = { ...bookmarks, [key]: false };
+            const updated = { ...bookmarks };
+            delete updated[key];
             setBookmarks(updated);
-            const ok = await saveBookmarkKeyToFirebase(key, updated[key]);
+            const { ok } = await saveBookmarkToFirebase(key, false, null);
             if (!ok) {
                 setBookmarks(bookmarks);
                 setBookmarkNote('That bookmark could not be removed (you may be offline). It is still saved.');
@@ -564,6 +674,9 @@ const QuizPage = () => {
                 ? currentQuestion.options[known.correctIndex]
                 : '') ||
             currentQuestion.correctAnswer || '';
+        // Details server doc mein canonical object bankar jaate
+        // hain (cross-device flashcards); local cache mein bhi
+        // rehte hain legacy-migration bharne ke liye.
         const details = {
             question: currentQuestion.question,
             options: currentQuestion.options,
@@ -573,14 +686,19 @@ const QuizPage = () => {
             subject: normalizeSubject(currentQuestion.subject || quizData.subject),
             topic: currentQuestion.topic || 'Unknown',
             bookmarkedAt: new Date().toISOString(),
+            bookmarkedAtEpoch: Math.floor(Date.now() / 1000),
         };
-        const updated = { ...bookmarks, [key]: details };
-        setBookmarks(updated);
-        const ok = await saveBookmarkKeyToFirebase(key, updated[key]);
+        setBookmarks({ ...bookmarks, [key]: true });
+        const { ok, overLimit } = await saveBookmarkToFirebase(key, true, details);
         if (!ok) {
             setBookmarks(bookmarks);
-            setBookmarkNote('That bookmark could not be saved (you may be offline). Tap the bookmark icon to try again.');
-            toast('Bookmark could not be saved. Try again.', 'error');
+            if (overLimit) {
+                setBookmarkNote('Bookmark limit reached (500). Remove some bookmarks in Revision first.');
+                toast('Bookmark limit reached (500). Remove some bookmarks first.', 'error');
+            } else {
+                setBookmarkNote('That bookmark could not be saved (you may be offline). Tap the bookmark icon to try again.');
+                toast('Bookmark could not be saved. Try again.', 'error');
+            }
         } else {
             toast('Bookmarked. Find it later in Revision.', 'success');
         }
@@ -756,7 +874,9 @@ const QuizPage = () => {
     const currentQuestion = quizData.questions[currentQuestionIndex];
     const currentQuestionKey = getQuestionKey(currentQuestion);
     const answered = userAnswers[currentQuestionKey];
-    const isBookmarked = bookmarks[currentQuestionKey];
+    // Bookmark key answer key se alag ho sakti hai (temp_ id par
+    // sawal ka text) — icon wahi key dekhe jo toggle likhta hai.
+    const isBookmarked = isBookmarkedValue(bookmarks[bookmarkKeyForQuestion(currentQuestion)]);
     const progress = ((currentQuestionIndex + 1) / quizData.questions.length) * 100;
     const isFirstQuestion = currentQuestionIndex === 0;
     const isLastQuestion = currentQuestionIndex === quizData.questions.length - 1;
