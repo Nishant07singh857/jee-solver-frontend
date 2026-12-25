@@ -1,0 +1,42 @@
+// Premium dashboard round: reel jaisa design, features asal.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const src = (rel) => readFileSync(join(root, rel), 'utf8');
+
+test('student dashboard: premium shell + asal data cards', () => {
+  const layout = src('components/DashboardLayout.js');
+  const css = src('styles/Dashboard.module.css');
+  for (const frag of ['#F6F8FC', '#0B2A5B', '#2563EB']) {
+    assert.ok(css.toUpperCase().includes(frag), frag);
+  }
+  // Asal props se bane cards, nakli data nahi.
+  for (const frag of ['jeeCoins', 'dailyStreak', 'quizDates', 'weaknesses', 'dailyGoal']) {
+    assert.ok(layout.includes(frag), frag);
+  }
+  assert.ok(layout.includes('isAdmin ? [...CARDS, ADMIN_CARD] : CARDS'));
+  assert.match(css, /prefers-reduced-motion/);
+});
+
+test('admin panel: premium shell + gate salamat', () => {
+  const page = src('pages/admin.js');
+  const css = src('styles/AdminPremium.module.css');
+  for (const frag of ['#F6F8FC', '#0B2A5B', '#2563EB']) {
+    assert.ok(css.toUpperCase().includes(frag), frag);
+  }
+  for (const frag of [
+    '/admin/overview',
+    '/admin/questions/review',
+    '/admin/users',
+    'Admin access nahi hai',
+    'useAuthGuard',
+    'adminAccessErrorMessage(err)',
+  ]) {
+    assert.ok(page.includes(frag), frag);
+  }
+  assert.match(css, /prefers-reduced-motion/);
+});
