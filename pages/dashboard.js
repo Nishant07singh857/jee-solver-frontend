@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { gsap } from 'gsap';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, query, where, getDocs, doc, getDoc, onSnapshot, orderBy, limit } from 'firebase/firestore';
@@ -10,7 +9,6 @@ import { authFetch, apiGet, apiPost } from '../lib/apiAuth';
 import { logoutWithBackend } from '../lib/logout';
 import { API_BASE_URL } from '../lib/config';
 import styles from '../styles/Dashboard.module.css';
-import { startParticleBackground } from '../lib/particleBackground';
 import { clearClientSessionData } from '../lib/sessionCleanup';
 import { dailyGoalProgress, localDateKey } from '../lib/uiLogic';
 import { toast } from '../lib/toast';
@@ -232,32 +230,8 @@ const DashboardPage = () => {
         };
     }, [router, fetchUserData, setupRealtimeUpdates]);
 
-    // Three.js background: shared helper, sahi cleanup +
-    // reduced-motion/data-saver skip (M-5). Canvas layout mein hai;
-    // loading khatm hone par mount hota hai.
-    useEffect(() => {
-        if (loading || !canvasRef.current) return undefined;
-        return startParticleBackground(canvasRef.current);
-    }, [loading]);
-
-    // GSAP intro animations (three.js se alag; pehle usi ke andar
-    // the, isliye reduced-motion par bhi band nahi hote the).
-    useEffect(() => {
-        if (loading) return undefined;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-        const t = setTimeout(() => {
-            if (document.querySelector(`.${styles.logo}`)) {
-                const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-                tl.fromTo(`.${styles.logo}`, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8 })
-                  .fromTo(`.${styles.navBtn}`, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2 }, "-=0.6")
-                  .fromTo(`.${styles.headerTitle}`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "-=0.4")
-                  .fromTo(`.${styles.subtitle}`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "-=0.8")
-                  .fromTo(`.${styles.statCard}`, { opacity: 0, y: 40, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.1 }, "-=0.6")
-                  .fromTo(`.${styles.dashboardCard}`, { opacity: 0, y: 50, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.1 }, "-=0.4");
-            }
-        }, 500);
-        return () => clearTimeout(t);
-    }, [loading]);
+    // Premium light shell: staggered fade+rise CSS se DashboardLayout
+    // mein hai (prefers-reduced-motion wahan respect hota hai).
 
     const handleCardClick = (path) => {
         router.push(`/${path}`);
@@ -301,13 +275,13 @@ const DashboardPage = () => {
                 <div style={{ width: 'min(720px, 92vw)' }}>
                     <p className={styles.loadingText} style={{ textAlign: 'center' }}>Loading your dashboard…</p>
                     <div aria-hidden="true" style={{ display: 'grid', gap: 16, marginTop: 20 }}>
-                        <div className="skeleton" style={{ height: 44, borderRadius: 12, background: 'rgba(255,255,255,0.08)' }} />
+                        <div className="skeleton" style={{ height: 44, borderRadius: 12, background: '#E4EBF6' }} />
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 16 }}>
-                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
-                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
-                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
+                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: '#E4EBF6' }} />
+                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: '#E4EBF6' }} />
+                            <div className="skeleton" style={{ height: 110, borderRadius: 16, background: '#E4EBF6' }} />
                         </div>
-                        <div className="skeleton" style={{ height: 180, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
+                        <div className="skeleton" style={{ height: 180, borderRadius: 16, background: '#E4EBF6' }} />
                     </div>
                 </div>
             </main>
@@ -348,21 +322,21 @@ const DashboardPage = () => {
             style={{
                 position: 'fixed', left: 16, bottom: 16, zIndex: 90,
                 display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center',
-                background: 'rgba(15,23,42,0.92)', backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255,255,255,0.16)', borderRadius: 16,
+                background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(10px)',
+                border: '1px solid #E6EBF4', borderRadius: 18,
                 padding: 12, maxWidth: 'calc(100vw - 110px)',
-                boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
+                boxShadow: '0 20px 40px -16px rgba(11,42,91,0.35)',
             }}
         >
-            <span style={{ color: '#f1f5f9', fontWeight: 700 }}>
+            <span style={{ color: '#0B2A5B', fontWeight: 800 }}>
                 {stats.problemsSolved > 0 ? "Aaj ka kaam" : 'Shuruaat yahan se'}
             </span>
             <button
                 type="button" className="btn-primary"
                 onClick={() => handleCardClick('practice')}
                 style={{
-                    minHeight: 48, padding: '12px 20px', borderRadius: 12,
-                    border: 'none', background: '#4f46e5', color: '#fff',
+                    minHeight: 48, padding: '12px 20px', borderRadius: 999,
+                    border: 'none', background: '#0B2A5B', color: '#fff',
                     fontWeight: 800, cursor: 'pointer',
                 }}
             >
@@ -372,9 +346,9 @@ const DashboardPage = () => {
                 type="button" className="btn-secondary"
                 onClick={() => handleCardClick('revision?tab=mistakes')}
                 style={{
-                    minHeight: 48, padding: '12px 16px', borderRadius: 12,
-                    border: '1px solid rgba(255,255,255,0.3)',
-                    background: 'transparent', color: '#e2e8f0',
+                    minHeight: 48, padding: '12px 16px', borderRadius: 999,
+                    border: '1px solid #D7E0EF',
+                    background: '#fff', color: '#0B2A5B',
                     fontWeight: 700, cursor: 'pointer',
                 }}
             >
@@ -386,7 +360,7 @@ const DashboardPage = () => {
             <div
                 style={{
                     position: 'fixed', inset: 0, zIndex: 300,
-                    background: 'rgba(2,6,23,0.72)', display: 'flex',
+                    background: 'rgba(11,42,91,0.45)', display: 'flex',
                     alignItems: 'center', justifyContent: 'center', padding: 16,
                 }}
                 onClick={(e) => { if (e.target === e.currentTarget) setConfirmingLogout(false); }}
@@ -396,13 +370,13 @@ const DashboardPage = () => {
                     aria-labelledby="logout-confirm-title"
                     aria-describedby="logout-confirm-desc"
                     style={{
-                        background: '#1e293b', color: '#f1f5f9', borderRadius: 16,
+                        background: '#ffffff', color: '#0B2A5B', borderRadius: 20,
                         padding: 24, maxWidth: 420, width: '100%',
-                        border: '1px solid rgba(255,255,255,0.14)',
+                        border: '1px solid #E6EBF4', boxShadow: '0 24px 48px -20px rgba(11,42,91,0.45)',
                     }}
                 >
                     <h2 id="logout-confirm-title" style={{ marginTop: 0 }}>Log out?</h2>
-                    <p id="logout-confirm-desc" style={{ color: '#cbd5e1', lineHeight: 1.6 }}>
+                    <p id="logout-confirm-desc" style={{ color: '#64748B', lineHeight: 1.6 }}>
                         Your progress, coins and streak stay saved on your account.
                         You will need to sign in again to continue.
                     </p>
@@ -410,13 +384,13 @@ const DashboardPage = () => {
                         <button
                             type="button" autoFocus
                             onClick={() => setConfirmingLogout(false)}
-                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#e2e8f0', fontWeight: 700, cursor: 'pointer' }}
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 999, border: '1px solid #D7E0EF', background: '#fff', color: '#0B2A5B', fontWeight: 700, cursor: 'pointer' }}
                         >
                             Stay signed in
                         </button>
                         <button
                             type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy}
-                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: 'none', background: '#b91c1c', color: '#fff', fontWeight: 800, cursor: 'pointer' }}
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 999, border: 'none', background: '#b91c1c', color: '#fff', fontWeight: 800, cursor: 'pointer' }}
                         >
                             {logoutBusy ? 'Logging out…' : 'Yes, log out'}
                         </button>

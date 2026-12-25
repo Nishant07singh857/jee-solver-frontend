@@ -1,4 +1,4 @@
-// pages/admin.js — Admin Panel.
+// pages/admin.js — Admin Panel (premium light shell).
 //
 // Backend admin API (Bearer token, normal user ko 403):
 //   GET  /admin/overview
@@ -15,6 +15,9 @@
 //   state alag hain; ek section fail ho toh baaki chalte hain.
 // - Approve/reject ke baad sawal queue se hat-ta hai sirf server
 //   success par; fail par wahi rehta hai aur error dikhta hai.
+// - Charts (pill bars, role donut, subject bars) aur stat cards
+//   sirf asal server data se bante hain — koi nakli delta, trend
+//   ya series nahi; chip par imaandaar "All-time total" likha hai.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -31,47 +34,76 @@ import {
   normalizeReviewQuestions,
   normalizeAdminUsers,
 } from '../lib/adminPanel';
+import { CountUp, PillBars, RoleDonut, subjectRows } from '../components/premium/AdminPremium';
+import styles from '../styles/AdminPremium.module.css';
 
 const NO_REDIRECT = { redirectOnAuthRequired: false };
 
-const shell = {
-  minHeight: '100vh',
-  background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)',
-  color: '#e2e8f0',
-  fontFamily: "'Inter', sans-serif",
-  padding: '24px 16px 64px',
+// Chhote inline stroke icons (koi icon font / emoji nahi).
+function Icon({ d, size = 20 }) {
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true" focusable="false"
+    >
+      {d}
+    </svg>
+  );
+}
+const ICONS = {
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+  checkSquare: <><rect x="3" y="3" width="18" height="18" rx="4" /><path d="m8.5 12.5 2.5 2.5 5-5.5" /></>,
+  users: <><circle cx="9" cy="8" r="3.5" /><path d="M3 20c.8-3.2 3-5 6-5s5.2 1.8 6 5" /><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.3.7 2.2 2 2.6 3.9" /></>,
+  home: <><path d="m4 11 8-7 8 7" /><path d="M6 9.5V20h12V9.5" /></>,
+  refresh: <><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3v4h-4" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></>,
+  bell: <><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z" /><path d="M10 21a2.2 2.2 0 0 0 4 0" /></>,
+  shield: <><path d="M12 3 5 5.8v5.4c0 4.6 3 7.8 7 9.8 4-2 7-5.2 7-9.8V5.8Z" /><path d="m9 11.5 2.2 2.2L15.5 9.5" /></>,
+  layers: <><path d="m12 3 9 5-9 5-9-5Z" /><path d="m3 13 9 5 9-5" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
+  check: <path d="m4.5 12.5 5 5 10-11" />,
+  x: <><path d="M6 6l12 12M18 6 6 18" /></>,
+  target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></>,
+  trophy: <><path d="M7 4h10v5a5 5 0 0 1-10 0Z" /><path d="M7 5H4a3 3 0 0 0 3.2 4M17 5h3a3 3 0 0 1-3.2 4M12 14v3M8.5 20h7M12 17v3" /></>,
+  coins: <><circle cx="9" cy="9" r="6" /><path d="M14.5 5.6A6 6 0 1 1 9 15" /></>,
+  chart: <><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" /></>,
+  arrowRight: <><path d="M4 12h15M14 6l6 6-6 6" /></>,
 };
-const wrap = { maxWidth: 980, margin: '0 auto' };
-const card = {
-  background: 'rgba(30,41,59,0.7)',
-  border: '1px solid rgba(255,255,255,0.08)',
-  borderRadius: 16,
-  padding: 20,
-  marginBottom: 20,
-};
-const primaryBtn = {
-  background: 'linear-gradient(to right,#4f46e5,#7c3aed)', /* white AA 6.29/5.70 */
-  color: '#fff', border: 'none', borderRadius: 10,
-  padding: '10px 18px', fontWeight: 700, cursor: 'pointer',
-  minHeight: 44,
-};
-const ghostBtn = {
-  background: 'rgba(255,255,255,0.06)', color: '#cbd5e1',
-  border: '1px solid rgba(255,255,255,0.14)', borderRadius: 10,
-  padding: '10px 18px', fontWeight: 600, cursor: 'pointer',
-  minHeight: 44,
-};
-const errorBox = {
-  color: '#fca5a5', background: 'rgba(239,68,68,0.1)',
-  border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12,
-  padding: '12px 16px',
-};
+
+function statIcon(label) {
+  const key = label.toLowerCase();
+  if (key.includes('user')) return ICONS.users;
+  if (key.includes('pending')) return ICONS.clock;
+  if (key.includes('approved')) return ICONS.check;
+  if (key.includes('rejected')) return ICONS.x;
+  if (key.includes('question')) return ICONS.layers;
+  if (key.includes('quiz')) return ICONS.target;
+  if (key.includes('battle')) return ICONS.trophy;
+  if (key.includes('coin')) return ICONS.coins;
+  return ICONS.chart;
+}
 
 function SectionError({ message, onRetry }) {
   return (
-    <div role="alert" style={errorBox}>
-      <p style={{ margin: '0 0 10px' }}>{message}</p>
-      <button type="button" style={ghostBtn} onClick={onRetry}>Retry</button>
+    <div role="alert" className={styles.errorBox}>
+      <p>{message}</p>
+      <button type="button" className={styles.ghostBtn} onClick={onRetry}>
+        <Icon d={ICONS.refresh} size={17} /> Retry
+      </button>
+    </div>
+  );
+}
+
+function Skeleton({ rows = 3 }) {
+  return (
+    <div className={styles.skeleton} aria-hidden="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i} className={styles.skeletonBar}
+          style={{ width: `${92 - i * 14}%` }}
+        />
+      ))}
     </div>
   );
 }
@@ -94,17 +126,39 @@ export default function AdminPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [reviewSearch, setReviewSearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
+  const [topSearch, setTopSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
   const reviewHeadingRef = useRef(null);
+  const topSearchRef = useRef(null);
   const [actionNote, setActionNote] = useState('');
   const [actionError, setActionError] = useState('');
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
+  }, []);
+
+  // Top bar ki pill search asal hai: ek hi search review queue aur
+  // users dono ko filter karti hai, teeno search box sync rehte
+  // hain. Cmd/Ctrl+K usi par focus le jaata hai.
+  const setAllSearch = useCallback((value) => {
+    setTopSearch(value);
+    setReviewSearch(value);
+    setUserSearch(value);
+  }, []);
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        topSearchRef.current?.focus();
+        topSearchRef.current?.select?.();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, []);
 
   const loadReview = useCallback(async () => {
@@ -248,210 +302,469 @@ export default function AdminPage() {
       .join(' ').toLowerCase().includes(needle);
   });
 
+  const ready = phase === 'ready';
+  const pendingCount = review
+    ? review.length
+    : (counts.find((c) => c.label === 'Pending review')?.value ?? null);
+
+  const scrollToReview = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('admin-review-section')
+      ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+
   return (
-    <main style={shell}>
+    <main className={styles.shell}>
       <Head><title>Admin Panel | JEE Solver</title></Head>
-      <div style={wrap}>
-        <p style={{ margin: '0 0 16px' }}>
-          <Link href="/dashboard" className="tap-target" style={{ color: '#a5b4fc', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            ← Dashboard
+
+      {/* Safed sidebar: logo, MENU, WORKSPACE, navy promo card */}
+      <aside className={styles.sidebar}>
+        <Link href="/dashboard" className={styles.logoRow} aria-label="JEE Solver dashboard">
+          <span className={styles.logoMark} aria-hidden="true">J</span>
+          <span>
+            <span className={styles.logoName}>JEE Solver</span>
+            <br />
+            <span className={styles.logoSub}>Admin Panel</span>
+          </span>
+        </Link>
+        {ready && (
+          <>
+            <p className={styles.navLabel}>MENU</p>
+            <nav className={styles.navRow} aria-label="Admin sections">
+              <a href="#admin-overview" className={`${styles.navItem} ${styles.navItemActive}`}>
+                <Icon d={ICONS.grid} /> Overview
+              </a>
+              <a href="#admin-review-section" className={styles.navItem}>
+                <Icon d={ICONS.checkSquare} /> Question review
+                {pendingCount !== null && pendingCount > 0 && (
+                  <span className={styles.navBadge}>{pendingCount}</span>
+                )}
+              </a>
+              <a href="#admin-users-section" className={styles.navItem}>
+                <Icon d={ICONS.users} /> Users
+                {users && users.length > 0 && (
+                  <span className={`${styles.navBadge} ${styles.navBadgeSoft}`}>
+                    {users.length}
+                  </span>
+                )}
+              </a>
+            </nav>
+          </>
+        )}
+        <p className={styles.navLabel}>WORKSPACE</p>
+        <nav className={styles.navRow} aria-label="Workspace">
+          <Link href="/dashboard" className={styles.navItem}>
+            <Icon d={ICONS.home} /> Dashboard
           </Link>
-        </p>
-        <div style={{
-          display: 'flex', justifyContent: 'space-between',
-          alignItems: 'center', gap: 12, flexWrap: 'wrap',
-        }}>
-          <h1 style={{ fontSize: '1.9rem', margin: 0 }}>Admin Panel</h1>
-          {phase === 'ready' && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <Link href="/" className={styles.navItem}>
+            <Icon d={ICONS.layers} /> Home page
+          </Link>
+        </nav>
+        <div className={styles.promo}>
+          <p className={styles.promoTitle}>Question review</p>
+          <p className={styles.promoText}>
+            {ready && pendingCount !== null
+              ? pendingCount > 0
+                ? `${pendingCount} question${pendingCount === 1 ? '' : 's'} waiting for your approval before students can see them.`
+                : 'Queue is clear. New AI-generated questions will wait here for your approval.'
+              : 'AI-generated questions wait here for approval before students can see them.'}
+          </p>
+          {ready ? (
+            <a href="#admin-review-section" className={styles.promoBtn}>
+              Open queue <Icon d={ICONS.arrowRight} size={16} />
+            </a>
+          ) : (
+            <Link href="/dashboard" className={styles.promoBtn}>
+              Back to dashboard <Icon d={ICONS.arrowRight} size={16} />
+            </Link>
+          )}
+        </div>
+      </aside>
+
+      <div className={styles.main}>
+        {/* Top bar: pill search (CmdK), bell, avatar */}
+        <div className={styles.topbar}>
+          <div className={styles.searchPill}>
+            <Icon d={ICONS.search} size={18} />
+            <input
+              ref={topSearchRef}
+              type="search"
+              value={topSearch}
+              onChange={(e) => setAllSearch(e.target.value)}
+              placeholder={ready ? 'Search queue & users…' : 'Search (admin data load hone par)'}
+              aria-label="Search review queue and users"
+              disabled={!ready}
+            />
+            <kbd className={styles.kbd} aria-hidden="true">⌘K</kbd>
+          </div>
+          <div className={styles.topSpacer} />
+          {ready && (
+            <button
+              type="button"
+              className={styles.bellBtn}
+              onClick={scrollToReview}
+              aria-label={pendingCount
+                ? `Question review queue, ${pendingCount} pending`
+                : 'Question review queue'}
+            >
+              <Icon d={ICONS.bell} size={20} />
+              {pendingCount !== null && pendingCount > 0 && (
+                <span className={styles.bellBadge} aria-hidden="true">
+                  {pendingCount}
+                </span>
+              )}
+            </button>
+          )}
+          <div className={styles.avatarWrap}>
+            <span className={styles.avatar} aria-hidden="true">
+              <Icon d={ICONS.shield} size={20} />
+            </span>
+            <span className={styles.avatarMeta}>
+              <span className={styles.avatarName}>Admin Panel</span>
+              <br />
+              <span className={styles.avatarSub}>
+                {ready ? 'Operator access' : 'JEE Solver'}
+              </span>
+            </span>
+          </div>
+        </div>
+
+        {/* Page header: bold title, grey subtitle, ghost + navy pill */}
+        <div className={`${styles.pageHead} ${styles.rise}`}>
+          <div>
+            <h1 className={styles.pageTitle}>Admin Panel</h1>
+            <p className={styles.pageSub}>
+              JEE Solver ke asal server totals, question review queue aur
+              registered users — sab ek jagah, sirf asal data ke saath.
+            </p>
+          </div>
+          {ready && (
+            <div className={styles.headActions}>
               {updatedAt && (
-                <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>
+                <span className={styles.updatedAt}>
                   Updated {updatedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
                 </span>
               )}
-              <button type="button" style={ghostBtn} onClick={loadAll} disabled={refreshing} aria-busy={refreshing}>
+              <button
+                type="button" className={styles.ghostBtn}
+                onClick={loadAll} disabled={refreshing} aria-busy={refreshing}
+              >
+                <span className={refreshing ? styles.spin : undefined} style={{ display: 'inline-flex' }}>
+                  <Icon d={ICONS.refresh} size={17} />
+                </span>
                 {refreshing ? 'Refreshing…' : 'Refresh'}
               </button>
-            </span>
+              <a href="#admin-review-section" className={styles.primaryBtn}>
+                <Icon d={ICONS.checkSquare} size={17} />
+                Review queue{review ? ` (${review.length})` : ''}
+              </a>
+            </div>
           )}
         </div>
 
         {phase === 'loading' && (
-          <p role="status" style={{ color: '#94a3b8', marginTop: 24 }}>
-            Checking admin access…
-          </p>
+          <div className={`${styles.card} ${styles.stateCard} ${styles.rise}`} style={{ '--d': '80ms' }}>
+            <p role="status" className={styles.loadingNote}>
+              Checking admin access…
+            </p>
+            <Skeleton rows={4} />
+          </div>
         )}
 
         {phase === 'forbidden' && (
-          <div role="alert" style={{ ...card, marginTop: 24 }}>
-            <h2 style={{ marginTop: 0 }}>You do not have admin access</h2>
-            <p style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div role="alert" className={`${styles.card} ${styles.stateCard} ${styles.rise}`} style={{ '--d': '80ms' }}>
+            <div className={styles.stateIcon}><Icon d={ICONS.shield} size={26} /></div>
+            <h2 className={styles.stateTitle}>You do not have admin access</h2>
+            <p className={styles.stateText}>
               Admin access nahi hai for this account. This panel is
               only for the product operator — if you believe your account
               should have admin access, ask the owner to grant it, then
               sign in again.
             </p>
-            <Link href="/dashboard" style={{ color: '#a5b4fc', fontWeight: 700 }}>
-              Back to your dashboard →
+            <Link href="/dashboard" className={styles.primaryBtn}>
+              Back to your dashboard <Icon d={ICONS.arrowRight} size={16} />
             </Link>
           </div>
         )}
 
         {phase === 'auth' && (
-          <div role="alert" style={{ ...card, marginTop: 24 }}>
-            <h2 style={{ marginTop: 0 }}>Sign-in required</h2>
-            <p style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div role="alert" className={`${styles.card} ${styles.stateCard} ${styles.rise}`} style={{ '--d': '80ms' }}>
+            <div className={styles.stateIcon}><Icon d={ICONS.shield} size={26} /></div>
+            <h2 className={styles.stateTitle}>Sign-in required</h2>
+            <p className={styles.stateText}>
               Your session could not be verified, so admin data cannot load.
               Sign in again and reopen this panel.
             </p>
             <Link
               href={`/login?next=${encodeURIComponent('/admin')}`}
-              style={{ color: '#a5b4fc', fontWeight: 700 }}
+              className={styles.primaryBtn}
             >
-              Go to sign in →
+              Go to sign in <Icon d={ICONS.arrowRight} size={16} />
             </Link>
           </div>
         )}
 
         {phase === 'error' && (
-          <div style={{ marginTop: 24 }}>
+          <div className={`${styles.stateCard} ${styles.rise}`} style={{ '--d': '80ms' }}>
             <SectionError message={phaseError} onRetry={loadAll} />
           </div>
         )}
 
-        {phase === 'ready' && (
+        {ready && (
           <>
-            <section aria-labelledby="admin-overview" style={{ ...card, marginTop: 24 }}>
-              <h2 id="admin-overview" style={{ marginTop: 0 }}>Overview</h2>
-              <p style={{ color: '#94a3b8', marginTop: 0 }}>All-time totals returned by the server, as of the last refresh.</p>
+            {/* Stat bento: pehla navy gradient, baaki safed */}
+            <section id="admin-overview" aria-labelledby="admin-overview-title" className={styles.section} style={{ marginTop: 0 }}>
+              <div className={styles.sectionHead}>
+                <div>
+                  <h2 id="admin-overview-title" className={styles.sectionTitle}>Overview</h2>
+                  <p className={styles.sectionSub}>
+                    All-time totals returned by the server, as of the last refresh.
+                  </p>
+                </div>
+              </div>
               {counts.length === 0 ? (
-                <p style={{ color: '#94a3b8' }}>
-                  The server did not return any counts yet.
-                </p>
+                <div className={styles.card}>
+                  <p className={styles.emptyNote}>
+                    The server did not return any counts yet.
+                  </p>
+                </div>
               ) : (
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))',
-                  gap: 12,
-                }}>
-                  {counts.map((c) => (
-                    <div key={c.key} style={{
-                      background: 'rgba(99,102,241,0.12)',
-                      border: '1px solid rgba(99,102,241,0.25)',
-                      borderRadius: 12, padding: 16,
-                    }}>
-                      <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#a5b4fc' }}>
-                        {c.value.toLocaleString('en-IN')}
+                <div className={styles.statGrid}>
+                  {counts.map((c, i) => (
+                    <div
+                      key={c.key}
+                      className={`${styles.statCard} ${i === 0 ? styles.statHero : ''} ${styles.rise}`}
+                      style={{ '--d': `${i * 80}ms` }}
+                    >
+                      <div className={styles.statTop}>
+                        <span className={styles.statIcon}>
+                          <Icon d={statIcon(c.label)} size={21} />
+                        </span>
+                        <span className={styles.deltaChip}>All-time total</span>
                       </div>
-                      <div style={{ color: '#94a3b8', fontSize: '0.9rem' }}>{c.label}</div>
+                      <CountUp value={c.value} className={styles.statValue} />
+                      <div className={styles.statLabel}>{c.label}</div>
                     </div>
                   ))}
                 </div>
               )}
             </section>
 
-            <section aria-labelledby="admin-review" style={card}>
-              <h2 id="admin-review" ref={reviewHeadingRef} tabIndex={-1} style={{ marginTop: 0 }}>
-                Question review queue
-                {review ? ` (${review.length})` : ''}
-              </h2>
+            {/* Chart bento row: pill bars + donut + subject bars */}
+            <div className={styles.chartGrid}>
+              <div className={`${styles.card} ${styles.chartCard} ${styles.rise}`} style={{ '--d': '120ms' }}>
+                <h3 className={styles.chartTitle}>Overview counts</h3>
+                <p className={styles.chartSub}>
+                  Server totals, sabse bade count ke hisaab se.
+                </p>
+                {counts.length === 0 ? (
+                  <p className={styles.emptyNote}>
+                    The server did not return any counts yet.
+                  </p>
+                ) : (
+                  <PillBars
+                    rows={counts.map((c) => ({ key: c.key, label: c.label, value: c.value }))}
+                    ariaLabel="Overview counts"
+                  />
+                )}
+              </div>
+
+              <div className={`${styles.card} ${styles.chartCard} ${styles.rise}`} style={{ '--d': '200ms' }}>
+                <h3 className={styles.chartTitle}>Users by role</h3>
+                <p className={styles.chartSub}>
+                  Registered users ki asal admin / student ginati.
+                </p>
+                {users === null && !usersError && (
+                  <>
+                    <p role="status" className={styles.loadingNote}>Loading users…</p>
+                    <Skeleton rows={3} />
+                  </>
+                )}
+                {usersError && (
+                  <SectionError message={usersError} onRetry={loadUsers} />
+                )}
+                {users !== null && !usersError && users.length === 0 && (
+                  <p className={styles.emptyNote}>
+                    No users returned by the server yet.
+                  </p>
+                )}
+                {users !== null && users.length > 0 && (
+                  <RoleDonut users={users} />
+                )}
+              </div>
+
+              <div className={`${styles.card} ${styles.chartCard} ${styles.rise}`} style={{ '--d': '280ms' }}>
+                <h3 className={styles.chartTitle}>Review queue by subject</h3>
+                <p className={styles.chartSub}>
+                  Approval ke intezaar mein khade sawal, subject ke hisaab se.
+                </p>
+                {review === null && !reviewError && (
+                  <>
+                    <p role="status" className={styles.loadingNote}>Loading review queue…</p>
+                    <Skeleton rows={3} />
+                  </>
+                )}
+                {reviewError && (
+                  <SectionError message={reviewError} onRetry={loadReview} />
+                )}
+                {review !== null && !reviewError && review.length === 0 && (
+                  <p className={styles.emptyNote}>
+                    No questions are waiting for review.
+                  </p>
+                )}
+                {review !== null && review.length > 0 && (
+                  <PillBars
+                    rows={subjectRows(review)}
+                    ariaLabel="Review queue questions by subject"
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Review queue list card */}
+            <section
+              id="admin-review-section" aria-labelledby="admin-review"
+              className={`${styles.card} ${styles.section} ${styles.rise}`}
+              style={{ '--d': '160ms' }}
+            >
+              <div className={styles.sectionHead}>
+                <div>
+                  <h2
+                    id="admin-review" ref={reviewHeadingRef} tabIndex={-1}
+                    className={styles.sectionTitle}
+                  >
+                    Question review queue
+                  </h2>
+                  <p className={styles.sectionSub}>
+                    Approve karne par sawal students ko dikhega; reject par
+                    queue se hat jayega.
+                  </p>
+                </div>
+                {review && (
+                  <span className={styles.countChip}>
+                    {review.length} pending
+                  </span>
+                )}
+              </div>
               {actionNote && (
-                <p role="status" style={{ color: '#4ade80' }}>{actionNote}</p>
+                <p role="status" className={styles.successNote}>{actionNote}</p>
               )}
               {actionError && (
-                <p role="alert" style={errorBox}>{actionError}</p>
+                <div role="alert" className={styles.errorBox} style={{ marginBottom: 16 }}>
+                  <p style={{ margin: 0 }}>{actionError}</p>
+                </div>
               )}
               {review === null && !reviewError && (
-                <p role="status" style={{ color: '#94a3b8' }}>Loading review queue…</p>
+                <>
+                  <p role="status" className={styles.loadingNote}>Loading review queue…</p>
+                  <Skeleton rows={4} />
+                </>
               )}
               {reviewError && (
                 <SectionError message={reviewError} onRetry={loadReview} />
               )}
               {review !== null && !reviewError && review.length === 0 && (
-                <p style={{ color: '#94a3b8' }}>
+                <p className={styles.emptyNote}>
                   No questions are waiting for review. New AI-generated
                   questions will appear here before students can see them.
                 </p>
               )}
               {review !== null && review.length > 0 && (
-                <div style={{ marginBottom: 14 }}>
-                  <label htmlFor="admin-review-search" style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
+                <div className={styles.searchBox}>
+                  <label htmlFor="admin-review-search" className={styles.searchLabel}>
                     Search the review queue
                   </label>
-                  <input
-                    id="admin-review-search" type="search" value={reviewSearch}
-                    onChange={(e) => setReviewSearch(e.target.value)}
-                    placeholder="Subject, topic or question text"
-                    aria-describedby="admin-review-search-count"
-                    style={{ width: '100%', minHeight: 44, borderRadius: 10, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(15,23,42,0.8)', color: '#f1f5f9', padding: '10px 14px' }}
-                  />
-                  <p id="admin-review-search-count" role="status" style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '6px 0 0' }}>
+                  <div className={styles.searchInputWrap}>
+                    <Icon d={ICONS.search} size={18} />
+                    <input
+                      id="admin-review-search" type="search" value={reviewSearch}
+                      onChange={(e) => setAllSearch(e.target.value)}
+                      placeholder="Subject, topic or question text"
+                      aria-describedby="admin-review-search-count"
+                    />
+                  </div>
+                  <p id="admin-review-search-count" role="status" className={styles.searchCount}>
                     {visibleReview.length} of {review.length} question{review.length === 1 ? '' : 's'} shown
                   </p>
                 </div>
               )}
               {review !== null && review.length > 0 && visibleReview.length === 0 && (
-                <p style={{ color: '#94a3b8' }}>
+                <p className={styles.emptyNote}>
                   No question matches “{reviewSearch}”.{' '}
-                  <button type="button" style={{ ...ghostBtn, minHeight: 44 }} onClick={() => setReviewSearch('')}>
+                  <button type="button" className={styles.ghostBtn} onClick={() => setAllSearch('')}>
                     Clear search
                   </button>
                 </p>
               )}
-              {visibleReview.map((q) => (
-                <article key={q.id} style={{
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: 12, padding: 16, marginBottom: 12,
-                  background: 'rgba(15,23,42,0.5)',
-                }}>
-                  <p style={{ margin: '0 0 8px', color: '#94a3b8', fontSize: '0.85rem' }}>
-                    {[q.subject, q.topic, q.status].filter(Boolean).join(' · ')}
-                    {q.createdAt
-                      ? ` · ${new Date(q.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`
-                      : ''}
-                  </p>
-                  <p style={{ margin: '0 0 10px', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                    {q.question}
-                  </p>
+              {visibleReview.map((q, qi) => (
+                <article
+                  key={q.id}
+                  className={`${styles.questionCard} ${styles.rise}`}
+                  style={{ '--d': `${Math.min(qi, 6) * 60}ms` }}
+                >
+                  <div className={styles.chipRow}>
+                    {q.subject && (
+                      <span className={`${styles.pastelChip} ${styles.chipBlue}`}>{q.subject}</span>
+                    )}
+                    {q.topic && (
+                      <span className={`${styles.pastelChip} ${styles.chipSky}`}>{q.topic}</span>
+                    )}
+                    {q.status && (
+                      <span className={`${styles.pastelChip} ${styles.chipAmber}`}>{q.status}</span>
+                    )}
+                    {q.createdAt && (
+                      <span className={styles.metaText}>
+                        {new Date(q.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </span>
+                    )}
+                  </div>
+                  <p className={styles.questionText}>{q.question}</p>
                   {q.options.length > 0 && (
-                    <ol type="A" style={{ margin: '0 0 10px', paddingLeft: 22, color: '#cbd5e1', lineHeight: 1.6 }}>
+                    <ol className={styles.options}>
                       {q.options.map((opt, i) => (
-                        <li key={i} style={opt === q.correctAnswer ? { color: '#4ade80', fontWeight: 700 } : undefined}>
-                          {opt}{opt === q.correctAnswer ? ' ✓ (marked correct)' : ''}
+                        <li
+                          key={i}
+                          className={`${styles.option} ${opt === q.correctAnswer ? styles.optionCorrect : ''}`}
+                        >
+                          <span className={styles.optionKey} aria-hidden="true">
+                            {String.fromCharCode(65 + i)}.
+                          </span>
+                          <span>
+                            {opt}{opt === q.correctAnswer ? ' ✓ (marked correct)' : ''}
+                          </span>
                         </li>
                       ))}
                     </ol>
                   )}
                   {q.correctAnswer && q.options.length === 0 && (
-                    <p style={{ color: '#4ade80' }}>Marked correct: {q.correctAnswer}</p>
+                    <p className={styles.explanation} style={{ color: '#15803d', fontWeight: 700 }}>
+                      Marked correct: {q.correctAnswer}
+                    </p>
                   )}
                   {q.explanation && (
-                    <p style={{ color: '#94a3b8', lineHeight: 1.6 }}>
+                    <p className={styles.explanation}>
                       Explanation: {q.explanation}
                     </p>
                   )}
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+                  <div className={styles.actionRow}>
                     <button
                       type="button"
-                      style={{ ...primaryBtn, opacity: actionBusyId === q.id ? 0.6 : 1 }}
+                      className={styles.blueBtn}
                       disabled={actionBusyId === q.id}
                       aria-busy={actionBusyId === q.id && busyAction === 'approve'}
                       onClick={(e) => openConfirm(q, 'approve', e)}
                     >
+                      <Icon d={ICONS.check} size={17} />
                       {actionBusyId === q.id && busyAction === 'approve' ? 'Approving…' : 'Approve'}
                     </button>
                     <button
                       type="button"
-                      style={{
-                        ...ghostBtn,
-                        color: '#fca5a5',
-                        borderColor: 'rgba(239,68,68,0.4)',
-                        opacity: actionBusyId === q.id ? 0.6 : 1,
-                      }}
+                      className={styles.dangerBtn}
                       disabled={actionBusyId === q.id}
                       aria-busy={actionBusyId === q.id && busyAction === 'reject'}
                       onClick={(e) => openConfirm(q, 'reject', e)}
                     >
+                      <Icon d={ICONS.x} size={17} />
                       {actionBusyId === q.id && busyAction === 'reject' ? 'Rejecting…' : 'Reject'}
                     </button>
                   </div>
@@ -459,71 +772,103 @@ export default function AdminPage() {
               ))}
             </section>
 
-            <section aria-labelledby="admin-users" style={card}>
-              <h2 id="admin-users" style={{ marginTop: 0 }}>
-                Users{users ? ` (${users.length})` : ''}
-              </h2>
+            {/* Users list card */}
+            <section
+              id="admin-users-section" aria-labelledby="admin-users"
+              className={`${styles.card} ${styles.section} ${styles.rise}`}
+              style={{ '--d': '220ms' }}
+            >
+              <div className={styles.sectionHead}>
+                <div>
+                  <h2 id="admin-users" className={styles.sectionTitle}>Users</h2>
+                  <p className={styles.sectionSub}>
+                    Registered users, jaisa server ne bheja.
+                  </p>
+                </div>
+                {users && (
+                  <span className={styles.countChip}>{users.length} total</span>
+                )}
+              </div>
               {users === null && !usersError && (
-                <p role="status" style={{ color: '#94a3b8' }}>Loading users…</p>
+                <>
+                  <p role="status" className={styles.loadingNote}>Loading users…</p>
+                  <Skeleton rows={4} />
+                </>
               )}
               {usersError && (
                 <SectionError message={usersError} onRetry={loadUsers} />
               )}
               {users !== null && !usersError && users.length === 0 && (
-                <p style={{ color: '#94a3b8' }}>No users returned by the server yet.</p>
+                <p className={styles.emptyNote}>No users returned by the server yet.</p>
               )}
               {users !== null && users.length > 0 && (
-                <div style={{ marginBottom: 14 }}>
-                  <label htmlFor="admin-user-search" style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
+                <div className={styles.searchBox}>
+                  <label htmlFor="admin-user-search" className={styles.searchLabel}>
                     Search users
                   </label>
-                  <input
-                    id="admin-user-search" type="search" value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                    placeholder="Name or email"
-                    aria-describedby="admin-user-search-count"
-                    style={{ width: '100%', minHeight: 44, borderRadius: 10, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(15,23,42,0.8)', color: '#f1f5f9', padding: '10px 14px' }}
-                  />
-                  <p id="admin-user-search-count" role="status" style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '6px 0 0' }}>
+                  <div className={styles.searchInputWrap}>
+                    <Icon d={ICONS.search} size={18} />
+                    <input
+                      id="admin-user-search" type="search" value={userSearch}
+                      onChange={(e) => setAllSearch(e.target.value)}
+                      placeholder="Name or email"
+                      aria-describedby="admin-user-search-count"
+                    />
+                  </div>
+                  <p id="admin-user-search-count" role="status" className={styles.searchCount}>
                     {visibleUsers.length} of {users.length} user{users.length === 1 ? '' : 's'} shown
                   </p>
                 </div>
               )}
               {users !== null && users.length > 0 && visibleUsers.length === 0 && (
-                <p style={{ color: '#94a3b8' }}>
+                <p className={styles.emptyNote}>
                   No user matches “{userSearch}”.{' '}
-                  <button type="button" style={ghostBtn} onClick={() => setUserSearch('')}>Clear search</button>
+                  <button type="button" className={styles.ghostBtn} onClick={() => setAllSearch('')}>
+                    Clear search
+                  </button>
                 </p>
               )}
               {users !== null && visibleUsers.length > 0 && (
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <caption style={{ textAlign: 'left', color: '#94a3b8', paddingBottom: 8 }}>
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <caption>
                       Registered users as returned by the server
                     </caption>
                     <thead>
                       <tr>
                         {['Name', 'Email', 'Coins', 'Streak', 'Role', 'Joined'].map((h) => (
-                          <th key={h} scope="col" style={{
-                            textAlign: 'left', padding: '8px 10px',
-                            borderBottom: '1px solid rgba(255,255,255,0.2)',
-                            color: '#a5b4fc',
-                          }}>{h}</th>
+                          <th key={h} scope="col">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {visibleUsers.map((u) => (
                         <tr key={u.id}>
-                          <td style={{ padding: '8px 10px' }}>{u.name || '—'}</td>
-                          <td style={{ padding: '8px 10px' }}>{u.email || '—'}</td>
-                          <td style={{ padding: '8px 10px' }}>{u.coins ?? '—'}</td>
-                          <td style={{ padding: '8px 10px' }}>{u.streak ?? '—'}</td>
-                          <td style={{ padding: '8px 10px' }}>
-                            {u.isAdmin ? 'Admin' : 'Student'}
-                            {u.disabled ? ' · disabled' : ''}
+                          <td>
+                            <span className={styles.userCell}>
+                              <span className={styles.userAvatar} aria-hidden="true">
+                                {(u.name || u.email || '?').charAt(0).toUpperCase()}
+                              </span>
+                              {u.name || '—'}
+                            </span>
                           </td>
-                          <td style={{ padding: '8px 10px' }}>
+                          <td className={styles.mutedCell}>{u.email || '—'}</td>
+                          <td className={styles.numCell}>{u.coins ?? '—'}</td>
+                          <td className={styles.numCell}>{u.streak ?? '—'}</td>
+                          <td>
+                            <span className={`${styles.pastelChip} ${u.isAdmin ? styles.roleAdmin : styles.roleStudent}`}>
+                              {u.isAdmin ? 'Admin' : 'Student'}
+                            </span>
+                            {u.disabled && (
+                              <>
+                                {' '}
+                                <span className={`${styles.pastelChip} ${styles.chipAmber}`}>
+                                  disabled
+                                </span>
+                              </>
+                            )}
+                          </td>
+                          <td className={styles.mutedCell}>
                             {u.createdAt
                               ? new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
                               : '—'}
@@ -541,33 +886,29 @@ export default function AdminPage() {
 
       {pendingAction && (
         <div
-          style={{
-            position: 'fixed', inset: 0, zIndex: 300,
-            background: 'rgba(2,6,23,0.72)', display: 'flex',
-            alignItems: 'center', justifyContent: 'center', padding: 16,
-          }}
+          className={styles.overlay}
           onClick={(e) => { if (e.target === e.currentTarget) closeConfirm(); }}
         >
           <div
             ref={dialogRef} role="dialog" aria-modal="true"
             aria-labelledby="admin-confirm-title"
             aria-describedby="admin-confirm-desc"
-            style={{ ...card, maxWidth: 520, width: '100%', marginBottom: 0, background: '#1e293b' }}
+            className={styles.dialog}
           >
-            <h2 id="admin-confirm-title" style={{ marginTop: 0 }}>
+            <h2 id="admin-confirm-title" className={styles.dialogTitle}>
               {pendingAction.action === 'approve' ? 'Approve this question?' : 'Reject this question?'}
             </h2>
-            <p id="admin-confirm-desc" style={{ color: '#cbd5e1', lineHeight: 1.6 }}>
+            <p id="admin-confirm-desc" className={styles.dialogText}>
               {pendingAction.action === 'approve'
                 ? 'It will leave the review queue and students will be able to see it. Check the marked correct answer once more before you confirm.'
                 : 'It will leave the review queue and students will not see it. This cannot be undone from this panel, so confirm only if you are sure.'}
             </p>
-            <p style={{ color: '#94a3b8', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+            <p className={styles.dialogQuote}>
               {String(pendingAction.question.question || '').slice(0, 240)}
             </p>
             {pendingAction.action === 'reject' && (
-              <div style={{ marginBottom: 16 }}>
-                <label htmlFor="admin-reject-reason" style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
+              <div style={{ marginBottom: 4 }}>
+                <label htmlFor="admin-reject-reason" className={styles.searchLabel}>
                   Reason for rejecting (optional)
                 </label>
                 <textarea
@@ -576,23 +917,23 @@ export default function AdminPage() {
                   rows={3} maxLength={300}
                   aria-describedby="admin-reject-reason-help"
                   placeholder="For example: wrong correct answer, or unclear wording"
-                  style={{ width: '100%', minHeight: 44, borderRadius: 10, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(15,23,42,0.8)', color: '#f1f5f9', padding: '10px 14px' }}
+                  className={styles.textarea}
                 />
-                <p id="admin-reject-reason-help" style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '6px 0 0' }}>
+                <p id="admin-reject-reason-help" className={styles.helpText}>
                   The reason is shown in your confirmation message so you can keep a record of why.
                 </p>
               </div>
             )}
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-              <button type="button" style={ghostBtn} onClick={closeConfirm}>
+            <div className={styles.dialogActions}>
+              <button type="button" className={styles.ghostBtn} onClick={closeConfirm}>
                 Cancel
               </button>
               <button
                 type="button"
                 data-autofocus={pendingAction.action === 'approve' ? true : undefined}
-                style={pendingAction.action === 'approve'
-                  ? primaryBtn
-                  : { ...primaryBtn, background: '#b91c1c' }}
+                className={pendingAction.action === 'approve'
+                  ? styles.blueBtn
+                  : `${styles.dangerBtn} ${styles.dangerSolid}`}
                 onClick={() => {
                   const { question, action } = pendingAction;
                   const reason = rejectReason.trim();
