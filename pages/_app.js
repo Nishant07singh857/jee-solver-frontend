@@ -22,7 +22,7 @@ import {
   firebaseConfigError,
 } from '../lib/firebaseConfig';
 import { initErrorTracking } from '../lib/errorTracking';
-import { API_BASE_URL } from '../lib/config';
+import { API_BASE_URL, isApiConfigured, apiConfigError } from '../lib/config';
 import ErrorBoundary from '../components/ErrorBoundary';
 import OfflineBanner from '../components/OfflineBanner';
 import Toast from '../components/Toast';
@@ -144,6 +144,11 @@ function MyApp({ Component, pageProps }) {
           {isDemoMode
             ? 'Demo mode: this is a local demo without a real account. Account features and server data are unavailable, and nothing you do here is saved to an account.'
             : `Sign-in is unavailable: ${firebaseConfigError || 'Firebase is not configured on this deployment.'} Account features and server data are unavailable.`}
+        </div>
+      )}
+      {!isApiConfigured && (
+        <div role="status" style={{ background: 'var(--amber-900)', color: '#fef3c7', textAlign: 'center', padding: '12px 16px', fontFamily: 'var(--font-sans)', fontSize: 'var(--text-sm)', fontWeight: 600 }}>
+          {`Server features are unavailable: ${apiConfigError || 'the backend API is not configured on this deployment.'}`}
         </div>
       )}
       <OfflineBanner />

@@ -17,7 +17,7 @@ reads (verified against `lib/` and `next.config.js`;
 
 | Variable | Required | Secret? | Where it is set | Test vs live |
 |---|---|---|---|---|
-| `NEXT_PUBLIC_API_URL` | in production | no | build env / Docker build arg | test backend URL in test build; live `https://<backend>/api/v1` in live build. Production builds **fail fast** when it is missing, non-HTTPS, missing `/api/v1`, or localhost. `NEXT_PUBLIC_ALLOW_LOCAL_API=true` exists only for local production-build smoke tests — never set it in a deployed build |
+| `NEXT_PUBLIC_API_URL` | in production | no | build env / Docker build arg | test backend URL in test build; live `https://<backend>/api/v1` in live build. When it is missing, non-HTTPS, missing `/api/v1`, or localhost, the site still deploys but server features stay honestly unavailable (banner + clear API error) until it is set and redeployed. `NEXT_PUBLIC_ALLOW_LOCAL_API=true` exists only for local production-build smoke tests — never set it in a deployed build |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | yes | no — public web identifier | build env / build arg | the Firebase project for that environment; test build must use the test project, never live |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | yes | no | build env / build arg | same project rule; also feeds the CSP connect-src allowlist |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | yes | no | build env / build arg | same project rule |
