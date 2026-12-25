@@ -29,6 +29,16 @@ import Toast from '../components/Toast';
 import { useRouter } from 'next/router';
 import { setCurrentUid, clearClientSessionData } from '../lib/sessionCleanup';
 import { createAuthGateListener, needsAuthSdk } from '../lib/authGate';
+import dynamic from 'next/dynamic';
+
+// Persistent nav + bell (M-13) sirf authed protected pages par;
+// dynamic hai taaki public pages ke bundle mein bell na aaye.
+const AppNav = dynamic(() => import('../components/AppNav'), { ssr: false });
+// Dashboard ka apna nav+bell hai; exam-focus pages par nav dhyaan
+// bhatkayega aur timer/buttons se takra sakta hai.
+const NO_APP_NAV = new Set([
+  '/dashboard', '/quiz', '/mock-test', '/battle', '/assessment',
+]);
 
 // Login-maangne wale routes aur unke title (gate shell mein title
 // isliye hai taaki SSR/loading state mein bhi tab ka naam khaali na
@@ -172,7 +182,11 @@ function MyApp({ Component, pageProps }) {
               <p>{authState === 'guest' ? 'Taking you to sign in…' : 'Checking your sign-in…'}</p>
             </main>
           ) : (
-            <Component {...pageProps} />
+            <>
+              {isProtected && authState === 'authed'
+                && !NO_APP_NAV.has(router.pathname) && <AppNav />}
+              <Component {...pageProps} />
+            </>
           )}
         </div>
       </ErrorBoundary>

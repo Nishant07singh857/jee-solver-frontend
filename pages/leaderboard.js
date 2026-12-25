@@ -8,6 +8,7 @@ import { cachedFetch } from '../lib/clientCache';
 import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
 import { getCurrentUid } from '../lib/sessionCleanup';
+import { isCurrentPlayer, leaderboardStanding } from '../lib/uiLogic';
 
 
 const LeaderboardPage = () => {
@@ -15,6 +16,7 @@ const LeaderboardPage = () => {
     const [leaderboard, setLeaderboard] = useState([]);
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth));
     const [updatedAt, setUpdatedAt] = useState(null);
+    const [currentUid, setCurrentUid] = useState(null);
     const [loadError, setLoadError] = useState(() => (!isFirebaseInitialized || !auth)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so the leaderboard cannot load.'
         : '');
@@ -45,7 +47,7 @@ const LeaderboardPage = () => {
     useEffect(() => {
         if (!isFirebaseInitialized || !auth) return undefined;
         const unsub = auth.onAuthStateChanged((u) => {
-            if (u) { fetchLeaderboard(); }
+            if (u) { setCurrentUid(u.uid); fetchLeaderboard(); }
             else {
                 const next = encodeURIComponent(router.asPath || '/leaderboard');
                 router.replace(`/login?next=${next}`);
@@ -167,7 +169,7 @@ const LeaderboardPage = () => {
                         </thead>
                         <tbody>
                             {leaderboard.map((player) => (
-                                <tr key={player.rank} className={`lb-row ${player.isCurrentUser ? 'me' : ''}`}>
+                                <tr key={player.rank} className={`lb-row ${isCurrentPlayer(player, currentUid) ? 'me' : ''}`}>
                                     <td>{getRankIcon(player.rank)}</td>
                                     <td>
                                         <div className="player-info">
@@ -176,7 +178,7 @@ const LeaderboardPage = () => {
                                             </div>
                                             <div>
                                                 <div style={{ fontWeight: 700 }}>
-                                                    {player.name || 'Student'} {player.isCurrentUser && <span style={{ color: '#60a5fa', fontSize: '0.8rem' }}>(You)</span>}
+                                                    {player.name || 'Student'} {isCurrentPlayer(player, currentUid) && <span style={{ color: '#60a5fa', fontSize: '0.8rem' }}>(You)</span>}
                                                 </div>
                                                 <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
                                                     {player.battleWins || 0} wins
@@ -201,14 +203,19 @@ const LeaderboardPage = () => {
                         </tbody>
                     </table></div>
                 )}
-                {!loading && !loadError && leaderboard.length > 0 && !leaderboard.some((p) => p.isCurrentUser) && (
+                {!loading && !loadError && leaderboard.length > 0 && (() => {
+                    const standing = leaderboardStanding(leaderboard, currentUid, 25);
+                    return (
                     <p role="status" style={{ textAlign: 'center', color: '#cbd5e1', marginTop: 24 }}>
-                        You are not in the top {leaderboard.length} yet. Your own progress matters more than coins —{' '}
+                        {standing.inList
+                            ? `You are #${standing.rank} on this leaderboard. Your own progress matters more than coins — `
+                            : `${standing.message} Your own progress matters more than coins — `}
                         <button type="button" className="btn-back" style={{ display: 'inline-flex', minHeight: 44, color: '#a5b4fc' }} onClick={() => router.push('/progress')}>
                             see your progress
                         </button>
                     </p>
-                )}
+                    );
+                })()}
             </main>
         </>
     );

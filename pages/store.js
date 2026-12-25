@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useUnlocks } from '../lib/useUnlocks';
+import { useCoins } from '../lib/useCoins';
+import { coinBalanceLabel } from '../lib/coins';
 import { LoadingState, EmptyState } from '../components/PageStates';
 import { apiErrorMessage } from '../lib/backendError';
 import { toast } from '../lib/toast';
@@ -22,7 +24,7 @@ const ITEM_VISUALS = {
   hard_mock: { icon: '☠️', color: '#ef4444' },
 };
 
-const PageLayout = ({ children, coins }) => (
+const PageLayout = ({ children, coins, coinsStatus }) => (
   <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
     <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'rgba(15,23,42,0.8)' }}>
       <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
@@ -32,7 +34,7 @@ const PageLayout = ({ children, coins }) => (
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'linear-gradient(135deg, #f59e0b, #fbbf24)', padding: '6px 14px', borderRadius: '30px', boxShadow: '0 4px 15px rgba(245,158,11,0.3)', fontWeight: '900', color: '#78350f' }}>
           <span aria-hidden="true" style={{ fontSize: '1.1rem' }}>🪙</span>
-          <span>{coins} Coins</span>
+          <span>{coinBalanceLabel(coins, coinsStatus)}</span>
         </div>
         <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
       </div>
@@ -43,16 +45,41 @@ const PageLayout = ({ children, coins }) => (
 
 export default function Store() {
   const authState = useAuthGuard();
-  const { loading, error, jeeCoins, items, refresh } = useUnlocks({
+  const { loading, error, items, refresh } = useUnlocks({
     enabled: isAuthReady(authState),
   });
+  // Balance ka ek hi sach dashboard wala hai (update-streak
+  // newBalance, warna users/{uid}.jeeCoins) — catalog API ka
+  // jeeCoins nahi. Catalog fail (purana backend 404) par bhi asal
+  // balance dikhta hai, nakli 0 nahi.
+  const {
+    coins: jeeCoins, status: coinsStatus,
+    refresh: refreshCoins, reload: reloadCoins,
+  } = useCoins({ enabled: isAuthReady(authState) });
   const [buyingId, setBuyingId] = useState(null);
   const [confirmingId, setConfirmingId] = useState(null);
   const [message, setMessage] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const handlePurchase = async (item) => {
-    if (item.status !== 'available' || item.unlocked) return;
+    if (item.unlocked) {
+      const msg = `${item.name} is already unlocked — open your profile to use it.`;
+      setMessage(msg);
+      toast(msg, 'success');
+      return;
+    }
+    if (item.status !== 'available') {
+      const msg = `${item.name} is coming soon and cannot be bought yet. No coins will be spent.`;
+      setMessage(msg);
+      toast(msg, 'error');
+      return;
+    }
+    if (jeeCoins === null) {
+      const msg = 'Your coin balance could not load, so buying is paused. Retry loading your balance first — no coins were spent.';
+      setMessage(msg);
+      toast(msg, 'error');
+      return;
+    }
     if (jeeCoins < item.price) {
       const msg = `You need ${item.price - jeeCoins} more coins for ${item.name}. Earn coins from practice quizzes, mock tests and battles.`;
       setMessage(msg);
@@ -73,7 +100,7 @@ export default function Store() {
         : `${item.name} is yours! Open your profile to use it.`;
       setMessage(msg);
       toast(msg, 'success');
-      await refresh();
+      await Promise.all([refresh(), refreshCoins()]);
     } catch (err) {
       const msg = apiErrorMessage(err, 'That purchase did not go through and no coins were spent. Check your connection and try again.');
       setMessage(msg);
@@ -85,7 +112,7 @@ export default function Store() {
 
   if (!isAuthReady(authState) || loading) {
     return (
-      <PageLayout coins={jeeCoins}>
+      <PageLayout coins={jeeCoins} coinsStatus={coinsStatus}>
         <Head>
           <title>Rewards store | JEE Solver</title>
         </Head>
@@ -100,7 +127,7 @@ export default function Store() {
   }
 
   return (
-    <PageLayout coins={jeeCoins}>
+    <PageLayout coins={jeeCoins} coinsStatus={coinsStatus}>
       <Head>
         <title>Rewards store | JEE Solver</title>
       </Head>
@@ -115,8 +142,16 @@ export default function Store() {
         {error && (
           <div role="alert" style={{ textAlign: 'center', color: '#f87171', marginBottom: '24px' }}>
             <p>{error}</p>
-            <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={async () => { if (refreshing) return; setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } }} style={{ padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: refreshing ? 'wait' : 'pointer', fontWeight: 600, opacity: refreshing ? 0.6 : 1 }}>
+            <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={async () => { if (refreshing) return; setRefreshing(true); try { await Promise.all([refresh(), reloadCoins()]); } finally { setRefreshing(false); } }} style={{ padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: refreshing ? 'wait' : 'pointer', fontWeight: 600, opacity: refreshing ? 0.6 : 1 }}>
               {refreshing ? 'Retrying…' : 'Try again'}
+            </button>
+          </div>
+        )}
+        {coinsStatus === 'error' && (
+          <div role="alert" style={{ textAlign: 'center', color: '#fbbf24', marginBottom: '24px' }}>
+            <p>Your coin balance could not load, so it is not shown as 0 and buying is paused until it loads.</p>
+            <button type="button" onClick={() => reloadCoins()} style={{ padding: '10px 24px', minHeight: 44, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: 'pointer', fontWeight: 600 }}>
+              Retry loading balance
             </button>
           </div>
         )}
@@ -138,7 +173,7 @@ export default function Store() {
           {items.map((item) => {
             const visual = ITEM_VISUALS[item.item_id] || { icon: '🎁', color: '#94a3b8' };
             const comingSoon = item.status !== 'available';
-            const canAfford = jeeCoins >= item.price;
+            const canAfford = jeeCoins !== null && jeeCoins >= item.price;
 
             return (
               <div key={item.item_id} style={{ background: 'rgba(15,23,42,0.6)', border: `1px solid ${visual.color}40`, borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', opacity: comingSoon && !item.unlocked ? 0.75 : 1 }}>
@@ -147,32 +182,32 @@ export default function Store() {
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{item.description}</p>
 
                 {item.unlocked ? (
-                  <button type="button" disabled style={{ width: '100%', padding: '12px', minHeight: 48, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', color: '#4ade80', fontWeight: 700 }}>
+                  <button type="button" onClick={() => handlePurchase(item)} style={{ width: '100%', padding: '12px', minHeight: 48, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', color: '#4ade80', fontWeight: 700, cursor: 'pointer' }}>
                     <span aria-hidden="true">✅</span> Unlocked
                   </button>
                 ) : comingSoon ? (
-                  <button type="button" disabled style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', fontWeight: 700, cursor: 'not-allowed' }}>
+                  <button type="button" onClick={() => handlePurchase(item)} aria-label={`${item.name} is coming soon and cannot be bought yet`} style={{ width: '100%', padding: '12px', minHeight: 48, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', fontWeight: 700, cursor: 'pointer' }}>
                     Coming soon — not for sale yet
                   </button>
                 ) : (
                   <button type="button"
                     onClick={() => handlePurchase(item)}
-                    disabled={!canAfford || buyingId === item.item_id}
+                    disabled={buyingId === item.item_id}
                     style={{
                       width: '100%', padding: '12px',
                       background: canAfford ? 'linear-gradient(135deg, #4f46e5, #7c3aed)' : 'rgba(255,255,255,0.05)', /* white AA */
                       border: 'none', borderRadius: '12px',
                       color: canAfford ? '#fff' : '#94a3b8',
-                      fontWeight: 800, cursor: canAfford ? 'pointer' : 'not-allowed',
+                      fontWeight: 800, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
                     }}
                   >
                     <span>{buyingId === item.item_id ? 'Buying…' : confirmingId === item.item_id ? `Confirm purchase · ${item.price} coins` : `Buy · ${item.price} coins`}</span>
                   </button>
                 )}
-                {!item.unlocked && !comingSoon && !canAfford && (
+                {!item.unlocked && !comingSoon && jeeCoins !== null && !canAfford && (
                   <p style={{ color: '#fbbf24', fontSize: '0.9rem', marginTop: 10 }}>
-                    {item.price - jeeCoins} more coins needed.{' '}
+                    Locked for now: {item.price} coins needed, you have {jeeCoins} — {item.price - jeeCoins} more to unlock.{' '}
                     <Link href="/practice" style={{ color: '#a5b4fc', fontWeight: 700 }}>Earn coins in practice →</Link>
                   </p>
                 )}

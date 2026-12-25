@@ -1,5 +1,5 @@
 // pages/index.js
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -14,6 +14,27 @@ export default function Home() {
     const navbarRef = useRef(null);
     const hamburgerRef = useRef(null);
     const mobileNavRef = useRef(null);
+    // M-16: logged-in user ko Dashboard CTA. Halka check: Firebase
+    // SDK static import nahi hota (landing first-load bundle waisa
+    // hi), sirf mount ke baad dynamic import se auth state padha
+    // jaata hai. Check fail/na ho toh guest CTA hi rehta hai.
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    useEffect(() => {
+        let cancelled = false;
+        let unsubscribe = null;
+        import('../lib/firebaseAuth')
+            .then(({ auth, isFirebaseInitialized }) => {
+                if (cancelled || !isFirebaseInitialized || !auth) return;
+                unsubscribe = auth.onAuthStateChanged((user) => {
+                    if (!cancelled) setIsLoggedIn(Boolean(user));
+                });
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+            if (unsubscribe) unsubscribe();
+        };
+    }, []);
 
     // Custom cursor effect
     useEffect(() => {
@@ -338,12 +359,14 @@ export default function Home() {
 
                         <nav className={`${styles['nav-links']}`} aria-label="Main">
                             <a href="#features" className={`${styles['nav-link']}`}>Features</a>
-                            <Link href="/login" className={`${styles['nav-link']}`}>Login</Link>
+                            {isLoggedIn
+                                ? <Link href="/dashboard" className={`${styles['nav-link']}`}>Dashboard</Link>
+                                : <Link href="/login" className={`${styles['nav-link']}`}>Login</Link>}
                         </nav>
 
                         <div className={`${styles['nav-actions']}`}>
-                            <Link href="/login?mode=signup" className={`${styles['btn-signup']}`}>
-                                <span>Get started</span>
+                            <Link href={isLoggedIn ? '/dashboard' : '/login?mode=signup'} className={`${styles['btn-signup']}`}>
+                                <span>{isLoggedIn ? 'Go to dashboard' : 'Get started'}</span>
                                 <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                             </Link>
                         </div>
@@ -355,8 +378,14 @@ export default function Home() {
 
                     <div className={`${styles['mobile-nav']}`} id="mobileNav" ref={mobileNavRef}>
                         <a href="#features" className={`${styles['mobile-nav-link']}`}>Features</a>
-                        <Link href="/login" className={`${styles['mobile-nav-link']}`}>Login</Link>
-                        <Link href="/login?mode=signup" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Get started →</Link>
+                        {isLoggedIn ? (
+                            <Link href="/dashboard" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Go to dashboard →</Link>
+                        ) : (
+                            <>
+                                <Link href="/login" className={`${styles['mobile-nav-link']}`}>Login</Link>
+                                <Link href="/login?mode=signup" className={`${styles['mobile-nav-link']} ${styles['mobile-cta']}`}>Get started →</Link>
+                            </>
+                        )}
                     </div>
                 </header>
 
@@ -384,17 +413,19 @@ export default function Home() {
                             </p>
 
                             <div className={`${styles['hero-cta-group']}`} data-animate="fade-up" data-delay="300">
-                                <Link href="/login?mode=signup" className={`${styles['btn-primary']}`}>
-                                    <span>Start learning free</span>
+                                <Link href={isLoggedIn ? '/dashboard' : '/login?mode=signup'} className={`${styles['btn-primary']}`}>
+                                    <span>{isLoggedIn ? 'Continue on your dashboard' : 'Start learning free'}</span>
                                     <div className={`${styles['btn-glow']}`}></div>
                                 </Link>
                                 <a href="#features" className={`${styles['btn-ghost']}`}>
                                     <span>See how it works</span>
                                     <span aria-hidden="true">↓</span>
                                 </a>
-                                <Link href="/login" className={`${styles['btn-ghost']}`}>
-                                    <span>Already have an account? Log in</span>
-                                </Link>
+                                {!isLoggedIn && (
+                                    <Link href="/login" className={`${styles['btn-ghost']}`}>
+                                        <span>Already have an account? Log in</span>
+                                    </Link>
+                                )}
                             </div>
 
                             <div className={`${styles['hero-stats']}`} data-animate="fade-up" data-delay="400">
@@ -492,7 +523,7 @@ export default function Home() {
 
                         <div className={`${styles['features-grid']}`}>
                             {/* Feature 1 */}
-                            <Link href="/login?next=%2Fphoto-ai" className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="0" aria-label="Photo doubt solver — sign in to open" style={{ textDecoration: 'none', display: 'block' }}>
+                            <Link href={isLoggedIn ? '/photo-ai' : '/login?next=%2Fphoto-ai'} className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="0" aria-label={isLoggedIn ? 'Photo doubt solver' : 'Photo doubt solver — sign in to open'} style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.blue}`}>
                                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -513,7 +544,7 @@ export default function Home() {
                             </Link>
 
                             {/* Feature 2 */}
-                            <Link href="/login?next=%2Fprogress" className={`${styles['feature-card']} ${styles['feature-card--featured']}`} data-animate="fade-up" data-delay="150" aria-label="Performance analytics — sign in to open" style={{ textDecoration: 'none', display: 'block' }}>
+                            <Link href={isLoggedIn ? '/progress' : '/login?next=%2Fprogress'} className={`${styles['feature-card']} ${styles['feature-card--featured']}`} data-animate="fade-up" data-delay="150" aria-label={isLoggedIn ? 'Performance analytics' : 'Performance analytics — sign in to open'} style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['feature-featured-bg']}`}></div>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.orange}`}>
@@ -540,7 +571,7 @@ export default function Home() {
                             </Link>
 
                             {/* Feature 3 */}
-                            <Link href="/login?next=%2Frevision%3Ftab%3Dmistakes" className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="300" aria-label="Mistake bank and revision — sign in to open" style={{ textDecoration: 'none', display: 'block' }}>
+                            <Link href={isLoggedIn ? '/revision?tab=mistakes' : '/login?next=%2Frevision%3Ftab%3Dmistakes'} className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="300" aria-label={isLoggedIn ? 'Mistake bank and revision' : 'Mistake bank and revision — sign in to open'} style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.purple}`}>
                                         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -610,11 +641,11 @@ export default function Home() {
                             <h2 className={`${styles['cta-title']}`}>Your IIT dream starts<br /><em>right here.</em></h2>
                             <p className={`${styles['cta-desc']}`}>Start practising with photo doubt solving, quizzes, mock tests, and revision tools built for JEE.</p>
                             <div className={`${styles['cta-buttons']}`}>
-                                <Link href="/login?mode=signup" className={`${styles['btn-primary']} ${styles['btn-large']}`}>
-                                    <span>Create account</span>
+                                <Link href={isLoggedIn ? '/dashboard' : '/login?mode=signup'} className={`${styles['btn-primary']} ${styles['btn-large']}`}>
+                                    <span>{isLoggedIn ? 'Go to dashboard' : 'Create account'}</span>
                                     <div className={`${styles['btn-glow']}`}></div>
                                 </Link>
-                                <Link href="/login" className={`${styles['btn-text-link']}`}>Already have an account? Log in →</Link>
+                                {!isLoggedIn && <Link href="/login" className={`${styles['btn-text-link']}`}>Already have an account? Log in →</Link>}
                             </div>
                         </div>
                     </div>
@@ -649,9 +680,15 @@ export default function Home() {
                                 </div>
                                 <div className={`${styles['footer-col']}`}>
                                     <h3>Account</h3>
-                                    <Link href="/login">Login</Link>
-                                    <Link href="/login?mode=signup">Sign up</Link>
-                                    <Link href="/dashboard">Dashboard (sign-in needed)</Link>
+                                    {isLoggedIn ? (
+                                        <Link href="/dashboard">Dashboard</Link>
+                                    ) : (
+                                        <>
+                                            <Link href="/login">Login</Link>
+                                            <Link href="/login?mode=signup">Sign up</Link>
+                                            <Link href="/dashboard">Dashboard (sign-in needed)</Link>
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         </div>

@@ -76,6 +76,10 @@ const LoginPage = () => {
   // Landing CTA /login?mode=signup seedha signup view kholta hai
   // (pehle naya user login form par girta tha aur toggle dabana padta tha).
   const modeParam = Array.isArray(router.query.mode) ? router.query.mode[0] : router.query.mode;
+  // Static page par query pehle render mein khaali hoti hai, isliye
+  // ?mode=signup par bhi pehle "Welcome back" flash hota tha. Query
+  // ready hone tak neutral state dikhao — galat heading kabhi nahi.
+  const viewReady = router.isReady;
   const [appliedModeParam, setAppliedModeParam] = useState(null);
   if (modeParam !== appliedModeParam) {
     // Render ke dauraan state adjust (React pattern): router query
@@ -446,7 +450,7 @@ const LoginPage = () => {
   return (
     <>
       <Head>
-        <title>{`${isLoginView ? 'Login' : 'Sign Up'} | JEE Solver`}</title>
+        <title>{`${!viewReady ? 'Account' : isLoginView ? 'Login' : 'Sign Up'} | JEE Solver`}</title>
         <meta name="description" content="Access your JEE Solver account to get personalized problem solutions and learning resources." />
       </Head>
 
@@ -487,6 +491,14 @@ const LoginPage = () => {
         </div>
         
         <div className="auth-container" ref={formRef}>
+          {!viewReady ? (
+            <div className="auth-header" role="status">
+              <h1>Your JEE Solver account</h1>
+              <p>Loading…</p>
+              <div aria-hidden="true" className="skeleton" style={{ height: 180, borderRadius: 16, background: 'rgba(255,255,255,0.08)', marginTop: 16 }} />
+            </div>
+          ) : (
+          <>
           <div className="auth-header">
             <h1>{isLoginView ? 'Welcome back' : 'Create account'}</h1>
             <p>{isLoginView ? 'Sign in to continue your JEE preparation' : 'Sign up to start your JEE preparation'}</p>
@@ -670,7 +682,8 @@ const LoginPage = () => {
               <span>{success}</span>
             </div>
           )}
-          
+          </>
+          )}
         </div>
         
         <footer>

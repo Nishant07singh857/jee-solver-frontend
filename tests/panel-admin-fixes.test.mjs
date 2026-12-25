@@ -292,7 +292,7 @@ test('confirm-submit stale reset: mock/ncert/assessment/quiz', () => {
 
 test('chup-chaap fail par note: assessment history, profile, revision', () => {
   assert.ok(src('pages/assessment.js').includes('historyError'));
-  assert.ok(src('pages/profile.js').includes('saved daily goal could not load'));
+  assert.ok(src('pages/profile.js').includes('saved profile details could not load'));
   assert.ok(src('pages/profile.js').includes('unlockError'));
   assert.ok(src('pages/revision.js').includes('That revision could not be recorded'));
 });

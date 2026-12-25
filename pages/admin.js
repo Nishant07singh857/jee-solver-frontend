@@ -26,6 +26,7 @@ import { toast } from '../lib/toast';
 import {
   isForbiddenError,
   isAuthRequiredError,
+  adminAccessErrorMessage,
   normalizeOverview,
   normalizeReviewQuestions,
   normalizeAdminUsers,
@@ -158,9 +159,9 @@ export default function AdminPage() {
         setPhase('auth');
       } else {
         setPhase('error');
-        setPhaseError(apiErrorMessage(
-          err, 'The admin panel could not load. Please try again.'
-        ));
+        // 404/500 par sirf "Not Found" nahi: access check fail
+        // hua hai, access ka faisla nahi — imaandaar sandesh.
+        setPhaseError(adminAccessErrorMessage(err));
       }
     } finally {
       if (mountedRef.current) setRefreshing(false);
