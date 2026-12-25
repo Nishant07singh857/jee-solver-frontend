@@ -15,6 +15,7 @@ import { clearClientSessionData } from '../lib/sessionCleanup';
 import { dailyGoalProgress, localDateKey } from '../lib/uiLogic';
 import { toast } from '../lib/toast';
 import { isTopicAggregateDoc } from '../lib/userProgress';
+import { resolveCoinBalance } from '../lib/coins';
 
 const DashboardPage = () => {
     const canvasRef = useRef(null);
@@ -322,7 +323,7 @@ const DashboardPage = () => {
             canvasRef={canvasRef}
             error={error}
             setError={setError}
-            stats={{ ...stats, jeeCoins: serverCoins ?? userData?.jeeCoins ?? 0 }}
+            stats={{ ...stats, jeeCoins: resolveCoinBalance(serverCoins, userData) ?? 0 }}
             quizDates={quizDates}
             dailyStreak={dailyStreak}
             weaknesses={weaknesses}

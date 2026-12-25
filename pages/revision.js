@@ -60,6 +60,9 @@ const RevisionPage = () => {
     const [currentCardIndex, setCurrentCardIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
     const [loadError, setLoadError] = useState('');
+    const [retryingLoad, setRetryingLoad] = useState(false);
+    const loadRef = useRef(null);
+    const currentUserRef = useRef(null);
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth && db));
     const [selectedSubject, setSelectedSubject] = useState('All');
     const [subjects, setSubjects] = useState(['All']);
@@ -251,7 +254,9 @@ const RevisionPage = () => {
             }
         };
 
+        loadRef.current = loadRealData;
         const unsubscribeAuth = auth.onAuthStateChanged((currentUser) => {
+            currentUserRef.current = currentUser;
             if (cancelled) return;
             if (!currentUser) {
                 const next = encodeURIComponent(router.asPath || '/revision');
@@ -272,6 +277,9 @@ const RevisionPage = () => {
                     
                     setSubjects(subjectsFromBookmarks(bookmarksArray));
                 }
+            }, (error) => {
+                console.error('Bookmarks listener failed:', error);
+                setLoadError('Your bookmarks could not load. Please check your connection and try again.');
             });
             unsubscribeBookmarks = unsubscribe;
         });
@@ -461,6 +469,15 @@ const RevisionPage = () => {
 
     const masteredText = (count) => (count >= 3 ? ' — mastered' : count === 2 ? ' — one more review masters it' : '');
     const handleBackClick = () => router.push('/dashboard');
+    const retryLoad = async () => {
+        if (retryingLoad || !currentUserRef.current || !loadRef.current) {
+            window.location.reload();
+            return;
+        }
+        setRetryingLoad(true);
+        try { await loadRef.current(currentUserRef.current); }
+        finally { setRetryingLoad(false); }
+    };
 
     const goToQuiz = () => {
         router.push('/practice');
@@ -522,7 +539,7 @@ const RevisionPage = () => {
                 </div>
 
                 <main className="content-container">
-                    {loadError && <ErrorState message={loadError} onRetry={() => window.location.reload()} />}
+                    {loadError && <ErrorState message={retryingLoad ? 'Retrying…' : loadError} onRetry={retryLoad} />}
                     {/* Header */}
                     <div className="header-section">
                         <button type="button" onClick={handleBackClick} className="back-button">
@@ -630,7 +647,12 @@ const RevisionPage = () => {
 
                     {activeTab === 'mistakes' ? (
                       <div role="tabpanel" id="revision-panel-mistakes" aria-labelledby="revision-tab-mistakes">
-                        {mistakes.length === 0 ? (
+                        {loadError && mistakes.length === 0 ? (
+                            <ErrorState
+                                message="Your mistake bank could not load, so this list may be incomplete — it does not mean you have no mistakes waiting. Check your connection and try again."
+                                onRetry={retryLoad}
+                            />
+                        ) : mistakes.length === 0 ? (
                             <div className="empty-state">
                                 <div className="empty-icon">
                                     <Trophy size={64} style={{ color: '#10b981' }} />

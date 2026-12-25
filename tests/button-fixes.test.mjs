@@ -170,5 +170,5 @@ test('notifications: mark all read endpoint + switch 44px tap area', () => {
 
 test('login title ek hi string hai (hydration warning nahi)', () => {
   assert.match(src('pages/login.js'),
-    /<title>\{`\$\{isLoginView \? 'Login' : 'Sign Up'\} \| JEE Solver`\}<\/title>/);
+    /<title>\{`\$\{!viewReady \? 'Account' : isLoginView \? 'Login' : 'Sign Up'\} \| JEE Solver`\}<\/title>/);
 });

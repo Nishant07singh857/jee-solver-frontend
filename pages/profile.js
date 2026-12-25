@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
 import { User, Calendar, Target, Edit, LogOut, ArrowLeft } from 'lucide-react';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
-import { signOut } from 'firebase/auth';
+import {
+    signOut, updateProfile, sendEmailVerification,
+    reauthenticateWithCredential, EmailAuthProvider, updatePassword,
+} from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
@@ -41,36 +44,66 @@ const ProfilePage = () => {
     const [message, setMessage] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your profile cannot load.'
         : '');
-    const { selectedAvatar, isUnlocked, refresh: refreshUnlocks, error: unlockError } = useUnlocks({ enabled: Boolean(user) });
+    const { selectedAvatar, isUnlocked, itemState, refresh: refreshUnlocks, error: unlockError } = useUnlocks({ enabled: Boolean(user) });
     const [avatarMessage, setAvatarMessage] = useState('');
     const [avatarBusy, setAvatarBusy] = useState(false);
     const [logoutBusy, setLogoutBusy] = useState(false);
     const [confirmingLogout, setConfirmingLogout] = useState(false);
     const [goalError, setGoalError] = useState('');
     const [messageIsError, setMessageIsError] = useState(false);
+    // Load fail ho toh default goal ko asal saved goal mat dikhao:
+    // goalLoaded false = number bharosa layak nahi, retry dikhao.
+    const [goalLoaded, setGoalLoaded] = useState(false);
+    const [profileLoadError, setProfileLoadError] = useState('');
+    const [retryingProfile, setRetryingProfile] = useState(false);
+    const [nameInput, setNameInput] = useState('');
+    const [nameBusy, setNameBusy] = useState(false);
+    const [nameMessage, setNameMessage] = useState('');
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [passwordBusy, setPasswordBusy] = useState(false);
+    const [passwordMessage, setPasswordMessage] = useState('');
+    const [verifyBusy, setVerifyBusy] = useState(false);
+    const [verifyMessage, setVerifyMessage] = useState('');
+    const [lockedAvatarMessage, setLockedAvatarMessage] = useState('');
+
+    const loadProfile = useCallback(async (currentUser) => {
+        setProfileLoadError('');
+        try {
+            const snap = await getDoc(doc(db, 'users', currentUser.uid));
+            if (snap.exists() && typeof snap.data().dailyGoal === 'number') {
+                setDailyGoal(snap.data().dailyGoal);
+                setSavedDailyGoal(snap.data().dailyGoal);
+            }
+            setGoalLoaded(true);
+        } catch (err) {
+            console.error('Profile load failed:', err);
+            setGoalLoaded(false);
+            setProfileLoadError('Your saved profile details could not load, so your daily goal is not shown as a saved value below. Check your connection and try again.');
+        }
+    }, []);
 
     useEffect(() => {
         if (!isFirebaseInitialized || !auth || !db) return undefined;
-        const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
+        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
             if (!currentUser) {
                 const next = encodeURIComponent(router.asPath || '/profile');
                 router.replace(`/login?next=${next}`);
                 return;
             }
             setUser(currentUser);
-            try {
-                const snap = await getDoc(doc(db, 'users', currentUser.uid));
-                if (snap.exists() && typeof snap.data().dailyGoal === 'number') {
-                    setDailyGoal(snap.data().dailyGoal);
-                    setSavedDailyGoal(snap.data().dailyGoal);
-                }
-            } catch (err) {
-                console.error('Profile load failed:', err);
-                setMessage('Your saved daily goal could not load, so the default is shown below. Check your connection and reload before editing.');
-            }
+            setNameInput(currentUser.displayName || '');
+            loadProfile(currentUser);
         });
         return () => unsubscribe();
-    }, [router]);
+    }, [router, loadProfile]);
+
+    const retryProfileLoad = async () => {
+        if (!user || retryingProfile) return;
+        setRetryingProfile(true);
+        try { await loadProfile(user); } finally { setRetryingProfile(false); }
+    };
 
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -156,6 +189,114 @@ const ProfilePage = () => {
         }
     };
 
+
+    const handleSaveName = async () => {
+        const name = nameInput.trim();
+        if (!name || name.length > 60) {
+            setNameMessage('Enter a name between 1 and 60 characters.');
+            document.getElementById('display-name')?.focus();
+            return;
+        }
+        if (!user || nameBusy) return;
+        setNameBusy(true);
+        setNameMessage('');
+        try {
+            await updateProfile(user, { displayName: name });
+            // Leaderboard naam users doc se padhta hai — wahan bhi wahi.
+            try {
+                await setDoc(doc(db, 'users', user.uid), { displayName: name }, { merge: true });
+                setNameMessage('Name saved. It will show on your profile and the leaderboard.');
+                toast('Name saved.', 'success');
+            } catch (docErr) {
+                console.error('Name doc save failed:', docErr);
+                setNameMessage('Your account name was saved, but the leaderboard copy could not update yet. Save again in a moment to sync it.');
+            }
+            setUser({ ...user, displayName: name });
+        } catch (err) {
+            console.error('Name save failed:', err);
+            setNameMessage('Your name could not save. Check your connection and try again — your old name is unchanged.');
+        } finally {
+            setNameBusy(false);
+        }
+    };
+
+    const hasPasswordProvider = Boolean(user?.providerData?.some(
+        (provider) => provider.providerId === 'password'
+    ));
+
+    const handleChangePassword = async () => {
+        if (!user || passwordBusy) return;
+        if (!currentPassword) {
+            setPasswordMessage('Enter your current password first — changing it needs re-authentication.');
+            document.getElementById('current-password')?.focus();
+            return;
+        }
+        if (newPassword.length < 8) {
+            setPasswordMessage('Use at least 8 characters for the new password.');
+            document.getElementById('new-password')?.focus();
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            setPasswordMessage('The new passwords do not match. Type the same password in both boxes.');
+            document.getElementById('confirm-password')?.focus();
+            return;
+        }
+        setPasswordBusy(true);
+        setPasswordMessage('');
+        try {
+            const credential = EmailAuthProvider.credential(user.email, currentPassword);
+            await reauthenticateWithCredential(user, credential);
+            await updatePassword(user, newPassword);
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+            setPasswordMessage('Password changed. Use the new password next time you sign in.');
+            toast('Password changed.', 'success');
+        } catch (err) {
+            console.error('Password change failed:', err);
+            const code = err?.code || '';
+            setPasswordMessage(
+                code === 'auth/wrong-password' || code === 'auth/invalid-credential'
+                    ? 'Your current password did not match, so nothing was changed. Check it and try again.'
+                    : code === 'auth/weak-password'
+                        ? 'That new password is too weak. Use at least 8 characters.'
+                        : code === 'auth/too-many-requests'
+                            ? 'Too many attempts for now. Wait a few minutes, then try again — nothing was changed.'
+                            : 'Your password could not change. Check your connection and try again — your old password still works.'
+            );
+        } finally {
+            setPasswordBusy(false);
+        }
+    };
+
+    const handleResendVerification = async () => {
+        if (!user || verifyBusy || user.emailVerified) return;
+        setVerifyBusy(true);
+        setVerifyMessage('');
+        try {
+            await sendEmailVerification(user);
+            setVerifyMessage(`Verification link sent to ${user.email}. Check your inbox and spam folder. Verification is optional right now — your account keeps working either way.`);
+            toast('Verification link sent.', 'success');
+        } catch (err) {
+            console.error('Verification resend failed:', err);
+            setVerifyMessage(err?.code === 'auth/too-many-requests'
+                ? 'Too many verification emails for now. Wait a few minutes, then try again.'
+                : 'The verification link could not send. Check your connection and try again.');
+        } finally {
+            setVerifyBusy(false);
+        }
+    };
+
+    const handleLockedAvatar = (option) => {
+        const item = itemState(option.id);
+        const priceText = item && typeof item.price === 'number'
+            ? `It costs ${item.price} JEE Coins in the rewards store.`
+            : 'Its price is shown in the rewards store.';
+        const msg = `${option.name} is locked. ${priceText} Earn coins from practice quizzes, mock tests and battles, then unlock it in the store — after that you can select it here.`;
+        setLockedAvatarMessage(msg);
+        toast(msg, 'error');
+    };
+
     const handleBackClick = () => router.push('/dashboard');
 
     if (!user) {
@@ -221,10 +362,10 @@ const ProfilePage = () => {
                                             <button
                                                 key={option.name}
                                                 type="button"
-                                                onClick={() => router.push('/store')}
+                                                onClick={() => handleLockedAvatar(option)}
                                                 className="w-full py-3 px-3 rounded-lg bg-white/5 border border-white/10 text-gray-300 font-semibold"
                                                 style={{ minHeight: 48 }}
-                                                aria-label={`${option.name} is locked. Open the rewards store to unlock it with coins.`}
+                                                aria-label={`${option.name} is locked. See how many coins it needs and how to unlock it.`}
                                             >
                                                 <span aria-hidden="true">🔒 {option.icon}</span> {option.name} — locked, unlock in store
                                             </button>
@@ -244,7 +385,22 @@ const ProfilePage = () => {
                                         );
                                     })}
                                 </div>
-                                {unlockError && <p role="alert" className="text-sm text-amber-300 mt-3">Your unlocks could not load, so an avatar may look locked even if you own it. Reload to try again.</p>}
+                                {lockedAvatarMessage && (
+                                    <div role="status" className="text-sm text-amber-200 mt-3" style={{ lineHeight: 1.6 }}>
+                                        <p>{lockedAvatarMessage}</p>
+                                        <button type="button" onClick={() => router.push('/store')} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                            Open rewards store →
+                                        </button>
+                                    </div>
+                                )}
+                                {unlockError && (
+                                    <div role="alert" className="text-sm text-amber-300 mt-3">
+                                        <p>Your unlocks could not load, so an avatar may look locked even if you own it.</p>
+                                        <button type="button" onClick={() => refreshUnlocks()} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                            Try loading unlocks again
+                                        </button>
+                                    </div>
+                                )}
                                 {avatarMessage && <p role="status" className="text-sm text-gray-300 mt-3">{avatarMessage}</p>}
                             </div>
                         </div>
@@ -289,24 +445,89 @@ const ProfilePage = () => {
                                         ) : (
                                             <>
                                                 <p className="text-sm text-gray-300">Daily study goal</p>
-                                                <p className="text-lg font-semibold text-white">{dailyGoal} questions a day</p>
+                                                <p className="text-lg font-semibold text-white">{goalLoaded ? `${dailyGoal} questions a day` : 'Could not load — use Try again below'}</p>
                                             </>
                                         )}
                                     </div>
                                 </div>
                             </div>
 
+                            {profileLoadError && (
+                                <div role="alert" className="text-sm mt-4 text-red-300">
+                                    <p>{profileLoadError}</p>
+                                    <button type="button" onClick={retryProfileLoad} disabled={retryingProfile} aria-busy={retryingProfile} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                        {retryingProfile ? 'Retrying…' : 'Try again'}
+                                    </button>
+                                </div>
+                            )}
                             {message && (
                                 <p role={messageIsError ? 'alert' : 'status'} className={`text-sm mt-4 ${messageIsError ? 'text-red-300' : 'text-gray-300'}`}>{message}</p>
                             )}
                             <div className="mt-6 text-sm text-gray-300" style={{ lineHeight: 1.7 }}>
                                 <p>
-                                    Email verification: {user.emailVerified ? 'verified ✓' : 'not verified yet — check your inbox for the verification link from sign-up.'}
+                                    Email verification: {user.emailVerified
+                                        ? 'verified ✓'
+                                        : 'not verified yet. Verification is optional right now — your account keeps working either way.'}
                                 </p>
-                                <p>
-                                    Your name and email come from your sign-in account and cannot be changed here.{' '}
+                                {!user.emailVerified && (
+                                    <button type="button" onClick={handleResendVerification} disabled={verifyBusy} aria-busy={verifyBusy} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                        {verifyBusy ? 'Sending…' : 'Resend verification link'}
+                                    </button>
+                                )}
+                                {verifyMessage && <p role="status">{verifyMessage}</p>}
+                            </div>
+
+                            <div className="mt-8 pt-6 border-t border-white/10">
+                                <h3 className="text-lg font-bold text-white mb-3">Display name</h3>
+                                <label htmlFor="display-name" className="text-sm text-gray-300">Name shown on your profile and the leaderboard</label>
+                                <div className="flex flex-col sm:flex-row gap-3 mt-2">
+                                    <input
+                                        id="display-name"
+                                        type="text"
+                                        autoComplete="name"
+                                        maxLength={60}
+                                        value={nameInput}
+                                        onChange={(e) => { setNameInput(e.target.value); setNameMessage(''); }}
+                                        className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white flex-1"
+                                        style={{ minHeight: 48 }}
+                                    />
+                                    <button type="button" onClick={handleSaveName} disabled={nameBusy} aria-busy={nameBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-lg" style={{ minHeight: 48 }}>
+                                        {nameBusy ? 'Saving…' : 'Save name'}
+                                    </button>
+                                </div>
+                                {nameMessage && <p role="status" className="text-sm text-gray-300 mt-2">{nameMessage}</p>}
+                            </div>
+
+                            <div className="mt-8 pt-6 border-t border-white/10">
+                                <h3 className="text-lg font-bold text-white mb-3">Change password</h3>
+                                {hasPasswordProvider ? (
+                                    <>
+                                        <p className="text-sm text-gray-300 mb-3">For safety, enter your current password first, then the new one (at least 8 characters).</p>
+                                        <div className="grid gap-3">
+                                            <div>
+                                                <label htmlFor="current-password" className="text-sm text-gray-300">Current password</label>
+                                                <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMessage(''); }} className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white block w-full mt-1" style={{ minHeight: 48 }} />
+                                            </div>
+                                            <div>
+                                                <label htmlFor="new-password" className="text-sm text-gray-300">New password</label>
+                                                <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordMessage(''); }} className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white block w-full mt-1" style={{ minHeight: 48 }} />
+                                            </div>
+                                            <div>
+                                                <label htmlFor="confirm-password" className="text-sm text-gray-300">Confirm new password</label>
+                                                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); }} className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white block w-full mt-1" style={{ minHeight: 48 }} />
+                                            </div>
+                                            <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-lg sm:w-auto" style={{ minHeight: 48 }}>
+                                                {passwordBusy ? 'Changing…' : 'Change password'}
+                                            </button>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <p className="text-sm text-gray-300">This account signs in without a password, so there is no password to change here.</p>
+                                )}
+                                {passwordMessage && <p role="status" className="text-sm text-gray-300 mt-2">{passwordMessage}</p>}
+                                <p className="text-sm text-gray-300 mt-2">
                                     <button type="button" onClick={() => router.push('/login')} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
-                                        Forgot your password? Reset it from the login page
+                                        Forgot your current password? Reset it from the login page
                                     </button>
                                 </p>
                             </div>
@@ -322,7 +543,7 @@ const ProfilePage = () => {
                                     </button>
                                      </>
                                 ) : (
-                                    <button type="button" onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    <button type="button" disabled={!goalLoaded} onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                         <Edit size={18} aria-hidden="true" /> Edit daily goal
                                     </button>
                                 )}

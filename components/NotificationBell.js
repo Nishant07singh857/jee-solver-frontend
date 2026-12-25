@@ -15,6 +15,7 @@ const NotificationBell = () => {
   const {
     items, unreadCount, status, setStatus, refresh, markRead,
     markAllRead, markingAllRead, markAllError,
+    nextCursor, loadMore, loadingMore, loadMoreError,
   } = useNotifications();
   const rootRef = useRef(null);
   const bellRef = useRef(null);
@@ -230,6 +231,34 @@ const NotificationBell = () => {
               )}
             </button>
           ))}
+          {loadMoreError && (
+            <p role="alert" style={{ color: '#fca5a5', margin: '6px', fontSize: '0.85rem' }}>
+              {loadMoreError}
+            </p>
+          )}
+          {nextCursor !== null && status === 'ready' && (
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={loadingMore}
+              aria-busy={loadingMore}
+              style={{
+                display: 'block', width: '100%', minHeight: 44,
+                background: 'rgba(255,255,255,0.06)', color: '#93c5fd',
+                border: '1px solid rgba(255,255,255,0.14)',
+                borderRadius: '10px', padding: '9px 10px', marginTop: '6px',
+                fontWeight: 700, cursor: loadingMore ? 'wait' : 'pointer',
+                opacity: loadingMore ? 0.6 : 1,
+              }}
+            >
+              {loadingMore ? 'Loading older…' : 'Load older notifications'}
+            </button>
+          )}
+          {nextCursor === null && status === 'ready' && items.length > 0 && (
+            <p role="status" style={{ color: '#94a3b8', margin: '6px', fontSize: '0.82rem' }}>
+              Showing all {items.length} notification{items.length === 1 ? '' : 's'}.
+            </p>
+          )}
         </div>
       )}
     </div>

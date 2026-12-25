@@ -8,7 +8,8 @@ import { Award, CheckCircle, XCircle, Target, Repeat, LayoutDashboard, ArrowLeft
 import dynamic from 'next/dynamic';
 const ResultsPie = dynamic(() => import('../components/ResultsPie'), { ssr: false, loading: () => <p role="status" style={{ color: '#cbd5e1' }}>Loading chart…</p> });
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
-import { collection, query, where, getDocs, doc, getDoc, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc, orderBy, limit, startAfter } from 'firebase/firestore';
+import { resultHistoryRow, mergeHistoryRows, historyDateLabel } from '../lib/resultsHistory';
 import { startParticleBackground } from '../lib/particleBackground';
 
 const ResultsPage = () => {
@@ -19,6 +20,13 @@ const ResultsPage = () => {
         : null);
     const [indexError, setIndexError] = useState(false);
     const [reviewFilter, setReviewFilter] = useState('all');
+    // M-12 history list: wahi server-written quizResults, paginated.
+    const [historyRows, setHistoryRows] = useState([]);
+    const [historyStatus, setHistoryStatus] = useState('loading'); // loading|ready|error
+    const [historyHasMore, setHistoryHasMore] = useState(false);
+    const [historyLoadingMore, setHistoryLoadingMore] = useState(false);
+    const historyCursorRef = React.useRef(null);
+    const currentUserRef = React.useRef(null);
     const canvasRef = React.useRef(null);
     const router = useRouter();
     const quizIdParam = router.query.quizId;
@@ -32,6 +40,58 @@ const ResultsPage = () => {
         if (!resultsData || !canvasRef.current) return undefined;
         return startParticleBackground(canvasRef.current);
     }, [resultsData]);
+
+    const HISTORY_PAGE = 10;
+    const fetchHistoryPage = React.useCallback(async (currentUser, afterDoc) => {
+        const constraints = [
+            collection(db, 'quizResults'),
+            where('userId', '==', currentUser.uid),
+            orderBy('completedAt', 'desc'),
+        ];
+        if (afterDoc) constraints.push(startAfter(afterDoc));
+        // Ek extra row: agli page hai ya nahi, andaze se nahi.
+        constraints.push(limit(HISTORY_PAGE + 1));
+        const snap = await getDocs(query(...constraints));
+        const docs = snap.docs.slice(0, HISTORY_PAGE);
+        return {
+            rows: docs
+                .map((d) => resultHistoryRow(d.id, d.data()))
+                .filter(Boolean),
+            hasMore: snap.docs.length > HISTORY_PAGE,
+            lastDoc: docs.length ? docs[docs.length - 1] : null,
+        };
+    }, []);
+
+    const loadHistory = React.useCallback(async (currentUser) => {
+        setHistoryStatus('loading');
+        try {
+            const page = await fetchHistoryPage(currentUser, null);
+            historyCursorRef.current = page.lastDoc;
+            setHistoryRows(page.rows);
+            setHistoryHasMore(page.hasMore);
+            setHistoryStatus('ready');
+        } catch (err) {
+            console.error('Results history load failed:', err);
+            setHistoryStatus('error');
+        }
+    }, [fetchHistoryPage]);
+
+    const loadMoreHistory = async () => {
+        const currentUser = currentUserRef.current;
+        if (!currentUser || historyLoadingMore || !historyHasMore) return;
+        setHistoryLoadingMore(true);
+        try {
+            const page = await fetchHistoryPage(currentUser, historyCursorRef.current);
+            historyCursorRef.current = page.lastDoc || historyCursorRef.current;
+            setHistoryRows((prev) => mergeHistoryRows(prev, page.rows));
+            setHistoryHasMore(page.hasMore);
+        } catch (err) {
+            console.error('Results history load-more failed:', err);
+            setHistoryStatus('error');
+        } finally {
+            setHistoryLoadingMore(false);
+        }
+    };
 
     // ✅ Fetch quiz results data (display-only now, no extra progress saving here)
     useEffect(() => {
@@ -117,13 +177,15 @@ const ResultsPage = () => {
                 router.replace(`/login?next=${next}`);
                 return;
             }
+            currentUserRef.current = currentUser;
             fetchResultsData(currentUser);
+            loadHistory(currentUser);
         });
         return () => {
             cancelled = true;
             unsubscribe();
         };
-    }, [quizId, router]);
+    }, [quizId, router, loadHistory]);
 
     useEffect(() => {
         if (!loading && resultsData) {
@@ -144,6 +206,81 @@ const ResultsPage = () => {
     const handleDashboard = () => router.push("/dashboard");
     const handlePractice = () => router.push("/practice");
     
+
+    const historySection = (
+        <section aria-labelledby="results-history-title" className="mb-12">
+            <h2 id="results-history-title" className="text-2xl font-bold text-white mb-4">Your past results</h2>
+            {historyStatus === 'loading' && (
+                <p role="status" className="text-slate-300">Loading your result history…</p>
+            )}
+            {historyStatus === 'error' && (
+                <div role="alert" className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                    <p className="text-slate-200 mb-4">
+                        Your result history could not load. This does not mean your past
+                        results are gone — check your connection and try again.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => currentUserRef.current && loadHistory(currentUserRef.current)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg"
+                        style={{ minHeight: 48 }}
+                    >
+                        Try again
+                    </button>
+                </div>
+            )}
+            {historyStatus === 'ready' && historyRows.length === 0 && (
+                <p className="text-slate-300">No past results yet. Completed quizzes will appear here, newest first.</p>
+            )}
+            {historyRows.length > 0 && (
+                <>
+                    <ul className="grid gap-3" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                        {historyRows.map((row) => (
+                            <li key={row.id}>
+                                <Link
+                                    href={`/results?quizId=${encodeURIComponent(row.id)}`}
+                                    aria-current={quizId === row.id ? 'page' : undefined}
+                                    className="flex flex-wrap items-center justify-between gap-3 bg-slate-800/60 hover:bg-slate-800/80 border border-white/10 rounded-2xl px-5 py-4 text-slate-100"
+                                    style={{ minHeight: 56, textDecoration: 'none' }}
+                                >
+                                    <span>
+                                        <span className="font-bold block">{row.title}</span>
+                                        {historyDateLabel(row.completedAt) && (
+                                            <span className="text-sm text-slate-400">{historyDateLabel(row.completedAt)}</span>
+                                        )}
+                                    </span>
+                                    {row.percent !== null ? (
+                                        <span className="font-black text-emerald-300">
+                                            {row.correct}/{row.total} · {row.percent}%
+                                        </span>
+                                    ) : (
+                                        <span className="text-sm text-slate-400">Open result →</span>
+                                    )}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                    {historyHasMore ? (
+                        <button
+                            type="button"
+                            onClick={loadMoreHistory}
+                            disabled={historyLoadingMore}
+                            aria-busy={historyLoadingMore}
+                            className="mt-4 bg-slate-800 hover:bg-slate-700 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-lg border border-white/15"
+                            style={{ minHeight: 48 }}
+                        >
+                            {historyLoadingMore ? 'Loading older results…' : 'Load older results'}
+                        </button>
+                    ) : (
+                        <p role="status" className="text-slate-400 mt-4 text-sm">
+                            Showing all {historyRows.length} saved result{historyRows.length === 1 ? '' : 's'}.
+                        </p>
+                    )}
+                </>
+            )}
+        </section>
+    );
+
     if (loading) {
         return (
             <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
@@ -490,6 +627,8 @@ const ResultsPage = () => {
                                 ))}
                         </div>
                     </section>
+
+                    {historySection}
 
                     {/* Action Buttons */}
                     <footer className="mt-12 flex flex-col sm:flex-row flex-wrap justify-center items-center gap-4 pb-12">
