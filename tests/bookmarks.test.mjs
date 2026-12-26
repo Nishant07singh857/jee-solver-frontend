@@ -501,3 +501,9 @@ test('userProgress: revision ke teeno writes kind stamp karte hain', () => {
   // markAsMastered = 4 stamp sites.
   assert.equal(stamps.length, 4);
 });
+
+test('revision live bug: mistakeBank index na ho toh fallback query', () => {
+  const revision = readFileSync(new URL('../pages/revision.js', import.meta.url), 'utf8');
+  assert.ok(revision.includes("indexError?.code !== 'failed-precondition'"), 'sirf index-missing par fallback');
+  assert.ok((revision.match(/collection\(db, 'mistakeBank'\)/g) || []).length >= 2, 'ordered + unordered dono query');
+});

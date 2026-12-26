@@ -144,14 +144,32 @@ const RevisionPage = () => {
                 // index (userId, mastered, nextReviewDate) declared
                 // hai, isliye due-first order server se hi aata hai
                 // aur limit(200) window sabse due wale rakhti hai.
-                const mistakesQuery = query(
-                    collection(db, 'mistakeBank'),
-                    where('userId', '==', currentUser.uid),
-                    where('mastered', '==', false),
-                    orderBy('nextReviewDate', 'asc'),
-                    limit(200)
-                );
-                const mistakesSnapshot = await getDocs(mistakesQuery);
+                // Live bug fix: composite index (userId, mastered,
+                // nextReviewDate) code mein declared hai lekin live
+                // Firebase par bana nahi tha, isliye ordered query
+                // FAILED_PRECONDITION dekar poora page error mein
+                // daal deti thi. Pehle ordered try karo; index na
+                // ho toh bina orderBy wali query (sirf equality,
+                // composite index nahi chahiye) aur sort client par
+                // — neeche sort pehle se hai.
+                let mistakesSnapshot;
+                try {
+                    mistakesSnapshot = await getDocs(query(
+                        collection(db, 'mistakeBank'),
+                        where('userId', '==', currentUser.uid),
+                        where('mastered', '==', false),
+                        orderBy('nextReviewDate', 'asc'),
+                        limit(200)
+                    ));
+                } catch (indexError) {
+                    if (indexError?.code !== 'failed-precondition') throw indexError;
+                    mistakesSnapshot = await getDocs(query(
+                        collection(db, 'mistakeBank'),
+                        where('userId', '==', currentUser.uid),
+                        where('mastered', '==', false),
+                        limit(200)
+                    ));
+                }
                 const mistakesArray = [];
                 mistakesSnapshot.forEach(doc => {
                     mistakesArray.push({ id: doc.id, ...doc.data() });
