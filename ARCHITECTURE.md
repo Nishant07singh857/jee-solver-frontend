@@ -19,7 +19,7 @@ and where the trust boundary sits.
           ▼                                            ▼       ▼      ▼
 ┌────────────────────┐                     ┌────────────┐ ┌────────┐ ┌─────────┐
 │ 3. Firebase        │◀── Admin SDK ───────│ 3. (same)  │ │4. AI   │ │5. Redis │
-│ Auth + Firestore   │   (bypasses rules)  │ Firestore  │ │Gemini, │ │optional │
+│ Auth + Firestore   │   (bypasses rules)  │ Firestore  │ │Nemotron│ │optional │
 │ rules = client     │                     │            │ │Groq    │ │rate-    │
 │ boundary           │                     └────────────┘ │fallback│ │limit    │
 └────────────────────┘                                    └────────┘ └─────────┘
