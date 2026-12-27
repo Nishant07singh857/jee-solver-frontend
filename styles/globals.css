@@ -923,3 +923,5 @@ body { background: var(--app-bg); color: var(--app-ink); }
   /* iOS focus auto-zoom rokna: har form field 16px */
   input, select, textarea { font-size: 16px !important; }
 }
+
+input::placeholder, textarea::placeholder { color: var(--app-muted); opacity: 1; }
