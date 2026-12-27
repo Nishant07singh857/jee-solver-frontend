@@ -251,15 +251,35 @@ const MockResultsPage = () => {
                                     {q?.question && (
                                         <p style={{ whiteSpace: 'pre-wrap', margin: '0 0 12px' }}>{q.question}</p>
                                     )}
-                                    <p style={{ margin: '0 0 6px', color: 'var(--app-text)' }}>
-                                        Your answer: <strong>{yourAnswer}</strong>
-                                    </p>
-                                    <p style={{ margin: '0 0 6px', color: 'var(--app-teal)' }}>
-                                        Correct answer: <strong>{r.correctAnswer}</strong>
-                                    </p>
-                                    {r.explanation && (
-                                        <p style={{ margin: 0, color: 'var(--app-muted)', whiteSpace: 'pre-wrap' }}>{r.explanation}</p>
+                                    {Array.isArray(q?.options) && q.options.length > 0 ? (
+                                        <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}>
+                                            {q.options.map((opt, optIdx) => {
+                                                const isCorrectOpt = r.correctIndex !== null && r.correctIndex !== undefined
+                                                    ? optIdx === r.correctIndex
+                                                    : opt === r.correctAnswer;
+                                                const isYours = r.selectedIndex === optIdx;
+                                                return (
+                                                    <div key={optIdx} style={{ minHeight: 48, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 12, border: isCorrectOpt ? '3px solid #15803d' : isYours ? '3px solid #dc2626' : '1px solid var(--app-border)', background: isCorrectOpt ? 'var(--app-teal-soft)' : isYours ? 'var(--app-alert-soft)' : 'var(--app-card)', color: 'var(--app-ink)', fontWeight: isCorrectOpt || isYours ? 700 : 400 }}>
+                                                        <strong>{String.fromCharCode(65 + optIdx)}.</strong> <span style={{ flex: 1 }}>{opt}</span>
+                                                        {isCorrectOpt && <strong>✓ Correct answer</strong>}
+                                                        {isYours && !isCorrectOpt && <strong>✗ Your answer</strong>}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <p style={{ margin: '0 0 6px', color: 'var(--app-text)' }}>
+                                                Your answer: <strong>{yourAnswer}</strong>
+                                            </p>
+                                            <p style={{ margin: '0 0 6px', color: 'var(--app-teal)' }}>
+                                                Correct answer: <strong>{r.correctAnswer}</strong>
+                                            </p>
+                                        </>
                                     )}
+                                    <p style={{ margin: 0, color: 'var(--app-ink)', whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>
+                                        <strong>Solution:</strong> {r.explanation || 'Solution is not available for this question yet.'}
+                                    </p>
                                 </div>
                             );
                         })}

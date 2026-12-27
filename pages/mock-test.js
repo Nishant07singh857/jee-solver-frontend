@@ -362,7 +362,7 @@ const MockTestPage = () => {
                     .option-item:hover { background: #eef2ff; }
                     .option-item input { width: 22px; height: 22px; flex-shrink: 0; }
                     .option-item input { margin-top: 5px; }
-                    .bottom-bar { padding: 15px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; background: #f9f9f9; }
+                    .bottom-bar { padding: 15px; padding-bottom: calc(15px + env(safe-area-inset-bottom)); border-top: 1px solid #ccc; display: flex; justify-content: space-between; background: #f9f9f9; position: sticky; bottom: 0; z-index: 60; box-shadow: 0 -8px 24px rgba(15,23,42,0.18); } .btn-save { background: #1d4ed8 !important; color: #fff !important; font-weight: 800 !important; min-height: 52px; } .option-item:has(input:checked) { background: #dbeafe; border: 2px solid #1d4ed8; font-weight: 700; }
                     .btn { min-height: 48px; padding: 10px 16px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-weight: bold; }
                     .btn-save { background: #15803d; color: white; border: none; } /* white 5.02:1 */
                     .btn-clear { background: white; color: #333; }
@@ -473,7 +473,7 @@ const MockTestPage = () => {
                 <div className="left-panel">
                     <div className="question-header">
                         <span>Question {currentIdx + 1} of {questions.length}</span>
-                        <span>{currentQ?.subject || 'Subject'}{currentQ?.topic ? ` · ${currentQ.topic}` : ''}</span>
+                        <span>{currentQ?.subject || 'Subject'}{currentQ?.topic ? ` · ${currentQ.topic}` : ''} · Checked after submit — full solution review right after</span>
                     </div>
                     <div className="question-body">
                         <fieldset style={{ border: 'none', margin: 0, padding: 0 }}>
