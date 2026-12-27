@@ -1,21 +1,49 @@
-// pages/wellness.js
+// pages/wellness.js — Wellness (Cosmic Focus).
+// Sound/voice browser APIs par hai, isliye ssr:false.
 import dynamic from 'next/dynamic';
-const CosmicFocus = dynamic(() => import('../components/cosmicfocus'), { ssr: false, loading: () => (
-    <div role="status" aria-label="Loading wellness" style={{ padding: 48, fontFamily: "'Inter', sans-serif" }}>
-      <p style={{ color: '#cbd5e1', textAlign: 'center' }}>Loading wellness…</p>
-      <div aria-hidden="true" className="skeleton" style={{ height: 220, maxWidth: 560, margin: '20px auto', borderRadius: 20, background: 'rgba(255,255,255,0.08)' }} />
-    </div>
-  ) });
 import Head from 'next/head';
+
+const CosmicFocus = dynamic(() => import('../components/cosmicfocus'), {
+  ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      aria-label="Loading wellness"
+      style={{
+        minHeight: '100vh',
+        background: 'var(--app-bg, #F6F8FC)',
+        padding: '48px 16px',
+        fontFamily: "'Inter', system-ui, sans-serif",
+        boxSizing: 'border-box',
+      }}
+    >
+      <p style={{ color: '#0B2A5B', textAlign: 'center', fontWeight: 700 }}>Loading wellness…</p>
+      <div
+        aria-hidden="true"
+        style={{
+          height: 220,
+          maxWidth: 560,
+          margin: '20px auto',
+          borderRadius: 20,
+          background: 'var(--app-card, #FFFFFF)',
+          border: '1px solid #DFE7F3',
+        }}
+      />
+    </div>
+  ),
+});
 
 export default function WellnessPage() {
   return (
     <>
       <Head>
         <title>Wellness | JEE Solver</title>
+        <meta
+          name="description"
+          content="Focus timer, guided breathing, generated focus tone aur ambient sound — padhai ke beech chhota sa shaant break."
+        />
       </Head>
       <main>
-        <h1 className="sr-only">Wellness</h1>
         <CosmicFocus />
       </main>
     </>

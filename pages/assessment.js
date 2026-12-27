@@ -43,10 +43,10 @@ import { toast } from '../lib/toast';
 //          subjectBreakdown }
 // Coins nahi milte. Ye 29-sawal diagnostic hai — JEE rank/percentile
 // ka koi dawa nahi (cohort data hai hi nahi).
-const shell = { minHeight: '100vh', background: 'linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#0f172a 100%)', fontFamily: "'Inter', sans-serif", color: '#f1f5f9', padding: '24px 16px 64px' };
-const card = { maxWidth: 760, margin: '0 auto', background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 20, padding: '28px 24px' };
-const primaryBtn = { padding: '14px 28px', minHeight: 48, borderRadius: 14, border: 'none', background: 'linear-gradient(135deg,#4f46e5,#7c3aed)', color: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' };
-const ghostBtn = { padding: '12px 22px', minHeight: 44, borderRadius: 12, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.2)', color: '#e2e8f0', fontWeight: 600, cursor: 'pointer' };
+const shell = { minHeight: '100vh', background: 'linear-gradient(135deg,var(--app-bg) 0%,var(--app-bg) 60%,var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif", color: 'var(--app-ink)', padding: '24px 16px 64px' };
+const card = { maxWidth: 760, margin: '0 auto', background: 'rgba(15,23,42,0.65)', border: '1px solid var(--app-border)', borderRadius: 20, padding: '28px 24px' };
+const primaryBtn = { padding: '14px 28px', minHeight: 48, borderRadius: 14, border: 'none', background: 'linear-gradient(135deg,var(--app-blue),var(--app-blue))', color: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' };
+const ghostBtn = { padding: '12px 22px', minHeight: 44, borderRadius: 12, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-ink)', fontWeight: 600, cursor: 'pointer' };
 
 function breakdownRows(result) {
   const raw = result.subjectBreakdown || result.subject_breakdown || result.subjects || null;
@@ -200,8 +200,8 @@ export default function AssessmentPage() {
       <main style={shell}>
         <Head><title>Diagnostic assessment | JEE Solver</title></Head>
         <div style={card} role="status">
-          <p style={{ color: '#cbd5e1', margin: 0 }}>Checking your sign-in…</p>
-          <div aria-hidden="true" className="skeleton" style={{ height: 140, borderRadius: 16, background: 'rgba(255,255,255,0.08)', marginTop: 16 }} />
+          <p style={{ color: 'var(--app-text)', margin: 0 }}>Checking your sign-in…</p>
+          <div aria-hidden="true" className="skeleton" style={{ height: 140, borderRadius: 16, background: 'var(--app-card)', marginTop: 16 }} />
         </div>
       </main>
     );
@@ -209,29 +209,41 @@ export default function AssessmentPage() {
 
   return (
     <main style={shell}>
-      <Head><title>Diagnostic assessment | JEE Solver</title></Head>
-      <div style={card}>
-        <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" className="tap-target" style={{ color: '#a5b4fc' }}>← Dashboard</Link></p>
+      <Head>
+        <title>Diagnostic assessment | JEE Solver</title>
+        <style>{`
+          @media (max-width: 640px) {
+            /* 7 column mobile par nahi samaate: Total aur Unattempted
+               chhupao (kul ginati upar summary mein hai hi). */
+            .assessment-table th:nth-child(2), .assessment-table td:nth-child(2),
+            .assessment-table th:nth-child(5), .assessment-table td:nth-child(5) { display: none; }
+            .assessment-table th, .assessment-table td { padding: 8px 6px !important; font-size: 0.9rem; }
+            .assessment-card { padding: 20px 16px !important; }
+          }
+        `}</style>
+      </Head>
+      <div style={card} className="assessment-card">
+        <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" className="tap-target" style={{ color: 'var(--app-blue-text)' }}>← Dashboard</Link></p>
         <h1 style={{ fontSize: '1.9rem', margin: '0 0 12px' }}>Diagnostic assessment</h1>
 
         {phase === 'intro' || phase === 'loading' ? (
           <>
-            <p style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+            <p style={{ color: 'var(--app-text)', lineHeight: 1.7 }}>
               A short diagnostic from our current question bank (29 questions across
               Physics, Chemistry and Maths), scored on the server. It shows where you
               stand subject-wise today — it is <strong>not</strong> a full JEE paper and
               it does not predict a rank or percentile. No coins are awarded.
             </p>
-            <p style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+            <p style={{ color: 'var(--app-text)', lineHeight: 1.7 }}>
               <strong>Time:</strong> about 30–45 minutes for most students. Once you start,
               there is a submission window (shown as a countdown during the test) — answers
               are saved on this device if you need to come back within that window.
               You can leave questions blank; marking is shown before you submit.
             </p>
-            {error && <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>{error}</p>}
-            {historyError && <p role="status" style={{ color: '#cbd5e1', fontSize: '0.92rem' }}>Note: {historyError} You can still start a new assessment below.</p>}
+            {error && <p role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>{error}</p>}
+            {historyError && <p role="status" style={{ color: 'var(--app-text)', fontSize: '0.92rem' }}>Note: {historyError} You can still start a new assessment below.</p>}
             {history?.lastAssessment && (
-              <div style={{ marginTop: 16, color: '#cbd5e1', lineHeight: 1.7 }}>
+              <div style={{ marginTop: 16, color: 'var(--app-text)', lineHeight: 1.7 }}>
                 <p style={{ margin: '0 0 6px' }}>
                   Last attempt: <strong>{history.lastAssessment.score} / {history.lastAssessment.maxScore}</strong>
                   {' '}({history.lastAssessment.correct} correct, {history.lastAssessment.incorrect} incorrect, {history.lastAssessment.unattempted} unattempted
@@ -239,7 +251,7 @@ export default function AssessmentPage() {
                   {history.lastAssessment.submittedAtEpoch ? ` on ${new Date(history.lastAssessment.submittedAtEpoch * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.
                 </p>
                 {Array.isArray(history.assessmentHistory) && history.assessmentHistory.length > 1 && (
-                  <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.9rem' }}>
+                  <p style={{ margin: 0, color: 'var(--app-muted)', fontSize: '0.9rem' }}>
                     Previous scores: {history.assessmentHistory.slice(1, 6).map((h) => `${h.score}/${h.maxScore}`).join(' · ')}
                   </p>
                 )}
@@ -251,9 +263,9 @@ export default function AssessmentPage() {
           </>
         ) : phase === 'test' || phase === 'submitting' ? (
           <>
-            <div style={{ position: 'sticky', top: 12, zIndex: 50, background: 'rgba(15,23,42,0.96)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 14, padding: '12px 16px', marginBottom: 16 }}>
+            <div style={{ position: 'sticky', top: 12, zIndex: 50, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 14, padding: '12px 16px', marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <span style={{ color: '#f1f5f9', fontWeight: 700 }}>
+                <span style={{ color: 'var(--app-ink)', fontWeight: 700 }}>
                   Answered {answered} of {questions.length}
                   {answered < questions.length ? ` · ${questions.length - answered} left` : ' · all answered'}
                 </span>
@@ -262,19 +274,19 @@ export default function AssessmentPage() {
                   submit();
                 }} disabled={phase === 'submitting'} aria-busy={phase === 'submitting'}
                   style={{ ...primaryBtn, padding: '10px 20px', cursor: phase === 'submitting' ? 'wait' : 'pointer' }}>
-                  {phase === 'submitting' ? 'Submitting…' : confirmingSubmit ? `Confirm submit — ${questions.length - answered} blank` : 'Submit assessment'}
+                  {phase === 'submitting' ? 'Submitting…' : confirmingSubmit ? `Confirm — ${questions.length - answered} blank` : 'Submit assessment'}
                 </button>
               </div>
               <div role="progressbar" aria-label="Answered progress" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered}
                 style={{ height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden', marginTop: 10 }}>
                 <div style={{ height: '100%', width: `${questions.length ? answered / questions.length * 100 : 0}%`, background: '#4ade80' }} />
               </div>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: '8px 0 0' }}>
+              <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', margin: '8px 0 0' }}>
                 You can leave questions blank. Answers save on this device as you go.
               </p>
             </div>
             {meta && (
-              <p style={{ color: '#94a3b8', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              <p style={{ color: 'var(--app-muted)', fontSize: '0.92rem', lineHeight: 1.6 }}>
                 {meta.resumed ? (restoredCount > 0 ? `Resumed your in-progress attempt — ${restoredCount} saved answer(s) restored. ` : 'Resumed your in-progress attempt. ') : ''}
                 {meta.subjects.length > 0 ? `${meta.subjects.map((s) => `${s.subject} ${s.total}`).join(' · ')}. ` : ''}
                 {meta.marksCorrect !== undefined ? `Marking: +${meta.marksCorrect} correct, ${meta.marksIncorrect} incorrect, 0 unattempted (max ${meta.maxScore}). ` : ''}
@@ -283,18 +295,18 @@ export default function AssessmentPage() {
                   : 'The submission window has closed — submitting now will ask you to start a new attempt.') : ''}
               </p>
             )}
-            {error && <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>{error}</p>}
+            {error && <p role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>{error}</p>}
             <ol style={{ paddingLeft: 20, display: 'grid', gap: 24 }}>
               {questions.map((q, i) => (
-                <li key={q.id}>
-                  <fieldset style={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, padding: '16px 18px', margin: 0 }}>
-                    <legend style={{ padding: '0 8px', color: '#a5b4fc', fontWeight: 700, fontSize: '0.85rem' }}>
+                <li key={q.id} style={{ scrollMarginTop: 176 }}>
+                  <fieldset style={{ border: '1px solid var(--app-border)', borderRadius: 14, padding: '16px 18px', margin: 0 }}>
+                    <legend style={{ padding: '0 8px', color: 'var(--app-blue-text)', fontWeight: 700, fontSize: '0.85rem' }}>
                       {q.subject}{q.topic ? ` · ${q.topic}` : ''}
                     </legend>
                     <p style={{ margin: '4px 0 14px', lineHeight: 1.6 }}>{q.question}</p>
                     <div style={{ display: 'grid', gap: 10 }}>
                       {(q.options || []).map((opt, oi) => (
-                        <label key={oi} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 10, border: `1px solid ${answers[i] === oi ? '#818cf8' : 'rgba(255,255,255,0.15)'}`, background: answers[i] === oi ? 'rgba(99,102,241,0.15)' : 'transparent', cursor: 'pointer' }}>
+                        <label key={oi} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 10, border: `1px solid ${answers[i] === oi ? '#818cf8' : 'var(--app-border)'}`, background: answers[i] === oi ? 'rgba(37, 99, 235,0.15)' : 'transparent', cursor: 'pointer' }}>
                           <input type="radio" name={`q-${q.id}`} checked={answers[i] === oi} onChange={() => { setConfirmingSubmit(false); setAnswers((a) => ({ ...a, [i]: oi })); }} style={{ marginTop: 2, width: 22, height: 22, flexShrink: 0 }} />
                           <span>{String.fromCharCode(65 + oi)}. {opt}</span>
                         </label>
@@ -312,7 +324,7 @@ export default function AssessmentPage() {
               submit();
             }} disabled={phase === 'submitting'} style={{ ...primaryBtn, marginTop: 24, cursor: phase === 'submitting' ? 'wait' : 'pointer' }}>
               {phase === 'submitting' ? 'Submitting…' : confirmingSubmit
-                ? `Confirm submit — ${questions.length - answered} unanswered`
+                ? `Confirm — ${questions.length - answered} blank`
                 : `Submit (${answered}/${questions.length} answered)`}
             </button>
           </>
@@ -320,21 +332,21 @@ export default function AssessmentPage() {
           <>
             <div role="status" style={{ textAlign: 'center', padding: '12px 0 20px' }}>
               <p style={{ fontSize: '2.4rem', fontWeight: 900, margin: 0 }}>{result.score} / {result.maxScore}</p>
-              <p style={{ color: '#cbd5e1' }}>
+              <p style={{ color: 'var(--app-text)' }}>
                 {result.correct} correct · {result.incorrect} incorrect · {result.unattempted} unattempted of {result.total}
               </p>
-              {result.accuracy !== null && result.accuracy !== undefined && <p style={{ color: '#cbd5e1' }}>Accuracy: {result.accuracy}%</p>}
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Diagnostic only — this score does not predict a JEE rank or percentile. No coins are awarded for the assessment.</p>
-              {result.alreadySubmitted && <p style={{ color: '#fbbf24', fontSize: '0.9rem' }}>This attempt was already submitted earlier — showing the stored result. It was not recorded twice.</p>}
+              {result.accuracy !== null && result.accuracy !== undefined && <p style={{ color: 'var(--app-text)' }}>Accuracy: {result.accuracy}%</p>}
+              <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem' }}>Diagnostic only — this score does not predict a JEE rank or percentile. No coins are awarded for the assessment.</p>
+              {result.alreadySubmitted && <p style={{ color: 'var(--app-amber-text)', fontSize: '0.9rem' }}>This attempt was already submitted earlier — showing the stored result. It was not recorded twice.</p>}
               {result.weakTopics && result.weakTopics.length > 0 && (
-                <p style={{ color: '#fbbf24' }}>Focus next on: {result.weakTopics.map((w) => `${w.subject} · ${w.topic}`).join(', ')}</p>
+                <p style={{ color: 'var(--app-amber-text)' }}>Focus next on: {result.weakTopics.map((w) => `${w.subject} · ${w.topic}`).join(', ')}</p>
               )}
             </div>
             {rows.length > 0 && (
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 24 }}>
+                <table className="assessment-table" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 24 }}>
                   <caption style={{ textAlign: 'left', fontWeight: 700, paddingBottom: 8 }}>Subject-wise breakdown</caption>
-                  <thead><tr>{['Subject', 'Total', 'Correct', 'Incorrect', 'Unattempted', 'Score', 'Accuracy'].map((h) => <th key={h} scope="col" style={{ textAlign: 'left', padding: '8px 10px', borderBottom: '1px solid rgba(255,255,255,0.2)', color: '#a5b4fc' }}>{h}</th>)}</tr></thead>
+                  <thead><tr>{['Subject', 'Total', 'Correct', 'Incorrect', 'Unattempted', 'Score', 'Accuracy'].map((h) => <th key={h} scope="col" style={{ textAlign: 'left', padding: '8px 10px', borderBottom: '1px solid rgba(255,255,255,0.2)', color: 'var(--app-blue-text)' }}>{h}</th>)}</tr></thead>
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.subject}>
@@ -360,13 +372,13 @@ export default function AssessmentPage() {
                     const opts = q.options || [];
                     const fmt = (idx) => (idx === null || idx === undefined ? 'Not attempted' : `${String.fromCharCode(65 + idx)}${opts[idx] ? `. ${opts[idx]}` : ''}`);
                     return (
-                      <li key={r.questionId || i} style={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, padding: '14px 16px' }}>
-                        <p style={{ margin: '0 0 8px', color: '#a5b4fc', fontWeight: 700, fontSize: '0.85rem' }}>{r.subject || q.subject}{r.topic || q.topic ? ` · ${r.topic || q.topic}` : ''} — {r.selectedIndex === null || r.selectedIndex === undefined ? 'Not attempted' : r.isCorrect ? '✓ Correct' : '✗ Incorrect'}</p>
+                      <li key={r.questionId || i} style={{ border: '1px solid var(--app-border)', borderRadius: 14, padding: '14px 16px' }}>
+                        <p style={{ margin: '0 0 8px', color: 'var(--app-blue-text)', fontWeight: 700, fontSize: '0.85rem' }}>{r.subject || q.subject}{r.topic || q.topic ? ` · ${r.topic || q.topic}` : ''} — {r.selectedIndex === null || r.selectedIndex === undefined ? 'Not attempted' : r.isCorrect ? '✓ Correct' : '✗ Incorrect'}</p>
                         {q.question && <p style={{ margin: '0 0 8px', lineHeight: 1.6 }}>{q.question}</p>}
-                        <p style={{ margin: '0 0 4px', color: '#cbd5e1' }}>Your answer: {fmt(r.selectedIndex)}</p>
+                        <p style={{ margin: '0 0 4px', color: 'var(--app-text)' }}>Your answer: {fmt(r.selectedIndex)}</p>
                         <p style={{ margin: '0 0 4px', color: '#86efac' }}>Correct answer: {r.correctIndex !== undefined && r.correctIndex !== null ? fmt(r.correctIndex) : r.correctAnswer}</p>
-                        {r.hint && <p style={{ margin: '0 0 4px', color: '#94a3b8', lineHeight: 1.6 }}>Hint: {r.hint}</p>}
-                        {r.explanation && <p style={{ margin: 0, color: '#94a3b8', lineHeight: 1.6 }}>{r.explanation}</p>}
+                        {r.hint && <p style={{ margin: '0 0 4px', color: 'var(--app-muted)', lineHeight: 1.6 }}>Hint: {r.hint}</p>}
+                        {r.explanation && <p style={{ margin: 0, color: 'var(--app-muted)', lineHeight: 1.6 }}>{r.explanation}</p>}
                       </li>
                     );
                   })}
@@ -386,7 +398,7 @@ export default function AssessmentPage() {
               )}
               <Link href="/revision?tab=mistakes" style={{ ...ghostBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Revise mistakes</Link>
               <Link href="/progress" style={{ ...ghostBtn, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>View progress</Link>
-              <button type="button" onClick={() => { setResult(null); setPhase('intro'); }} style={{ ...ghostBtn, background: 'transparent', border: 'none', color: '#a5b4fc' }}>Take assessment again</button>
+              <button type="button" onClick={() => { setResult(null); setPhase('intro'); }} style={{ ...ghostBtn, background: 'transparent', border: 'none', color: 'var(--app-blue-text)' }}>Take assessment again</button>
             </div>
           </>
         ) : null}

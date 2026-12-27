@@ -85,8 +85,8 @@ const VoiceMentor = () => {
         if (isListening || isSpeaking || isProcessing) {
             gsap.to(orbRef.current, {
                 scale: 1.1,
-                boxShadow: isSpeaking ? '0 0 40px #a855f7, inset 0 0 20px #c084fc' : 
-                          isListening ? '0 0 30px #3b82f6, inset 0 0 15px #60a5fa' : 
+                boxShadow: isSpeaking ? '0 0 40px var(--app-blue), inset 0 0 20px #c084fc' : 
+                          isListening ? '0 0 30px #2563EB, inset 0 0 15px #60a5fa' : 
                                         '0 0 20px #f59e0b, inset 0 0 10px #fbbf24',
                 duration: 0.8,
                 repeat: -1,
@@ -240,9 +240,9 @@ const VoiceMentor = () => {
         <div style={{ position: 'fixed', bottom: '30px', right: '16px', zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '15px' }}>
             {isOpen && (
                 <div ref={containerRef} role="dialog" aria-modal="false" aria-label="Voice mentor" style={{
-                    background: 'rgba(15, 23, 42, 0.85)', 
+                    background: 'var(--app-card)', 
                     backdropFilter: 'blur(12px)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    border: '1px solid var(--app-border)',
                     borderRadius: '20px',
                     padding: '20px',
                     width: 'min(320px, calc(100vw - 32px))',
@@ -254,14 +254,14 @@ const VoiceMentor = () => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <Sparkles size={18} color="#c084fc" aria-hidden="true" />
-                            <h3 ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: '1.1rem', color: '#f8fafc', fontWeight: 700 }}>Voice mentor</h3>
+                            <h3 ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: '1.1rem', color: 'var(--app-ink)', fontWeight: 700 }}>Voice mentor</h3>
                         </div>
-                        <button type="button" className="icon-tap-target" aria-label="Close voice mentor" onClick={toggleMentor} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
+                        <button type="button" className="icon-tap-target" aria-label="Close voice mentor" onClick={toggleMentor} style={{ background: 'none', border: 'none', color: 'var(--app-muted)', cursor: 'pointer' }}>
                             <X size={20} />
                         </button>
                     </div>
 
-                    <div style={{ fontSize: '0.8rem', color: premiumUnlocked ? '#4ade80' : '#94a3b8' }}>
+                    <div style={{ fontSize: '0.8rem', color: premiumUnlocked ? 'var(--app-teal)' : 'var(--app-muted)' }}>
                         {premiumUnlocked
                             ? 'Premium RAG unlocked — active only when the textbook index is deployed'
                             : premiumAvailable
@@ -282,8 +282,8 @@ const VoiceMentor = () => {
                             width: '80px',
                             height: '80px',
                             borderRadius: '50%',
-                            background: isSpeaking ? 'radial-gradient(circle at 30% 30%, #d8b4fe, #a855f7, #7e22ce)' : 
-                                       isListening ? 'radial-gradient(circle at 30% 30%, #93c5fd, #3b82f6, #1d4ed8)' : 
+                            background: isSpeaking ? 'radial-gradient(circle at 30% 30%, #d8b4fe, var(--app-blue), #7e22ce)' : 
+                                       isListening ? 'radial-gradient(circle at 30% 30%, #93c5fd, #2563EB, #1d4ed8)' : 
                                        isProcessing ? 'radial-gradient(circle at 30% 30%, #fcd34d, #f59e0b, #b45309)' : 
                                                       'radial-gradient(circle at 30% 30%, #cbd5e1, #94a3b8, #334155)',
                             display: 'flex',
@@ -306,21 +306,21 @@ const VoiceMentor = () => {
                         borderRadius: '12px', 
                         padding: '12px',
                         fontSize: '0.9rem',
-                        color: '#e2e8f0'
+                        color: 'var(--app-ink)'
                     }}>
                         {isListening ? (
-                            <p style={{ fontStyle: 'italic', color: '#93c5fd' }}>{transcript || "Listening..."}</p>
+                            <p style={{ fontStyle: 'italic', color: 'var(--app-blue-text)' }}>{transcript || "Listening..."}</p>
                         ) : isProcessing ? (
-                            <p style={{ fontStyle: 'italic', color: '#fcd34d' }}>Analyzing your query...</p>
+                            <p style={{ fontStyle: 'italic', color: 'var(--app-amber-text)' }}>Analyzing your query...</p>
                         ) : aiResponse ? (
                             <p>{aiResponse}</p>
                         ) : (
-                            <p style={{ color: '#94a3b8' }}>Tap the orb and ask a question like &quot;Explain rotational mechanics&quot;, or type it below. Either way works.</p>
+                            <p style={{ color: 'var(--app-muted)' }}>Tap the orb and ask a question like &quot;Explain rotational mechanics&quot;, or type it below. Either way works.</p>
                         )}
                     </div>
 
                     <form onSubmit={submitTypedQuestion}>
-                        <label htmlFor="voice-mentor-question" style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#f1f5f9', marginBottom: 6 }}>
+                        <label htmlFor="voice-mentor-question" style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: 'var(--app-ink)', marginBottom: 6 }}>
                             Type your question
                         </label>
                         <div style={{ display: 'flex', gap: 8 }}>
@@ -337,8 +337,8 @@ const VoiceMentor = () => {
                                 style={{
                                     flex: 1, minWidth: 0, minHeight: 44,
                                     borderRadius: 10, padding: '10px 12px',
-                                    border: '1px solid rgba(255,255,255,0.28)',
-                                    background: 'rgba(2,6,23,0.65)', color: '#f8fafc',
+                                    border: '1px solid var(--app-border)',
+                                    background: 'rgba(2,6,23,0.65)', color: 'var(--app-ink)',
                                     fontSize: '1rem',
                                 }}
                             />
@@ -349,7 +349,7 @@ const VoiceMentor = () => {
                                 style={{
                                     minHeight: 44, padding: '10px 16px',
                                     borderRadius: 10, border: 'none',
-                                    background: '#4f46e5', color: '#fff',
+                                    background: 'var(--app-blue)', color: '#fff',
                                     fontWeight: 700,
                                     cursor: !typedQuestion.trim() || isProcessing ? 'not-allowed' : 'pointer',
                                     opacity: !typedQuestion.trim() || isProcessing ? 0.55 : 1,
@@ -358,7 +358,7 @@ const VoiceMentor = () => {
                                 {isProcessing ? 'Asking…' : 'Ask'}
                             </button>
                         </div>
-                        <p id="voice-mentor-question-help" style={{ margin: '6px 0 0', fontSize: '0.8rem', color: '#94a3b8' }}>
+                        <p id="voice-mentor-question-help" style={{ margin: '6px 0 0', fontSize: '0.8rem', color: 'var(--app-muted)' }}>
                             No microphone needed. Voice transcripts land here too, so you can fix them before sending.
                         </p>
                     </form>
@@ -375,13 +375,13 @@ const VoiceMentor = () => {
                         width: '60px',
                         height: '60px',
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #9333ea, #4f46e5)',
+                        background: 'linear-gradient(135deg, #9333ea, var(--app-blue))',
                         border: 'none',
                         color: 'white',
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
-                        boxShadow: '0 10px 25px rgba(168, 85, 247, 0.4)',
+                        boxShadow: '0 10px 25px rgba(37, 99, 235, 0.4)',
                         cursor: 'pointer',
                         transition: 'transform 0.2s',
                     }}

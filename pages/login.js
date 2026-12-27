@@ -401,7 +401,7 @@ const LoginPage = () => {
         size: Math.random() * 2 + 1,
         speedX: (Math.random() - 0.5) * 0.5,
         speedY: (Math.random() - 0.5) * 0.5,
-        color: Math.random() > 0.5 ? 'rgba(79, 70, 229, 0.3)' : 'rgba(139, 92, 246, 0.3)'
+        color: Math.random() > 0.5 ? 'rgba(79, 70, 229, 0.3)' : 'rgba(37, 99, 235, 0.3)'
       });
     }
 
@@ -474,7 +474,7 @@ const LoginPage = () => {
         left: 0,
         width: '100%',
         height: '100%',
-        background: 'linear-gradient(135deg, rgba(2, 6, 23, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%)',
+        background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-card) 100%)',
         zIndex: 1
       }} />
       
@@ -495,7 +495,7 @@ const LoginPage = () => {
             <div className="auth-header" role="status">
               <h1>Your JEE Solver account</h1>
               <p>Loading…</p>
-              <div aria-hidden="true" className="skeleton" style={{ height: 180, borderRadius: 16, background: 'rgba(255,255,255,0.08)', marginTop: 16 }} />
+              <div aria-hidden="true" className="skeleton" style={{ height: 180, borderRadius: 16, background: 'var(--app-card)', marginTop: 16 }} />
             </div>
           ) : (
           <>
@@ -503,7 +503,7 @@ const LoginPage = () => {
             <h1>{isLoginView ? 'Welcome back' : 'Create account'}</h1>
             <p>{isLoginView ? 'Sign in to continue your JEE preparation' : 'Sign up to start your JEE preparation'}</p>
             {nextPath && nextPath !== '/dashboard' && (
-              <p role="status" style={{ color: '#a5b4fc', marginTop: 8 }}>
+              <p role="status" style={{ color: 'var(--app-blue-text)', marginTop: 8 }}>
                 Sign in to open that page — we will take you straight there after login.
               </p>
             )}
@@ -588,7 +588,7 @@ const LoginPage = () => {
                   required
                 />
               </div>
-              <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)} style={{ background: 'none', border: 'none', color: '#a5b4fc', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
+              <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)} style={{ background: 'none', border: 'none', color: 'var(--app-blue-text)', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
                 {showPassword ? 'Hide password' : 'Show password'}
               </button>
               {!isLoginView && (
@@ -597,7 +597,7 @@ const LoginPage = () => {
                 </p>
               )}
               {capsLockOn && (
-                <p id="password-caps" role="status" className="password-requirement" style={{ color: '#fbbf24' }}>
+                <p id="password-caps" role="status" className="password-requirement" style={{ color: 'var(--app-amber-text)' }}>
                   Caps Lock is on — passwords are case-sensitive.
                 </p>
               )}
@@ -624,7 +624,7 @@ const LoginPage = () => {
                     required
                   />
                 </div>
-                <button type="button" aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((v) => !v)} style={{ background: 'none', border: 'none', color: '#a5b4fc', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
+                <button type="button" aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((v) => !v)} style={{ background: 'none', border: 'none', color: 'var(--app-blue-text)', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
                   {showConfirmPassword ? 'Hide password' : 'Show password'}
                 </button>
                 {fieldErrors.confirmPassword && (
@@ -634,7 +634,7 @@ const LoginPage = () => {
             )}
 
             {!isLoginView && (
-              <p style={{ color: '#94a3b8', fontSize: '0.85rem', lineHeight: 1.6, marginBottom: 16 }}>
+              <p style={{ color: 'var(--app-muted)', fontSize: '0.85rem', lineHeight: 1.6, marginBottom: 16 }}>
                 By creating an account you agree to use JEE Solver for your own
                 study. After sign-up we email you a verification link — check
                 your inbox (and spam folder) to confirm your email.
@@ -699,8 +699,8 @@ const LoginPage = () => {
         }
 
         body {
-          background: #020617;
-          color: #f8fafc;
+          background: var(--app-bg);
+          color: var(--app-ink);
           min-height: 100vh;
           font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
@@ -733,7 +733,7 @@ const LoginPage = () => {
           gap: 12px;
           font-size: 28px;
           font-weight: 700;
-          background: linear-gradient(to right, #a5b4fc, #67e8f9); /* dark par AA */
+          background: linear-gradient(to right, var(--app-blue-text), var(--app-teal)); /* dark par AA */
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
@@ -744,7 +744,7 @@ const LoginPage = () => {
           max-width: 450px;
           background: rgba(15, 23, 42, 0.8);
           backdrop-filter: blur(10px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          border: 1px solid var(--app-border);
           border-radius: 16px;
           padding: 30px;
           box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -759,14 +759,14 @@ const LoginPage = () => {
           font-size: 2.2rem;
           font-weight: 800;
           margin-bottom: 10px;
-          background: linear-gradient(to right, #a5b4fc, #67e8f9); /* dark par AA */
+          background: linear-gradient(to right, var(--app-blue-text), var(--app-teal)); /* dark par AA */
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
         }
         
         .auth-header p {
-          color: #94a3b8;
+          color: var(--app-muted);
           font-size: 1rem;
         }
         
@@ -789,17 +789,17 @@ const LoginPage = () => {
         }
         
         .toggle-btn.active {
-          background: linear-gradient(to right, #4f46e5, #7c3aed);
+          background: linear-gradient(to right, var(--app-blue), var(--app-blue));
           color: white;
         }
         
         .toggle-btn:not(.active) {
-          color: #94a3b8;
+          color: var(--app-muted);
         }
         
         .toggle-btn:not(.active):hover {
           color: white;
-          background: rgba(255, 255, 255, 0.05);
+          background: var(--app-card);
         }
         
         .form-group {
@@ -810,7 +810,7 @@ const LoginPage = () => {
           display: block;
           font-size: 0.9rem;
           font-weight: 500;
-          color: #94a3b8;
+          color: var(--app-muted);
           margin-bottom: 8px;
         }
         
@@ -823,14 +823,14 @@ const LoginPage = () => {
           left: 15px;
           top: 50%;
           transform: translateY(-50%);
-          color: #94a3b8;
+          color: var(--app-muted);
         }
         
         .input-wrapper input {
           width: 100%;
           padding: 15px 15px 15px 45px;
           background: rgba(15, 23, 42, 0.5);
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          border: 1px solid var(--app-border);
           border-radius: 12px;
           color: white;
           font-size: 1rem;
@@ -841,14 +841,14 @@ const LoginPage = () => {
           min-height: 48px;
         }
         .input-wrapper input:focus {
-          border-color: #818cf8;
+          border-color: var(--app-blue-text);
           box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.45);
         }
         .input-wrapper input[aria-invalid="true"] {
-          border-color: #f87171;
+          border-color: var(--app-alert);
         }
         .field-error {
-          color: #fca5a5;
+          color: var(--app-alert);
           font-size: 0.875rem;
           line-height: 1.5;
           margin-top: 6px;
@@ -858,7 +858,7 @@ const LoginPage = () => {
         
         .password-requirement {
           font-size: 0.85rem;
-          color: #94a3b8;
+          color: var(--app-muted);
           margin-top: 5px;
         }
         
@@ -871,20 +871,20 @@ const LoginPage = () => {
           background: none;
           border: none;
           min-height: 44px;
-          color: #a5b4fc; /* #4f46e5 dark par 2.84:1 fail tha */
+          color: var(--app-blue-text); /* var(--app-blue) dark par 2.84:1 fail tha */
           cursor: pointer;
           font-size: 0.9rem;
         }
         
         .forgot-password button:hover:not(:disabled) {
-          color: #c7d2fe;
+          color: var(--app-blue-text);
           text-decoration: underline;
         }
         
         .submit-btn {
           width: 100%;
           padding: 15px;
-          background: linear-gradient(to right, #4f46e5, #7c3aed);
+          background: linear-gradient(to right, var(--app-blue), var(--app-blue));
           color: white;
           border: none;
           border-radius: 12px;
@@ -899,7 +899,7 @@ const LoginPage = () => {
         }
         
         .submit-btn:hover:not(:disabled) {
-          background: linear-gradient(to right, #4338ca, #6d28d9); /* hover gehra: white AA */
+          background: linear-gradient(to right, #1D4ED8, var(--app-blue)); /* hover gehra: white AA */
           transform: translateY(-2px);
         }
         
@@ -946,21 +946,21 @@ const LoginPage = () => {
         .switch-view {
           text-align: center;
           margin-top: 25px;
-          color: #94a3b8;
+          color: var(--app-muted);
           font-size: 0.9rem;
         }
         
         .switch-view button {
           background: none;
           border: none;
-          color: #a5b4fc;
+          color: var(--app-blue-text);
           cursor: pointer;
           font-weight: 600;
           margin-left: 5px;
         }
         
         .switch-view button:hover:not(:disabled) {
-          color: #c7d2fe;
+          color: var(--app-blue-text);
           text-decoration: underline;
         }
         
@@ -968,7 +968,7 @@ const LoginPage = () => {
           text-align: center;
           padding: 30px 0;
           margin-top: 50px;
-          color: #94a3b8;
+          color: var(--app-muted);
           font-size: 0.9rem;
           width: 100%;
         }

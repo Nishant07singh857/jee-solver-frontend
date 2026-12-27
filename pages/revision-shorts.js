@@ -15,14 +15,14 @@ const SUBJECTS = {
 };
 
 const PageLayout = ({ children }) => (
-  <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
+  <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 50%, var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif" }}>
     <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 32px', borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'rgba(15,23,42,0.8)' }}>
-      <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+      <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', minHeight: 44, padding: '4px 2px' }}>
         <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>🧠</span>
-        <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
+        <span style={{ color: 'var(--app-ink)', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
       </Link>
       <div style={{ display: 'flex', gap: '12px' }}>
-        <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+        <Link href="/dashboard" className="tap-target" style={{ color: 'var(--app-muted)', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'var(--app-card)', border: '1px solid var(--app-border)' }}>← Dashboard</Link>
       </div>
     </nav>
     <main>{children}</main>
@@ -100,7 +100,7 @@ export default function RevisionShorts() {
         <Head>
           <title>Revision Shorts | JEE Solver</title>
         </Head>
-        <div role="status" style={{ color: '#cbd5e1', textAlign: 'center', padding: 48 }}>
+        <div role="status" style={{ color: 'var(--app-text)', textAlign: 'center', padding: 48 }}>
           <p>Checking your sign-in…</p>
         </div>
       </PageLayout>
@@ -114,56 +114,56 @@ export default function RevisionShorts() {
         <meta name="description" content="AI flashcards for rapid JEE revision" />
       </Head>
 
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 20px 120px 20px', minHeight: 'calc(100vh - 70px)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 20px 64px 20px', minHeight: 'calc(100vh - 70px)' }}>
         <div style={{ textAlign: 'center', marginBottom: '30px' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(236,72,153,0.15)', border: '1px solid rgba(236,72,153,0.4)', borderRadius: '50px', padding: '6px 18px', marginBottom: '16px' }}>
             <span aria-hidden="true" style={{ fontSize: '18px' }}>🃏</span>
             <span style={{ color: '#f9a8d4', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em' }}>RAPID REVISION</span>
           </div>
           <h1 style={{ fontSize: '2.5rem', fontWeight: 900, background: 'linear-gradient(135deg, #fbcfe8, #f472b6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>Revision shorts</h1>
-          <p style={{ color: '#cbd5e1', fontSize: '1rem', maxWidth: '440px' }}>
+          <p style={{ color: 'var(--app-text)', fontSize: '1rem', maxWidth: '440px' }}>
             Flip each card, then mark <strong>Remembered</strong> or <strong>Forgot</strong>.
             Forgot cards can be retried at the end. These marks stay in this session only —
             they are not saved to your progress.
           </p>
-          <div className="keyboard-hints" style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '15px', color: '#cbd5e1', fontSize: '0.85rem' }}>
-            <span style={{ background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '8px' }}><strong>Space</strong> flip</span>
-            <span style={{ background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '8px' }}><strong>←</strong> forgot · <strong>→</strong> remembered</span>
+          <div className="keyboard-hints" style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '15px', color: 'var(--app-text)', fontSize: '0.85rem' }}>
+            <span style={{ background: 'var(--app-card)', padding: '4px 10px', borderRadius: '8px' }}><strong>Space</strong> flip</span>
+            <span style={{ background: 'var(--app-card)', padding: '4px 10px', borderRadius: '8px' }}><strong>←</strong> forgot · <strong>→</strong> remembered</span>
           </div>
         </div>
 
         {flashcards.length === 0 && !loading && (
-          <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px', padding: '30px', width: '100%', maxWidth: '400px', backdropFilter: 'blur(12px)' }}>
+          <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid var(--app-border)', borderRadius: '24px', padding: '30px', width: '100%', maxWidth: '400px', backdropFilter: 'blur(12px)' }}>
             <div style={{ marginBottom: '20px' }}>
-              <label htmlFor="revision-subject" style={{ color: '#cbd5e1', fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>Subject</label>
-              <select id="revision-subject" value={subject} onChange={e => { setSubject(e.target.value); setTopic(SUBJECTS[e.target.value][0]); }} style={{ width: '100%', padding: '14px', minHeight: 52, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '14px', color: '#f1f5f9', fontSize: '1rem' }}>
-                {Object.keys(SUBJECTS).map(s => <option key={s} value={s} style={{ background: '#1e293b' }}>{s}</option>)}
+              <label htmlFor="revision-subject" style={{ color: 'var(--app-text)', fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>Subject</label>
+              <select id="revision-subject" value={subject} onChange={e => { setSubject(e.target.value); setTopic(SUBJECTS[e.target.value][0]); }} style={{ width: '100%', padding: '14px', minHeight: 52, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-ink)', fontSize: '1rem' }}>
+                {Object.keys(SUBJECTS).map(s => <option key={s} value={s} style={{ background: 'var(--app-card)' }}>{s}</option>)}
               </select>
             </div>
             <div style={{ marginBottom: '30px' }}>
-              <label htmlFor="revision-topic" style={{ color: '#cbd5e1', fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>Topic</label>
-              <select id="revision-topic" value={topic} onChange={e => setTopic(e.target.value)} style={{ width: '100%', padding: '14px', minHeight: 52, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '14px', color: '#f1f5f9', fontSize: '1rem' }}>
-                {SUBJECTS[subject].map(t => <option key={t} value={t} style={{ background: '#1e293b' }}>{t}</option>)}
+              <label htmlFor="revision-topic" style={{ color: 'var(--app-text)', fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: '8px' }}>Topic</label>
+              <select id="revision-topic" value={topic} onChange={e => setTopic(e.target.value)} style={{ width: '100%', padding: '14px', minHeight: 52, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-ink)', fontSize: '1rem' }}>
+                {SUBJECTS[subject].map(t => <option key={t} value={t} style={{ background: 'var(--app-card)' }}>{t}</option>)}
               </select>
             </div>
-            {error && <p role="alert" style={{ color: '#fca5a5', margin: '0 0 16px', lineHeight: 1.6 }}>{error}</p>}
-            <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ width: '100%', minHeight: 52, padding: '16px', background: 'linear-gradient(135deg, #be185d, #be123c)', border: 'none', borderRadius: '16px', color: '#fff', fontSize: '1.1rem', fontWeight: 800, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1 }}>
+            {error && <p role="alert" style={{ color: 'var(--app-alert)', margin: '0 0 16px', lineHeight: 1.6 }}>{error}</p>}
+            <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ width: '100%', minHeight: 52, padding: '16px', background: 'linear-gradient(135deg, var(--app-blue), #be123c)', border: 'none', borderRadius: '16px', color: '#fff', fontSize: '1.1rem', fontWeight: 800, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1 }}>
               {loading ? 'Creating flashcards…' : 'Create 5 flashcards'}
             </button>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', textAlign: 'center', margin: '12px 0 0' }}>Usually takes a few seconds.</p>
+            <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', textAlign: 'center', margin: '12px 0 0' }}>Usually takes a few seconds.</p>
           </div>
         )}
 
         {loading && (
           <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', width: '100%', maxWidth: 420 }}>
-            <div aria-hidden="true" className="skeleton" style={{ width: '100%', height: 220, borderRadius: 24, background: 'rgba(255,255,255,0.08)' }} />
+            <div aria-hidden="true" className="skeleton" style={{ width: '100%', height: 220, borderRadius: 24, background: 'var(--app-card)' }} />
             <p style={{ color: '#f9a8d4', marginTop: '20px', fontWeight: 600 }}>Creating flashcards for {subject} · {topic}… usually a few seconds.</p>
           </div>
         )}
 
         {flashcards.length > 0 && currentIndex < flashcards.length && (
           <>
-          <p role="status" style={{ color: '#cbd5e1', fontWeight: 700, margin: '10px 0 0' }}>
+          <p role="status" style={{ color: 'var(--app-text)', fontWeight: 700, margin: '10px 0 0' }}>
             Card {currentIndex + 1} of {flashcards.length} · Remembered {outcomes.filter((o) => o === 'remembered').length} · Forgot {outcomes.filter((o) => o === 'forgot').length}
           </p>
           <div role="progressbar" aria-label="Flashcard progress" aria-valuemin={0} aria-valuemax={flashcards.length} aria-valuenow={currentIndex}
@@ -203,28 +203,32 @@ export default function RevisionShorts() {
                   }}
                 >
                   {/* FRONT */}
-                  <div aria-hidden={isFlipped} inert={isFlipped ? true : undefined} style={{ position: 'absolute', width: '100%', height: '100%', overflowY: 'auto', backfaceVisibility: 'hidden', background: 'linear-gradient(145deg, #1e293b, #0f172a)', border: '2px solid rgba(255,255,255,0.1)', borderRadius: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '56px 28px', textAlign: 'center' }}>
+                  <div aria-hidden={isFlipped} inert={isFlipped ? true : undefined} style={{ position: 'absolute', width: '100%', height: '100%', overflowY: 'auto', backfaceVisibility: 'hidden', background: 'linear-gradient(145deg, var(--app-card), var(--app-bg))', border: '2px solid var(--app-border)', borderRadius: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '56px 28px', textAlign: 'center' }}>
                     <div style={{ position: 'absolute', top: '24px', background: 'rgba(244,114,182,0.15)', color: '#f9a8d4', padding: '6px 16px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 700 }}>{flashcards[currentIndex].category}</div>
-                    <h2 style={{ color: '#f8fafc', fontSize: 'clamp(1.4rem, 4vw, 2rem)', fontWeight: 700, lineHeight: 1.5 }}>{flashcards[currentIndex].front}</h2>
-                    <div style={{ position: 'absolute', bottom: '24px', color: '#94a3b8', fontSize: '0.9rem' }}>Tap the card to flip it</div>
+                    <h2 style={{ color: 'var(--app-ink)', fontSize: 'clamp(1.4rem, 4vw, 2rem)', fontWeight: 700, lineHeight: 1.5, margin: 'auto 0', overflowWrap: 'anywhere', maxWidth: '100%' }}>{flashcards[currentIndex].front}</h2>
+                    <div style={{ position: 'absolute', bottom: '24px', color: 'var(--app-muted)', fontSize: '0.9rem' }}>Tap the card to flip it</div>
                   </div>
 
                   {/* BACK */}
-                  <div aria-hidden={!isFlipped} inert={!isFlipped ? true : undefined} style={{ position: 'absolute', width: '100%', height: '100%', overflowY: 'auto', backfaceVisibility: 'hidden', background: 'linear-gradient(145deg, #be185d, #9d174d)', border: '2px solid rgba(244,114,182,0.4)', borderRadius: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 28px', textAlign: 'center', transform: 'rotateY(180deg)' }}>
-                    <h2 style={{ color: '#fff', fontSize: 'clamp(1.4rem, 4vw, 2.2rem)', fontWeight: 800, lineHeight: 1.5 }}>{flashcards[currentIndex].back}</h2>
+                  <div aria-hidden={!isFlipped} inert={!isFlipped ? true : undefined} style={{ position: 'absolute', width: '100%', height: '100%', overflowY: 'auto', backfaceVisibility: 'hidden', background: 'linear-gradient(145deg, var(--app-blue), #9d174d)', border: '2px solid rgba(244,114,182,0.4)', borderRadius: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '40px 28px', textAlign: 'center', transform: 'rotateY(180deg)' }}>
+                    <h2 style={{ color: '#fff', fontSize: 'clamp(1.4rem, 4vw, 2.2rem)', fontWeight: 800, lineHeight: 1.5, margin: 'auto 0', overflowWrap: 'anywhere', maxWidth: '100%' }}>{flashcards[currentIndex].back}</h2>
                   </div>
                 </div>
               </div>
 
-            {/* Action Buttons */}
-            <div style={{ position: 'absolute', bottom: '-104px', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', padding: '0 12px', flexWrap: 'wrap' }}>
+          </div>
+
+          {/* Action Buttons: pehle absolute bottom:-104px the, mobile par
+              wrap hote hi card/neeche ka content dhak lete the. Ab static
+              flow mein card ke neeche hain. */}
+          <div style={{ width: '90%', maxWidth: '520px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', padding: '0 12px', flexWrap: 'wrap', marginTop: '20px' }}>
               <button type="button" onClick={() => handleSwipe('left')} disabled={!!swipeDir}
-                style={{ minHeight: 56, padding: '12px 26px', borderRadius: 999, background: 'rgba(239,68,68,0.15)', border: '2px solid #f87171', color: '#fca5a5', fontSize: '1rem', fontWeight: 800, cursor: 'pointer' }}>
+                style={{ minHeight: 56, padding: '12px 26px', borderRadius: 999, background: 'rgba(239,68,68,0.15)', border: '2px solid #f87171', color: 'var(--app-alert)', fontSize: '1rem', fontWeight: 800, cursor: 'pointer' }}>
                 ✗ Forgot
               </button>
               {currentIndex > 0 && (
                 <button type="button" onClick={undoLast} disabled={!!swipeDir}
-                  style={{ minHeight: 48, padding: '10px 18px', borderRadius: 999, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.25)', color: '#e2e8f0', fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ minHeight: 48, padding: '10px 18px', borderRadius: 999, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                   Undo
                 </button>
               )}
@@ -232,7 +236,6 @@ export default function RevisionShorts() {
                 style={{ minHeight: 56, padding: '12px 26px', borderRadius: 999, background: 'rgba(34,197,94,0.15)', border: '2px solid #4ade80', color: '#86efac', fontSize: '1rem', fontWeight: 800, cursor: 'pointer' }}>
                 ✓ Remembered
               </button>
-            </div>
           </div>
           </>
         )}
@@ -240,12 +243,12 @@ export default function RevisionShorts() {
         {flashcards.length > 0 && currentIndex >= flashcards.length && (
           <div style={{ textAlign: 'center', marginTop: '60px' }}>
             <div aria-hidden="true" style={{ fontSize: '4rem', marginBottom: '20px' }}>🎉</div>
-            <h2 style={{ color: '#f1f5f9', marginBottom: '10px' }}>Deck finished</h2>
-            <p style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+            <h2 style={{ color: 'var(--app-ink)', marginBottom: '10px' }}>Deck finished</h2>
+            <p style={{ color: 'var(--app-text)', lineHeight: 1.7 }}>
               Remembered {outcomes.filter((item) => item === 'remembered').length} · Forgot {outcomes.filter((item) => item === 'forgot').length} of {flashcards.length}.
               <br />These marks were for this session only and were not saved to your progress.
             </p>
-            {error && <p role="alert" style={{ color: '#fca5a5', marginTop: '20px', lineHeight: 1.6 }}>{error}</p>}
+            {error && <p role="alert" style={{ color: 'var(--app-alert)', marginTop: '20px', lineHeight: 1.6 }}>{error}</p>}
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 }}>
               {outcomes.some((o) => o === 'forgot') && (
                 <button type="button" onClick={() => {
@@ -254,12 +257,12 @@ export default function RevisionShorts() {
                   setOutcomes([]);
                   setCurrentIndex(0);
                   setIsFlipped(false);
-                }} style={{ minHeight: 52, padding: '14px 30px', background: 'linear-gradient(135deg, #be185d, #be123c)', border: 'none', borderRadius: '16px', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>
+                }} style={{ minHeight: 52, padding: '14px 30px', background: 'linear-gradient(135deg, var(--app-blue), #be123c)', border: 'none', borderRadius: '16px', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>
                   Retry {outcomes.filter((o) => o === 'forgot').length} forgot card{outcomes.filter((o) => o === 'forgot').length === 1 ? '' : 's'}
                 </button>
               )}
-              <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ minHeight: 52, padding: '14px 30px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '16px', color: '#fff', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1 }}>{loading ? 'Creating…' : 'New deck, same topic'}</button>
-              <button type="button" onClick={() => { setFlashcards([]); setOutcomes([]); setCurrentIndex(0); }} style={{ minHeight: 52, padding: '14px 30px', background: 'transparent', border: 'none', color: '#a5b4fc', fontWeight: 700, cursor: 'pointer' }}>Choose another topic</button>
+              <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ minHeight: 52, padding: '14px 30px', background: 'rgba(255,255,255,0.1)', border: '1px solid var(--app-border)', borderRadius: '16px', color: '#fff', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1 }}>{loading ? 'Creating…' : 'New deck, same topic'}</button>
+              <button type="button" onClick={() => { setFlashcards([]); setOutcomes([]); setCurrentIndex(0); }} style={{ minHeight: 52, padding: '14px 30px', background: 'transparent', border: 'none', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>Choose another topic</button>
             </div>
           </div>
         )}

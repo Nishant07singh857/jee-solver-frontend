@@ -116,10 +116,11 @@ const NotificationBell = () => {
         <div
           role="dialog"
           aria-label="Notifications"
+          className="notification-panel"
           style={{
             position: 'absolute', right: 0, top: 'calc(100% + 8px)',
             width: 'min(340px, 90vw)', maxHeight: '70vh', overflowY: 'auto',
-            background: '#0f172a', border: '1px solid rgba(255,255,255,0.14)',
+            background: 'var(--app-bg)', border: '1px solid var(--app-border)',
             borderRadius: '14px', boxShadow: '0 18px 40px rgba(0,0,0,0.5)',
             zIndex: 60, padding: '10px',
           }}
@@ -130,7 +131,7 @@ const NotificationBell = () => {
             margin: '2px 6px 8px',
           }}>
             <p ref={panelHeadingRef} tabIndex={-1} style={{
-              margin: 0, fontWeight: 800, color: '#f8fafc',
+              margin: 0, fontWeight: 800, color: 'var(--app-ink)',
               fontSize: '0.95rem',
             }}>
               Notifications
@@ -142,7 +143,7 @@ const NotificationBell = () => {
                 disabled={markingAllRead}
                 aria-busy={markingAllRead}
                 style={{
-                  background: 'none', border: 'none', color: '#93c5fd',
+                  background: 'none', border: 'none', color: 'var(--app-blue-text)',
                   fontWeight: 700, fontSize: '0.82rem', padding: '0 6px',
                   cursor: markingAllRead ? 'wait' : 'pointer',
                   opacity: markingAllRead ? 0.6 : 1,
@@ -153,18 +154,18 @@ const NotificationBell = () => {
             )}
           </div>
           {markAllError && (
-            <p role="alert" style={{ color: '#fca5a5', margin: '6px', fontSize: '0.85rem' }}>
+            <p role="alert" style={{ color: 'var(--app-alert)', margin: '6px', fontSize: '0.85rem' }}>
               {markAllError}
             </p>
           )}
           {status === 'loading' && items.length === 0 && (
-            <p role="status" style={{ color: '#94a3b8', margin: '6px' }}>
+            <p role="status" style={{ color: 'var(--app-muted)', margin: '6px' }}>
               Loading notifications…
             </p>
           )}
           {status === 'error' && (
             <div style={{ margin: '6px' }}>
-              <p role="alert" style={{ color: '#fca5a5' }}>
+              <p role="alert" style={{ color: 'var(--app-alert)' }}>
                 Notifications could not load. Check your connection, then retry.
               </p>
               <button
@@ -189,7 +190,7 @@ const NotificationBell = () => {
             </div>
           )}
           {status === 'ready' && items.length === 0 && (
-            <p style={{ color: '#94a3b8', margin: '6px' }}>
+            <p style={{ color: 'var(--app-muted)', margin: '6px' }}>
               No notifications yet. Battle wins, streak milestones and
               mock results will show up here.
             </p>
@@ -201,9 +202,9 @@ const NotificationBell = () => {
               onClick={() => handleItemClick(item)}
               style={{
                 display: 'block', width: '100%', textAlign: 'left',
-                background: item.read ? 'transparent' : 'rgba(59,130,246,0.14)',
+                background: item.read ? 'transparent' : 'rgba(37, 99, 235,0.14)',
                 border: 'none', borderRadius: '10px', padding: '9px 10px',
-                cursor: 'pointer', color: '#e2e8f0',
+                cursor: 'pointer', color: 'var(--app-ink)',
               }}
             >
               <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
@@ -214,15 +215,15 @@ const NotificationBell = () => {
                 {!item.read && (
                   <span aria-hidden="true" style={{
                     width: '8px', height: '8px', borderRadius: '50%',
-                    background: '#3b82f6', flexShrink: 0, marginTop: '5px',
+                    background: '#2563EB', flexShrink: 0, marginTop: '5px',
                   }} />
                 )}
               </span>
-              <span style={{ display: 'block', fontSize: '0.82rem', color: '#cbd5e1', marginTop: '2px' }}>
+              <span style={{ display: 'block', fontSize: '0.82rem', color: 'var(--app-text)', marginTop: '2px' }}>
                 {item.body}
               </span>
               {item.createdAtEpoch && (
-                <span style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginTop: '3px' }}>
+                <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--app-muted)', marginTop: '3px' }}>
                   {new Date(item.createdAtEpoch * 1000).toLocaleString('en-IN', {
                     day: 'numeric', month: 'short',
                     hour: 'numeric', minute: '2-digit',
@@ -232,7 +233,7 @@ const NotificationBell = () => {
             </button>
           ))}
           {loadMoreError && (
-            <p role="alert" style={{ color: '#fca5a5', margin: '6px', fontSize: '0.85rem' }}>
+            <p role="alert" style={{ color: 'var(--app-alert)', margin: '6px', fontSize: '0.85rem' }}>
               {loadMoreError}
             </p>
           )}
@@ -244,8 +245,8 @@ const NotificationBell = () => {
               aria-busy={loadingMore}
               style={{
                 display: 'block', width: '100%', minHeight: 44,
-                background: 'rgba(255,255,255,0.06)', color: '#93c5fd',
-                border: '1px solid rgba(255,255,255,0.14)',
+                background: 'var(--app-card)', color: 'var(--app-blue-text)',
+                border: '1px solid var(--app-border)',
                 borderRadius: '10px', padding: '9px 10px', marginTop: '6px',
                 fontWeight: 700, cursor: loadingMore ? 'wait' : 'pointer',
                 opacity: loadingMore ? 0.6 : 1,
@@ -255,12 +256,24 @@ const NotificationBell = () => {
             </button>
           )}
           {nextCursor === null && status === 'ready' && items.length > 0 && (
-            <p role="status" style={{ color: '#94a3b8', margin: '6px', fontSize: '0.82rem' }}>
+            <p role="status" style={{ color: 'var(--app-muted)', margin: '6px', fontSize: '0.82rem' }}>
               Showing all {items.length} notification{items.length === 1 ? '' : 's'}.
             </p>
           )}
         </div>
       )}
+      <style jsx>{`
+        @media (max-width: 640px) {
+          .notification-panel {
+            position: fixed !important;
+            left: 16px !important;
+            right: 16px !important;
+            width: auto !important;
+            top: 76px !important;
+            max-height: calc(100dvh - 92px) !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };

@@ -131,11 +131,12 @@ function MyApp({ Component, pageProps }) {
       <Head>
         {/* viewport-fit=cover: notch wale phone par safe-area
             padding (bottom nav/toast) kaam kare. theme-color
-            globals ke --color-bg (#080B10) se match hai, taaki
+            globals ke --color-bg (var(--app-bg)) se match hai, taaki
             browser chrome aur page ke beech patti na dikhe. */}
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#080B10" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F8FC" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A1220" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <meta name="description" content="JEE Solver — practice Physics, Chemistry and Maths with server-scored mocks, photo doubt solving and honest progress tracking." />

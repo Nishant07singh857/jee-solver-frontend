@@ -1,122 +1,371 @@
-// components/CosmicFocus.js
-import React, { useEffect, useRef, useState } from 'react';
+// components/cosmicfocus.js — Wellness / Cosmic Focus.
+//
+// Premium redesign (dashboard jaisa: #F6F8FC bg, safed card,
+// navy #0B2A5B, blue #2563EB, teal #0F766E progress). Theme
+// main app wala hi follow hota hai — html[data-premium-theme]
+// par dark; is screen ka apna theme toggle/key NAHI hai.
+//
+// Awaaz asal hai aur poori generated hai, koi bahari file nahi:
+//  - Focus tone: Web Audio OscillatorNode (sine) chunni hui Hz par.
+//  - Ambient: filtered noise (AudioBufferSourceNode + BiquadFilter).
+//  - Voice: speechSynthesis guided breathing + session awaaz.
+// Koi ilaaj wala daava nahi — ye sirf focus ke liye steady tone hai.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import {
-  ArrowLeft, Brain, Sun, Moon, Clock, Play, Pause, RotateCcw,
-  Wind, Square, Music, CloudRain, TreePine, Waves, Flame, Star,
+  ArrowLeft, Brain, Clock, Play, Pause, RotateCcw, Wind, Square,
+  Music, CloudRain, TreePine, Waves, Volume2, VolumeX, AudioLines,
 } from 'lucide-react';
+import styles from '../styles/Wellness.module.css';
 
-const SOUND_URLS = {
-  rain: 'https://cdn.freesound.org/previews/174/174366_3226920-lq.mp3',
-  forest: 'https://cdn.freesound.org/previews/567/567083_12185244-lq.mp3',
-  waves: 'https://cdn.freesound.org/previews/400/400632_5121236-lq.mp3',
-  fire: 'https://cdn.freesound.org/previews/339/339304_5121236-lq.mp3',
-  space: 'https://cdn.freesound.org/previews/608/608930_10928926-lq.mp3',
-  completion: 'https://cdn.freesound.org/previews/320/320655_5260872-lq.mp3'
-};
+// Chun sakte hain ye focus tones (Hz). Label imaandaar hai:
+// sirf "focus tone", koi sehat/ilaaj ka daava nahi.
+const FREQUENCIES = [174, 285, 396, 432, 528, 639];
+const TIMER_PRESETS = [15, 25, 45, 60];
+const TONE_LEVEL = 0.16; // sine tone master gain se pehle itna hi
+
+const AMBIENT_SOUNDS = [
+  { id: 'rain', icon: CloudRain, name: 'Rain', desc: 'Generated soft rain noise' },
+  { id: 'waves', icon: Waves, name: 'Waves', desc: 'Generated slow ocean swell' },
+  { id: 'forest', icon: TreePine, name: 'Forest wind', desc: 'Generated wind through trees' },
+];
+
+const audioSupported = () =>
+  typeof window !== 'undefined'
+  && Boolean(window.AudioContext || window.webkitAudioContext);
+const voiceSupported = () =>
+  typeof window !== 'undefined' && 'speechSynthesis' in window
+  && typeof window.SpeechSynthesisUtterance === 'function';
+
+// 2 second ka noise buffer (loop chalega, koi file nahi).
+// Component ke bahar hai taaki render purity rule na toote —
+// ye sirf button dabne par banta hai.
+function makeNoiseBuffer(ctx, kind) {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let brown = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const white = Math.random() * 2 - 1;
+    if (kind === 'waves') {
+      // Brown-ish noise: gehri, naram lehron jaisi awaaz.
+      brown = (brown + 0.02 * white) / 1.02;
+      data[i] = brown * 3.2;
+    } else if (kind === 'forest') {
+      brown = (brown + 0.05 * white) / 1.05;
+      data[i] = (brown * 2 + white * 0.25) * 0.8;
+    } else {
+      data[i] = white * 0.7; // rain: safed noise, filter naram karega
+    }
+  }
+  return buffer;
+}
 
 const CosmicFocus = () => {
   const router = useRouter();
-  const canvasRef = useRef(null);
-  const audioRef = useRef(null);
-  const completionAudioRef = useRef(null);
-  
-  const [isDarkMode, setIsDarkMode] = useState(true);
-  
-  // Timer State
+
+  // --- support (ssr:false hai, isliye lazy init safe hai) ---
+  const [hasAudio] = useState(audioSupported);
+  const [hasVoice] = useState(voiceSupported);
+
+  // --- timer ---
   const [totalSeconds, setTotalSeconds] = useState(25 * 60);
   const [remainingSeconds, setRemainingSeconds] = useState(25 * 60);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const [timerPulse, setTimerPulse] = useState(false);
   const [sessionComplete, setSessionComplete] = useState(false);
-  const [loadingSound, setLoadingSound] = useState(null);
-  const [breathCycles, setBreathCycles] = useState(0);
-  
-  // Breathing State
+  const timerEndRef = useRef(null);
+
+  // --- breathing ---
   const [isBreathing, setIsBreathing] = useState(false);
   const [breathPhase, setBreathPhase] = useState('ready'); // ready | inhale | exhale
+  const [breathCycles, setBreathCycles] = useState(0);
+  const breathPhaseRef = useRef('ready');
   const breathText = breathPhase === 'inhale' ? 'Inhale' : breathPhase === 'exhale' ? 'Exhale' : 'Ready';
-  const breathScale = breathPhase === 'inhale' ? 1.5 : 1;
-  const breathColor = breathPhase === 'exhale'
-    ? (isDarkMode ? 'var(--secondary)' : 'var(--primary)')
-    : (isDarkMode ? 'var(--primary)' : 'var(--secondary)');
-  
-  // Sound State
-  const [activeSound, setActiveSound] = useState(null);
+
+  // --- sound ---
+  const [frequency, setFrequency] = useState(432);
+  const [toneState, setToneState] = useState('stopped'); // stopped | playing | paused
+  const [activeAmbient, setActiveAmbient] = useState(null);
   const [volume, setVolume] = useState(50);
   const [audioError, setAudioError] = useState('');
-  const timerEndRef = useRef(null);
-  const pulseTimeoutRef = useRef(null);
 
-  // W4: theme choice yaad rahe (sirf is screen ki hai, ye
-  // baat button ke paas likhi bhi hai).
-  useEffect(() => {
+  // --- voice ---
+  const [voiceOn, setVoiceOn] = useState(true);
+  const voiceOnRef = useRef(true);
+  const lastSpokenRef = useRef({ text: '', at: 0 });
+
+  // --- Web Audio graph refs ---
+  const audioCtxRef = useRef(null);
+  const masterGainRef = useRef(null);
+  const toneRef = useRef(null); // { osc, gain }
+  const ambientRef = useRef(null); // { source, lfo, gain, nodes[] }
+  const volumeRef = useRef(50);
+
+  /* ---------------- voice ---------------- */
+  const speak = useCallback((text) => {
+    if (!voiceOnRef.current) return;
+    if (!voiceSupported()) return;
+    const now = Date.now();
+    // Ek hi line 1.5s ke andar dobara nahi (double-effect guard).
+    if (lastSpokenRef.current.text === text && now - lastSpokenRef.current.at < 1500) return;
+    lastSpokenRef.current = { text, at: now };
     try {
-      const saved = window.localStorage.getItem('cosmic-focus-theme');
-      // SSR par localStorage nahi hai; mount ke baad hi padh
-      // sakte hain, isliye ek baar ka setState yahan sahi hai.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved === 'light') setIsDarkMode(false);
-      if (saved === 'dark') setIsDarkMode(true);
-    } catch { /* private mode — default dark hi rahega */ }
+      // Queue jama na ho: pehle wali line kaat kar nayi bolo.
+      window.speechSynthesis.cancel();
+      const utterance = new window.SpeechSynthesisUtterance(text);
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+      utterance.lang = 'en-IN';
+      window.speechSynthesis.speak(utterance);
+    } catch { /* voice fail ho toh screen ka text phir bhi hai */ }
   }, []);
-  const toggleTheme = () => {
-    setIsDarkMode((prev) => {
-      try { window.localStorage.setItem('cosmic-focus-theme', prev ? 'light' : 'dark'); } catch { /* ignore */ }
-      return !prev;
+
+  const cancelVoice = useCallback(() => {
+    try {
+      if (voiceSupported()) window.speechSynthesis.cancel();
+    } catch { /* ignore */ }
+  }, []);
+
+  const toggleVoice = () => {
+    setVoiceOn((prev) => {
+      const next = !prev;
+      voiceOnRef.current = next;
+      if (!next) cancelVoice(); // band karte hi awaaz rukti hai
+      return next;
     });
   };
 
-  // Audio Initialization
-  useEffect(() => {
-    audioRef.current = new Audio();
-    audioRef.current.loop = true;
-    
-    completionAudioRef.current = new Audio(SOUND_URLS.completion);
-    
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.removeAttribute('src');
-        audioRef.current = null;
+  /* ---------------- audio engine ---------------- */
+  // AudioContext sirf user ke tap (gesture) par banta/resume hota hai.
+  const ensureAudio = useCallback(() => {
+    if (!audioSupported()) {
+      setAudioError('Is browser mein Web Audio support nahi hai, isliye tone/ambient sound nahi baj sakta. Timer aur breathing phir bhi chalenge.');
+      return null;
+    }
+    try {
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctor();
+        const master = ctx.createGain();
+        master.gain.value = volumeRef.current / 100;
+        master.connect(ctx.destination);
+        audioCtxRef.current = ctx;
+        masterGainRef.current = master;
       }
-      if (completionAudioRef.current) {
-        completionAudioRef.current.pause();
-        completionAudioRef.current.removeAttribute('src');
-        completionAudioRef.current = null;
+      if (audioCtxRef.current.state === 'suspended') {
+        audioCtxRef.current.resume().catch(() => {});
       }
-      if (pulseTimeoutRef.current) clearTimeout(pulseTimeoutRef.current);
-    };
+      setAudioError('');
+      return audioCtxRef.current;
+    } catch {
+      setAudioError('Sound start nahi ho paya. Browser ki sound permission check karke phir try karo.');
+      return null;
+    }
   }, []);
 
-  // Update volume
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = volume / 100;
-    }
-  }, [volume]);
-
-  const toggleSound = (soundKey) => {
-    if (activeSound === soundKey) {
-      audioRef.current.pause();
-      setActiveSound(null);
-    } else {
-      audioRef.current.src = SOUND_URLS[soundKey];
-      audioRef.current.volume = volume / 100;
-      setAudioError('');
-      setLoadingSound(soundKey);
-      audioRef.current.play()
-        .then(() => { setActiveSound(soundKey); setLoadingSound(null); })
-        .catch((e) => {
-          console.error('Audio playback failed', e);
-          setActiveSound(null);
-          setLoadingSound(null);
-          setAudioError('That ambient sound could not play. Check your connection and try again.');
-        });
+  // Volume slider -> master gain (tone + ambient dono isi se).
+  const changeVolume = (value) => {
+    setVolume(value);
+    volumeRef.current = value;
+    const ctx = audioCtxRef.current;
+    if (ctx && masterGainRef.current) {
+      masterGainRef.current.gain.setTargetAtTime(value / 100, ctx.currentTime, 0.03);
     }
   };
 
-  // Deadline-based timer: interval jitter does not accumulate drift.
+  /* ---------------- focus tone (OscillatorNode) ---------------- */
+  const stopTone = useCallback(() => {
+    const tone = toneRef.current;
+    toneRef.current = null;
+    setToneState('stopped');
+    if (!tone) return;
+    const ctx = audioCtxRef.current;
+    try {
+      if (ctx && ctx.state !== 'closed') {
+        const now = ctx.currentTime;
+        tone.gain.gain.cancelScheduledValues(now);
+        tone.gain.gain.setTargetAtTime(0, now, 0.03);
+        tone.osc.stop(now + 0.15); // oscillator sach mein band
+      } else {
+        tone.osc.stop();
+      }
+    } catch { /* pehle se band hai */ }
+    window.setTimeout(() => {
+      try { tone.osc.disconnect(); tone.gain.disconnect(); } catch { /* ignore */ }
+    }, 250);
+  }, []);
+
+  const playTone = () => {
+    // Paused hai toh wahi oscillator wapas sunai dega (gain up).
+    if (toneState === 'paused' && toneRef.current) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      toneRef.current.gain.gain.setTargetAtTime(TONE_LEVEL, ctx.currentTime, 0.08);
+      setToneState('playing');
+      return;
+    }
+    if (toneState === 'playing') return;
+    const ctx = ensureAudio();
+    if (!ctx || !masterGainRef.current) return;
+    stopTone();
+    const osc = new OscillatorNode(ctx, { type: 'sine', frequency });
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(TONE_LEVEL, ctx.currentTime, 0.12); // click-free fade-in
+    osc.connect(gain);
+    gain.connect(masterGainRef.current);
+    osc.onended = () => {
+      if (toneRef.current && toneRef.current.osc === osc) {
+        toneRef.current = null;
+        setToneState('stopped');
+      }
+    };
+    osc.start();
+    toneRef.current = { osc, gain };
+    setToneState('playing');
+  };
+
+  const pauseTone = () => {
+    const ctx = audioCtxRef.current;
+    if (!ctx || !toneRef.current) return;
+    // Pause = gain 0, oscillator chalta rehta hai taaki resume turant ho.
+    toneRef.current.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+    setToneState('paused');
+  };
+
+  const chooseFrequency = (hz) => {
+    setFrequency(hz);
+    const ctx = audioCtxRef.current;
+    if (ctx && toneRef.current) {
+      // Bajta/paused tone live nayi frequency par chala jaata hai.
+      toneRef.current.osc.frequency.setTargetAtTime(hz, ctx.currentTime, 0.05);
+    }
+  };
+
+  /* ---------------- ambient (filtered noise) ---------------- */
+  const stopAmbient = useCallback(() => {
+    const ambient = ambientRef.current;
+    ambientRef.current = null;
+    setActiveAmbient(null);
+    if (!ambient) return;
+    const ctx = audioCtxRef.current;
+    try {
+      if (ctx && ctx.state !== 'closed') {
+        const now = ctx.currentTime;
+        ambient.gain.gain.cancelScheduledValues(now);
+        ambient.gain.gain.setTargetAtTime(0, now, 0.06);
+        ambient.source.stop(now + 0.3);
+        if (ambient.lfo) ambient.lfo.stop(now + 0.3);
+      } else {
+        ambient.source.stop();
+        if (ambient.lfo) ambient.lfo.stop();
+      }
+    } catch { /* pehle se band hai */ }
+    window.setTimeout(() => {
+      ambient.nodes.forEach((node) => { try { node.disconnect(); } catch { /* ignore */ } });
+    }, 450);
+  }, []);
+
+  const startAmbient = (kind) => {
+    const ctx = ensureAudio();
+    if (!ctx || !masterGainRef.current) return;
+    stopAmbient();
+
+    const buffer = makeNoiseBuffer(ctx, kind);
+    const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    const nodes = [source, gain];
+    let lfo = null;
+
+    if (kind === 'rain') {
+      const highpass = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 250 });
+      const lowpass = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 1600 });
+      source.connect(highpass); highpass.connect(lowpass); lowpass.connect(gain);
+      nodes.push(highpass, lowpass);
+      gain.gain.setTargetAtTime(0.32, ctx.currentTime, 0.25);
+    } else if (kind === 'waves') {
+      const lowpass = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 420 });
+      source.connect(lowpass); lowpass.connect(gain);
+      nodes.push(lowpass);
+      // Dheere-dheere gain upar-neeche = lehar aana-jaana.
+      gain.gain.setTargetAtTime(0.4, ctx.currentTime, 0.4);
+      lfo = new OscillatorNode(ctx, { type: 'sine', frequency: 0.08 });
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.24;
+      lfo.connect(lfoGain); lfoGain.connect(gain.gain);
+      nodes.push(lfo, lfoGain);
+    } else {
+      // forest wind: bandpass filter hawa ki tarah ghoomta hai.
+      const bandpass = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 650, Q: 0.6 });
+      source.connect(bandpass); bandpass.connect(gain);
+      nodes.push(bandpass);
+      gain.gain.setTargetAtTime(0.55, ctx.currentTime, 0.3);
+      lfo = new OscillatorNode(ctx, { type: 'sine', frequency: 0.07 });
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 260;
+      lfo.connect(lfoGain); lfoGain.connect(bandpass.frequency);
+      nodes.push(lfo, lfoGain);
+    }
+
+    gain.connect(masterGainRef.current);
+    source.start();
+    if (lfo) lfo.start();
+    ambientRef.current = { source, lfo, gain, nodes };
+    setActiveAmbient(kind);
+  };
+
+  const toggleAmbient = (kind) => {
+    if (activeAmbient === kind) stopAmbient();
+    else startAmbient(kind);
+  };
+
+  /* ---------------- completion chime (generated) ---------------- */
+  const playCompletionChime = useCallback(() => {
+    const ctx = audioCtxRef.current;
+    if (!ctx || ctx.state === 'closed' || !masterGainRef.current) return;
+    [660, 880].forEach((hz, i) => {
+      const osc = new OscillatorNode(ctx, { type: 'sine', frequency: hz });
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + i * 0.22;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.18, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
+      osc.connect(gain); gain.connect(masterGainRef.current);
+      osc.start(start); osc.stop(start + 0.75);
+      osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch { /* ignore */ } };
+    });
+  }, []);
+
+  /* ---------------- cleanup: page chhodne par sab band ---------------- */
+  const teardownAudio = useCallback(() => {
+    cancelVoice();
+    const tone = toneRef.current;
+    toneRef.current = null;
+    if (tone) { try { tone.osc.stop(); } catch { /* ignore */ } }
+    const ambient = ambientRef.current;
+    ambientRef.current = null;
+    if (ambient) {
+      try { ambient.source.stop(); } catch { /* ignore */ }
+      if (ambient.lfo) { try { ambient.lfo.stop(); } catch { /* ignore */ } }
+    }
+    const ctx = audioCtxRef.current;
+    audioCtxRef.current = null;
+    masterGainRef.current = null;
+    if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
+    setToneState('stopped');
+    setActiveAmbient(null);
+  }, [cancelVoice]);
+
+  useEffect(() => {
+    // Route badalna = unmount cleanup; tab/page band = pagehide.
+    window.addEventListener('pagehide', teardownAudio);
+    return () => {
+      window.removeEventListener('pagehide', teardownAudio);
+      teardownAudio();
+    };
+  }, [teardownAudio]);
+
+  /* ---------------- timer ---------------- */
   useEffect(() => {
     if (!isTimerRunning) return undefined;
     if (!timerEndRef.current) timerEndRef.current = Date.now() + remainingSeconds * 1000;
@@ -126,24 +375,17 @@ const CosmicFocus = () => {
       if (next <= 0) {
         timerEndRef.current = null;
         setIsTimerRunning(false);
-        setTimerPulse(true);
         setSessionComplete(true);
-        if (completionAudioRef.current) {
-          completionAudioRef.current.volume = 0.7;
-          completionAudioRef.current.play().catch((e) => {
-            console.error('Completion audio failed', e);
-            setAudioError('Focus session complete. The completion sound could not play.');
-          });
-        }
-        pulseTimeoutRef.current = setTimeout(() => setTimerPulse(false), 3000);
+        playCompletionChime();
+        speak('Session complete. Take a short break, stretch, and look away from the screen.');
       }
     };
     const interval = setInterval(tick, 250);
     tick();
     return () => clearInterval(interval);
-    // remainingSeconds is read only to seed the deadline on start/resume.
+    // remainingSeconds sirf deadline seed karne ke liye padha jaata hai.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isTimerRunning]);
+  }, [isTimerRunning, playCompletionChime, speak]);
 
   const formatTime = (secs) => {
     const m = Math.floor(secs / 60);
@@ -152,10 +394,16 @@ const CosmicFocus = () => {
   };
 
   const startTimer = () => {
-    setSessionComplete(false);
+    ensureAudio(); // gesture par context unlock, taaki complete chime baje
+    const fresh = remainingSeconds <= 0 || remainingSeconds === totalSeconds;
+    const from = remainingSeconds <= 0 ? totalSeconds : remainingSeconds;
     if (remainingSeconds <= 0) setRemainingSeconds(totalSeconds);
-    timerEndRef.current = Date.now() + (remainingSeconds <= 0 ? totalSeconds : remainingSeconds) * 1000;
+    setSessionComplete(false);
+    timerEndRef.current = Date.now() + from * 1000;
     setIsTimerRunning(true);
+    speak(fresh
+      ? `Focus session started. ${Math.round(totalSeconds / 60)} minutes. All the best.`
+      : 'Session resumed.');
   };
   const pauseTimer = () => {
     if (timerEndRef.current) {
@@ -165,7 +413,6 @@ const CosmicFocus = () => {
     setIsTimerRunning(false);
   };
   const resetTimer = () => {
-    // W3: chalta session galti se reset na ho.
     if (isTimerRunning && !window.confirm('Reset the timer? The running session will stop.')) return;
     setSessionComplete(false);
     timerEndRef.current = null;
@@ -173,8 +420,6 @@ const CosmicFocus = () => {
     setRemainingSeconds(totalSeconds);
   };
   const setPreset = (mins) => {
-    // W3: chalte/beech session mein preset badalna restart hai —
-    // chup-chaap nahi, pehle poochho.
     const midSession = isTimerRunning || (remainingSeconds < totalSeconds && remainingSeconds > 0);
     if (midSession && mins * 60 !== totalSeconds
         && !window.confirm(`Switch to a ${mins} minute session? The current timer will restart.`)) return;
@@ -185,537 +430,308 @@ const CosmicFocus = () => {
     setRemainingSeconds(mins * 60);
   };
 
-  // Breathing Logic — phase interval se toggle hota hai, text/scale/
-  // color phase se derive hote hain (effect mein setState nahi).
+  /* ---------------- breathing (4s inhale / 4s exhale) ---------------- */
   useEffect(() => {
     if (!isBreathing) return undefined;
     const interval = setInterval(() => {
-      setBreathPhase(prev => {
-        if (prev === 'exhale') setBreathCycles(c => c + 1);
-        return prev === 'inhale' ? 'exhale' : 'inhale';
-      });
+      const next = breathPhaseRef.current === 'inhale' ? 'exhale' : 'inhale';
+      if (breathPhaseRef.current === 'exhale' && next === 'inhale') {
+        setBreathCycles((c) => c + 1); // ek poora saans khatm
+      }
+      breathPhaseRef.current = next;
+      setBreathPhase(next);
     }, 4000);
     return () => clearInterval(interval);
   }, [isBreathing]);
 
+  // Guided voice: har phase par inhale/exhale bolo.
+  useEffect(() => {
+    if (!isBreathing) return;
+    if (breathPhase === 'inhale') speak('Breathe in');
+    if (breathPhase === 'exhale') speak('Breathe out');
+  }, [breathPhase, isBreathing, speak]);
+
   const startBreathing = () => {
     setBreathCycles(0);
+    breathPhaseRef.current = 'inhale';
     setBreathPhase('inhale');
     setIsBreathing(true);
   };
   const stopBreathing = () => {
     setIsBreathing(false);
+    breathPhaseRef.current = 'ready';
     setBreathPhase('ready');
+    cancelVoice();
   };
 
-  // 3D Canvas Background
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
-    // Reduced-motion / data-saver par particle animation band.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    if (navigator.connection && navigator.connection.saveData) return undefined;
-    const ctx = canvas.getContext('2d');
-    
-    let animationFrameId;
-    
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', resize);
-    resize();
-    
-    const particles = Array.from({ length: 150 }).map(() => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      radius: Math.random() * 2 + 1,
-      speed: Math.random() * 2 + 0.5,
-      opacity: Math.random() * 0.5 + 0.2,
-      angle: Math.random() * 360,
-      distance: Math.random() * 5 + 1
-    }));
-    
-    const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      const bgGrad = ctx.createRadialGradient(
-        canvas.width/2, canvas.height/2, 0,
-        canvas.width/2, canvas.height/2, canvas.width * 0.8
-      );
-      if (isDarkMode) {
-        bgGrad.addColorStop(0, 'rgba(15, 15, 35, 0.8)');
-        bgGrad.addColorStop(1, 'rgba(10, 10, 30, 0.8)');
-      } else {
-        bgGrad.addColorStop(0, 'rgba(200, 220, 255, 0.8)');
-        bgGrad.addColorStop(1, 'rgba(160, 180, 220, 0.8)');
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      particles.forEach(p => {
-        p.angle += 0.002 * p.speed;
-        const x = p.x + Math.cos(p.angle) * p.distance;
-        const y = p.y + Math.sin(p.angle) * p.distance;
-        
-        ctx.beginPath();
-        ctx.arc(x, y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = isDarkMode ? `rgba(180, 180, 255, ${p.opacity})` : `rgba(80, 100, 200, ${p.opacity})`;
-        ctx.fill();
-      });
-      
-      animationFrameId = requestAnimationFrame(render);
-    };
-    render();
-    
-    return () => {
-      window.removeEventListener('resize', resize);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, [isDarkMode]);
-
-  const progressPercent = 100 - (remainingSeconds / totalSeconds * 100);
+  const progressPercent = totalSeconds > 0
+    ? Math.min(100, Math.max(0, 100 - (remainingSeconds / totalSeconds) * 100))
+    : 0;
 
   return (
-    <div className={`cosmic-container ${isDarkMode ? 'dark-mode' : 'light-mode'}`}>
-      <canvas ref={canvasRef} className="cosmic-canvas" aria-hidden="true" />
-
-      <div className="container">
-        <header>
-          <div className="header-left">
-            <button type="button" className="back-btn" onClick={() => router.push('/dashboard')}>
-              <ArrowLeft size={18} aria-hidden="true" /> Back to dashboard
-            </button>
-            <h1 className="logo">
-              <Brain aria-hidden="true" />
-              <span>Cosmic focus</span>
-            </h1>
-          </div>
-          <button type="button" className="theme-switcher" onClick={toggleTheme} aria-pressed={!isDarkMode} aria-label={isDarkMode ? 'Switch this screen to light mode' : 'Switch this screen to dark mode'}>
-            {isDarkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-            {isDarkMode ? 'Light mode' : 'Dark mode'}
+    <div className={styles.page}>
+      <div className={styles.wrap}>
+        <header className={styles.topRow}>
+          <button type="button" className={styles.backBtn} onClick={() => router.push('/dashboard')}>
+            <ArrowLeft size={18} aria-hidden="true" /> Back to dashboard
+          </button>
+          <button
+            type="button"
+            className={`${styles.voiceToggle} ${voiceOn ? styles.voiceToggleOn : ''}`}
+            onClick={toggleVoice}
+            aria-pressed={voiceOn}
+            disabled={!hasVoice}
+            aria-label={voiceOn ? 'Turn voice guidance off' : 'Turn voice guidance on'}
+          >
+            {voiceOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
+            Voice {voiceOn ? 'on' : 'off'}
           </button>
         </header>
 
-        <main className="dashboard">
-          {/* Focus Timer */}
-          <div className="card focus-card">
-            <div className="card-header">
-              <Clock aria-hidden="true" />
-              <h2>Deep focus timer</h2>
+        <section className={styles.hero}>
+          <div className={styles.heroText}>
+            <p className={styles.eyebrow}><Brain size={16} aria-hidden="true" /> Wellness · Cosmic focus</p>
+            <h1 className={styles.heroTitle}>Padhai ke beech, mann shaant.</h1>
+            <p className={styles.heroSub}>
+              Focus timer, guided breathing aur generated sound — sab isi page par banta hai,
+              koi bahari audio file download nahi hoti.
+            </p>
+          </div>
+          <div className={styles.heroChips} aria-label="Current sound status">
+            <span className={styles.heroChip}>
+              <AudioLines size={16} aria-hidden="true" />
+              {frequency} Hz focus tone · {toneState}
+            </span>
+            <span className={styles.heroChip}>
+              <Waves size={16} aria-hidden="true" />
+              Ambient: {activeAmbient || 'off'}
+            </span>
+            <span className={styles.heroChip}>
+              {voiceOn ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+              Voice guidance {hasVoice ? (voiceOn ? 'on' : 'off') : 'not supported'}
+            </span>
+          </div>
+        </section>
+
+        {!hasVoice && (
+          <p className={styles.alert} role="alert">
+            Is browser mein voice (speech) support nahi hai, isliye guided awaaz nahi bajegi.
+            Timer, breathing circle aur sound phir bhi chalenge — screen par Inhale/Exhale dikhta rahega.
+          </p>
+        )}
+        {!hasAudio && (
+          <p className={styles.alert} role="alert">
+            Is browser mein Web Audio support nahi hai, isliye focus tone aur ambient sound nahi baj sakte.
+            Timer aur breathing phir bhi chalenge.
+          </p>
+        )}
+        {audioError && hasAudio && <p className={styles.alert} role="alert">{audioError}</p>}
+
+        <main className={styles.grid}>
+          {/* Focus timer */}
+          <section className={styles.card} aria-labelledby="wellness-timer-title">
+            <div className={styles.cardHead}>
+              <span className={`${styles.cardIcon} ${styles.iconBlue}`}><Clock size={20} aria-hidden="true" /></span>
+              <div className={styles.cardHeadText}>
+                <h2 id="wellness-timer-title" className={styles.cardTitle}>Deep focus timer</h2>
+                <p className={styles.cardDesc}>Session length chuno, timer chalao, bina distraction padho. Pause/reset kabhi bhi.</p>
+              </div>
             </div>
-            <p>Pick a session length, start the timer, and study without distractions. You can pause or reset any time.</p>
-            
-            <div className={`timer-display ${timerPulse ? 'celebrate' : ''}`} role="timer" aria-label={`${formatTime(remainingSeconds)} remaining`}>
+
+            <div className={`${styles.timerDisplay} ${sessionComplete ? styles.timerDone : ''}`} role="timer" aria-label={`${formatTime(remainingSeconds)} remaining`}>
               {formatTime(remainingSeconds)}
             </div>
-            
-            <div className="focus-progress" role="progressbar" aria-label="Focus session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progressPercent)}>
-              <div className="focus-progress-bar" style={{ width: `${progressPercent}%` }}></div>
+
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-label="Focus session progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progressPercent)}
+            >
+              <div className={styles.progressBar} style={{ width: `${progressPercent}%` }} />
             </div>
-            <p className="session-status" role="status">
+            <p className={styles.status} role="status">
               {sessionComplete
-                ? 'Session complete. Take a short break, stretch, and look away from the screen.'
+                ? 'Session complete. Chhota break lo, stretch karo, screen se nazar hatao.'
                 : `${Math.round(totalSeconds / 60)} minute session · ${isTimerRunning ? 'Running' : remainingSeconds < totalSeconds && remainingSeconds > 0 ? 'Paused' : 'Ready when you are'}`}
             </p>
-            
-            <div className="timer-controls">
+
+            <div className={styles.btnRow}>
               {!isTimerRunning ? (
-                <button type="button" className="btn btn-primary" onClick={startTimer}>
-                  <Play size={18} aria-hidden="true" /> {remainingSeconds <= 0 ? 'Start again' : remainingSeconds === totalSeconds ? 'Start focus' : 'Resume'}
+                <button type="button" className={styles.primaryBtn} onClick={startTimer}>
+                  <Play size={18} aria-hidden="true" />
+                  {remainingSeconds <= 0 ? 'Start again' : remainingSeconds === totalSeconds ? 'Start focus' : 'Resume'}
                 </button>
               ) : (
-                <button type="button" className="btn btn-secondary" onClick={pauseTimer}>
+                <button type="button" className={styles.primaryBtn} onClick={pauseTimer}>
                   <Pause size={18} aria-hidden="true" /> Pause
                 </button>
               )}
-              <button type="button" className="btn btn-danger" onClick={resetTimer}>
+              <button type="button" className={styles.ghostBtn} onClick={resetTimer}>
                 <RotateCcw size={18} aria-hidden="true" /> Reset
               </button>
             </div>
-            
-            <div className="presets">
-              {[25, 45, 60, 90].map(mins => (
-                <button type="button" key={mins} className={`preset-btn ${totalSeconds === mins * 60 ? 'active' : ''}`} aria-pressed={totalSeconds === mins * 60} onClick={() => setPreset(mins)}>{mins} min</button>
+
+            <div className={styles.chipRow} role="group" aria-label="Session length">
+              {TIMER_PRESETS.map((mins) => (
+                <button
+                  type="button"
+                  key={mins}
+                  className={`${styles.chip} ${totalSeconds === mins * 60 ? styles.chipActive : ''}`}
+                  aria-pressed={totalSeconds === mins * 60}
+                  onClick={() => setPreset(mins)}
+                >
+                  {mins} min
+                </button>
               ))}
             </div>
-          </div>
+          </section>
 
           {/* Breathing */}
-          <div className="card breathing-card">
-            <div className="card-header">
-              <Wind aria-hidden="true" />
-              <h2>Cosmic breathing</h2>
+          <section className={styles.card} aria-labelledby="wellness-breathing-title">
+            <div className={styles.cardHead}>
+              <span className={`${styles.cardIcon} ${styles.iconTeal}`}><Wind size={20} aria-hidden="true" /></span>
+              <div className={styles.cardHeadText}>
+                <h2 id="wellness-breathing-title" className={styles.cardTitle}>Guided breathing</h2>
+                <p className={styles.cardDesc}>Circle ke saath 4 second saans andar, 4 second bahar. Voice on ho toh awaaz bhi guide karegi.</p>
+              </div>
             </div>
-            <p>Follow the circle: breathe in for 4 seconds, then out for 4 seconds. Stop whenever you like — there is no fixed session length.</p>
-            
-            <div className="breathing-circle-wrapper">
-              <div 
-                className="breathing-circle" 
-                style={{ transform: `scale(${breathScale})`, backgroundColor: breathColor }}
+
+            <div className={styles.breathWrap}>
+              <div
+                className={`${styles.breathCircle} ${breathPhase === 'inhale' ? styles.breathIn : ''} ${breathPhase === 'exhale' ? styles.breathOut : ''}`}
+                aria-hidden="true"
               >
                 <span>{breathText}</span>
               </div>
             </div>
-            <p className="session-status" role="status" aria-live="polite">
-              {isBreathing ? `${breathText} · ${breathCycles} full breath${breathCycles === 1 ? '' : 's'} so far` : 'Ready. Each phase lasts 4 seconds.'}
+            <p className={styles.status} role="status" aria-live="polite">
+              {isBreathing
+                ? `${breathText} · ${breathCycles} full breath${breathCycles === 1 ? '' : 's'} so far`
+                : 'Ready. Har phase 4 second ka hai.'}
             </p>
-            
-            <div className="breathing-controls">
+            {breathCycles > 0 && (
+              <p className={styles.cycleChip}>{breathCycles} breath cycle{breathCycles === 1 ? '' : 's'} complete</p>
+            )}
+
+            <div className={styles.btnRow}>
               {!isBreathing ? (
-                <button type="button" className="btn btn-success" onClick={startBreathing}>
+                <button type="button" className={styles.tealBtn} onClick={startBreathing}>
                   <Play size={18} aria-hidden="true" /> Start breathing
                 </button>
               ) : (
-                <button type="button" className="btn btn-danger" onClick={stopBreathing}>
-                  <Square size={18} aria-hidden="true" /> Stop
+                <button type="button" className={styles.ghostBtn} onClick={stopBreathing}>
+                  <Square size={18} aria-hidden="true" /> Stop breathing
                 </button>
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Sounds */}
-          <div className="card sounds-card">
-            <div className="card-header">
-              <Music aria-hidden="true" />
-              <h2>Ambient soundscape</h2>
+          {/* Sound: focus tone + ambient + volume */}
+          <section className={`${styles.card} ${styles.cardWide}`} aria-labelledby="wellness-sound-title">
+            <div className={styles.cardHead}>
+              <span className={`${styles.cardIcon} ${styles.iconBlue}`}><Music size={20} aria-hidden="true" /></span>
+              <div className={styles.cardHeadText}>
+                <h2 id="wellness-sound-title" className={styles.cardTitle}>Focus tone &amp; ambient sound</h2>
+                <p className={styles.cardDesc}>
+                  Tone aur ambient dono browser mein hi bante hain (Web Audio) — koi MP3 stream nahi hota,
+                  isliye connection ki zaroorat nahi.
+                </p>
+              </div>
             </div>
-            <p>Optional background sound while you study. Tap a sound to play it, tap again to stop. Sounds stream online, so they need a connection.</p>
-            
-            <div className="sounds-grid">
-              {[
-                { id: 'rain', icon: CloudRain, name: 'Cosmic rain', desc: 'Soft rainfall' },
-                { id: 'forest', icon: TreePine, name: 'Nebula forest', desc: 'Woodland sounds' },
-                { id: 'waves', icon: Waves, name: 'Stellar waves', desc: 'Ocean waves' },
-                { id: 'fire', icon: Flame, name: 'Solar flare', desc: 'Crackling fire' },
-                { id: 'space', icon: Star, name: 'Deep space', desc: 'Quiet ambience' }
-              ].map(s => (
-                <button type="button"
-                  key={s.id}
-                  className={`sound-btn ${activeSound === s.id ? 'active' : ''}`}
-                  aria-pressed={activeSound === s.id}
-                  aria-busy={loadingSound === s.id}
-                  onClick={() => toggleSound(s.id)}
+
+            <h3 className={styles.subTitle}>Focus tone frequency</h3>
+            <div className={styles.chipRow} role="group" aria-label="Focus tone frequency in hertz">
+              {FREQUENCIES.map((hz) => (
+                <button
+                  type="button"
+                  key={hz}
+                  className={`${styles.freqChip} ${frequency === hz ? styles.chipActive : ''}`}
+                  aria-pressed={frequency === hz}
+                  onClick={() => chooseFrequency(hz)}
+                  disabled={!hasAudio}
                 >
-                  {React.createElement(s.icon, { size: 22, 'aria-hidden': true })}
-                  <span className="sound-name">{s.name}</span>
-                  <span className="sound-desc">{loadingSound === s.id ? 'Loading…' : activeSound === s.id ? 'Playing — tap to stop' : s.desc}</span>
+                  <span className={styles.freqHz}>{hz} Hz</span>
+                  <span className={styles.freqLabel}>focus tone</span>
                 </button>
               ))}
             </div>
-            
-            {audioError && <p role="alert" style={{ color: '#fca5a5' }}>{audioError}</p>}
-            <div className="volume-control">
-              <label htmlFor="cosmic-volume">Volume: <span>{volume}%</span></label>
-              <input
-                id="cosmic-volume" 
-                type="range" min="0" max="100" value={volume} 
-                onChange={(e) => setVolume(Number(e.target.value))} 
-                className="volume-slider" 
-              />
+            <p className={styles.note}>
+              Ye sirf ek steady focus tone hai — koi ilaaj ya sehat ka daava nahi.
+              Jo frequency sunne mein achhi lage wahi chuno, aur volume kam rakho.
+              Bajta tone beech mein bhi badla ja sakta hai.
+            </p>
+            <div className={styles.btnRow}>
+              {toneState !== 'playing' ? (
+                <button type="button" className={styles.primaryBtn} onClick={playTone} disabled={!hasAudio}>
+                  <Play size={18} aria-hidden="true" /> {toneState === 'paused' ? 'Resume tone' : `Play ${frequency} Hz tone`}
+                </button>
+              ) : (
+                <button type="button" className={styles.primaryBtn} onClick={pauseTone}>
+                  <Pause size={18} aria-hidden="true" /> Pause tone
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.ghostBtn}
+                onClick={stopTone}
+                disabled={toneState === 'stopped'}
+              >
+                <Square size={18} aria-hidden="true" /> Stop tone
+              </button>
+              <span className={styles.statusInline} role="status">
+                Tone: {toneState === 'playing' ? `${frequency} Hz baj raha hai` : toneState === 'paused' ? 'paused' : 'band hai'}
+              </span>
             </div>
-          </div>
+
+            <h3 className={styles.subTitle}>Ambient sound (generated)</h3>
+            <div className={styles.soundGrid}>
+              {AMBIENT_SOUNDS.map((s) => {
+                const Icon = s.icon;
+                const active = activeAmbient === s.id;
+                return (
+                  <button
+                    type="button"
+                    key={s.id}
+                    className={`${styles.soundBtn} ${active ? styles.soundBtnActive : ''}`}
+                    aria-pressed={active}
+                    onClick={() => toggleAmbient(s.id)}
+                    disabled={!hasAudio}
+                  >
+                    <Icon size={22} aria-hidden="true" />
+                    <span className={styles.soundName}>{s.name}</span>
+                    <span className={styles.soundDesc}>{active ? 'Playing — tap to stop' : s.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className={styles.volumeRow}>
+              <label className={styles.volumeLabel} htmlFor="wellness-volume">
+                <Volume2 size={18} aria-hidden="true" /> Volume: {volume}%
+              </label>
+              <input
+                id="wellness-volume"
+                className={styles.volumeSlider}
+                type="range"
+                min="0"
+                max="100"
+                value={volume}
+                onChange={(e) => changeVolume(Number(e.target.value))}
+                aria-label="Tone and ambient volume"
+              />
+              <span className={styles.noteInline}>Tone + ambient dono ka volume yahi slider hai.</span>
+            </div>
+          </section>
         </main>
+
+        <footer className={styles.footerNote}>
+          Page chhodte hi tone, ambient aur voice apne aap band ho jaate hain.
+          Theme poori app wala hi hai — dashboard se dark/light badlo, ye page bhi waisa hi ho jaayega.
+        </footer>
       </div>
-
-      <style jsx>{`
-        :root {
-          --primary: #8a2be2;
-          --primary-glow: #9370db;
-          --secondary: #00bcd4;
-          --accent: #ff4081;
-          --card-bg: rgba(20, 20, 40, 0.6);
-          --card-border: rgba(138, 43, 226, 0.4);
-          --starlight: #f8fafc;
-        }
-
-        .light-mode {
-          --primary: #6a4ca3;
-          --primary-glow: #9370db;
-          --secondary: #0097a7;
-          --accent: #ff5252;
-          --card-bg: rgba(255, 255, 255, 0.8);
-          --card-border: rgba(106, 76, 163, 0.4);
-          --starlight: #1a1a2e;
-        }
-
-        .cosmic-container {
-          color: var(--starlight);
-          min-height: 100vh;
-          font-family: 'Inter', sans-serif;
-          position: relative;
-          z-index: 1;
-        }
-
-        .cosmic-canvas {
-          position: fixed;
-          top: 0; left: 0; width: 100%; height: 100%;
-          z-index: -1;
-        }
-
-        .container {
-          max-width: 1400px;
-          margin: 0 auto;
-          padding: 2rem;
-        }
-
-        header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 3rem;
-          padding-bottom: 1.5rem;
-          border-bottom: 1px solid var(--card-border);
-        }
-
-        .header-left {
-          display: flex;
-          align-items: center;
-          gap: 1.5rem;
-        }
-
-        .back-btn {
-          background: rgba(255, 255, 255, 0.1);
-          border: 1px solid var(--card-border);
-          color: var(--starlight);
-          padding: 0.5rem 1rem;
-          border-radius: 8px;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          backdrop-filter: blur(10px);
-          transition: all 0.3s ease;
-        }
-
-        .back-btn:hover {
-          background: rgba(138, 43, 226, 0.2);
-          transform: translateY(-2px);
-        }
-
-        .logo {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          font-size: 1.75rem;
-          font-weight: 800;
-          background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-
-        .theme-switcher {
-          background: rgba(255, 255, 255, 0.1);
-          border: 1px solid var(--card-border);
-          color: var(--starlight);
-          padding: 0.75rem 1.25rem;
-          border-radius: 50px;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          backdrop-filter: blur(10px);
-        }
-
-        .dashboard {
-          display: grid;
-          /* M-6: 360px par 380px column kat jaata tha; column kabhi
-             container se bada nahi hoga. */
-          grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
-          gap: 2.5rem;
-        }
-
-        .card {
-          background: var(--card-bg);
-          backdrop-filter: blur(12px);
-          border-radius: 20px;
-          padding: 2rem;
-          border: 1px solid var(--card-border);
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
-          transition: transform 0.3s ease;
-        }
-        
-        .card:hover {
-          transform: translateY(-5px);
-        }
-
-        .card-header {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          font-size: 1.35rem;
-          font-weight: 700;
-          margin-bottom: 1rem;
-        }
-        
-        .focus-card .card-header { color: #c4b5fd; }
-        .breathing-card .card-header { color: #67e8f9; }
-        .sounds-card .card-header { color: #fda4af; }
-        .light-mode .focus-card .card-header { color: #6d28d9; }
-        .light-mode .breathing-card .card-header { color: #0e7490; }
-        .light-mode .sounds-card .card-header { color: #be185d; }
-        .session-status { text-align: center; font-size: 0.95rem; line-height: 1.5; margin: 0 0 1.25rem; }
-        .preset-btn.active { background: rgba(138, 43, 226, 0.35); border-color: #c4b5fd; font-weight: 700; }
-        .light-mode .preset-btn.active { background: rgba(109, 40, 217, 0.18); border-color: #6d28d9; }
-        .back-btn, .theme-switcher, .preset-btn, .btn { min-height: 44px; }
-        .volume-slider { min-height: 44px; }
-        @media (prefers-reduced-motion: reduce) {
-          .timer-display.celebrate { animation: none; }
-          .card:hover { transform: none; }
-          .card, .back-btn, .btn, .sound-btn { transition: none; }
-          .breathing-circle { transition: none; transform: none !important; }
-          .focus-progress-bar { transition: none; }
-        }
-
-
-        .timer-display {
-          font-size: 4rem;
-          font-weight: 800;
-          text-align: center;
-          margin: 2rem 0;
-          font-variant-numeric: tabular-nums;
-          background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-        
-        .timer-display.celebrate {
-          animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.1); }
-        }
-
-        .focus-progress {
-          height: 8px;
-          background: rgba(255, 255, 255, 0.1);
-          border-radius: 4px;
-          margin-bottom: 1rem;
-          overflow: hidden;
-        }
-
-        .focus-progress-bar {
-          height: 100%;
-          background: linear-gradient(90deg, var(--primary), var(--secondary));
-          transition: width 1s linear;
-        }
-
-        .timer-controls, .breathing-controls {
-          display: flex;
-          justify-content: center;
-          gap: 1rem;
-          margin-bottom: 1.5rem;
-        }
-
-        .btn {
-          padding: 0.75rem 1.5rem;
-          border: none;
-          border-radius: 12px;
-          font-weight: 600;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          transition: all 0.2s;
-          color: white;
-        }
-
-        .btn-primary { background: linear-gradient(135deg, #8a2be2, #4b0082); }
-        .btn-secondary { background: rgba(255, 255, 255, 0.1); color: var(--starlight); border: 1px solid var(--card-border); }
-        .btn-danger { background: rgba(255, 64, 129, 0.2); color: #fda4af; }
-        .light-mode .btn-danger { color: #be123c; }
-        .btn-success { background: linear-gradient(135deg, #0e7490, #0f766e); }
-
-        .presets {
-          display: flex;
-          gap: 0.5rem;
-          justify-content: center;
-        }
-
-        .preset-btn {
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          color: var(--starlight);
-          padding: 0.5rem 1rem;
-          border-radius: 8px;
-          cursor: pointer;
-          transition: background 0.2s;
-        }
-        
-        .preset-btn:hover { background: rgba(255, 255, 255, 0.15); }
-
-        .breathing-circle-wrapper {
-          height: 200px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 2rem 0;
-        }
-
-        .breathing-circle {
-          width: 120px;
-          height: 120px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          font-weight: 700;
-          font-size: 1.2rem;
-          transition: transform 4s ease-in-out, background-color 4s ease-in-out;
-          box-shadow: 0 0 30px rgba(0, 188, 212, 0.3);
-        }
-
-        .sounds-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1rem;
-          margin-bottom: 2rem;
-        }
-
-        .sound-btn {
-          color: inherit;
-          font: inherit;
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          padding: 1rem;
-          border-radius: 12px;
-          cursor: pointer;
-          text-align: center;
-          transition: all 0.3s;
-        }
-
-        .sound-btn.active {
-          background: rgba(255, 64, 129, 0.15);
-          border-color: var(--accent);
-          box-shadow: 0 0 15px rgba(255, 64, 129, 0.3);
-        }
-
-
-        .sound-name {
-          display: block;
-          font-weight: 600;
-          margin-bottom: 0.25rem;
-        }
-
-        .sound-desc {
-          font-size: 0.85rem;
-          opacity: 0.85;
-        }
-
-        .volume-control {
-          background: rgba(255, 255, 255, 0.05);
-          padding: 1rem;
-          border-radius: 12px;
-        }
-
-        .volume-slider {
-          width: 100%;
-          margin-top: 0.5rem;
-        }
-      `}</style>
     </div>
   );
 };

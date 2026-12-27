@@ -710,6 +710,7 @@
   padding: 26px;
   animation: adminPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
 }
 @keyframes adminFadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -791,7 +792,27 @@
 @media (max-width: 560px) {
   .card { padding: 18px; border-radius: 18px; }
   .statGrid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .statCard { padding: 16px; }
+  .statCard { padding: 16px; min-width: 0; }
+  /* Chip icon ke bagal mein nowrap tha aur card se bahar nikalta tha:
+     ab chip neeche wrap ho jaata hai. */
+  .statTop { flex-wrap: wrap; }
+  .deltaChip { white-space: normal; overflow-wrap: anywhere; }
+  .statValue { font-size: 1.6rem; overflow-wrap: anywhere; }
+  /* Topbar wrap: search poori chaudi line mein neeche. */
+  .topbar { flex-wrap: wrap; }
+  .searchPill { order: 5; flex: 1 1 100%; }
+  /* iOS focus par zoom na kare isliye 16px. */
+  .searchPill input, .searchInputWrap input, .textarea { font-size: 16px; }
+  /* Users table: pehla column sticky, scroll par naam dikhta rahe. */
+  .table th:first-child, .table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-shadow: 1px 0 0 var(--line);
+  }
+  .table td:first-child { background: #fff; }
+  .table tbody tr:hover td:first-child { background: #f4f8ff; }
+  .tableWrap { -webkit-overflow-scrolling: touch; }
   .chartGrid { grid-template-columns: 1fr; }
   .donutWrap { justify-content: center; }
   .legend { width: 100%; }
@@ -997,6 +1018,10 @@
 :global(html[data-premium-theme='dark']) .table th { background: #0d1728; }
 :global(html[data-premium-theme='dark']) .table td { border-bottom-color: #1b2a44; }
 :global(html[data-premium-theme='dark']) .table tbody tr:hover { background: #16243c; }
+@media (max-width: 560px) {
+  :global(html[data-premium-theme='dark']) .table td:first-child { background: #111c30; }
+  :global(html[data-premium-theme='dark']) .table tbody tr:hover td:first-child { background: #16243c; }
+}
 :global(html[data-premium-theme='dark']) .roleAdmin { background: #2563eb; }
 
 /* States / modal */

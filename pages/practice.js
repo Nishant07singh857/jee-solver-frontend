@@ -31,8 +31,8 @@ const SUBJECT_QUESTION_BANKS = {
 };
 
 const SUBJECTS = [
-    { name: 'Physics', icon: <Atom size={48} />, color: 'text-blue-400' },
-    { name: 'Chemistry', icon: <FlaskConical size={48} />, color: 'text-green-400' },
+    { name: 'Physics', icon: <Atom size={48} />, color: 'text-[var(--app-blue-text)]' },
+    { name: 'Chemistry', icon: <FlaskConical size={48} />, color: 'text-[var(--app-teal)]' },
     { name: 'Maths', icon: <Sigma size={48} />, color: 'text-orange-400' },
 ];
 
@@ -336,7 +336,7 @@ const PracticePage = () => {
 
     if (!isAuthReady(authState)) {
         return (
-            <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+            <main role="status" style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
                 <Head>
                     <title>Start practice | JEE Solver</title>
                 </Head>
@@ -358,8 +358,8 @@ const PracticePage = () => {
                     
                     body {
                         font-family: 'Inter', sans-serif;
-                        background-color: #0f172a;
-                        color: #e2e8f0;
+                        background-color: var(--app-bg);
+                        color: var(--app-ink);
                         overflow-x: hidden;
                     }
                     
@@ -395,17 +395,17 @@ const PracticePage = () => {
                         display: flex;
                         align-items: center;
                         gap: 0.5rem;
-                        color: #60a5fa;
+                        color: var(--app-blue-text);
                         background-color: rgba(255, 255, 255, 0.05);
                         padding: 0.5rem 1rem;
                         border-radius: 0.5rem;
-                        border: 1px solid rgba(255, 255, 255, 0.1);
+                        border: 1px solid var(--app-border);
                         transition: all 0.3s ease;
                         cursor: pointer;
                     }
                     
                     .back-button:hover {
-                        color: #93c5fd;
+                        color: var(--app-blue-text);
                         border-color: rgba(96, 165, 250, 0.3);
                     }
                     
@@ -431,14 +431,14 @@ const PracticePage = () => {
                     
                     .step-description {
                         text-align: center;
-                        color: #94a3b8;
+                        color: var(--app-muted);
                         margin-bottom: 2rem;
                         font-size: 1.125rem;
                     }
                     
                     .sub-step-description {
                         text-align: center;
-                        color: #94a3b8;
+                        color: var(--app-muted);
                         margin-bottom: 2rem;
                     }
                     
@@ -455,8 +455,8 @@ const PracticePage = () => {
                     }
                     
                     .subject-card {
-                        background: linear-gradient(to bottom right, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.1));
-                        border: 1px solid rgba(255, 255, 255, 0.1);
+                        background: linear-gradient(to bottom right, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1));
+                        border: 1px solid var(--app-border);
                         border-radius: 1rem;
                         padding: 2rem;
                         text-align: center;
@@ -501,7 +501,7 @@ const PracticePage = () => {
                     .mode-card {
                         width: 100%;
                         background: linear-gradient(to right, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-                        border: 1px solid rgba(255, 255, 255, 0.1);
+                        border: 1px solid var(--app-border);
                         border-radius: 1rem;
                         padding: 1.5rem;
                         display: flex;
@@ -519,7 +519,7 @@ const PracticePage = () => {
                     }
                     
                     .mode-icon {
-                        color: #60a5fa;
+                        color: var(--app-blue-text);
                         background-color: rgba(96, 165, 250, 0.1);
                         padding: 1rem;
                         border-radius: 0.75rem;
@@ -538,7 +538,7 @@ const PracticePage = () => {
                     }
                     
                     .mode-description {
-                        color: #94a3b8;
+                        color: var(--app-muted);
                         font-size: 0.875rem;
                     }
                     
@@ -556,7 +556,7 @@ const PracticePage = () => {
                     
                     .topic-button, .year-button, .institute-button, .json-year-button {
                         background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.03));
-                        border: 1px solid rgba(255, 255, 255, 0.1);
+                        border: 1px solid var(--app-border);
                         border-radius: 0.5rem;
                         padding: 1.25rem;
                         text-align: center;
@@ -594,8 +594,8 @@ const PracticePage = () => {
                     .loading-content {
                         text-align: center;
                         padding: 2rem;
-                        background-color: rgba(15, 23, 42, 0.9);
-                        border: 1px solid rgba(255, 255, 255, 0.1);
+                        background-color: var(--app-card);
+                        border: 1px solid var(--app-border);
                         border-radius: 1rem;
                         box-shadow: 0 0 30px rgba(96, 165, 250, 0.1);
                     }
@@ -603,7 +603,7 @@ const PracticePage = () => {
                     .spinner {
                         animation: spin 1s linear infinite;
                         margin: 0 auto 1rem;
-                        color: #60a5fa;
+                        color: var(--app-blue-text);
                     }
                     
                     .loading-title {
@@ -614,7 +614,7 @@ const PracticePage = () => {
                     }
                     
                     .loading-text {
-                        color: #94a3b8;
+                        color: var(--app-muted);
                     }
                     
                     .error-message {
@@ -665,7 +665,7 @@ const PracticePage = () => {
                     
                     .year-icon, .institute-icon, .json-year-icon {
                         margin-bottom: 0.5rem;
-                        color: #60a5fa;
+                        color: var(--app-blue-text);
                     }
                     
                     @keyframes spin {
@@ -679,8 +679,55 @@ const PracticePage = () => {
                     }
                     
                     .step-container { opacity: 1; }
+                    .badge {
+                        display: block;
+                        white-space: normal;
+                        overflow-wrap: anywhere;
+                        line-height: 1.35;
+                        margin-top: 0.35rem;
+                    }
+                    .institute-button { min-width: 0; }
+                    .error-message {
+                        width: min(480px, calc(100vw - 32px));
+                        box-sizing: border-box;
+                        overflow-wrap: anywhere;
+                    }
+                    @media (max-width: 640px) {
+                        .header {
+                            flex-wrap: wrap;
+                            gap: 0.75rem;
+                            margin-bottom: 1.75rem;
+                        }
+                        .placeholder { display: none; }
+                        .title {
+                            font-size: clamp(1.6rem, 7vw, 2.25rem);
+                            flex: 1 1 auto;
+                            min-width: 0;
+                            overflow-wrap: anywhere;
+                        }
+                        .back-button {
+                            padding: 0.5rem 0.75rem;
+                            gap: 0.35rem;
+                            max-width: 100%;
+                        }
+                        .back-label {
+                            font-size: 0.85rem;
+                            text-align: left;
+                            overflow-wrap: anywhere;
+                        }
+                        .topics-grid, .years-grid, .institutes-grid, .json-years-grid {
+                            grid-template-columns: repeat(2, minmax(0, 1fr));
+                        }
+                        .topic-button, .year-button, .institute-button, .json-year-button {
+                            padding: 1rem 0.75rem;
+                            min-width: 0;
+                        }
+                        .badge { font-size: 0.72rem !important; }
+                        .mode-card { padding: 1.25rem 1rem; gap: 1rem; }
+                        .mode-content { min-width: 0; overflow-wrap: anywhere; }
+                    }
                     button.subject-card { width: 100%; color: inherit; font: inherit; }
-                    .empty-topics { text-align: center; color: #94a3b8; padding: 2rem; }
+                    .empty-topics { text-align: center; color: var(--app-muted); padding: 2rem; }
                 `}</style>
             </Head>
             
@@ -707,14 +754,14 @@ const PracticePage = () => {
                 <main className="max-width-container">
                     <div className="header">
                          <button type="button" onClick={goBack} className="back-button" style={{ minHeight: 44 }}>
-                            <ArrowLeft size={18} aria-hidden="true" /> {navigationStack.length > 0 ? 'Back to previous step' : 'Back to dashboard'}
+                            <ArrowLeft size={18} aria-hidden="true" /> <span className="back-label">{navigationStack.length > 0 ? 'Back to previous step' : 'Back to dashboard'}</span>
                         </button>
                         <h1 className="title">Start practice</h1>
                         <div className="placeholder"></div>
                     </div>
 
                     <nav aria-label="Practice setup progress" style={{ textAlign: 'center', marginBottom: 20 }}>
-                        <p role="status" style={{ color: '#cbd5e1', fontWeight: 600, margin: '0 0 8px' }}>
+                        <p role="status" style={{ color: 'var(--app-text)', fontWeight: 600, margin: '0 0 8px' }}>
                             Step {step === 1 ? '1 of 3: choose a subject' : step === 2 ? '2 of 3: choose how to practise' : '3 of 3: pick the details, then your quiz starts'}
                         </p>
                         <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3}
@@ -735,12 +782,12 @@ const PracticePage = () => {
                                         else if (lastAttempt.kind === 'bank') handleJsonYearSelect(lastAttempt.year);
                                         else startQuiz(lastAttempt.mode, lastAttempt.topic);
                                     }}
-                                        style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                        style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                                         Try again
                                     </button>
                                 )}
                                 <button type="button" onClick={() => setError('')}
-                                    style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                                    style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                                     Dismiss
                                 </button>
                             </div>
@@ -758,10 +805,10 @@ const PracticePage = () => {
                                         disabled={loading}
                                         className="subject-card"
                                         style={{
-                                            backgroundColor: subject.name === 'Physics' ? 'rgba(59, 130, 246, 0.2)' : 
+                                            backgroundColor: subject.name === 'Physics' ? 'rgba(37, 99, 235, 0.2)' : 
                                                               subject.name === 'Chemistry' ? 'rgba(34, 197, 94, 0.2)' : 
                                                               'rgba(249, 115, 22, 0.2)',
-                                            backgroundImage: subject.name === 'Physics' ? 'linear-gradient(to bottom right, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.1))' : 
+                                            backgroundImage: subject.name === 'Physics' ? 'linear-gradient(to bottom right, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1))' : 
                                                               subject.name === 'Chemistry' ? 'linear-gradient(to bottom right, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.1))' : 
                                                               'linear-gradient(to bottom right, rgba(249, 115, 22, 0.2), rgba(245, 158, 11, 0.1))'
                                         }}
@@ -794,14 +841,14 @@ const PracticePage = () => {
                                             background: 'linear-gradient(to right, rgba(34,197,94,0.08), rgba(16,185,129,0.04))',
                                         } : {}}
                                     >
-                                        <div className="mode-icon" style={mode.mode === 'offline' ? { color: '#4ade80', backgroundColor: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.25)' } : {}}>
+                                        <div className="mode-icon" style={mode.mode === 'offline' ? { color: 'var(--app-teal)', backgroundColor: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.25)' } : {}}>
                                             {mode.icon}
                                         </div>
                                         <div className="mode-content">
-                                            <span className="mode-title" style={{ display: 'block', ...(mode.mode === 'offline' ? { color: '#4ade80' } : {}) }}>
+                                            <span className="mode-title" style={{ display: 'block', ...(mode.mode === 'offline' ? { color: 'var(--app-teal)' } : {}) }}>
                                                 {mode.name}
                                                 {mode.mode === 'offline' && (
-                                                    <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'rgba(34,197,94,0.15)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', padding: '2px 8px', fontWeight: 700, verticalAlign: 'middle' }}>⚡ No AI</span>
+                                                    <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'rgba(34,197,94,0.15)', color: 'var(--app-teal)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', padding: '2px 8px', fontWeight: 700, verticalAlign: 'middle' }}>⚡ No AI</span>
                                                 )}
                                             </span>
                                             <p className="mode-description">{mode.description}</p>
@@ -822,7 +869,7 @@ const PracticePage = () => {
                                     <p>Quick Quiz works without a topic list — start there instead.</p>
                                     <button type="button" disabled={loading} aria-busy={loading}
                                         onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
-                                        style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
+                                        style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
                                         Start Quick Quiz
                                     </button>
                                 </div>
@@ -880,7 +927,7 @@ const PracticePage = () => {
                                     >
                                         <Award size={24} className="institute-icon" aria-hidden="true" />
                                         <span className="institute-name" style={{ display: 'block' }}>{institute} style</span>
-                                        <span className="badge" style={{ fontSize: '0.8rem', color: '#fbbf24' }}>AI-generated style, not an actual paper</span>
+                                        <span className="badge" style={{ fontSize: '0.8rem', color: 'var(--app-amber-text)' }}>AI-generated style, not an actual paper</span>
                                     </button>
                                 ))}
                             </div>
@@ -895,12 +942,12 @@ const PracticePage = () => {
                                 <h2 className="step-description">{selectedSubject.name} — built-in question bank</h2>
                                 <p className="sub-step-description">IIT JEE Advanced-level questions with complete step-by-step solutions. No AI wait time!</p>
                                 {availableYears.length === 0 ? (
-                                    <div role="status" style={{ textAlign: 'center', color: '#94a3b8', padding: '2rem' }}>
+                                    <div role="status" style={{ textAlign: 'center', color: 'var(--app-muted)', padding: '2rem' }}>
                                         <p>No built-in questions for {selectedSubject.name} yet.</p>
                                         <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>Quick Quiz does not need the bank.</p>
                                         <button type="button" disabled={loading} aria-busy={loading}
                                             onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
-                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
+                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
                                             Start Quick Quiz
                                         </button>
                                     </div>
@@ -916,7 +963,7 @@ const PracticePage = () => {
                                             >
                                                 <Database size={24} className="json-year-icon" aria-hidden="true" />
                                                 <span className="json-year-name" style={{ display: 'block' }}>JEE {year}</span>
-                                                <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: 0 }}>
+                                                <p style={{ fontSize: '0.75rem', color: 'var(--app-muted)', margin: 0 }}>
                                                     {bank[String(year)]?.length || 0} questions
                                                 </p>
                                             </button>
@@ -941,7 +988,7 @@ const PracticePage = () => {
                                 </p>
                                 <div aria-hidden="true" className="skeleton" style={{ height: 12, borderRadius: 999, background: 'rgba(255,255,255,0.15)', margin: '16px auto', maxWidth: 320 }} />
                                 <button type="button" onClick={cancelLoading}
-                                    style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.4)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                                    style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                                     Cancel and go back
                                 </button>
                             </div>

@@ -811,3 +811,134 @@ button:not(:disabled):active, [role="button"]:active {
 @media (max-width: 640px) {
   body { cursor: auto; }
 }
+
+/* ============================================================
+   Ek rang system — poori app (2026-12-27 research round).
+   Dashboard/admin wala premium system hi ab har page ka hai:
+   neela focus/shaanti, teal progress/aankh-aaram, amber sirf
+   coins/streak, laal sirf alert. Light default hai; dark
+   html[data-premium-theme='dark'] se aata hai (lib/theme.js).
+   Purane --color-* aur legacy alias inhi --app-* token ki
+   taraf ishara karte hain, taaki landing/toast/button/card
+   sab ek hi duniya mein rahein — dashboard halka aur andar
+   ka page kaala-baingani wala fark khatm. */
+:root {
+  color-scheme: light;
+  --app-bg: #F6F8FC;
+  --app-card: #FFFFFF;
+  --app-card-2: #EEF3FB;
+  --app-ink: #0F1E3D;
+  --app-text: #334155;
+  --app-muted: #52637A;
+  --app-border: #E2EAF4;
+  --app-border-strong: #B9C9DE;
+  --app-navy: #0B2A5B;
+  --app-blue: #2563EB;
+  --app-blue-hover: #1D4ED8;
+  --app-blue-text: #1D4ED8;
+  --app-blue-soft: #E3ECFE;
+  --app-teal: #0F766E;
+  --app-teal-soft: #CCFBF1;
+  --app-amber: #F59E0B;
+  --app-amber-text: #92400E;
+  --app-amber-soft: #FEF3C7;
+  --app-alert: #DC2626;
+  --app-alert-soft: #FEE2E2;
+  --app-skeleton: #E2EAF4;
+  --app-shadow: 0 1px 2px rgba(11, 42, 91, 0.04), 0 10px 30px -12px rgba(11, 42, 91, 0.12);
+}
+html[data-premium-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #0A1220;
+  --app-card: #111C30;
+  --app-card-2: #16243C;
+  --app-ink: #EAF0FA;
+  --app-text: #C9D6EA;
+  --app-muted: #A8B8D0;
+  --app-border: #223350;
+  --app-border-strong: #3A5480;
+  --app-navy: #0B2A5B;
+  --app-blue: #2563EB;
+  --app-blue-hover: #1D4ED8;
+  --app-blue-text: #7AA7FF;
+  --app-blue-soft: #16294D;
+  --app-teal: #2DD4BF;
+  --app-teal-soft: #0B2E2A;
+  --app-amber: #FBBF24;
+  --app-amber-text: #FCD34D;
+  --app-amber-soft: #3A2A08;
+  --app-alert: #F87171;
+  --app-alert-soft: #3A1414;
+  --app-skeleton: #1B2A44;
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+/* Purane semantic + legacy naam ab ek hi system se */
+:root, html[data-premium-theme='dark'] {
+  --color-bg: var(--app-bg);
+  --color-bg-elevated: var(--app-card);
+  --color-surface: var(--app-card);
+  --color-surface-2: var(--app-card-2);
+  --color-surface-hover: var(--app-card-2);
+  --color-surface-active: var(--app-blue-soft);
+  --color-text: var(--app-text);
+  --color-text-strong: var(--app-ink);
+  --color-text-muted: var(--app-muted);
+  --color-text-link: var(--app-blue-text);
+  --color-text-link-hover: var(--app-blue-text);
+  --color-border: var(--app-border);
+  --color-border-2: var(--app-border);
+  --color-border-strong: var(--app-border-strong);
+  --color-action-primary: var(--app-blue);
+  --color-action-primary-hover: var(--app-blue-hover);
+  --color-action-primary-active: var(--app-navy);
+  --color-action-soft: var(--app-blue-soft);
+  --color-success: var(--app-teal);
+  --color-success-bg: #0F766E;
+  --color-success-bg-hover: #115E59;
+  --color-success-bg-active: #134E4A;
+  --color-success-soft: var(--app-teal-soft);
+  --color-warning: var(--app-amber-text);
+  --color-warning-bg: #B45309;
+  --color-warning-bg-hover: #92400E;
+  --color-warning-bg-active: #78350F;
+  --color-warning-soft: var(--app-amber-soft);
+  --color-error: var(--app-alert);
+  --color-error-bg: #DC2626;
+  --color-error-bg-hover: #B91C1C;
+  --color-error-bg-active: #991B1B;
+  --color-error-soft: var(--app-alert-soft);
+  --color-info: var(--app-blue-text);
+  --color-info-bg: var(--app-blue);
+  --color-info-bg-hover: var(--app-blue-hover);
+  --color-info-bg-active: var(--app-navy);
+  --color-info-soft: var(--app-blue-soft);
+  --focus-ring: var(--app-blue-text);
+  --focus-ring-strong: var(--app-blue);
+  --bg: var(--app-bg);
+  --bg-2: var(--app-card);
+  --bg-3: var(--app-card-2);
+  --surface: var(--app-card);
+  --surface-2: var(--app-card-2);
+  --border: var(--app-border);
+  --border-2: var(--app-border-strong);
+  --blue: var(--app-blue-text);
+  --blue-glow: rgba(37, 99, 235, 0.35);
+  --blue-soft: var(--app-blue-soft);
+  --orange: var(--app-amber);
+  --orange-soft: var(--app-amber-soft);
+  --purple: var(--app-blue-text);
+  --purple-soft: var(--app-blue-soft);
+  --green: var(--app-teal);
+  --green-soft: var(--app-teal-soft);
+  --text-1: var(--app-ink);
+  --text-2: var(--app-text);
+  --text-3: var(--app-muted);
+}
+body { background: var(--app-bg); color: var(--app-ink); }
+.badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+.skeleton { background: var(--app-skeleton); }
+@media (max-width: 768px) {
+  .app-bottom-nav { background: color-mix(in srgb, var(--app-card) 96%, transparent); }
+  /* iOS focus auto-zoom rokna: har form field 16px */
+  input, select, textarea { font-size: 16px !important; }
+}

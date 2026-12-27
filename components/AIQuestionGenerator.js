@@ -96,7 +96,7 @@ const AIQuestionGenerator = () => {
           type="submit"
           disabled={isGenerating}
           aria-busy={isGenerating}
-          className="w-full py-2 px-4 min-h-[44px] bg-blue-700 text-white font-medium rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+          className="w-full py-2 px-4 min-h-[44px] bg-blue-700 text-[#FFFFFF] font-medium rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
         >
           {isGenerating ? 'Generating questions…' : 'Generate questions'}
         </button>
@@ -124,7 +124,7 @@ const AIQuestionGenerator = () => {
               sessionStorage.setItem('currentQuiz', JSON.stringify({ ...result, ownerUid: getCurrentUid() }));
               router.push('/quiz');
             }}
-            className="w-full py-2 px-4 mb-4 min-h-[44px] bg-green-700 text-white font-medium rounded-md hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full py-2 px-4 mb-4 min-h-[44px] bg-green-700 text-[#FFFFFF] font-medium rounded-md hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500"
           >
             Start this quiz
           </button>

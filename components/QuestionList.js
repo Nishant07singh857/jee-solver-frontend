@@ -53,7 +53,7 @@ const QuestionList = () => {
             aria-pressed={subject === s}
             className={`py-2 px-3 min-h-[44px] rounded-md font-medium border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
               subject === s
-                ? 'bg-blue-600 text-white border-blue-600'
+                ? 'bg-blue-600 text-[#FFFFFF] border-blue-600'
                 : 'bg-white text-gray-700 border-gray-300'
             }`}
           >
@@ -81,7 +81,7 @@ const QuestionList = () => {
       {visible.length === 0 ? (
         <div>
           <p className="text-gray-600">No questions match this filter. Try a shorter search word, or clear the filters to see the whole bank.</p>
-          <button type="button" onClick={() => { setSearch(''); setSubject('All'); }} className="mt-3 py-2 px-4 min-h-[44px] rounded-md font-medium bg-blue-700 text-white hover:bg-blue-800">
+          <button type="button" onClick={() => { setSearch(''); setSubject('All'); }} className="mt-3 py-2 px-4 min-h-[44px] rounded-md font-medium bg-blue-700 text-[#FFFFFF] hover:bg-blue-800">
             Clear filters
           </button>
         </div>

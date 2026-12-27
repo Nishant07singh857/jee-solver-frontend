@@ -18,25 +18,25 @@ import { toast } from '../lib/toast';
 // "Coming Soon" band dikhta hai aur kharida nahi ja sakta
 // (server bhi 409 deta hai, paisa nahi katta).
 const ITEM_VISUALS = {
-  avatar_ninja: { icon: '🥷', color: '#a855f7' },
-  avatar_einstein: { icon: '👨‍🔬', color: '#3b82f6' },
+  avatar_ninja: { icon: '🥷', color: 'var(--app-blue)' },
+  avatar_einstein: { icon: '👨‍🔬', color: '#2563EB' },
   premium_rag: { icon: '🔍', color: '#10b981' },
   hard_mock: { icon: '☠️', color: '#ef4444' },
 };
 
 const PageLayout = ({ children, coins, coinsStatus }) => (
-  <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
+  <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 50%, var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif" }}>
     <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'rgba(15,23,42,0.8)' }}>
-      <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+      <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', minHeight: 44, padding: '4px 2px' }}>
         <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>🧠</span>
-        <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
+        <span style={{ color: 'var(--app-ink)', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
       </Link>
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'linear-gradient(135deg, #f59e0b, #fbbf24)', padding: '6px 14px', borderRadius: '30px', boxShadow: '0 4px 15px rgba(245,158,11,0.3)', fontWeight: '900', color: '#78350f' }}>
           <span aria-hidden="true" style={{ fontSize: '1.1rem' }}>🪙</span>
           <span>{coinBalanceLabel(coins, coinsStatus)}</span>
         </div>
-        <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+        <Link href="/dashboard" className="tap-target" style={{ color: 'var(--app-muted)', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'var(--app-card)', border: '1px solid var(--app-border)' }}>← Dashboard</Link>
       </div>
     </nav>
     <main>{children}</main>
@@ -118,9 +118,9 @@ export default function Store() {
         </Head>
         <LoadingState label={!isAuthReady(authState) ? 'Checking your sign-in…' : 'Loading store…'} />
         <div aria-hidden="true" style={{ maxWidth: 900, margin: '0 auto', padding: '0 20px 40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(280px,100%),1fr))', gap: 24 }}>
-          <div className="skeleton" style={{ height: 240, borderRadius: 24, background: 'rgba(255,255,255,0.08)' }} />
-          <div className="skeleton" style={{ height: 240, borderRadius: 24, background: 'rgba(255,255,255,0.08)' }} />
-          <div className="skeleton" style={{ height: 240, borderRadius: 24, background: 'rgba(255,255,255,0.08)' }} />
+          <div className="skeleton" style={{ height: 240, borderRadius: 24, background: 'var(--app-card)' }} />
+          <div className="skeleton" style={{ height: 240, borderRadius: 24, background: 'var(--app-card)' }} />
+          <div className="skeleton" style={{ height: 240, borderRadius: 24, background: 'var(--app-card)' }} />
         </div>
       </PageLayout>
     );
@@ -135,31 +135,31 @@ export default function Store() {
       <div style={{ maxWidth: '900px', margin: '0 auto', padding: '40px 20px' }}>
         <div style={{ textAlign: 'center', marginBottom: '50px' }}>
           <div aria-hidden="true" style={{ fontSize: '4rem', marginBottom: '10px' }}>🏪</div>
-          <h1 style={{ fontSize: '3rem', fontWeight: 900, color: '#f1f5f9', margin: '0 0 10px' }}>Rewards store</h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.1rem' }}>Spend JEE Coins you earn from studying on profile avatars. Items marked “coming soon” cannot be bought yet, and coins are not refunded after a purchase — confirm carefully.</p>
+          <h1 style={{ fontSize: '3rem', fontWeight: 900, color: 'var(--app-ink)', margin: '0 0 10px' }}>Rewards store</h1>
+          <p style={{ color: 'var(--app-muted)', fontSize: '1.1rem' }}>Spend JEE Coins you earn from studying on profile avatars. Items marked “coming soon” cannot be bought yet, and coins are not refunded after a purchase — confirm carefully.</p>
         </div>
 
         {error && (
-          <div role="alert" style={{ textAlign: 'center', color: '#f87171', marginBottom: '24px' }}>
+          <div role="alert" style={{ textAlign: 'center', color: 'var(--app-alert)', marginBottom: '24px' }}>
             <p>{error}</p>
-            <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={async () => { if (refreshing) return; setRefreshing(true); try { await Promise.all([refresh(), reloadCoins()]); } finally { setRefreshing(false); } }} style={{ padding: '10px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: refreshing ? 'wait' : 'pointer', fontWeight: 600, opacity: refreshing ? 0.6 : 1 }}>
+            <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={async () => { if (refreshing) return; setRefreshing(true); try { await Promise.all([refresh(), reloadCoins()]); } finally { setRefreshing(false); } }} style={{ padding: '10px 24px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-text)', cursor: refreshing ? 'wait' : 'pointer', fontWeight: 600, opacity: refreshing ? 0.6 : 1 }}>
               {refreshing ? 'Retrying…' : 'Try again'}
             </button>
           </div>
         )}
         {coinsStatus === 'error' && (
-          <div role="alert" style={{ textAlign: 'center', color: '#fbbf24', marginBottom: '24px' }}>
+          <div role="alert" style={{ textAlign: 'center', color: 'var(--app-amber-text)', marginBottom: '24px' }}>
             <p>Your coin balance could not load, so it is not shown as 0 and buying is paused until it loads.</p>
-            <button type="button" onClick={() => reloadCoins()} style={{ padding: '10px 24px', minHeight: 44, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#cbd5e1', cursor: 'pointer', fontWeight: 600 }}>
+            <button type="button" onClick={() => reloadCoins()} style={{ padding: '10px 24px', minHeight: 44, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-text)', cursor: 'pointer', fontWeight: 600 }}>
               Retry loading balance
             </button>
           </div>
         )}
         {message && (
           <div role="status" style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <p style={{ color: '#fbbf24' }}>{message}</p>
+            <p style={{ color: 'var(--app-amber-text)' }}>{message}</p>
             {message.includes('is yours') && (
-              <Link href="/profile" style={{ color: '#a5b4fc', fontWeight: 700, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+              <Link href="/profile" style={{ color: 'var(--app-blue-text)', fontWeight: 700, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
                 Use it in your profile →
               </Link>
             )}
@@ -171,22 +171,22 @@ export default function Store() {
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '24px' }}>
           {items.map((item) => {
-            const visual = ITEM_VISUALS[item.item_id] || { icon: '🎁', color: '#94a3b8' };
+            const visual = ITEM_VISUALS[item.item_id] || { icon: '🎁', color: 'var(--app-muted)' };
             const comingSoon = item.status !== 'available';
             const canAfford = jeeCoins !== null && jeeCoins >= item.price;
 
             return (
               <div key={item.item_id} style={{ background: 'rgba(15,23,42,0.6)', border: `1px solid ${visual.color}40`, borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', opacity: comingSoon && !item.unlocked ? 0.75 : 1 }}>
                 <div aria-hidden="true" style={{ fontSize: '4rem', marginBottom: '16px', filter: item.unlocked ? 'none' : 'grayscale(0.5)' }}>{visual.icon}</div>
-                <h2 style={{ color: '#f1f5f9', fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>{item.name}</h2>
-                <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{item.description}</p>
+                <h2 style={{ color: 'var(--app-ink)', fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>{item.name}</h2>
+                <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{item.description}</p>
 
                 {item.unlocked ? (
-                  <button type="button" onClick={() => handlePurchase(item)} style={{ width: '100%', padding: '12px', minHeight: 48, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', color: '#4ade80', fontWeight: 700, cursor: 'pointer' }}>
+                  <button type="button" onClick={() => handlePurchase(item)} style={{ width: '100%', padding: '12px', minHeight: 48, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', color: 'var(--app-teal)', fontWeight: 700, cursor: 'pointer' }}>
                     <span aria-hidden="true">✅</span> Unlocked
                   </button>
                 ) : comingSoon ? (
-                  <button type="button" onClick={() => handlePurchase(item)} aria-label={`${item.name} is coming soon and cannot be bought yet`} style={{ width: '100%', padding: '12px', minHeight: 48, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#94a3b8', fontWeight: 700, cursor: 'pointer' }}>
+                  <button type="button" onClick={() => handlePurchase(item)} aria-label={`${item.name} is coming soon and cannot be bought yet`} style={{ width: '100%', padding: '12px', minHeight: 48, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-muted)', fontWeight: 700, cursor: 'pointer' }}>
                     Coming soon — not for sale yet
                   </button>
                 ) : (
@@ -195,9 +195,9 @@ export default function Store() {
                     disabled={buyingId === item.item_id}
                     style={{
                       width: '100%', padding: '12px',
-                      background: canAfford ? 'linear-gradient(135deg, #4f46e5, #7c3aed)' : 'rgba(255,255,255,0.05)', /* white AA */
+                      background: canAfford ? 'linear-gradient(135deg, var(--app-blue), var(--app-blue))' : 'rgba(255,255,255,0.05)', /* white AA */
                       border: 'none', borderRadius: '12px',
-                      color: canAfford ? '#fff' : '#94a3b8',
+                      color: canAfford ? '#fff' : 'var(--app-muted)',
                       fontWeight: 800, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
                     }}
@@ -206,13 +206,13 @@ export default function Store() {
                   </button>
                 )}
                 {!item.unlocked && !comingSoon && jeeCoins !== null && !canAfford && (
-                  <p style={{ color: '#fbbf24', fontSize: '0.9rem', marginTop: 10 }}>
+                  <p style={{ color: 'var(--app-amber-text)', fontSize: '0.9rem', marginTop: 10 }}>
                     Locked for now: {item.price} coins needed, you have {jeeCoins} — {item.price - jeeCoins} more to unlock.{' '}
-                    <Link href="/practice" style={{ color: '#a5b4fc', fontWeight: 700 }}>Earn coins in practice →</Link>
+                    <Link href="/practice" className="tap-target" style={{ color: 'var(--app-blue-text)', fontWeight: 700 }}>Earn coins in practice →</Link>
                   </p>
                 )}
                 {confirmingId === item.item_id && (
-                  <button type="button" onClick={() => { setConfirmingId(null); setMessage(''); }} style={{ width: '100%', padding: '10px', marginTop: '8px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '12px', color: '#cbd5e1', fontWeight: 700, cursor: 'pointer' }}>
+                  <button type="button" onClick={() => { setConfirmingId(null); setMessage(''); }} style={{ width: '100%', padding: '10px', marginTop: '8px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-text)', fontWeight: 700, cursor: 'pointer' }}>
                     Cancel
                   </button>
                 )}

@@ -51,22 +51,22 @@ const UploadZone = ({ preview, onFile, onReset, dragOver, setDragOver, onInvalid
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={preview} alt="Your uploaded problem" style={{ maxWidth: '100%', maxHeight: '320px', borderRadius: '14px', objectFit: 'contain', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }} />
             <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
-              <button type="button" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} style={{ minHeight: 44, padding: '10px 18px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#cbd5e1', cursor: 'pointer', fontSize: '0.9rem' }}>Change photo</button>
-              <button type="button" onClick={(e) => { e.stopPropagation(); onReset(); toast('Photo removed. Upload another whenever you are ready.', 'success'); }} style={{ minHeight: 44, padding: '10px 18px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '10px', color: '#fca5a5', cursor: 'pointer', fontSize: '0.9rem' }}>Remove photo</button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} style={{ minHeight: 44, padding: '10px 18px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '10px', color: 'var(--app-text)', cursor: 'pointer', fontSize: '0.9rem' }}>Change photo</button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); onReset(); toast('Photo removed. Upload another whenever you are ready.', 'success'); }} style={{ minHeight: 44, padding: '10px 18px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '10px', color: 'var(--app-alert)', cursor: 'pointer', fontSize: '0.9rem' }}>Remove photo</button>
             </div>
           </div>
         ) : (
           <div>
             <div aria-hidden="true" style={{ fontSize: '3.5rem', marginBottom: '12px' }}>📷</div>
-            <div style={{ color: '#f1f5f9', fontSize: '1.1rem', fontWeight: 600, marginBottom: '6px' }}>Drop your question image here</div>
-            <div style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '16px' }}>or paste it (Ctrl+V), or choose below · PNG, JPG or WebP, max 10MB</div>
+            <div style={{ color: 'var(--app-ink)', fontSize: '1.1rem', fontWeight: 600, marginBottom: '6px' }}>Drop your question image here</div>
+            <div style={{ color: 'var(--app-muted)', fontSize: '0.9rem', marginBottom: '16px' }}>or paste it (Ctrl+V), or choose below · PNG, JPG or WebP, max 10MB</div>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button type="button" onClick={(e) => { e.stopPropagation(); cameraInputRef.current?.click(); }}
-                style={{ minHeight: 48, padding: '12px 20px', borderRadius: '12px', border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ minHeight: 48, padding: '12px 20px', borderRadius: '12px', border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                 Take a photo
               </button>
               <button type="button" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
-                style={{ minHeight: 48, padding: '12px 20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ minHeight: 48, padding: '12px 20px', borderRadius: '12px', border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                 Choose from gallery
               </button>
             </div>
@@ -87,7 +87,7 @@ const UploadZone = ({ preview, onFile, onReset, dragOver, setDragOver, onInvalid
 
 // ── Spinner ─────────────────────────────────────────────────────────────────
 const Spinner = () => (
-  <span style={{ width: '18px', height: '18px', border: '3px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.8s linear infinite', marginRight: '10px' }} />
+  <span style={{ width: '18px', height: '18px', border: '3px solid var(--app-border)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.8s linear infinite', marginRight: '10px' }} />
 );
 
 // ── Format Solution Text ─────────────────────────────────────────────────────
@@ -98,12 +98,12 @@ const FormatText = ({ text }) => {
       {text.split('\n').map((line, i) => {
         if (!line.trim()) return <div key={i} style={{ height: '8px' }} />;
         if (line.startsWith('**') && line.endsWith('**'))
-          return <h3 key={i} style={{ color: '#a5b4fc', fontWeight: 700, marginTop: '14px', marginBottom: '4px', fontSize: '1rem', overflowWrap: 'anywhere' }}>{line.replace(/\*\*/g, '')}</h3>;
+          return <h3 key={i} style={{ color: 'var(--app-blue-text)', fontWeight: 700, marginTop: '14px', marginBottom: '4px', fontSize: '1rem', overflowWrap: 'anywhere' }}>{line.replace(/\*\*/g, '')}</h3>;
         if (line.includes('**')) {
           const parts = line.split('**');
-          return <div key={i} style={{ color: '#cbd5e1', lineHeight: 1.8, overflowWrap: 'anywhere' }}>{parts.map((p, j) => j % 2 === 1 ? <strong key={j} style={{ color: '#f1f5f9' }}>{p}</strong> : p)}</div>;
+          return <div key={i} style={{ color: 'var(--app-text)', lineHeight: 1.8, overflowWrap: 'anywhere' }}>{parts.map((p, j) => j % 2 === 1 ? <strong key={j} style={{ color: 'var(--app-ink)' }}>{p}</strong> : p)}</div>;
         }
-        return <div key={i} style={{ color: '#cbd5e1', lineHeight: 1.8, overflowWrap: 'anywhere' }}>{line}</div>;
+        return <div key={i} style={{ color: 'var(--app-text)', lineHeight: 1.8, overflowWrap: 'anywhere' }}>{line}</div>;
       })}
     </div>
   );
@@ -140,29 +140,29 @@ const DoubtSolverTab = ({ file, setFile, preview, setPreview }) => {
   return (
     <div>
       <UploadZone preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
-      {error && <div role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>{error}</div>}
+      {error && <div role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>{error}</div>}
       {!preview && (
-        <p role="status" style={{ color: '#94a3b8', fontSize: '0.9rem', textAlign: 'center' }}>
+        <p role="status" style={{ color: 'var(--app-muted)', fontSize: '0.9rem', textAlign: 'center' }}>
           Add a photo first — the solve button appears here.
         </p>
       )}
       {preview && !result && (
-        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(99,102,241,0.3)' : 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(37, 99, 235,0.3)' : 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is reading your image — usually under a minute…' : 'Solve my doubt'}
         </button>
       )}
       {loading && (
         <button type="button" onClick={() => { generationRef.current += 1; setLoading(false); toast('Cancelled. Your photo is still here — solve whenever you are ready.', 'success'); }}
-          style={{ width: '100%', minHeight: 48, marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '14px', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+          style={{ width: '100%', minHeight: 48, marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
           Cancel
         </button>
       )}
       {result && (
-        <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: '18px', padding: '24px', marginTop: '16px' }}>
-          <h2 style={{ color: '#a5b4fc', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Solution</h2>
+        <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(37, 99, 235,0.25)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
+          <h2 style={{ color: 'var(--app-blue-text)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Solution</h2>
           <FormatText text={result} />
-          <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: '#4f46e5', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
-          <button type="button" onClick={reset} style={{ marginTop: '20px', minHeight: 48, padding: '12px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '12px', color: '#e2e8f0', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
+          <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
+          <button type="button" onClick={reset} style={{ marginTop: '20px', minHeight: 48, padding: '12px 24px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-ink)', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
         </div>
       )}
     </div>
@@ -199,9 +199,9 @@ const NCERTSolverTab = ({ file, setFile, preview, setPreview }) => {
   return (
     <div>
       <UploadZone preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
-      {error && <div role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>{error}</div>}
+      {error && <div role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>{error}</div>}
       {!preview && (
-        <p role="status" style={{ color: '#94a3b8', fontSize: '0.9rem', textAlign: 'center' }}>
+        <p role="status" style={{ color: 'var(--app-muted)', fontSize: '0.9rem', textAlign: 'center' }}>
           Add a photo first — the solve button appears here.
         </p>
       )}
@@ -212,27 +212,27 @@ const NCERTSolverTab = ({ file, setFile, preview, setPreview }) => {
       )}
       {loading && (
         <button type="button" onClick={() => { generationRef.current += 1; setLoading(false); toast('Cancelled. Your photo is still here — solve whenever you are ready.', 'success'); }}
-          style={{ width: '100%', minHeight: 48, marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '14px', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+          style={{ width: '100%', minHeight: 48, marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
           Cancel
         </button>
       )}
       {result && (
         <div>
           <div style={{ display: 'flex', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' }}>
-            <span style={{ background: result.ncert_grounded ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', border: `1px solid ${result.ncert_grounded ? '#10b981' : '#f59e0b'}`, borderRadius: '20px', padding: '4px 14px', color: result.ncert_grounded ? '#34d399' : '#fbbf24', fontSize: '0.8rem', fontWeight: 700 }}>
+            <span style={{ background: result.ncert_grounded ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', border: `1px solid ${result.ncert_grounded ? '#10b981' : '#f59e0b'}`, borderRadius: '20px', padding: '4px 14px', color: result.ncert_grounded ? 'var(--app-teal)' : 'var(--app-amber-text)', fontSize: '0.8rem', fontWeight: 700 }}>
               {result.message}
             </span>
           </div>
-          <div style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '14px', padding: '16px', marginBottom: '14px' }}>
-            <h3 style={{ color: '#a5b4fc', fontSize: '0.9rem', fontWeight: 700, margin: '0 0 6px' }}>Question detected</h3>
-            <div style={{ color: '#f1f5f9', fontSize: '0.95rem', lineHeight: 1.7 }}>{result.extracted_question}</div>
+          <div style={{ background: 'rgba(37, 99, 235,0.08)', border: '1px solid rgba(37, 99, 235,0.2)', borderRadius: '14px', padding: '16px', marginBottom: '14px' }}>
+            <h3 style={{ color: 'var(--app-blue-text)', fontSize: '0.9rem', fontWeight: 700, margin: '0 0 6px' }}>Question detected</h3>
+            <div style={{ color: 'var(--app-ink)', fontSize: '0.95rem', lineHeight: 1.7, overflowWrap: 'anywhere', minWidth: 0 }}>{result.extracted_question}</div>
           </div>
-          <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '18px', padding: '24px' }}>
-            <h2 style={{ color: '#fbbf24', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>{result.ncert_grounded ? 'NCERT-grounded solution' : 'AI solution (not textbook-verified)'}</h2>
+          <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere' }}>
+            <h2 style={{ color: 'var(--app-amber-text)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>{result.ncert_grounded ? 'NCERT-grounded solution' : 'AI solution (not textbook-verified)'}</h2>
             <FormatText text={result.solution} />
-            <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result.solution); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: '#4f46e5', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
+            <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result.solution); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
           </div>
-          <button type="button" onClick={reset} style={{ marginTop: '16px', minHeight: 48, padding: '12px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '12px', color: '#e2e8f0', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
+          <button type="button" onClick={reset} style={{ marginTop: '16px', minHeight: 48, padding: '12px 24px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-ink)', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
         </div>
       )}
     </div>
@@ -270,12 +270,12 @@ const MistakeFinderTab = ({ file, setFile, preview, setPreview }) => {
   return (
     <div>
       <div style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '14px', padding: '12px 18px', marginBottom: '20px' }}>
-        <p style={{ color: '#fca5a5', margin: 0, fontSize: '0.9rem' }}><strong>How to use:</strong> Upload a photo of your <strong>handwritten solution attempt</strong>. AI will point to the step where the mistake starts.</p>
+        <p style={{ color: 'var(--app-alert)', margin: 0, fontSize: '0.9rem' }}><strong>How to use:</strong> Upload a photo of your <strong>handwritten solution attempt</strong>. AI will point to the step where the mistake starts.</p>
       </div>
       <UploadZone preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
-      {error && <div role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>{error}</div>}
+      {error && <div role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>{error}</div>}
       {!preview && (
-        <p role="status" style={{ color: '#94a3b8', fontSize: '0.9rem', textAlign: 'center' }}>
+        <p role="status" style={{ color: 'var(--app-muted)', fontSize: '0.9rem', textAlign: 'center' }}>
           Add a photo first — the solve button appears here.
         </p>
       )}
@@ -286,16 +286,16 @@ const MistakeFinderTab = ({ file, setFile, preview, setPreview }) => {
       )}
       {loading && (
         <button type="button" onClick={() => { generationRef.current += 1; setLoading(false); toast('Cancelled. Your photo is still here — solve whenever you are ready.', 'success'); }}
-          style={{ width: '100%', minHeight: 48, marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '14px', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+          style={{ width: '100%', minHeight: 48, marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
           Cancel
         </button>
       )}
       {result && (
-        <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '18px', padding: '24px', marginTop: '16px' }}>
-          <h2 style={{ color: '#f87171', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Mistake analysis</h2>
+        <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
+          <h2 style={{ color: 'var(--app-alert)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Mistake analysis</h2>
           <FormatText text={result} />
-          <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: '#4f46e5', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
-          <button type="button" onClick={reset} style={{ marginTop: '20px', minHeight: 48, padding: '12px 24px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '12px', color: '#e2e8f0', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
+          <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
+          <button type="button" onClick={reset} style={{ marginTop: '20px', minHeight: 48, padding: '12px 24px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-ink)', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
         </div>
       )}
     </div>
@@ -306,7 +306,7 @@ const MistakeFinderTab = ({ file, setFile, preview, setPreview }) => {
 // MAIN PAGE - All-in-One Photo AI Hub
 // ═══════════════════════════════════════════════════════════════════════════════
 const TABS = [
-  { id: 'doubt',   icon: '🎯', label: 'Photo solver',    sub: 'Get step-by-step AI solution',  color: '#6366f1' },
+  { id: 'doubt',   icon: '🎯', label: 'Photo solver',    sub: 'Get step-by-step AI solution',  color: 'var(--app-blue)' },
   { id: 'ncert',   icon: '📚', label: 'NCERT solution',    sub: 'NCERT-style AI answer; grounding shown after solving', color: '#f59e0b' },
   { id: 'mistake', icon: '🔬', label: 'Mistake finder',    sub: 'Find exact error in your attempt', color: '#ef4444' },
 ];
@@ -339,7 +339,7 @@ export default function PhotoAIHub() {
 
   if (!isAuthReady(authState)) {
     return (
-      <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+      <main role="status" style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
         <Head>
           <title>Photo AI hub | JEE Solver</title>
         </Head>
@@ -349,21 +349,21 @@ export default function PhotoAIHub() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 60%, var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif" }}>
       <Head>
         <title>Photo AI hub | JEE Solver</title>
         <meta name="description" content="All-in-one photo upload AI: solve doubts, find mistakes, get NCERT-style AI solutions" />
       </Head>
 
       {/* Nav */}
-      <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'rgba(15,23,42,0.85)' }}>
-        <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+      <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'var(--app-card)' }}>
+        <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', minHeight: 44, padding: '4px 2px' }}>
           <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>🧠</span>
-          <span style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
+          <span style={{ color: 'var(--app-ink)', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
         </Link>
         <div style={{ display: 'flex', gap: '10px' }}>
-          <Link href="/ncert-mock" className="tap-target" style={{ color: '#a5b4fc', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)' }}>Mock test</Link>
-          <Link href="/dashboard" className="tap-target" style={{ color: '#94a3b8', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>← Dashboard</Link>
+          <Link href="/ncert-mock" className="tap-target" style={{ color: 'var(--app-blue-text)', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(37, 99, 235,0.12)', border: '1px solid rgba(37, 99, 235,0.25)' }}>Mock test</Link>
+          <Link href="/dashboard" className="tap-target" style={{ color: 'var(--app-muted)', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'var(--app-card)', border: '1px solid var(--app-border)' }}>← Dashboard</Link>
         </div>
       </nav>
 
@@ -372,12 +372,12 @@ export default function PhotoAIHub() {
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', background: 'rgba(167,139,250,0.12)', border: '1px solid rgba(167,139,250,0.35)', borderRadius: '50px', padding: '8px 22px', marginBottom: '20px' }}>
             <span aria-hidden="true" style={{ fontSize: '18px' }}>📸</span>
-            <span style={{ color: '#c4b5fd', fontSize: '13px', fontWeight: 700, letterSpacing: '0.12em' }}>Photo AI hub</span>
+            <span style={{ color: 'var(--app-blue-text)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.12em' }}>Photo AI hub</span>
           </div>
           <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 900, background: 'linear-gradient(135deg, #e2e8f0 30%, #c4b5fd)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 12px' }}>
             All-in-one photo solver
           </h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.05rem', maxWidth: '520px', margin: '0 auto' }}>
+          <p style={{ color: 'var(--app-muted)', fontSize: '1.05rem', maxWidth: '520px', margin: '0 auto' }}>
             Upload a Physics, Chemistry or Maths question photo (PNG, JPG or WebP) and choose what you want — AI answer, NCERT-style solution, or mistake analysis.
           </p>
         </div>
@@ -386,26 +386,26 @@ export default function PhotoAIHub() {
         <div className="photo-ai-mode-grid" role="tablist" aria-label="Photo AI modes">
           {TABS.map(tab => (
             <button type="button" key={tab.id} role="tab" id={`photo-ai-tab-${tab.id}`} aria-selected={activeTab === tab.id} aria-controls={`photo-ai-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); const idx = TABS.findIndex((t) => t.id === tab.id); const nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (idx + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length; const next = TABS[nextIdx].id; setActiveTab(next); document.getElementById(`photo-ai-tab-${next}`)?.focus(); } }} style={{
-              padding: '16px 6px', borderRadius: '16px', minWidth: 0, border: `1.5px solid ${activeTab === tab.id ? tab.color : 'rgba(255,255,255,0.08)'}`,
+              padding: '16px 6px', borderRadius: '16px', minWidth: 0, border: `1.5px solid ${activeTab === tab.id ? tab.color : 'var(--app-border)'}`,
               background: activeTab === tab.id ? `${tab.color}18` : 'rgba(255,255,255,0.03)',
               cursor: 'pointer', textAlign: 'center', transition: 'all 0.25s',
               boxShadow: activeTab === tab.id ? `0 0 20px ${tab.color}30` : 'none',
             }}>
               <div aria-hidden="true" style={{ fontSize: '1.8rem', marginBottom: '6px' }}>{tab.icon}</div>
-              <div style={{ color: activeTab === tab.id ? '#f1f5f9' : '#94a3b8', fontWeight: 700, fontSize: '0.9rem', marginBottom: '4px' }}>{tab.label}</div>
-              <div style={{ color: '#94a3b8', fontSize: '0.8rem', lineHeight: 1.4 }}>{tab.sub}</div>
+              <div style={{ color: activeTab === tab.id ? 'var(--app-ink)' : 'var(--app-muted)', fontWeight: 700, fontSize: '0.9rem', marginBottom: '4px' }}>{tab.label}</div>
+              <div style={{ color: 'var(--app-muted)', fontSize: '0.8rem', lineHeight: 1.4 }}>{tab.sub}</div>
             </button>
           ))}
         </div>
 
         {/* Active Tab Panel */}
-        <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '22px', padding: 'clamp(16px, 5vw, 28px)', backdropFilter: 'blur(16px)' }}>
+        <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid var(--app-border)', borderRadius: '22px', padding: 'clamp(16px, 5vw, 28px)', backdropFilter: 'blur(16px)' }}>
           {/* Tab Label */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
             <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>{TABS.find(t => t.id === activeTab)?.icon}</span>
             <div>
-              <h2 style={{ color: '#f1f5f9', fontWeight: 700, fontSize: '1.1rem', margin: 0 }}>{TABS.find(t => t.id === activeTab)?.label}</h2>
-              <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>{TABS.find(t => t.id === activeTab)?.sub}</div>
+              <h2 style={{ color: 'var(--app-ink)', fontWeight: 700, fontSize: '1.1rem', margin: 0 }}>{TABS.find(t => t.id === activeTab)?.label}</h2>
+              <div style={{ color: 'var(--app-muted)', fontSize: '0.82rem' }}>{TABS.find(t => t.id === activeTab)?.sub}</div>
             </div>
           </div>
 
@@ -415,7 +415,7 @@ export default function PhotoAIHub() {
         </div>
 
         {/* Bottom Tip */}
-        <div style={{ textAlign: 'center', marginTop: '24px', color: '#94a3b8', fontSize: '0.9rem' }}>
+        <div style={{ textAlign: 'center', marginTop: '24px', color: 'var(--app-muted)', fontSize: '0.9rem' }}>
           Tip: your photo stays when you switch tabs, so you can solve it, check the NCERT-style answer, and find mistakes without uploading again.
         </div>
       </main>

@@ -265,7 +265,7 @@ const MockTestPage = () => {
 
     if (!isAuthReady(authState)) {
         return (
-            <main role="status" style={{ minHeight: '100vh', background: '#0f172a', color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+            <main role="status" style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
                 <Head>
                     <title>JEE Mock Test | JEE Solver</title>
                 </Head>
@@ -276,24 +276,24 @@ const MockTestPage = () => {
 
     if (phase !== 'test') {
         return (
-            <main style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)', fontFamily: "'Inter', sans-serif", color: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+            <main style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 60%, var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif", color: 'var(--app-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
                 <Head>
                     <title>Mock test | JEE Solver</title>
                 </Head>
                 <div style={{ maxWidth: '560px', width: '100%', textAlign: 'center' }}>
                     <div aria-hidden="true" style={{ fontSize: '3.5rem', marginBottom: '16px' }}>🎯</div>
                     <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 12px' }}>NTA-style mock test</h1>
-                    <div role="status" style={{ textAlign: 'left', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '14px', padding: '16px 20px', margin: '0 0 20px', lineHeight: 1.8, color: '#e2e8f0' }}>
+                    <div role="status" style={{ textAlign: 'left', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', padding: '16px 20px', margin: '0 0 20px', lineHeight: 1.8, color: 'var(--app-ink)' }}>
                         <p style={{ margin: 0 }}><strong>Time:</strong> up to 3 hours — the exact timer and question count appear when the test starts, before you answer anything.</p>
                         <p style={{ margin: 0 }}><strong>Marking:</strong> +4 for a correct answer, −1 for a wrong one, 0 if you leave it blank.</p>
                         <p style={{ margin: 0 }}><strong>Questions:</strong> from the server bank, which is still growing — this is not a full 75-question JEE Main paper yet.</p>
                         <p style={{ margin: 0 }}><strong>Leaving:</strong> you can leave mid-test; answers are saved on this device and the timer keeps running.</p>
                     </div>
-                    <p style={{ color: '#94a3b8', lineHeight: 1.7, margin: '0 0 28px' }}>
+                    <p style={{ color: 'var(--app-muted)', lineHeight: 1.7, margin: '0 0 28px' }}>
                         Coins (50 + 2 per correct answer) are awarded by the server, once per day. They are a bonus — the score and review are the real result.
                     </p>
                     {startError && (
-                        <p role="alert" style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '20px' }}>
+                        <p role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px', marginBottom: '20px' }}>
                             {startError}
                         </p>
                     )}
@@ -301,7 +301,7 @@ const MockTestPage = () => {
                         <button type="button"
                             onClick={() => startTest('standard')}
                             disabled={phase === 'loading'}
-                            style={{ padding: '16px', background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
+                            style={{ padding: '16px', background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: phase === 'loading' ? 'wait' : 'pointer' }}
                         >
                             {phase === 'loading' ? 'Starting your test…' : 'Start mock test'}
                         </button>
@@ -314,18 +314,18 @@ const MockTestPage = () => {
                                 Start advanced mock test
                             </button>
                         ) : (
-                            <div style={{ padding: '16px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', color: '#94a3b8', fontWeight: 600 }}>
+                            <div style={{ padding: '16px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-muted)', fontWeight: 600 }}>
                                 <Lock size={16} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
                                 Advanced mock test — {hardMockAvailable ? 'locked. You can unlock it in the rewards store, or start the standard test above.' : 'coming soon. The standard test above is ready now.'}
                                 {hardMockAvailable && (
                                     <>
                                         {' '}
-                                        <Link href="/store" className="tap-target" style={{ color: '#fbbf24' }}>Open rewards store →</Link>
+                                        <Link href="/store" className="tap-target" style={{ color: 'var(--app-amber-text)' }}>Open rewards store →</Link>
                                     </>
                                 )}
                             </div>
                         )}
-                        <Link href="/dashboard" className="tap-target" style={{ color: '#cbd5e1', textDecoration: 'none', fontWeight: 600, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Link href="/dashboard" className="tap-target" style={{ color: 'var(--app-text)', textDecoration: 'none', fontWeight: 600, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                             ← Back to dashboard
                         </Link>
                     </div>
@@ -349,13 +349,14 @@ const MockTestPage = () => {
                 <title>Mock test in progress | JEE Solver</title>
                 <style>{`
                     body { margin: 0; font-family: 'Inter', Arial, sans-serif; background: #f0f0f0; }
-                    .nta-container { display: flex; flex-direction: column; height: 100vh; }
+                    .nta-container { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
                     .top-bar { background: #1e3a8a; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
                     .timer-box { font-size: 1.2rem; font-weight: bold; display: flex; align-items: center; gap: 8px; }
                     .main-content { display: flex; flex: 1; overflow: hidden; }
                     .left-panel { flex: 3; display: flex; flex-direction: column; background: white; color: #000; margin: 10px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-                    .question-header { padding: 15px; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1rem; color: #1e3a8a; }
-                    .question-body { padding: 20px; flex: 1; overflow-y: auto; font-size: 1.1rem; color: #222; }
+                    .question-header { padding: 15px; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; font-weight: bold; font-size: 1.1rem; color: #1e3a8a; overflow-wrap: anywhere; }
+                    .question-body { padding: 20px; flex: 1; overflow-y: auto; font-size: 1.1rem; color: #222; overflow-wrap: anywhere; min-width: 0; }
+                    .option-item span { overflow-wrap: anywhere; min-width: 0; }
                     .options-list { margin-top: 20px; }
                     .option-item { margin-bottom: 8px; min-height: 48px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: #222; padding: 8px; border-radius: 8px; }
                     .option-item:hover { background: #eef2ff; }
@@ -390,11 +391,15 @@ const MockTestPage = () => {
                         .palette-grid { grid-template-columns: repeat(10, 1fr); }
                         .bottom-bar { flex-wrap: wrap; gap: 10px; }
                         .bottom-bar > div { width: 100%; display: flex; flex-wrap: wrap; gap: 5px; }
-                        .bottom-bar .btn { flex: 1 1 calc(33% - 5px); text-align: center; font-size: 0.85rem; padding: 10px 5px; white-space: nowrap; }
+                        .bottom-bar .btn { flex: 1 1 calc(33.333% - 7px); min-width: 0; text-align: center; font-size: 0.85rem; padding: 10px 5px; white-space: normal; overflow-wrap: anywhere; }
+                        .palette-btn { width: 100%; height: auto; aspect-ratio: 1 / 1; min-height: 44px; }
                         .bottom-bar > button { width: 100%; margin-top: 10px; }
                     }
                     @media (max-width: 600px) {
-                        .palette-grid { grid-template-columns: repeat(6, 1fr); }
+                        .palette-grid { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+                        .palette-btn { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+                        .question-body { padding: 16px; }
+                        .bottom-bar { padding: 12px; }
                         .top-bar h2 { font-size: 1.1rem; }
                         .timer-box { font-size: 1rem; }
                         .status-legend { grid-template-columns: 1fr; }
@@ -405,12 +410,12 @@ const MockTestPage = () => {
             <div className="top-bar" style={{ flexWrap: 'wrap', gap: 10 }}>
                 <h1 style={{ fontSize: '1.25rem', margin: 0 }}>Mock test ({questions.length} questions)</h1>
                 <div className="timer-box" role="timer" aria-label={`Time remaining ${formatTime(timeLeft)}`}
-                    style={timeLeft <= 300 ? { color: '#fca5a5' } : undefined}>
+                    style={timeLeft <= 300 ? { color: 'var(--app-alert)' } : undefined}>
                     <Clock size={24} aria-hidden="true" />
                     <span>{formatTime(timeLeft)}{timeLeft <= 300 && timeLeft > 0 ? ' — under 5 minutes left' : ''}</span>
                 </div>
                 <button type="button" onClick={() => setConfirmingLeave(true)}
-                    style={{ minHeight: 48, padding: '10px 18px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.6)', background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ minHeight: 48, padding: '10px 18px', borderRadius: 8, border: '1px solid var(--app-border)', background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                     Leave test
                 </button>
             </div>

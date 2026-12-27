@@ -301,15 +301,15 @@ const ProfilePage = () => {
 
     if (!user) {
         return (
-            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8">
+            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8">
                 <Head>
                     <title>My profile | JEE Solver</title>
                 </Head>
                 <p role={message ? 'alert' : 'status'}>{message || 'Loading your profile…'}</p>
                 {!message && (
                     <div aria-hidden="true" style={{ display: 'grid', gap: 16, maxWidth: 720, marginTop: 20 }}>
-                        <div className="skeleton" style={{ height: 180, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
-                        <div className="skeleton" style={{ height: 140, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
+                        <div className="skeleton" style={{ height: 180, borderRadius: 16, background: 'var(--app-card)' }} />
+                        <div className="skeleton" style={{ height: 140, borderRadius: 16, background: 'var(--app-card)' }} />
                     </div>
                 )}
             </main>
@@ -330,30 +330,30 @@ const ProfilePage = () => {
                 <title>My profile | JEE Solver</title>
             </Head>
 
-            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8">
+            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8">
                 <div className="max-w-4xl mx-auto">
-                    <header className="profile-header flex items-center justify-between mb-10">
-                         <button type="button" onClick={handleBackClick} className="flex items-center gap-2 text-blue-300 hover:text-blue-200 transition-colors" style={{ minHeight: 44 }}>
+                    <header className="profile-header flex flex-wrap items-center justify-between gap-3 mb-10">
+                         <button type="button" onClick={handleBackClick} className="flex items-center gap-2 text-[var(--app-blue-text)] hover:text-blue-200 transition-colors" style={{ minHeight: 44 }}>
                             <ArrowLeft size={18} />
                             Back to dashboard
                         </button>
-                        <h1 className="text-3xl sm:text-4xl font-black text-white text-center">My profile</h1>
+                        <h1 className="text-3xl sm:text-4xl font-black text-[var(--app-ink)] text-center min-w-0">My profile</h1>
                         <div className="hidden sm:block w-32" aria-hidden="true"></div>
                     </header>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div className="profile-card md:col-span-1 bg-white/5 border border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
+                        <div className="profile-card md:col-span-1 bg-[var(--app-card)] border border-[var(--app-border)] rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-center text-center">
                             <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4">
                                 {selectedAvatarOption?.icon ? (
                                     <span aria-hidden="true" style={{ fontSize: '4rem' }}>{selectedAvatarOption.icon}</span>
                                 ) : (
-                                    <User size={64} className="text-white" />
+                                    <User size={64} className="text-[var(--app-ink)]" />
                                 )}
                             </div>
-                            <h2 className="text-2xl font-bold text-white" style={{ overflowWrap: 'anywhere' }}>{displayName}</h2>
-                            <p className="text-gray-300" style={{ overflowWrap: 'anywhere' }}>{user.email}</p>
+                            <h2 className="text-2xl font-bold text-[var(--app-ink)]" style={{ overflowWrap: 'anywhere' }}>{displayName}</h2>
+                            <p className="text-[var(--app-text)]" style={{ overflowWrap: 'anywhere' }}>{user.email}</p>
                             <div className="mt-6 w-full">
-                                <h3 className="text-sm font-bold text-gray-300 mb-3">Avatar</h3>
+                                <h3 className="text-sm font-bold text-[var(--app-text)] mb-3">Avatar</h3>
                                 <div className="flex flex-col gap-2">
                                     {AVATAR_OPTIONS.map((option) => {
                                         const locked = option.id !== null && !isUnlocked(option.id);
@@ -363,7 +363,7 @@ const ProfilePage = () => {
                                                 key={option.name}
                                                 type="button"
                                                 onClick={() => handleLockedAvatar(option)}
-                                                className="w-full py-3 px-3 rounded-lg bg-white/5 border border-white/10 text-gray-300 font-semibold"
+                                                className="w-full py-3 px-3 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] text-[var(--app-text)] font-semibold"
                                                 style={{ minHeight: 48 }}
                                                 aria-label={`${option.name} is locked. See how many coins it needs and how to unlock it.`}
                                             >
@@ -378,7 +378,7 @@ const ProfilePage = () => {
                                                 aria-busy={avatarBusy}
                                                 onClick={() => handleSelectAvatar(option.id)}
                                                 style={{ minHeight: 48 }}
-                                                className={`w-full py-3 px-3 rounded-lg font-semibold border ${selected ? 'bg-blue-600 text-white border-blue-400' : 'bg-white/5 text-gray-200 border-white/10'}`}
+                                                className={`w-full py-3 px-3 rounded-lg font-semibold border ${selected ? 'bg-blue-600 text-[#FFFFFF] border-blue-400' : 'bg-[var(--app-card)] text-[var(--app-ink)] border-[var(--app-border)]'}`}
                                             >
                                                 {option.icon ? <span aria-hidden="true">{option.icon} </span> : ''}{option.name}{selected ? ' (selected)' : ''}
                                             </button>
@@ -388,40 +388,40 @@ const ProfilePage = () => {
                                 {lockedAvatarMessage && (
                                     <div role="status" className="text-sm text-amber-200 mt-3" style={{ lineHeight: 1.6 }}>
                                         <p>{lockedAvatarMessage}</p>
-                                        <button type="button" onClick={() => router.push('/store')} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                        <button type="button" onClick={() => router.push('/store')} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
                                             Open rewards store →
                                         </button>
                                     </div>
                                 )}
                                 {unlockError && (
-                                    <div role="alert" className="text-sm text-amber-300 mt-3">
+                                    <div role="alert" className="text-sm text-[var(--app-amber-text)] mt-3">
                                         <p>Your unlocks could not load, so an avatar may look locked even if you own it.</p>
-                                        <button type="button" onClick={() => refreshUnlocks()} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                        <button type="button" onClick={() => refreshUnlocks()} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
                                             Try loading unlocks again
                                         </button>
                                     </div>
                                 )}
-                                {avatarMessage && <p role="status" className="text-sm text-gray-300 mt-3">{avatarMessage}</p>}
+                                {avatarMessage && <p role="status" className="text-sm text-[var(--app-text)] mt-3">{avatarMessage}</p>}
                             </div>
                         </div>
 
-                        <div className="profile-card md:col-span-2 bg-white/5 border border-white/10 rounded-2xl p-8">
-                            <h3 className="text-2xl font-bold text-white mb-6">Account details</h3>
+                        <div className="profile-card md:col-span-2 bg-[var(--app-card)] border border-[var(--app-border)] rounded-2xl p-5 sm:p-8">
+                            <h3 className="text-2xl font-bold text-[var(--app-ink)] mb-6">Account details</h3>
                             <div className="space-y-6">
                                 <div className="flex items-center gap-4">
-                                    <Calendar className="text-blue-400" size={24} />
+                                    <Calendar className="text-[var(--app-blue-text)]" size={24} />
                                     <div>
-                                        <p className="text-sm text-gray-300">Member since</p>
-                                        <p className="text-lg font-semibold text-white">{memberSince}</p>
+                                        <p className="text-sm text-[var(--app-text)]">Member since</p>
+                                        <p className="text-lg font-semibold text-[var(--app-ink)]">{memberSince}</p>
                                     </div>
                                 </div>
 
                                 <div className="flex items-center gap-4">
-                                    <Target className="text-green-400" size={24} />
+                                    <Target className="text-[var(--app-teal)]" size={24} />
                                     <div>
                                         {isEditing ? (
                                             <>
-                                                <label htmlFor="daily-goal" className="text-sm text-gray-300">Daily study goal (questions a day)</label>
+                                                <label htmlFor="daily-goal" className="text-sm text-[var(--app-text)]">Daily study goal (questions a day)</label>
                                                 <input
                                                     id="daily-goal"
                                                     type="number"
@@ -433,19 +433,19 @@ const ProfilePage = () => {
                                                     aria-invalid={goalError ? true : undefined}
                                                     aria-describedby={goalError ? 'daily-goal-help daily-goal-error' : 'daily-goal-help'}
                                                     style={{ minHeight: 48 }}
-                                                    className="bg-black/20 border border-white/30 rounded-md px-3 py-2 w-28 text-lg font-semibold text-white block mt-1"
+                                                    className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 w-28 text-lg font-semibold text-[var(--app-ink)] block mt-1"
                                                 />
-                                                <p id="daily-goal-help" className="text-sm text-gray-300 mt-1">
+                                                <p id="daily-goal-help" className="text-sm text-[var(--app-text)] mt-1">
                                                     Between 1 and 500 questions a day. Pick a number you can hit on a school day.
                                                 </p>
                                                 {goalError && (
-                                                    <p id="daily-goal-error" role="alert" className="text-sm text-red-300 mt-1">{goalError}</p>
+                                                    <p id="daily-goal-error" role="alert" className="text-sm text-[var(--app-alert)] mt-1">{goalError}</p>
                                                 )}
                                             </>
                                         ) : (
                                             <>
-                                                <p className="text-sm text-gray-300">Daily study goal</p>
-                                                <p className="text-lg font-semibold text-white">{goalLoaded ? `${dailyGoal} questions a day` : 'Could not load — use Try again below'}</p>
+                                                <p className="text-sm text-[var(--app-text)]">Daily study goal</p>
+                                                <p className="text-lg font-semibold text-[var(--app-ink)]">{goalLoaded ? `${dailyGoal} questions a day` : 'Could not load — use Try again below'}</p>
                                             </>
                                         )}
                                     </div>
@@ -453,33 +453,33 @@ const ProfilePage = () => {
                             </div>
 
                             {profileLoadError && (
-                                <div role="alert" className="text-sm mt-4 text-red-300">
+                                <div role="alert" className="text-sm mt-4 text-[var(--app-alert)]">
                                     <p>{profileLoadError}</p>
-                                    <button type="button" onClick={retryProfileLoad} disabled={retryingProfile} aria-busy={retryingProfile} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                    <button type="button" onClick={retryProfileLoad} disabled={retryingProfile} aria-busy={retryingProfile} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
                                         {retryingProfile ? 'Retrying…' : 'Try again'}
                                     </button>
                                 </div>
                             )}
                             {message && (
-                                <p role={messageIsError ? 'alert' : 'status'} className={`text-sm mt-4 ${messageIsError ? 'text-red-300' : 'text-gray-300'}`}>{message}</p>
+                                <p role={messageIsError ? 'alert' : 'status'} className={`text-sm mt-4 ${messageIsError ? 'text-[var(--app-alert)]' : 'text-[var(--app-text)]'}`}>{message}</p>
                             )}
-                            <div className="mt-6 text-sm text-gray-300" style={{ lineHeight: 1.7 }}>
+                            <div className="mt-6 text-sm text-[var(--app-text)]" style={{ lineHeight: 1.7 }}>
                                 <p>
                                     Email verification: {user.emailVerified
                                         ? 'verified ✓'
                                         : 'not verified yet. Verification is optional right now — your account keeps working either way.'}
                                 </p>
                                 {!user.emailVerified && (
-                                    <button type="button" onClick={handleResendVerification} disabled={verifyBusy} aria-busy={verifyBusy} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                    <button type="button" onClick={handleResendVerification} disabled={verifyBusy} aria-busy={verifyBusy} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
                                         {verifyBusy ? 'Sending…' : 'Resend verification link'}
                                     </button>
                                 )}
                                 {verifyMessage && <p role="status">{verifyMessage}</p>}
                             </div>
 
-                            <div className="mt-8 pt-6 border-t border-white/10">
-                                <h3 className="text-lg font-bold text-white mb-3">Display name</h3>
-                                <label htmlFor="display-name" className="text-sm text-gray-300">Name shown on your profile and the leaderboard</label>
+                            <div className="mt-8 pt-6 border-t border-[var(--app-border)]">
+                                <h3 className="text-lg font-bold text-[var(--app-ink)] mb-3">Display name</h3>
+                                <label htmlFor="display-name" className="text-sm text-[var(--app-text)]">Name shown on your profile and the leaderboard</label>
                                 <div className="flex flex-col sm:flex-row gap-3 mt-2">
                                     <input
                                         id="display-name"
@@ -488,87 +488,87 @@ const ProfilePage = () => {
                                         maxLength={60}
                                         value={nameInput}
                                         onChange={(e) => { setNameInput(e.target.value); setNameMessage(''); }}
-                                        className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white flex-1"
+                                        className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] flex-1"
                                         style={{ minHeight: 48 }}
                                     />
-                                    <button type="button" onClick={handleSaveName} disabled={nameBusy} aria-busy={nameBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-lg" style={{ minHeight: 48 }}>
+                                    <button type="button" onClick={handleSaveName} disabled={nameBusy} aria-busy={nameBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg" style={{ minHeight: 48 }}>
                                         {nameBusy ? 'Saving…' : 'Save name'}
                                     </button>
                                 </div>
-                                {nameMessage && <p role="status" className="text-sm text-gray-300 mt-2">{nameMessage}</p>}
+                                {nameMessage && <p role="status" className="text-sm text-[var(--app-text)] mt-2">{nameMessage}</p>}
                             </div>
 
-                            <div className="mt-8 pt-6 border-t border-white/10">
-                                <h3 className="text-lg font-bold text-white mb-3">Change password</h3>
+                            <div className="mt-8 pt-6 border-t border-[var(--app-border)]">
+                                <h3 className="text-lg font-bold text-[var(--app-ink)] mb-3">Change password</h3>
                                 {hasPasswordProvider ? (
                                     <>
-                                        <p className="text-sm text-gray-300 mb-3">For safety, enter your current password first, then the new one (at least 8 characters).</p>
+                                        <p className="text-sm text-[var(--app-text)] mb-3">For safety, enter your current password first, then the new one (at least 8 characters).</p>
                                         <div className="grid gap-3">
                                             <div>
-                                                <label htmlFor="current-password" className="text-sm text-gray-300">Current password</label>
-                                                <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMessage(''); }} className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white block w-full mt-1" style={{ minHeight: 48 }} />
+                                                <label htmlFor="current-password" className="text-sm text-[var(--app-text)]">Current password</label>
+                                                <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMessage(''); }} className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] block w-full mt-1" style={{ minHeight: 48 }} />
                                             </div>
                                             <div>
-                                                <label htmlFor="new-password" className="text-sm text-gray-300">New password</label>
-                                                <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordMessage(''); }} className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white block w-full mt-1" style={{ minHeight: 48 }} />
+                                                <label htmlFor="new-password" className="text-sm text-[var(--app-text)]">New password</label>
+                                                <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordMessage(''); }} className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] block w-full mt-1" style={{ minHeight: 48 }} />
                                             </div>
                                             <div>
-                                                <label htmlFor="confirm-password" className="text-sm text-gray-300">Confirm new password</label>
-                                                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); }} className="bg-black/20 border border-white/30 rounded-md px-3 py-2 text-white block w-full mt-1" style={{ minHeight: 48 }} />
+                                                <label htmlFor="confirm-password" className="text-sm text-[var(--app-text)]">Confirm new password</label>
+                                                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); }} className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] block w-full mt-1" style={{ minHeight: 48 }} />
                                             </div>
-                                            <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-3 px-6 rounded-lg sm:w-auto" style={{ minHeight: 48 }}>
+                                            <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg sm:w-auto" style={{ minHeight: 48 }}>
                                                 {passwordBusy ? 'Changing…' : 'Change password'}
                                             </button>
                                         </div>
                                     </>
                                 ) : (
-                                    <p className="text-sm text-gray-300">This account signs in without a password, so there is no password to change here.</p>
+                                    <p className="text-sm text-[var(--app-text)]">This account signs in without a password, so there is no password to change here.</p>
                                 )}
-                                {passwordMessage && <p role="status" className="text-sm text-gray-300 mt-2">{passwordMessage}</p>}
-                                <p className="text-sm text-gray-300 mt-2">
-                                    <button type="button" onClick={() => router.push('/login')} className="text-blue-300 font-semibold" style={{ minHeight: 44 }}>
+                                {passwordMessage && <p role="status" className="text-sm text-[var(--app-text)] mt-2">{passwordMessage}</p>}
+                                <p className="text-sm text-[var(--app-text)] mt-2">
+                                    <button type="button" onClick={() => router.push('/login')} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
                                         Forgot your current password? Reset it from the login page
                                     </button>
                                 </p>
                             </div>
 
-                            <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-4">
+                            <div className="mt-10 pt-6 border-t border-[var(--app-border)] flex flex-col sm:flex-row gap-4">
                                 {isEditing ? (
                                      <>
-                                     <button type="button" onClick={handleUpdateProfile} disabled={saving} className="w-full sm:w-auto bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                     <button type="button" onClick={handleUpdateProfile} disabled={saving} className="w-full sm:w-auto bg-green-700 hover:bg-green-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                         {saving ? 'Saving…' : 'Save daily goal'}
                                     </button>
-                                     <button type="button" onClick={() => { setDailyGoal(savedDailyGoal); setIsEditing(false); setMessage(''); }} disabled={saving} className="w-full sm:w-auto bg-white/10 hover:bg-white/15 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                     <button type="button" onClick={() => { setDailyGoal(savedDailyGoal); setIsEditing(false); setMessage(''); }} disabled={saving} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                         Cancel
                                     </button>
                                      </>
                                 ) : (
-                                    <button type="button" disabled={!goalLoaded} onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    <button type="button" disabled={!goalLoaded} onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                         <Edit size={18} aria-hidden="true" /> Edit daily goal
                                     </button>
                                 )}
 
                                 {confirmingLogout ? (
                                     <>
-                                        <span role="status" className="text-sm text-gray-200 self-center">
+                                        <span role="status" className="text-sm text-[var(--app-ink)] self-center">
                                             Log out? Your progress stays saved.
                                         </span>
-                                        <button type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy} className="w-full sm:w-auto bg-red-700 disabled:opacity-60 hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
+                                        <button type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy} className="w-full sm:w-auto bg-red-700 disabled:opacity-60 hover:bg-red-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
                                             <LogOut size={18} aria-hidden="true" /> {logoutBusy ? 'Logging out…' : 'Yes, log out'}
                                         </button>
-                                        <button type="button" onClick={() => setConfirmingLogout(false)} disabled={logoutBusy} className="w-full sm:w-auto bg-white/10 hover:bg-white/15 text-white font-bold py-3 px-6 rounded-lg" style={{ minHeight: 48 }}>
+                                        <button type="button" onClick={() => setConfirmingLogout(false)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-lg" style={{ minHeight: 48 }}>
                                             Stay signed in
                                         </button>
                                     </>
                                 ) : (
-                                    <button type="button" onClick={() => setConfirmingLogout(true)} disabled={logoutBusy} className="w-full sm:w-auto bg-white/5 border border-red-400/50 disabled:opacity-60 hover:bg-white/10 text-red-300 font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
+                                    <button type="button" onClick={() => setConfirmingLogout(true)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] border border-red-400/50 disabled:opacity-60 hover:bg-[var(--app-card)] text-[var(--app-alert)] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
                                         <LogOut size={18} aria-hidden="true" /> Log out
                                     </button>
                                 )}
                             </div>
                         </div>
 
-                        <div className="profile-card md:col-span-3 bg-white/5 border border-white/10 rounded-2xl p-8">
+                        <div className="profile-card md:col-span-3 bg-[var(--app-card)] border border-[var(--app-border)] rounded-2xl p-5 sm:p-8">
                             <NotificationPreferences />
                         </div>
                     </div>
