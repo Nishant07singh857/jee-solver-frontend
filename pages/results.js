@@ -423,7 +423,7 @@ const ResultsPage = () => {
     if (scorePercentage >= 90) { grade = "Outstanding"; gradeColor = "text-[var(--app-amber-text)]"; heading = "Excellent result"; }
     else if (scorePercentage >= 75) { grade = "Great job"; gradeColor = "text-[var(--app-blue-text)]"; heading = "Strong result"; }
     else if (scorePercentage >= 50) { grade = "Good effort"; gradeColor = "text-[var(--app-teal)]"; heading = "Good progress — review the misses"; }
-    else { grade = "Keep going — review is where marks come from"; gradeColor = "text-orange-300"; heading = "This one was tough — let us fix the gaps"; }
+    else { grade = "Keep going — review is where marks come from"; gradeColor = "text-[var(--app-amber-text)]"; heading = "This one was tough — let us fix the gaps"; }
     const filteredReview = reviewQuestions
         .map((q, index) => ({ q, index }))
         .filter(({ q }) => reviewFilter === 'all'
@@ -661,7 +661,7 @@ const ResultsPage = () => {
                     width: 8px;
                 }
                 ::-webkit-scrollbar-track {
-                    background: rgba(15, 23, 42, 0.5);
+                    background: var(--app-card);
                 }
                 ::-webkit-scrollbar-thumb {
                     background: linear-gradient(to bottom, #2563EB, var(--app-blue));

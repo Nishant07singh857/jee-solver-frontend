@@ -17,7 +17,7 @@ const CosmicFocus = dynamic(() => import('../components/cosmicfocus'), {
         boxSizing: 'border-box',
       }}
     >
-      <p style={{ color: '#0B2A5B', textAlign: 'center', fontWeight: 700 }}>Loading wellness…</p>
+      <p style={{ color: 'var(--app-ink)', textAlign: 'center', fontWeight: 700 }}>Loading wellness…</p>
       <div
         aria-hidden="true"
         style={{

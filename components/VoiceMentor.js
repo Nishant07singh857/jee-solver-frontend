@@ -302,7 +302,7 @@ const VoiceMentor = () => {
                         minHeight: '80px', 
                         maxHeight: '120px', 
                         overflowY: 'auto', 
-                        background: 'rgba(0,0,0,0.3)', 
+                        background: 'var(--app-card-2)', 
                         borderRadius: '12px', 
                         padding: '12px',
                         fontSize: '0.9rem',
@@ -338,7 +338,7 @@ const VoiceMentor = () => {
                                     flex: 1, minWidth: 0, minHeight: 44,
                                     borderRadius: 10, padding: '10px 12px',
                                     border: '1px solid var(--app-border)',
-                                    background: 'rgba(2,6,23,0.65)', color: 'var(--app-ink)',
+                                    background: 'var(--app-card-2)', color: 'var(--app-ink)',
                                     fontSize: '1rem',
                                 }}
                             />

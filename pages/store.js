@@ -26,7 +26,7 @@ const ITEM_VISUALS = {
 
 const PageLayout = ({ children, coins, coinsStatus }) => (
   <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 50%, var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif" }}>
-    <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'rgba(15,23,42,0.8)' }}>
+    <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'var(--app-card)' }}>
       <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', minHeight: 44, padding: '4px 2px' }}>
         <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>🧠</span>
         <span style={{ color: 'var(--app-ink)', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
@@ -176,7 +176,7 @@ export default function Store() {
             const canAfford = jeeCoins !== null && jeeCoins >= item.price;
 
             return (
-              <div key={item.item_id} style={{ background: 'rgba(15,23,42,0.6)', border: `1px solid ${visual.color}40`, borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', opacity: comingSoon && !item.unlocked ? 0.75 : 1 }}>
+              <div key={item.item_id} style={{ background: 'var(--app-card)', border: `1px solid ${visual.color}40`, borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', opacity: comingSoon && !item.unlocked ? 0.75 : 1 }}>
                 <div aria-hidden="true" style={{ fontSize: '4rem', marginBottom: '16px', filter: item.unlocked ? 'none' : 'grayscale(0.5)' }}>{visual.icon}</div>
                 <h2 style={{ color: 'var(--app-ink)', fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>{item.name}</h2>
                 <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{item.description}</p>

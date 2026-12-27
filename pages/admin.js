@@ -744,7 +744,7 @@ export default function AdminPage() {
                     </ol>
                   )}
                   {q.correctAnswer && q.options.length === 0 && (
-                    <p className={styles.explanation} style={{ color: '#15803d', fontWeight: 700 }}>
+                    <p className={styles.explanation} style={{ color: 'var(--app-teal)', fontWeight: 700 }}>
                       Marked correct: {q.correctAnswer}
                     </p>
                   )}

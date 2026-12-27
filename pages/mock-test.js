@@ -410,7 +410,7 @@ const MockTestPage = () => {
             <div className="top-bar" style={{ flexWrap: 'wrap', gap: 10 }}>
                 <h1 style={{ fontSize: '1.25rem', margin: 0 }}>Mock test ({questions.length} questions)</h1>
                 <div className="timer-box" role="timer" aria-label={`Time remaining ${formatTime(timeLeft)}`}
-                    style={timeLeft <= 300 ? { color: 'var(--app-alert)' } : undefined}>
+                    style={timeLeft <= 300 ? { color: '#FCA5A5' } : undefined}>
                     <Clock size={24} aria-hidden="true" />
                     <span>{formatTime(timeLeft)}{timeLeft <= 300 && timeLeft > 0 ? ' — under 5 minutes left' : ''}</span>
                 </div>

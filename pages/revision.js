@@ -723,7 +723,7 @@ const RevisionPage = () => {
                                                 
                                                 {mistake.explanation && (
                                                     <div className="mistake-explanation">
-                                                        <Lightbulb size={14} style={{ color: '#eab308', flexShrink: 0 }} />
+                                                        <Lightbulb size={14} style={{ color: 'var(--app-amber-text)', flexShrink: 0 }} />
                                                         <p dangerouslySetInnerHTML={{ __html: sanitizeHtml(mistake.explanation) }}></p>
                                                     </div>
                                                 )}
@@ -1250,7 +1250,7 @@ const RevisionPage = () => {
                     font-size: 3rem;
                     font-weight: 800;
                     margin-bottom: 1rem;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .gradient-text {
@@ -1276,7 +1276,7 @@ const RevisionPage = () => {
                 }
 
                 .stat-card {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 20px;
@@ -1308,7 +1308,7 @@ const RevisionPage = () => {
                 .stat-info .stat-value {
                     font-size: 1.8rem;
                     font-weight: 800;
-                    color: white;
+                    color: var(--app-ink);
                     line-height: 1;
                 }
 
@@ -1344,7 +1344,7 @@ const RevisionPage = () => {
                 .tab-btn.active {
                     background: linear-gradient(135deg, #2563EB, var(--app-blue));
                     border-color: transparent;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .badge {
@@ -1352,7 +1352,7 @@ const RevisionPage = () => {
                     top: -8px;
                     right: -8px;
                     background: #ef4444;
-                    color: white;
+                    color: var(--app-ink);
                     font-size: 0.75rem;
                     padding: 0.15rem 0.4rem;
                     border-radius: 50px;
@@ -1370,7 +1370,7 @@ const RevisionPage = () => {
                 }
 
                 .flashcard-section, .catalog-section {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 24px;
@@ -1399,7 +1399,7 @@ const RevisionPage = () => {
                 .section-header h2 {
                     font-size: 1.2rem;
                     font-weight: 700;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .subject-filter {
@@ -1414,7 +1414,7 @@ const RevisionPage = () => {
                 .subject-filter select {
                     background: transparent;
                     border: none;
-                    color: white;
+                    color: var(--app-ink);
                     font-size: 0.85rem;
                     cursor: pointer;
                 }
@@ -1501,7 +1501,7 @@ const RevisionPage = () => {
 
                 .question-badge {
                     background: rgba(37, 99, 235, 0.2);
-                    color: #c084fc;
+                    color: var(--app-blue-text);
                 }
 
                 .answer-badge {
@@ -1512,7 +1512,7 @@ const RevisionPage = () => {
                 .question-text, .answer-text {
                     font-size: 1.1rem;
                     line-height: 1.6;
-                    color: white;
+                    color: var(--app-ink);
                     margin: 1rem 0;
                 }
 
@@ -1587,7 +1587,7 @@ const RevisionPage = () => {
                     border: none;
                     padding: 0.75rem 2rem;
                     border-radius: 12px;
-                    color: white;
+                    color: var(--app-ink);
                     font-weight: 600;
                     cursor: pointer;
                     display: flex;
@@ -1645,7 +1645,7 @@ const RevisionPage = () => {
                 .subject-info h3 {
                     font-size: 0.95rem;
                     font-weight: 600;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .question-count {
@@ -1735,7 +1735,7 @@ const RevisionPage = () => {
                 .empty-state {
                     text-align: center;
                     padding: 4rem;
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 24px;
@@ -1755,7 +1755,7 @@ const RevisionPage = () => {
 
                 .empty-state h3 {
                     font-size: 1.3rem;
-                    color: white;
+                    color: var(--app-ink);
                     margin-bottom: 0.5rem;
                 }
 
@@ -1769,7 +1769,7 @@ const RevisionPage = () => {
                     border: none;
                     padding: 0.75rem 1.5rem;
                     border-radius: 12px;
-                    color: white;
+                    color: var(--app-ink);
                     font-weight: 600;
                     cursor: pointer;
                     display: inline-flex;
@@ -1796,7 +1796,7 @@ const RevisionPage = () => {
                 }
 
                 .performance-card, .improvement-card, .resources-card {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 24px;
@@ -1817,7 +1817,7 @@ const RevisionPage = () => {
                 .card-header h3 {
                     font-size: 1.1rem;
                     font-weight: 700;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .subjects-list {
@@ -1843,7 +1843,7 @@ const RevisionPage = () => {
 
                 .subject-name {
                     font-weight: 600;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .subject-stats {
@@ -1858,7 +1858,7 @@ const RevisionPage = () => {
 
                 .progress-bar-container {
                     height: 4px;
-                    background: rgba(255, 255, 255, 0.1);
+                    background: var(--app-card-2);
                     border-radius: 2px;
                     overflow: hidden;
                     margin: 0.5rem 0;
@@ -1979,7 +1979,7 @@ const RevisionPage = () => {
                 }
 
                 .revision-tip svg {
-                    color: #f59e0b;
+                    color: var(--app-amber-text);
                     flex-shrink: 0;
                 }
 
@@ -2024,7 +2024,7 @@ const RevisionPage = () => {
                 .resource-item h4 {
                     font-size: 0.9rem;
                     font-weight: 600;
-                    color: white;
+                    color: var(--app-ink);
                     margin-bottom: 0.2rem;
                 }
 
@@ -2118,7 +2118,7 @@ const RevisionPage = () => {
                 }
 
                 .mistakes-layout {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     border: 1px solid var(--app-border);
                     border-radius: 20px;
                     padding: 2rem;
@@ -2165,7 +2165,7 @@ const RevisionPage = () => {
 
                 .due-badge { background: rgba(239, 68, 68, 0.2); color: var(--app-alert); }
                 .upcoming-badge { background: rgba(37, 99, 235, 0.2); color: var(--app-blue-text); }
-                .topic-badge { background: rgba(255,255,255,0.1); font-size: 0.75rem; padding: 0.3rem 0.6rem; border-radius: 6px; }
+                .topic-badge { background: var(--app-card-2); font-size: 0.75rem; padding: 0.3rem 0.6rem; border-radius: 6px; }
 
                 .mistake-question { font-size: 1.1rem; margin-bottom: 1.5rem; font-weight: 500; }
                 
@@ -2188,7 +2188,7 @@ const RevisionPage = () => {
                 .wrong-answer .label { color: var(--app-alert); font-size: 0.8rem; text-transform: uppercase; }
                 
                 .correct-answer { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
-                .correct-answer .label { color: #6ee7b7; font-size: 0.8rem; text-transform: uppercase; }
+                .correct-answer .label { color: var(--app-teal); font-size: 0.8rem; text-transform: uppercase; }
 
                 .mistake-explanation {
                     display: flex;
@@ -2197,7 +2197,7 @@ const RevisionPage = () => {
                     padding: 1rem;
                     border-radius: 10px;
                     font-size: 0.9rem;
-                    color: var(--secondary-text, #94a3b8);
+                    color: var(--app-muted);
                     margin-bottom: 1.5rem;
                     flex: 1;
                 }
@@ -2216,16 +2216,16 @@ const RevisionPage = () => {
                     align-items: center;
                     gap: 1rem;
                     font-size: 0.85rem;
-                    color: var(--secondary-text, #94a3b8);
+                    color: var(--app-muted);
                 }
 
                 .spaced-rep-progress .dots { display: flex; gap: 0.5rem; }
-                .spaced-rep-progress .dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+                .spaced-rep-progress .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--app-card-2); }
                 .spaced-rep-progress .dot.done { background: var(--accent-green, #22c55e); box-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
 
                 .mark-reviewed-btn {
                     background: var(--accent-blue, #2563EB);
-                    color: white;
+                    color: var(--app-ink);
                     border: none;
                     padding: 0.6rem 1.2rem;
                     border-radius: 8px;

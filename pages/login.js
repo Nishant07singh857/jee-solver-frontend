@@ -742,7 +742,7 @@ const LoginPage = () => {
         .auth-container {
           width: 100%;
           max-width: 450px;
-          background: rgba(15, 23, 42, 0.8);
+          background: var(--app-card);
           backdrop-filter: blur(10px);
           border: 1px solid var(--app-border);
           border-radius: 16px;
@@ -772,7 +772,7 @@ const LoginPage = () => {
         
         .view-toggle {
           display: flex;
-          background: rgba(255, 255, 255, 0.1);
+          background: var(--app-card-2);
           border-radius: 12px;
           padding: 4px;
           margin-bottom: 25px;
@@ -829,7 +829,7 @@ const LoginPage = () => {
         .input-wrapper input {
           width: 100%;
           padding: 15px 15px 15px 45px;
-          background: rgba(15, 23, 42, 0.5);
+          background: var(--app-card);
           border: 1px solid var(--app-border);
           border-radius: 12px;
           color: white;
@@ -923,7 +923,7 @@ const LoginPage = () => {
           background: rgba(239, 68, 68, 0.2);
           border: 1px solid rgba(239, 68, 68, 0.3);
           border-radius: 8px;
-          color: #fecaca;
+          color: var(--app-alert);
           font-size: 0.9rem;
           display: flex;
           align-items: center;

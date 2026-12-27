@@ -12,7 +12,7 @@ import { toast } from '../lib/toast';
 
 const PageLayout = ({ children }) => (
   <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 50%, var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif" }}>
-    <nav className="ncert-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'rgba(15,23,42,0.8)' }}>
+    <nav className="ncert-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'var(--app-card)' }}>
       <Link href="/dashboard" className="ncert-logo" aria-label="JEE Solver dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', minWidth: 44, minHeight: 44 }}>
         <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>🧠</span>
         <span className="ncert-logo-text" style={{ color: 'var(--app-ink)', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
@@ -194,7 +194,7 @@ export default function NCERTMockTest() {
             <span aria-hidden="true" style={{ fontSize: '20px' }}>📚</span>
             <span style={{ color: 'var(--app-blue-text)', fontSize: '14px', fontWeight: 600, letterSpacing: '0.1em' }}>NCERT chapter practice</span>
           </div>
-          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, background: 'linear-gradient(135deg, #e2e8f0, #a5b4fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>
+          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, background: 'linear-gradient(135deg, var(--app-navy), var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>
             Custom chapter practice test
           </h1>
           <p style={{ color: 'var(--app-muted)', fontSize: '1.1rem' }}>Generate exam-pattern AI practice questions for NCERT chapters. If textbook grounding is active, the generated test says so; otherwise it is labelled AI Generated.</p>
@@ -225,7 +225,7 @@ export default function NCERTMockTest() {
 
         {/* Config Panel */}
         {!quiz && (
-          <div style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid var(--app-border)', borderRadius: '20px', padding: '30px', marginBottom: '30px', backdropFilter: 'blur(12px)' }} className="ncert-card">
+          <div style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '20px', padding: '30px', marginBottom: '30px', backdropFilter: 'blur(12px)' }} className="ncert-card">
             <h2 style={{ color: 'var(--app-ink)', fontWeight: 700, marginBottom: '24px', fontSize: '1.3rem' }}>Configure your test</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
               <div>
@@ -285,7 +285,7 @@ export default function NCERTMockTest() {
             </div>
 
             {quiz.questions.map((q, qIdx) => (
-              <div key={qIdx} className="ncert-card" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid var(--app-border)', borderRadius: '16px', padding: '24px', marginBottom: '20px', backdropFilter: 'blur(12px)' }}>
+              <div key={qIdx} className="ncert-card" style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '16px', padding: '24px', marginBottom: '20px', backdropFilter: 'blur(12px)' }}>
                 <div style={{ display: 'flex', gap: '14px', marginBottom: '20px' }}>
                   <span style={{ background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', color: '#fff', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.9rem', flexShrink: 0 }}>Q{qIdx + 1}</span>
                   <p style={{ color: 'var(--app-ink)', fontSize: '1rem', lineHeight: 1.7, margin: 0 }}>{q.question}</p>
@@ -339,7 +339,7 @@ export default function NCERTMockTest() {
                   ? `${String.fromCharCode(65 + r.correctIndex)}. ${q.options[r.correctIndex]}`
                   : 'Not available');
               return (
-              <div key={q.id || qIdx} className="ncert-card" style={{ background: 'rgba(15,23,42,0.7)', border: `1px solid ${r?.isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: '16px', padding: '24px', marginBottom: '16px', backdropFilter: 'blur(12px)' }}>
+              <div key={q.id || qIdx} className="ncert-card" style={{ background: 'var(--app-card)', border: `1px solid ${r?.isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: '16px', padding: '24px', marginBottom: '16px', backdropFilter: 'blur(12px)' }}>
                 <p style={{ color: 'var(--app-ink)', fontWeight: 600, marginBottom: '12px' }}>Q{qIdx + 1}. {q.question}</p>
                 <p style={{ color: r?.isCorrect ? 'var(--app-teal)' : 'var(--app-alert)', fontWeight: 700, marginBottom: '12px' }}>
                   {r?.isCorrect ? '✓ You got this right.'

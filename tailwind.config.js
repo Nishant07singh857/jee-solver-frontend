@@ -7,6 +7,7 @@
 // reset + inline/styled-jsx par chalte hain, poora preflight
 // reset unki UI badal deta. Utilities phir bhi poori milti hain.
 module.exports = {
+  darkMode: ['selector', "html[data-premium-theme='dark']"],
   content: [
     './pages/**/*.{js,jsx}',
     './components/**/*.{js,jsx}',

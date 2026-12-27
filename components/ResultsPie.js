@@ -25,7 +25,7 @@ export default function ResultsPie({ data, colors }) {
           data={data} dataKey="value" nameKey="name" cx="50%" cy="50%"
           outerRadius={60} innerRadius={42} paddingAngle={8}
           label={({ value }) => `${percentOf(value)}%`}
-          labelLine={{ stroke: '#cbd5e1' }}
+          labelLine={{ stroke: 'var(--app-border-strong)' }}
         >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={colors[index % colors.length]} stroke="rgba(255,255,255,0.1)" strokeWidth={2} />

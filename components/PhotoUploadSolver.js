@@ -670,7 +670,7 @@ const PhotoUploadSolver = ({
                     font-size: 3.5rem;
                     font-weight: 800;
                     margin-bottom: 1rem;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .gradient-text {
@@ -722,7 +722,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .upload-card {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 24px;
@@ -743,7 +743,7 @@ const PhotoUploadSolver = ({
                     align-items: center;
                     justify-content: center;
                     margin-bottom: 1rem;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .card-icon.purple {
@@ -753,7 +753,7 @@ const PhotoUploadSolver = ({
                 .card-header h2 {
                     font-size: 1.3rem;
                     font-weight: 700;
-                    color: white;
+                    color: var(--app-ink);
                     margin-bottom: 0.25rem;
                 }
 
@@ -803,7 +803,7 @@ const PhotoUploadSolver = ({
                 }
                 .upload-help, .submit-help {
                     font-size: 0.85rem;
-                    color: #b6c4d8;
+                    color: var(--app-muted);
                     margin-top: 0.75rem;
                     line-height: 1.5;
                 }
@@ -813,7 +813,7 @@ const PhotoUploadSolver = ({
                     justify-content: space-between;
                     gap: 1rem;
                     margin-top: 0.75rem;
-                    color: #b6c4d8;
+                    color: var(--app-muted);
                     font-size: 0.9rem;
                     text-align: left;
                 }
@@ -835,7 +835,7 @@ const PhotoUploadSolver = ({
                 }
                 .error-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
                 .error-retry { background: #b91c1c; border: none; color: #fff; }
-                .error-dismiss { background: transparent; border: 1px solid rgba(254,202,202,0.6); color: #fecaca; }
+                .error-dismiss { background: transparent; border: 1px solid rgba(254,202,202,0.6); color: var(--app-alert); }
                 @media (prefers-reduced-motion: reduce) {
                     .gradient-orb, .preview-section, .solution-card { animation: none; }
                     .upload-area, .back-button, .upload-button, .solve-button, .feedback-button { transition: none; }
@@ -861,7 +861,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .upload-content h3 {
-                    color: white;
+                    color: var(--app-ink);
                     font-size: 1.1rem;
                     font-weight: 600;
                 }
@@ -873,7 +873,7 @@ const PhotoUploadSolver = ({
 
                 .upload-button {
                     background: linear-gradient(135deg, #2563eb, #1d4ed8);
-                    color: white;
+                    color: var(--app-ink);
                     border: none;
                     min-height: 44px;
                     padding: 0.6rem 1.5rem;
@@ -921,7 +921,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .preview-header h3 {
-                    color: white;
+                    color: var(--app-ink);
                     font-size: 0.9rem;
                     font-weight: 600;
                 }
@@ -965,7 +965,7 @@ const PhotoUploadSolver = ({
                     justify-content: space-between;
                     gap: 0.75rem;
                     font-size: 0.85rem;
-                    color: #b6c4d8;
+                    color: var(--app-muted);
                 }
 
                 .file-name {
@@ -991,7 +991,7 @@ const PhotoUploadSolver = ({
                     border: none;
                     padding: 1rem;
                     border-radius: 12px;
-                    color: white;
+                    color: var(--app-ink);
                     font-size: 1rem;
                     font-weight: 600;
                     cursor: pointer;
@@ -1027,7 +1027,7 @@ const PhotoUploadSolver = ({
 
                 /* Tips Card */
                 .tips-card {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 24px;
@@ -1079,19 +1079,19 @@ const PhotoUploadSolver = ({
                 }
 
                 .error-card h3 {
-                    color: #fecaca;
+                    color: var(--app-alert);
                     font-size: 0.9rem;
                     font-weight: 600;
                     margin-bottom: 0.25rem;
                 }
 
                 .error-card p {
-                    color: #fecaca;
+                    color: var(--app-alert);
                     font-size: 0.85rem;
                 }
 
                 .solution-card {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 24px;
@@ -1115,13 +1115,13 @@ const PhotoUploadSolver = ({
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    color: white;
+                    color: var(--app-ink);
                 }
 
                 .solution-header h2 {
                     font-size: 1.3rem;
                     font-weight: 700;
-                    color: white;
+                    color: var(--app-ink);
                     margin-bottom: 0.25rem;
                 }
 
@@ -1179,7 +1179,7 @@ const PhotoUploadSolver = ({
 
                 /* Solution Placeholder */
                 .solution-placeholder {
-                    background: rgba(15, 23, 42, 0.6);
+                    background: var(--app-card);
                     backdrop-filter: blur(20px);
                     border: 1px solid var(--app-border);
                     border-radius: 24px;
@@ -1202,7 +1202,7 @@ const PhotoUploadSolver = ({
                 .solution-placeholder h3 {
                     font-size: 1.3rem;
                     font-weight: 700;
-                    color: white;
+                    color: var(--app-ink);
                     margin-bottom: 0.5rem;
                 }
 

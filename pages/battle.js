@@ -290,19 +290,19 @@ const BattlePage = () => {
             <Head>
                 <title>1v1 Quiz Battle | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; background: var(--app-bg); color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+                    body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
                     .battle-container { min-height: 100vh; padding: 20px; position: relative; }
                     .bg-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80vw; height: 80vw; background: radial-gradient(circle, rgba(220,38,38,0.1) 0%, rgba(0,0,0,0) 70%); z-index: -1; }
-                    .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: rgba(15,23,42,0.8); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid var(--app-border); }
+                    .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: var(--app-card); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid var(--app-border); }
                     .btn-back { background: none; border: none; color: var(--app-text); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 48px; padding: 10px; }
-                    .btn-back:hover { color: white; }
+                    .btn-back:hover { color: var(--app-blue-text); }
                     
                     .finding-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; min-height: 70dvh; padding: 24px 0; box-sizing: border-box; }
                     .radar { width: 150px; height: 150px; border-radius: 50%; border: 2px solid #2563EB; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(37, 99, 235,0.3); }
                     .radar::after { content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 70%, rgba(37, 99, 235,0.5) 100%); animation: scan 2s linear infinite; }
                     @keyframes scan { 100% { transform: rotate(360deg); } }
                     
-                    .vs-board { display: flex; justify-content: space-between; align-items: center; margin: 40px auto; max-width: 800px; background: rgba(30,41,59,0.5); padding: 20px; border-radius: 20px; border: 1px solid var(--app-border); }
+                    .vs-board { display: flex; justify-content: space-between; align-items: center; margin: 40px auto; max-width: 800px; background: var(--app-card); padding: 20px; border-radius: 20px; border: 1px solid var(--app-border); }
                     .player-card { text-align: center; width: 30%; }
                     .p-avatar { width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; margin-bottom: 10px; }
                     .p1-av { background: linear-gradient(135deg, #2563EB, #2563eb); border: 3px solid #60a5fa; box-shadow: 0 0 20px rgba(37, 99, 235,0.5); }
@@ -310,7 +310,7 @@ const BattlePage = () => {
                     .score { font-size: 2.5rem; font-weight: 900; margin-top: 10px; }
                     .score.p1 { color: var(--app-blue-text); }
                     .score.p2 { color: var(--app-alert); }
-                    .vs-text { font-size: 3rem; font-weight: 900; background: linear-gradient(to bottom, #fbbf24, #f59e0b); -webkit-background-clip: text; color: transparent; font-style: italic; }
+                    .vs-text { font-size: 3rem; font-weight: 900; background: linear-gradient(to bottom, #92400e, #b45309); -webkit-background-clip: text; color: transparent; font-style: italic; }
                     
                     .game-area { max-width: 800px; margin: 0 auto; }
                     .timer-bar { height: 10px; background: #334155; border-radius: 5px; overflow: hidden; margin-bottom: 20px; }
@@ -320,14 +320,14 @@ const BattlePage = () => {
                     .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; color: var(--app-muted); font-weight: 600; }
                     .q-text { font-size: 1.2rem; line-height: 1.6; margin-bottom: 30px; }
                     .options-grid { display: grid; gap: 15px; }
-                    .option-btn { min-height: 56px; background: rgba(15,23,42,0.6); border: 1px solid var(--app-border); padding: 15px 20px; border-radius: 12px; color: white; font-size: 1.1rem; cursor: pointer; text-align: left; transition: all 0.2s; }
+                    .option-btn { min-height: 56px; background: var(--app-card); border: 1px solid var(--app-border); padding: 15px 20px; border-radius: 12px; color: var(--app-ink); font-size: 1.1rem; cursor: pointer; text-align: left; transition: all 0.2s; }
                     .option-btn:hover:not(:disabled) { background: rgba(37, 99, 235,0.2); border-color: #2563EB; }
                     .option-btn.selected { background: rgba(37, 99, 235,0.4); border-color: #2563EB; }
                     .option-btn.correct { background: rgba(34,197,94,0.3); border-color: #22c55e; }
                     .option-btn.wrong { background: rgba(239,68,68,0.3); border-color: #ef4444; }
                     
                     .finished-screen { text-align: center; margin-top: 50px; }
-                    .winner-text { font-size: clamp(1.8rem, 6vw, 3rem); overflow-wrap: anywhere; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, #fcd34d, #f59e0b); -webkit-background-clip: text; color: transparent; }
+                    .winner-text { font-size: clamp(1.8rem, 6vw, 3rem); overflow-wrap: anywhere; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, #92400e, #b45309); -webkit-background-clip: text; color: transparent; }
                     .btn-primary { min-height: 52px; background: linear-gradient(to right, var(--app-blue), var(--app-blue)); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
                     .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(124,58,237,0.3); }
                     .btn-primary:disabled { opacity: 0.6; cursor: wait; }
@@ -368,7 +368,7 @@ const BattlePage = () => {
             </nav>
 
             {error && (
-                <div role="alert" style={{ maxWidth: '800px', margin: '20px auto 0', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '12px 16px', color: '#fecaca' }}>
+                <div role="alert" style={{ maxWidth: '800px', margin: '20px auto 0', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '12px 16px', color: 'var(--app-alert)' }}>
                     {error}
                 </div>
             )}

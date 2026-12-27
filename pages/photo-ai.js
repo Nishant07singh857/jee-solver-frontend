@@ -158,7 +158,7 @@ const DoubtSolverTab = ({ file, setFile, preview, setPreview }) => {
         </button>
       )}
       {result && (
-        <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(37, 99, 235,0.25)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
+        <div role="status" aria-live="polite" style={{ background: 'var(--app-card)', border: '1px solid rgba(37, 99, 235,0.25)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
           <h2 style={{ color: 'var(--app-blue-text)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Solution</h2>
           <FormatText text={result} />
           <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
@@ -227,7 +227,7 @@ const NCERTSolverTab = ({ file, setFile, preview, setPreview }) => {
             <h3 style={{ color: 'var(--app-blue-text)', fontSize: '0.9rem', fontWeight: 700, margin: '0 0 6px' }}>Question detected</h3>
             <div style={{ color: 'var(--app-ink)', fontSize: '0.95rem', lineHeight: 1.7, overflowWrap: 'anywhere', minWidth: 0 }}>{result.extracted_question}</div>
           </div>
-          <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere' }}>
+          <div role="status" aria-live="polite" style={{ background: 'var(--app-card)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere' }}>
             <h2 style={{ color: 'var(--app-amber-text)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>{result.ncert_grounded ? 'NCERT-grounded solution' : 'AI solution (not textbook-verified)'}</h2>
             <FormatText text={result.solution} />
             <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result.solution); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
@@ -291,7 +291,7 @@ const MistakeFinderTab = ({ file, setFile, preview, setPreview }) => {
         </button>
       )}
       {result && (
-        <div role="status" aria-live="polite" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
+        <div role="status" aria-live="polite" style={{ background: 'var(--app-card)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '18px', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
           <h2 style={{ color: 'var(--app-alert)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Mistake analysis</h2>
           <FormatText text={result} />
           <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '12px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
@@ -307,7 +307,7 @@ const MistakeFinderTab = ({ file, setFile, preview, setPreview }) => {
 // ═══════════════════════════════════════════════════════════════════════════════
 const TABS = [
   { id: 'doubt',   icon: '🎯', label: 'Photo solver',    sub: 'Get step-by-step AI solution',  color: 'var(--app-blue)' },
-  { id: 'ncert',   icon: '📚', label: 'NCERT solution',    sub: 'NCERT-style AI answer; grounding shown after solving', color: '#f59e0b' },
+  { id: 'ncert',   icon: '📚', label: 'NCERT solution',    sub: 'NCERT-style AI answer; grounding shown after solving', color: 'var(--app-amber-text)' },
   { id: 'mistake', icon: '🔬', label: 'Mistake finder',    sub: 'Find exact error in your attempt', color: '#ef4444' },
 ];
 
@@ -374,7 +374,7 @@ export default function PhotoAIHub() {
             <span aria-hidden="true" style={{ fontSize: '18px' }}>📸</span>
             <span style={{ color: 'var(--app-blue-text)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.12em' }}>Photo AI hub</span>
           </div>
-          <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 900, background: 'linear-gradient(135deg, #e2e8f0 30%, #c4b5fd)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 12px' }}>
+          <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 900, background: 'linear-gradient(135deg, var(--app-navy) 30%, var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 12px' }}>
             All-in-one photo solver
           </h1>
           <p style={{ color: 'var(--app-muted)', fontSize: '1.05rem', maxWidth: '520px', margin: '0 auto' }}>
@@ -399,7 +399,7 @@ export default function PhotoAIHub() {
         </div>
 
         {/* Active Tab Panel */}
-        <div style={{ background: 'rgba(15,23,42,0.6)', border: '1px solid var(--app-border)', borderRadius: '22px', padding: 'clamp(16px, 5vw, 28px)', backdropFilter: 'blur(16px)' }}>
+        <div style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '22px', padding: 'clamp(16px, 5vw, 28px)', backdropFilter: 'blur(16px)' }}>
           {/* Tab Label */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
             <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>{TABS.find(t => t.id === activeTab)?.icon}</span>

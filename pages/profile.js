@@ -386,7 +386,7 @@ const ProfilePage = () => {
                                     })}
                                 </div>
                                 {lockedAvatarMessage && (
-                                    <div role="status" className="text-sm text-amber-200 mt-3" style={{ lineHeight: 1.6 }}>
+                                    <div role="status" className="text-sm text-[var(--app-amber-text)] mt-3" style={{ lineHeight: 1.6 }}>
                                         <p>{lockedAvatarMessage}</p>
                                         <button type="button" onClick={() => router.push('/store')} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
                                             Open rewards store →

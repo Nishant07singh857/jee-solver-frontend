@@ -735,7 +735,7 @@ const ProgressPage = () => {
                         border-radius: 1.5rem; 
                         font-size: 0.75rem; 
                         font-weight: 600; 
-                        background: rgba(255, 255, 255, 0.1); 
+                        background: var(--app-card-2); 
                     }
                     
                     @media (min-width: 640px) {
@@ -765,7 +765,7 @@ const ProgressPage = () => {
                     .stat-value { 
                         font-size: 1.75rem; 
                         font-weight: 800; 
-                        color: white; 
+                        color: var(--app-ink); 
                         line-height: 1; 
                     }
                     
@@ -828,7 +828,7 @@ const ProgressPage = () => {
                     .chart-title { 
                         font-size: 1.25rem; 
                         font-weight: 700; 
-                        color: white; 
+                        color: var(--app-ink); 
                         margin-bottom: 1.25rem; 
                         display: flex; 
                         align-items: center; 
@@ -862,7 +862,7 @@ const ProgressPage = () => {
                     .heatmap-title { 
                         font-size: 1.25rem; 
                         font-weight: 700; 
-                        color: white; 
+                        color: var(--app-ink); 
                         margin-bottom: 1.25rem; 
                         display: flex; 
                         align-items: center; 
@@ -934,7 +934,7 @@ const ProgressPage = () => {
                         padding: 0.875rem 0.4rem; 
                         border-radius: 0.875rem; 
                         text-align: center; 
-                        color: white; 
+                        color: var(--app-ink); 
                         font-weight: 600; 
                         transition: all 0.3s ease; 
                         background: linear-gradient(135deg, var(--tw-gradient-stops)); 
@@ -1034,7 +1034,7 @@ const ProgressPage = () => {
                     }
                     
                     .custom-tooltip { 
-                        background: rgba(30, 41, 59, 0.95); 
+                        background: var(--app-card); 
                         border: 1px solid var(--app-border); 
                         border-radius: 0.5rem; 
                         padding: 0.75rem; 
@@ -1048,7 +1048,7 @@ const ProgressPage = () => {
                     }
                     
                     .tooltip-value { 
-                        color: white; 
+                        color: var(--app-ink); 
                         font-weight: 600; 
                     }
                     
@@ -1259,7 +1259,7 @@ const ProgressPage = () => {
                         {/* Left Column: Subject Performance Chart */}
                         <section className="chart-container progress-section">
                             <h2 className="chart-title">
-                                <BarChart2 className="text-orange-400 w-5 h-5 sm:w-7 sm:h-7" />
+                                <BarChart2 className="text-[var(--app-amber-text)] w-5 h-5 sm:w-7 sm:h-7" />
                                 Subject performance (recent quizzes)
                             </h2>
                             {subjectPerformance.some(subject => subject.accuracy > 0) ? (

@@ -44,7 +44,7 @@ import { toast } from '../lib/toast';
 // Coins nahi milte. Ye 29-sawal diagnostic hai — JEE rank/percentile
 // ka koi dawa nahi (cohort data hai hi nahi).
 const shell = { minHeight: '100vh', background: 'linear-gradient(135deg,var(--app-bg) 0%,var(--app-bg) 60%,var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif", color: 'var(--app-ink)', padding: '24px 16px 64px' };
-const card = { maxWidth: 760, margin: '0 auto', background: 'rgba(15,23,42,0.65)', border: '1px solid var(--app-border)', borderRadius: 20, padding: '28px 24px' };
+const card = { maxWidth: 760, margin: '0 auto', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 20, padding: '28px 24px' };
 const primaryBtn = { padding: '14px 28px', minHeight: 48, borderRadius: 14, border: 'none', background: 'linear-gradient(135deg,var(--app-blue),var(--app-blue))', color: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' };
 const ghostBtn = { padding: '12px 22px', minHeight: 44, borderRadius: 12, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-ink)', fontWeight: 600, cursor: 'pointer' };
 
@@ -376,7 +376,7 @@ export default function AssessmentPage() {
                         <p style={{ margin: '0 0 8px', color: 'var(--app-blue-text)', fontWeight: 700, fontSize: '0.85rem' }}>{r.subject || q.subject}{r.topic || q.topic ? ` · ${r.topic || q.topic}` : ''} — {r.selectedIndex === null || r.selectedIndex === undefined ? 'Not attempted' : r.isCorrect ? '✓ Correct' : '✗ Incorrect'}</p>
                         {q.question && <p style={{ margin: '0 0 8px', lineHeight: 1.6 }}>{q.question}</p>}
                         <p style={{ margin: '0 0 4px', color: 'var(--app-text)' }}>Your answer: {fmt(r.selectedIndex)}</p>
-                        <p style={{ margin: '0 0 4px', color: '#86efac' }}>Correct answer: {r.correctIndex !== undefined && r.correctIndex !== null ? fmt(r.correctIndex) : r.correctAnswer}</p>
+                        <p style={{ margin: '0 0 4px', color: 'var(--app-teal)' }}>Correct answer: {r.correctIndex !== undefined && r.correctIndex !== null ? fmt(r.correctIndex) : r.correctAnswer}</p>
                         {r.hint && <p style={{ margin: '0 0 4px', color: 'var(--app-muted)', lineHeight: 1.6 }}>Hint: {r.hint}</p>}
                         {r.explanation && <p style={{ margin: 0, color: 'var(--app-muted)', lineHeight: 1.6 }}>{r.explanation}</p>}
                       </li>
