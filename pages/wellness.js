@@ -40,7 +40,7 @@ export default function WellnessPage() {
         <title>Wellness | JEE Solver</title>
         <meta
           name="description"
-          content="Focus timer, guided breathing, generated focus tone aur ambient sound — padhai ke beech chhota sa shaant break."
+          content="Focus timer, guided breathing, generated focus tone and ambient sound — a short calm break between study sessions."
         />
       </Head>
       <main>

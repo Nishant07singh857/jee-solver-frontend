@@ -138,7 +138,7 @@ const CosmicFocus = () => {
   // AudioContext sirf user ke tap (gesture) par banta/resume hota hai.
   const ensureAudio = useCallback(() => {
     if (!audioSupported()) {
-      setAudioError('Is browser mein Web Audio support nahi hai, isliye tone/ambient sound nahi baj sakta. Timer aur breathing phir bhi chalenge.');
+      setAudioError('This browser does not support Web Audio, so the tone and ambient sound cannot play. The timer and breathing will still work.');
       return null;
     }
     try {
@@ -491,10 +491,10 @@ const CosmicFocus = () => {
         <section className={styles.hero}>
           <div className={styles.heroText}>
             <p className={styles.eyebrow}><Brain size={16} aria-hidden="true" /> Wellness · Cosmic focus</p>
-            <h1 className={styles.heroTitle}>Padhai ke beech, mann shaant.</h1>
+            <h1 className={styles.heroTitle}>A calm mind between study sessions.</h1>
             <p className={styles.heroSub}>
-              Focus timer, guided breathing aur generated sound — sab isi page par banta hai,
-              koi bahari audio file download nahi hoti.
+              Focus timer, guided breathing and generated sound — everything is created on this page,
+              with no external audio files to download.
             </p>
           </div>
           <div className={styles.heroChips} aria-label="Current sound status">
@@ -515,14 +515,14 @@ const CosmicFocus = () => {
 
         {!hasVoice && (
           <p className={styles.alert} role="alert">
-            Is browser mein voice (speech) support nahi hai, isliye guided awaaz nahi bajegi.
-            Timer, breathing circle aur sound phir bhi chalenge — screen par Inhale/Exhale dikhta rahega.
+            This browser does not support voice (speech), so guided audio will not play.
+            The timer, breathing circle and sound will still work — Inhale/Exhale stays on screen.
           </p>
         )}
         {!hasAudio && (
           <p className={styles.alert} role="alert">
-            Is browser mein Web Audio support nahi hai, isliye focus tone aur ambient sound nahi baj sakte.
-            Timer aur breathing phir bhi chalenge.
+            This browser does not support Web Audio, so the focus tone and ambient sound cannot play.
+            The timer and breathing will still work.
           </p>
         )}
         {audioError && hasAudio && <p className={styles.alert} role="alert">{audioError}</p>}
@@ -534,7 +534,7 @@ const CosmicFocus = () => {
               <span className={`${styles.cardIcon} ${styles.iconBlue}`}><Clock size={20} aria-hidden="true" /></span>
               <div className={styles.cardHeadText}>
                 <h2 id="wellness-timer-title" className={styles.cardTitle}>Deep focus timer</h2>
-                <p className={styles.cardDesc}>Session length chuno, timer chalao, bina distraction padho. Pause/reset kabhi bhi.</p>
+                <p className={styles.cardDesc}>Choose a session length, start the timer, and study without distraction. Pause or reset anytime.</p>
               </div>
             </div>
 
@@ -595,7 +595,7 @@ const CosmicFocus = () => {
               <span className={`${styles.cardIcon} ${styles.iconTeal}`}><Wind size={20} aria-hidden="true" /></span>
               <div className={styles.cardHeadText}>
                 <h2 id="wellness-breathing-title" className={styles.cardTitle}>Guided breathing</h2>
-                <p className={styles.cardDesc}>Circle ke saath 4 second saans andar, 4 second bahar. Voice on ho toh awaaz bhi guide karegi.</p>
+                <p className={styles.cardDesc}>Breathe in for 4 seconds and out for 4 seconds with the circle. Turn voice on for spoken guidance.</p>
               </div>
             </div>
 
@@ -636,8 +636,8 @@ const CosmicFocus = () => {
               <div className={styles.cardHeadText}>
                 <h2 id="wellness-sound-title" className={styles.cardTitle}>Focus tone &amp; ambient sound</h2>
                 <p className={styles.cardDesc}>
-                  Tone aur ambient dono browser mein hi bante hain (Web Audio) — koi MP3 stream nahi hota,
-                  isliye connection ki zaroorat nahi.
+                  Both the tone and ambient sound are generated in your browser (Web Audio) — no MP3
+                  streaming, so no connection is needed.
                 </p>
               </div>
             </div>
@@ -659,9 +659,9 @@ const CosmicFocus = () => {
               ))}
             </div>
             <p className={styles.note}>
-              Ye sirf ek steady focus tone hai — koi ilaaj ya sehat ka daava nahi.
-              Jo frequency sunne mein achhi lage wahi chuno, aur volume kam rakho.
-              Bajta tone beech mein bhi badla ja sakta hai.
+              This is just a steady focus tone — no medical claim.
+              Choose the frequency that sounds best to you and keep the volume low.
+              You can change the frequency while it plays.
             </p>
             <div className={styles.btnRow}>
               {toneState !== 'playing' ? (
@@ -682,7 +682,7 @@ const CosmicFocus = () => {
                 <Square size={18} aria-hidden="true" /> Stop tone
               </button>
               <span className={styles.statusInline} role="status">
-                Tone: {toneState === 'playing' ? `${frequency} Hz baj raha hai` : toneState === 'paused' ? 'paused' : 'band hai'}
+                Tone: {toneState === 'playing' ? `${frequency} Hz is playing` : toneState === 'paused' ? 'paused' : 'off'}
               </span>
             </div>
 
@@ -722,14 +722,14 @@ const CosmicFocus = () => {
                 onChange={(e) => changeVolume(Number(e.target.value))}
                 aria-label="Tone and ambient volume"
               />
-              <span className={styles.noteInline}>Tone + ambient dono ka volume yahi slider hai.</span>
+              <span className={styles.noteInline}>This slider controls both tone and ambient volume.</span>
             </div>
           </section>
         </main>
 
         <footer className={styles.footerNote}>
-          Page chhodte hi tone, ambient aur voice apne aap band ho jaate hain.
-          Theme poori app wala hi hai — dashboard se dark/light badlo, ye page bhi waisa hi ho jaayega.
+          Leaving this page stops the tone, ambient sound and voice automatically.
+          The theme follows the whole app — switch dark/light on the dashboard and this page follows.
         </footer>
       </div>
     </div>

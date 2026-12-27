@@ -548,7 +548,7 @@
 }
 
 .statIconGold { background: rgba(255, 255, 255, 0.16); color: #FCD34D; }
-.statIconOrange { background: #FFEDD5; color: #EA580C; }
+.statIconOrange { background: #FEF3C7; color: #B45309; }
 .statIconGreen { background: #DCFCE7; color: #059669; }
 .statIconBlue { background: #E3ECFE; color: var(--blue); }
 .statIconYellow { background: #FEF3C7; color: #B45309; }
@@ -821,8 +821,8 @@ button.deltaChip:hover { background: #DCE9FD; }
 .chipBlue { background: #E3ECFE; color: #1D4ED8; }
 .chipGreen { background: #DCFCE7; color: #047857; }
 .chipPurple { background: #EFE7FD; color: #6D28D9; }
-.chipOrange { background: #FFEDD5; color: #C2410C; }
-.chipPink { background: #FDE7F1; color: #BE185D; }
+.chipOrange { background: #FEF3C7; color: #92400E; }
+.chipPink { background: #CCFBF1; color: #0F766E; }
 
 .emptyState {
     padding: 18px;
@@ -976,30 +976,29 @@ button.deltaChip:hover { background: #DCE9FD; }
     animation: pulse 1.6s ease-in-out infinite;
 }
 
-/* Heatmap */
-.heatmapGrid {
-    display: grid;
-    grid-template-columns: repeat(13, 1fr);
-    gap: 3px;
-    overflow-x: auto;
-    padding-bottom: 4px;
+/* Quiz activity: weekly rhythm bars (premium palette) */
+.weekList { display: grid; gap: 12px; margin-top: 6px; }
+.weekRow { display: grid; grid-template-columns: 82px 1fr 28px; align-items: center; gap: 10px; }
+.weekLabel { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.weekTrack { height: 14px; border-radius: 999px; background: var(--skeleton, #E9EEF6); overflow: hidden; }
+.weekFill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #60A5FA, #2563EB);
+    transform-origin: left;
+    animation: weekGrow 0.7s ease both;
 }
-
-.heatmapWeek { display: flex; flex-direction: column; gap: 3px; }
-
-.heatmapCell { width: 11px; height: 11px; border-radius: 3px; }
-
-.heatmapLegend {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
+.weekFillNow { background: linear-gradient(90deg, #0F766E, #2DD4BF); }
+@keyframes weekGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .weekFill { animation: none; } }
+.weekCount { font-size: 14px; font-weight: 800; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.weekStats {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--hairline, #E2EAF4);
+    font-size: 12.5px; font-weight: 600; color: var(--muted);
 }
-
-.heatmapLegendCell { width: 11px; height: 11px; border-radius: 3px; }
+.weekStats strong { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
 
 /* ---------- Feature groups + cards ---------- */
 .groupSection { margin-top: 34px; }
@@ -1086,7 +1085,7 @@ button.deltaChip:hover { background: #DCE9FD; }
 .cardPurple .cardIcon { background: #EFE7FD; color: #7C3AED; }
 .cardRed .cardIcon { background: #FDE8E8; color: #DC2626; }
 .cardCyan .cardIcon { background: #E0F5FA; color: #0891B2; }
-.cardPink .cardIcon { background: #FDE7F1; color: #DB2777; }
+.cardPink .cardIcon { background: #CCFBF1; color: #0F766E; }
 
 .searchEmpty {
     margin-top: 34px;
@@ -1242,11 +1241,6 @@ button.deltaChip:hover { background: #DCE9FD; }
    Toggle: html[data-premium-theme='dark'] (lib/theme.js).
    ============================================================ */
 .shell {
-    --heat-0: #E9EEF6;
-    --heat-1: #BFDBFE;
-    --heat-2: #60A5FA;
-    --heat-3: #2563EB;
-    --heat-4: #0B2A5B;
     --skeleton: #E4EBF6;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -1323,11 +1317,6 @@ button.deltaChip:hover { background: #DCE9FD; }
     --blue: #7AA7FF;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 22px 44px -16px rgba(0, 0, 0, 0.65);
-    --heat-0: #1B2A44;
-    --heat-1: #1E4E79;
-    --heat-2: #2B7CD3;
-    --heat-3: #3B82F6;
-    --heat-4: #2DD4BF;
     --skeleton: #1B2A44;
     /* globals ke light token dark par ulta na padein */
     --color-bg: #0A1220;
