@@ -40,3 +40,24 @@ test('mobile safety: badge wrap, input 16px, bottom nav token par', () => {
   assert.match(css, /\.badge \{ white-space: normal;/);
   assert.match(css, /input, select, textarea \{ font-size: 16px !important; \}/);
 });
+
+test('quiz activity: heatmap gaya, weekly rhythm card aaya', () => {
+  const layout = src('components/DashboardLayout.js');
+  assert.ok(layout.includes('function WeeklyActivity'));
+  assert.ok(layout.includes('This week'));
+  assert.ok(!layout.includes('HeatmapWidget'));
+  assert.ok(!layout.includes('91 days'));
+  const css = src('styles/Dashboard.module.css');
+  assert.ok(css.includes('.weekFillNow'));
+  assert.ok(!css.toLowerCase().includes('heatmap'));
+  // Pink/orange tone research palette par (amber/teal)
+  assert.ok(!css.includes('#FDE7F1') && !css.includes('#EA580C'));
+});
+
+test('UI text English: wellness Hinglish nahi bacha', () => {
+  const wellness = src('components/cosmicfocus.js');
+  for (const frag of ['baj raha hai', 'Padhai ke beech', 'saans andar', 'mann shaant']) {
+    assert.ok(!wellness.includes(frag), frag);
+  }
+  assert.ok(wellness.includes('is playing'));
+});

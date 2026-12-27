@@ -23,7 +23,7 @@ const CARDS = [
   { path: 'practice', group: 'practice-test', icon: BookOpen, tone: 'cardGreen', title: 'Start Practice', description: 'Practice Physics, Chemistry & Maths with AI-generated questions.', cta: 'Practice now →' },
   { path: 'questions', group: 'practice-test', icon: Library, tone: 'cardCyan', title: 'Question Generator & Bank', description: 'Generate AI questions on any topic, or browse the built-in question bank.', cta: 'Open questions →' },
   { path: 'mock-test', group: 'practice-test', icon: Target, tone: 'cardBlue', title: 'NTA Mock Test', badge: 'Server-scored', badgeColor: '#0B2A5B', description: 'NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.', cta: 'Start Mock Test →' },
-  { path: 'progress', group: 'revise-review', icon: ChartColumn, tone: 'cardYellow', title: 'View Progress', description: 'Track your real quiz performance with heatmaps and analytics.', cta: 'View stats →' },
+  { path: 'progress', group: 'revise-review', icon: ChartColumn, tone: 'cardYellow', title: 'View Progress', description: 'Track your real quiz performance with weekly activity and analytics.', cta: 'View stats →' },
   { path: 'assessment', group: 'practice-test', icon: Brain, tone: 'cardBlue', title: 'Diagnostic Assessment', badge: 'Server-scored', badgeColor: '#0B2A5B', description: '29-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.', cta: 'Start assessment →' },
   { path: 'ncert-mock', group: 'practice-test', icon: GraduationCap, tone: 'cardGreen', title: 'NCERT Mock Test', badge: 'AI ✨', badgeColor: '#0F766E', description: 'Generate chapter-wise MCQs for NCERT topics with AI.', cta: 'Generate Test →' },
   { path: 'revision-shorts', group: 'revise-review', icon: Layers, tone: 'cardGreen', title: 'Revision Shorts', badge: 'NEW 🔥', badgeColor: '#0F766E', description: 'Swipe through AI flashcards for quick revision.', cta: 'Start Swiping →' },
@@ -431,72 +431,71 @@ function StudyTracker() {
   );
 }
 
-function getLast91Days() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return Array.from({ length: 91 }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (90 - index));
-    return localDateKey(date);
-  });
-}
-
-function HeatmapWidget({ quizDates }) {
-  const days = getLast91Days();
+// Quiz activity: GitHub-jaisi heatmap ki jagah premium weekly
+// rhythm card — pichhle 4 hafte, asal quizDates se, nakli nahi.
+function WeeklyActivity({ quizDates }) {
   const counts = {};
   (quizDates || []).forEach((value) => {
     const key = localDateKey(value);
     if (key) counts[key] = (counts[key] || 0) + 1;
   });
-  const colorFor = (count) => {
-    if (!count) return 'var(--heat-0)';
-    if (count >= 5) return 'var(--heat-4)';
-    if (count >= 3) return 'var(--heat-3)';
-    if (count >= 2) return 'var(--heat-2)';
-    return 'var(--heat-1)';
-  };
-  const firstDay = new Date(`${days[0]}T00:00:00`).getDay();
-  const paddedDays = [...Array(firstDay).fill(null), ...days];
-  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weeks = Array.from({ length: 4 }, (_, weekIndex) => {
+    const days = Array.from({ length: 7 }, (_, dayIndex) => {
+      const date = new Date(today);
+      date.setDate(today.getDate() - ((3 - weekIndex) * 7 + (6 - dayIndex)));
+      const key = localDateKey(date);
+      return { key, count: counts[key] || 0 };
+    });
+    return {
+      label: weekIndex === 3 ? 'This week' : `${3 - weekIndex} week${3 - weekIndex === 1 ? '' : 's'} ago`,
+      days,
+      total: days.reduce((sum, day) => sum + day.count, 0),
+      activeDays: days.filter((day) => day.count > 0).length,
+    };
+  });
+  const total = weeks.reduce((sum, week) => sum + week.total, 0);
+  const activeDays = weeks.reduce((sum, week) => sum + week.activeDays, 0);
+  const maxWeek = Math.max(1, ...weeks.map((week) => week.total));
+  const bestDay = Math.max(0, ...weeks.flatMap((week) => week.days.map((day) => day.count)));
 
   return (
     <section className={`${styles.bentoCard} ${styles.span4} ${styles.rise}`} style={{ animationDelay: '0.42s' }} aria-labelledby="quiz-activity-title">
       <div className={styles.cardHead}>
         <h2 id="quiz-activity-title" className={styles.cardHeadTitle}>
-          <Flame aria-hidden="true" size={20} color="#EA580C" /> Quiz activity
+          <Flame aria-hidden="true" size={20} color="#F59E0B" /> Quiz activity
         </h2>
-        <span className={styles.headChip}>{total} in 91 days</span>
+        <span className={styles.headChip}>{total} in 4 weeks</span>
       </div>
       <div
-        className={styles.heatmapGrid}
+        className={styles.weekList}
         role="img"
-        aria-label={`Quiz activity for the last 91 days. ${total} quizzes shown.`}
+        aria-label={`Quiz activity for the last 4 weeks: ${weeks.map((week) => `${week.label} ${week.total} quizzes on ${week.activeDays} active days`).join(', ')}.`}
       >
-        {Array.from({ length: 13 }).map((_, week) => (
-          <div key={week} className={styles.heatmapWeek}>
-            {Array.from({ length: 7 }).map((__, dayOfWeek) => {
-              const date = paddedDays[week * 7 + dayOfWeek];
-              const count = date ? counts[date] || 0 : 0;
-              return (
-                <div
-                  key={dayOfWeek}
-                  className={styles.heatmapCell}
-                  title={date ? `${date}: ${count} quiz${count === 1 ? '' : 'zes'}` : undefined}
-                  style={{ background: date ? colorFor(count) : 'transparent' }}
-                />
-              );
-            })}
+        {weeks.map((week, index) => (
+          <div key={week.label} className={styles.weekRow}>
+            <span className={styles.weekLabel}>{week.label}</span>
+            <div className={styles.weekTrack}>
+              <div
+                className={`${styles.weekFill} ${index === 3 ? styles.weekFillNow : ''}`}
+                style={{ width: week.total === 0 ? '6px' : `${Math.max(10, (week.total / maxWeek) * 100)}%`, animationDelay: `${0.45 + index * 0.08}s` }}
+              />
+            </div>
+            <span className={styles.weekCount}>{week.total}</span>
           </div>
         ))}
       </div>
-      <div className={styles.heatmapLegend} aria-hidden="true">
-        <span>Less</span>
-        {['var(--heat-0)', 'var(--heat-1)', 'var(--heat-2)', 'var(--heat-3)', 'var(--heat-4)'].map((color) => (
-          <span key={color} className={styles.heatmapLegendCell} style={{ background: color }} />
-        ))}
-        <span>More</span>
+      <div className={styles.weekStats}>
+        <span><strong>{activeDays}</strong> active days</span>
+        <span><strong>{bestDay}</strong> best day</span>
+        <span><strong>{total}</strong> quizzes</span>
       </div>
-      <p className={styles.chartNote}>Every square is a real day from your quiz history.</p>
+      <p className={styles.chartNote}>
+        {total > 0
+          ? 'Your real weekly rhythm from completed quizzes — keep this week on top.'
+          : 'No quizzes in the last 4 weeks yet — finish one and this week will light up.'}
+      </p>
     </section>
   );
 }
@@ -751,7 +750,7 @@ export default function DashboardLayout({
           <TodaysTasks dailyGoal={dailyGoal} weaknesses={weaknesses} handleCardClick={handleCardClick} />
           <ProgressDonut dailyGoal={dailyGoal} accuracy={stats.accuracy ?? '0%'} handleCardClick={handleCardClick} />
           <StudyTracker />
-          <HeatmapWidget quizDates={quizDates} />
+          <WeeklyActivity quizDates={quizDates} />
         </div>
 
         {normalizedQuery && visibleCards.length === 0 ? (

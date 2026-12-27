@@ -117,7 +117,7 @@ test('wellness: voice speechSynthesis se, band par cancel', () => {
     assert.ok(c.includes(frag), frag);
   }
   // Support na ho toh imaandaar message.
-  assert.ok(c.includes('voice (speech) support nahi hai'));
+  assert.ok(c.includes('does not support voice (speech)'));
 });
 
 test('wellness: timer presets + breathing 4-4 cycle count', () => {
