@@ -392,7 +392,7 @@
     color: #FFFFFF;
 }
 
-.chipActive .freqLabel { color: #DBEAFE; }
+.chipActive .freqLabel { color: #FFFFFF; }
 .freqChip:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Amber sirf yahan: breath-cycle (streak type) highlight. */
@@ -550,6 +550,8 @@
     --w-alert-bg: rgba(220, 38, 38, 0.14);
     --w-alert-ink: #FCA5A5;
     --w-alert-border: rgba(248, 113, 113, 0.45);
+    --w-blue: #7AA7FF;
+    --w-teal: #2DD4BF;
     background: #0A1220;
     color: #EAF0FA;
 }
@@ -585,3 +587,5 @@
     .breathCircle { transition: none; transform: none; }
     .progressBar { transition: none; }
 }
+:global(html[data-premium-theme='dark']) .primaryBtn { background: #2563EB; color: #FFFFFF; }
+:global(html[data-premium-theme='dark']) .tealBtn { background: #0F766E; color: #FFFFFF; }

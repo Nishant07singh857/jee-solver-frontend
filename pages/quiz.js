@@ -981,7 +981,7 @@ const QuizPage = () => {
                         {[['draw', 'Draw'], ['type', 'Type notes']].map(([mode, label]) => (
                             <button key={mode} type="button" role="tab" aria-selected={roughMode === mode}
                                 onClick={() => setRoughMode(mode)}
-                                style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid var(--app-border)', background: roughMode === mode ? 'var(--app-blue)' : 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid var(--app-border)', background: roughMode === mode ? 'var(--app-blue)' : 'transparent', color: roughMode === mode ? '#fff' : 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                                 {label}
                             </button>
                         ))}
@@ -1173,7 +1173,7 @@ const QuizPage = () => {
                             {!quizData.sessionId ? ' · Offline practice — saved to your quiz history only; dashboard progress was not updated.' : ''}
                             {' '}Use Previous/Next to review each explanation.
                             {(quizData.sessionId || historyNote === 'Saved to your quiz history.') && (
-                                <> <button type="button" onClick={() => router.push('/results')} style={{ background: 'none', border: 'none', color: '#6ee7b7', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: '0 4px' }}>View result in your history</button></>
+                                <> <button type="button" onClick={() => router.push('/results')} style={{ background: 'none', border: 'none', color: 'var(--app-teal)', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: '0 4px' }}>View result in your history</button></>
                             )}
                         </div>
                     )}
@@ -1284,14 +1284,14 @@ const QuizPage = () => {
             <style jsx>{`
                 :root {
                     --primary-bg: var(--app-bg);
-                    --card-bg: rgba(255, 255, 255, 0.05);
-                    --border-color: rgba(255, 255, 255, 0.1);
-                    --primary-text: #e2e8f0;
-                    --secondary-text: #94a3b8;
+                    --card-bg: var(--app-card);
+                    --border-color: var(--app-border);
+                    --primary-text: var(--app-ink);
+                    --secondary-text: var(--app-muted);
                     --accent-blue: #2563EB;
-                    --accent-green: #22c55e;
-                    --accent-red: #ef4444;
-                    --accent-yellow: #eab308;
+                    --accent-green: var(--app-teal);
+                    --accent-red: var(--app-alert);
+                    --accent-yellow: var(--app-amber-text);
                     --accent-purple: var(--app-blue);
                 }
 
@@ -1310,7 +1310,7 @@ const QuizPage = () => {
                     justify-content: space-between;
                     align-items: center;
                     padding: 1.5rem;
-                    background: rgba(30, 41, 59, 0.5);
+                    background: var(--app-card);
                     border-radius: 16px;
                     margin-bottom: 2rem;
                     border: 1px solid var(--border-color);
@@ -1330,7 +1330,7 @@ const QuizPage = () => {
                 }
 
                 .back-button, .dashboard-button, .revision-button {
-                    background: rgba(255, 255, 255, 0.1);
+                    background: var(--app-card-2);
                     border: none;
                     border-radius: 8px;
                     color: var(--primary-text);
@@ -1399,7 +1399,7 @@ const QuizPage = () => {
                 .progress-bar {
                     flex: 1;
                     height: 8px;
-                    background: rgba(255, 255, 255, 0.1);
+                    background: var(--app-card-2);
                     border-radius: 4px;
                     overflow: hidden;
                 }
@@ -1559,7 +1559,7 @@ const QuizPage = () => {
                     padding: 1.25rem;
                     border: 2px solid var(--app-border);
                     border-radius: 12px;
-                    background: rgba(30, 41, 59, 0.5);
+                    background: var(--app-card);
                     color: var(--primary-text);
                     text-align: left;
                     font-size: 1rem;
@@ -1678,7 +1678,7 @@ const QuizPage = () => {
                 }
 
                 .prev-btn {
-                    background: rgba(255, 255, 255, 0.1);
+                    background: var(--app-card-2);
                     color: var(--primary-text);
                 }
 
@@ -1818,7 +1818,7 @@ const QuizPage = () => {
                 .chat-msg.user .chat-bubble {
                     background: rgba(37, 99, 235,0.25);
                     border: 1px solid rgba(37, 99, 235,0.3);
-                    color: #bfdbfe;
+                    color: var(--app-blue-text);
                 }
                 .chat-msg.ai .chat-bubble {
                     background: rgba(37, 99, 235,0.15);

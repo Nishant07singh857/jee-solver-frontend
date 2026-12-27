@@ -33,7 +33,7 @@ const SUBJECT_QUESTION_BANKS = {
 const SUBJECTS = [
     { name: 'Physics', icon: <Atom size={48} />, color: 'text-[var(--app-blue-text)]' },
     { name: 'Chemistry', icon: <FlaskConical size={48} />, color: 'text-[var(--app-teal)]' },
-    { name: 'Maths', icon: <Sigma size={48} />, color: 'text-orange-400' },
+    { name: 'Maths', icon: <Sigma size={48} />, color: 'text-[var(--app-amber-text)]' },
 ];
 
 const PRACTICE_MODES = [
@@ -533,7 +533,7 @@ const PracticePage = () => {
                     .mode-title {
                         font-size: 1.25rem;
                         font-weight: 700;
-                        color: white;
+                        color: var(--app-ink);
                         margin-bottom: 0.25rem;
                     }
                     
@@ -566,7 +566,7 @@ const PracticePage = () => {
                     }
                     
                     .topic-button:hover, .year-button:hover, .institute-button:hover, .json-year-button:hover {
-                        background-color: rgba(255, 255, 255, 0.1);
+                        background-color: var(--app-card-2);
                         border-color: rgba(96, 165, 250, 0.3);
                         transform: scale(1.02);
                     }
@@ -574,7 +574,7 @@ const PracticePage = () => {
                     .topic-name, .year-name, .institute-name, .json-year-name {
                         font-size: 1rem;
                         font-weight: 600;
-                        color: white;
+                        color: var(--app-ink);
                     }
                     
                     .loading-overlay {
@@ -609,7 +609,7 @@ const PracticePage = () => {
                     .loading-title {
                         font-size: 1.25rem;
                         font-weight: 600;
-                        color: white;
+                        color: var(--app-ink);
                         margin-bottom: 0.5rem;
                     }
                     
@@ -624,7 +624,7 @@ const PracticePage = () => {
                         transform: translateX(-50%);
                         background-color: rgba(127, 29, 29, 0.8);
                         border: 1px solid rgba(248, 113, 113, 0.3);
-                        color: #fecaca;
+                        color: var(--app-alert);
                         padding: 0.75rem 1.5rem;
                         border-radius: 0.75rem;
                         backdrop-filter: blur(10px);
@@ -644,7 +644,7 @@ const PracticePage = () => {
                         position: absolute;
                         width: 6px;
                         height: 6px;
-                        background-color: rgba(255, 255, 255, 0.1);
+                        background-color: var(--app-card-2);
                         border-radius: 50%;
                         z-index: 0;
                     }

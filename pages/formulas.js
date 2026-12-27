@@ -30,7 +30,7 @@ const FORMULAS = {
     },
     {
       topic: 'Work, Energy & Power',
-      color: '#f59e0b',
+      color: 'var(--app-amber-text)',
       formulas: [
         { name: 'Work done', formula: 'W = F·d·cosθ' },
         { name: 'Kinetic Energy', formula: 'KE = ½mv²' },
@@ -123,7 +123,7 @@ const FORMULAS = {
     },
     {
       topic: 'Thermodynamics',
-      color: '#f59e0b',
+      color: 'var(--app-amber-text)',
       formulas: [
         { name: '1st Law', formula: 'ΔU = q + w' },
         { name: 'Enthalpy', formula: 'ΔH = ΔU + ΔnRT' },
@@ -233,7 +233,7 @@ const FORMULAS = {
     },
     {
       topic: 'Vectors & 3D Geometry',
-      color: '#f59e0b',
+      color: 'var(--app-amber-text)',
       formulas: [
         { name: 'Dot Product', formula: 'a·b = |a||b|cosθ' },
         { name: 'Cross Product Magnitude', formula: '|a×b| = |a||b|sinθ' },
@@ -318,7 +318,7 @@ const FormulasPage = () => {
             <ArrowLeft size={18} aria-hidden="true" /> Home
           </button>
           <div className="header-center">
-            <BookOpen size={22} style={{ color: '#f59e0b', marginRight: '0.5rem' }} aria-hidden="true" />
+            <BookOpen size={22} style={{ color: 'var(--app-amber-text)', marginRight: '0.5rem' }} aria-hidden="true" />
             <h1 className="title">Formula library</h1>
           </div>
           <div className="search-box">

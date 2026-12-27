@@ -43,12 +43,12 @@ export function SubjectPerformanceChart({ data }) {
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-        <XAxis dataKey="name" stroke="#cbd5e1" tick={{ fill: '#cbd5e1', fontSize: 12 }} />
-        <YAxis stroke="#cbd5e1" tick={{ fill: '#cbd5e1', fontSize: 12 }} domain={[0, 100]} unit="%" />
+        <XAxis dataKey="name" stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} />
+        <YAxis stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} domain={[0, 100]} unit="%" />
         <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} />
         <Bar dataKey="accuracy" radius={[10, 10, 0, 0]}>
           {/* C8: ank chart par hi — hover/tap ke bina bhi dikhe. */}
-          <LabelList dataKey="accuracy" position="top" formatter={(v) => `${v}%`} fill="#e2e8f0" fontSize={12} />
+          <LabelList dataKey="accuracy" position="top" formatter={(v) => `${v}%`} fill="var(--app-text)" fontSize={12} />
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
@@ -68,11 +68,11 @@ export function WeeklyProgressChart({ data }) {
     <ResponsiveContainer width="100%" height={300}>
       <AreaChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-        <XAxis dataKey="day" stroke="#cbd5e1" tick={{ fill: '#cbd5e1', fontSize: 12 }} />
-        <YAxis stroke="#cbd5e1" tick={{ fill: '#cbd5e1', fontSize: 12 }} domain={[0, 100]} unit="%" />
+        <XAxis dataKey="day" stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} />
+        <YAxis stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} domain={[0, 100]} unit="%" />
         <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'rgba(255, 255, 255, 0.2)', strokeWidth: 1 }} />
         <Area type="monotone" dataKey="accuracy" stroke="#a5b4fc" fill="url(#colorAccuracy)" fillOpacity={0.3} strokeWidth={3}>
-          <LabelList dataKey="accuracy" position="top" formatter={(v) => `${v}%`} fill="#e2e8f0" fontSize={12} />
+          <LabelList dataKey="accuracy" position="top" formatter={(v) => `${v}%`} fill="var(--app-text)" fontSize={12} />
         </Area>
         <defs>
           <linearGradient id="colorAccuracy" x1="0" y1="0" x2="0" y2="1">

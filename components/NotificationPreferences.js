@@ -135,7 +135,7 @@ const NotificationPreferences = () => {
                       tap area global min-height se takrata nahi. */}
                   <span
                     aria-hidden="true"
-                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-14 h-8 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-[var(--app-card)]'}`}
+                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-14 h-8 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-[var(--app-border-strong)]'}`}
                   >
                     <span
                       className="absolute top-1 w-6 h-6 rounded-full bg-white transition-all"

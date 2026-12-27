@@ -584,7 +584,7 @@ export default function DashboardLayout({
   ));
 
   return (
-    <div className={styles.shell} data-theme="light">
+    <div className={styles.shell}>
       <canvas aria-hidden="true" id="animation-canvas" ref={canvasRef} className={styles.canvas} />
 
       {/* Safed sidebar — logo, MENU, WORKSPACE, neeche navy promo */}

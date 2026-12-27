@@ -129,7 +129,7 @@ const MockResultsPage = () => {
                 <style>{`
                     body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
                     .results-container { padding: 40px 20px; max-width: 1000px; margin: 0 auto; text-align: center; }
-                    .header h1 { font-size: 2.5rem; background: linear-gradient(to right, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+                    .header h1 { font-size: 2.5rem; background: linear-gradient(to right, var(--app-navy), var(--app-blue-text)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
                     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; margin-top: 40px; }
                     .card { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 16px; padding: 30px; }
                     .score-text { font-size: 4rem; font-weight: 900; margin: 10px 0; color: var(--app-blue-text); }
@@ -219,7 +219,7 @@ const MockResultsPage = () => {
                         {[['all', `All (${review.length})`], ['wrong', 'Wrong only'], ['unattempted', 'Unattempted'], ['correct', 'Correct']].map(([value, label]) => (
                             <button key={value} type="button" aria-pressed={reviewFilter === value}
                                 onClick={() => setReviewFilter(value)}
-                                style={{ minHeight: 48, padding: '10px 18px', borderRadius: 999, border: '1px solid var(--app-border)', background: reviewFilter === value ? 'var(--app-blue)' : 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                style={{ minHeight: 48, padding: '10px 18px', borderRadius: 999, border: '1px solid var(--app-border)', background: reviewFilter === value ? 'var(--app-blue)' : 'transparent', color: reviewFilter === value ? '#fff' : 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                                 {label}
                             </button>
                         ))}

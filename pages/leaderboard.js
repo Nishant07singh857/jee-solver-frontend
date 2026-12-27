@@ -88,25 +88,25 @@ const LeaderboardPage = () => {
             <Head>
                 <title>Leaderboard | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; background: var(--app-bg); color: white; font-family: 'Inter', sans-serif; }
+                    body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
                     .lb-container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
                     .lb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
                     .btn-back { background: none; border: none; color: var(--app-text); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1rem; min-height: 44px; padding: 8px; }
-                    .btn-back:hover { color: white; }
+                    .btn-back:hover { color: var(--app-blue-text); }
                     .lb-title { text-align: center; }
-                    .lb-title h1 { font-size: 2.5rem; font-weight: 900; margin: 0; background: linear-gradient(to right, #fbbf24, #f59e0b); -webkit-background-clip: text; color: transparent; }
+                    .lb-title h1 { font-size: 2.5rem; font-weight: 900; margin: 0; background: linear-gradient(to right, #92400e, #b45309); -webkit-background-clip: text; color: transparent; }
                     .lb-title p { color: var(--app-muted); margin-top: 5px; }
                     .lb-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
-                    .lb-row { background: rgba(30,41,59,0.6); border-radius: 12px; }
+                    .lb-row { background: var(--app-card); border-radius: 12px; }
                     .lb-row td { padding: 16px 20px; }
                     .lb-row td:first-child { border-radius: 12px 0 0 12px; width: 60px; text-align: center; }
                     .lb-row td:last-child { border-radius: 0 12px 12px 0; text-align: right; }
                     .lb-row.me { background: rgba(37, 99, 235,0.2); border: 1px solid rgba(37, 99, 235,0.4); }
-                    .lb-row:hover { background: rgba(30,41,59,0.9); }
+                    .lb-row:hover { background: var(--app-card); }
                     .player-info { display: flex; align-items: center; gap: 12px; }
                     .player-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; }
                     .coins-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f59e0b, #fbbf24); padding: 6px 14px; border-radius: 20px; color: #78350f; font-weight: 900; font-size: 0.95rem; }
-                    .streak-badge { display: inline-flex; align-items: center; gap: 4px; color: #fb923c; font-weight: 700; font-size: 0.9rem; margin-left: 10px; }
+                    .streak-badge { display: inline-flex; align-items: center; gap: 4px; color: #c2410c; font-weight: 700; font-size: 0.9rem; margin-left: 10px; }
                     .loading-box { text-align: center; padding: 80px 20px; color: var(--app-muted); font-size: 1.2rem; }
                     .streak-under { display: none; }
                     @media (max-width: 560px) {
