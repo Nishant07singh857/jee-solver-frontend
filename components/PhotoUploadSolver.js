@@ -35,7 +35,7 @@ const PhotoUploadSolver = ({
     resultTitle,
     resultSub,
 }) => {
-    const authState = useAuthGuard(); // solve+examiner dono guard se
+    const authState = useAuthGuard(); // photo scan guard ke peeche
     const router = useRouter();
     const [selectedFile, setSelectedFile] = useState(null);
     const [preview, setPreview] = useState(null);

@@ -2,7 +2,7 @@ import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { ChevronRight, ChevronLeft, Clock, Lightbulb, Sparkles, Bookmark, Home, ArrowLeft, MessageCircle, X, Send, PenTool, Trash2 } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Clock, Lightbulb, Sparkles, Bookmark, Home, ArrowLeft, X, PenTool, Trash2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false, loading: () => <p role="status" style={{ color: 'var(--app-text)', padding: 16 }}>Loading rough pad…</p> });
 import { apiPost } from '../lib/apiAuth';
@@ -56,7 +56,7 @@ import {
 import { buildMistakePayload, mistakeDocId, mistakeReviewReset } from '../lib/mistakeBank';
 
 // Runtime fix (flows audit #3/#7/#12): quiz ab server-scored hai.
-// - generate-quiz {sessionId, questions:[{id,question,options,
+// - Bank session {sessionId, questions:[{id,question,options,
 //   subject,topic}]} deta hai, answer browser mein NAHI aata.
 // - Submit ek hi call hai: POST /questions/quiz-submit
 //   {sessionId, answers:[{questionId, selectedIndex}]} — wahi
@@ -66,7 +66,7 @@ import { buildMistakePayload, mistakeDocId, mistakeReviewReset } from '../lib/mi
 // - Explanation prefetch band (har sawal rate budget khaata tha);
 //   explanation submit ke baad server se aati hai.
 // - Timer khatm hone par auto-submit hota hai.
-// Built-in PYQ bank (practice ka JSON mode) online ho toh
+// Question bank (practice ka bank mode) online ho toh
 // bank-quiz se server session laata hai (mode 'json' + sessionId):
 // score/progress quiz-submit se server par, aur quizResults bhi
 // server hi usi transaction mein likhta hai (client create rules
@@ -106,12 +106,6 @@ const QuizPage = () => {
     const [questionTimings, setQuestionTimings] = useState({});
     const questionStartTimeRef = useRef(null);
 
-    const [chatOpen, setChatOpen] = useState(false);
-    const [chatMessages, setChatMessages] = useState([]);
-    const [chatInput, setChatInput] = useState('');
-    const [chatLoading, setChatLoading] = useState(false);
-    const chatEndRef = useRef(null);
-
     const [showRoughPad, setShowRoughPad] = useState(false);
     // Q5: rough pad ka typed-notes alternative (keyboard/SR ke liye).
     const [roughMode, setRoughMode] = useState('draw'); // draw | type
@@ -122,24 +116,22 @@ const QuizPage = () => {
     const questionHeadingRef = useRef(null);
     const navFocusRef = useRef(false);
     const roughHeadingRef = useRef(null);
-    const chatInputRef = useRef(null);
     const [bookmarkBusy, setBookmarkBusy] = useState(false);
     const bookmarkBusyRef = useRef(false);
     // Chup-chaap fail ki jagah imaandaar note (panel F8).
     const [bookmarkNote, setBookmarkNote] = useState('');
     const [mistakeNote, setMistakeNote] = useState('');
 
-    // Panels Escape se band hon (chat pehle, phir rough pad).
+    // Rough pad Escape se band ho. (AI tutor chat band hai — AI
+    // sirf JARVIS aur photo scanning ke liye hai.)
     useEffect(() => {
-        if (!chatOpen && !showRoughPad) return undefined;
+        if (!showRoughPad) return undefined;
         const onKey = (e) => {
-            if (e.key !== 'Escape') return;
-            if (chatOpen) setChatOpen(false);
-            else setShowRoughPad(false);
+            if (e.key === 'Escape') setShowRoughPad(false);
         };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [chatOpen, showRoughPad]);
+    }, [showRoughPad]);
     const roughPadRef = useRef(null);
 
     const quizStartedAtRef = useRef(null);
@@ -290,7 +282,6 @@ const QuizPage = () => {
         if (!quizData?.questions) return;
         questionStartTimeRef.current = Date.now();
         setShowHint(false);
-        setChatMessages([]);
         // Next/Previous ke baad focus naye sawal par (pehli baar nahi).
         if (navFocusRef.current) {
             navFocusRef.current = false;
@@ -318,39 +309,6 @@ const QuizPage = () => {
         // handleAnswerSelect har render naya hai; deps asal gate hain.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [quizData, currentQuestionIndex, submitResult, submitting, userAnswers]);
-
-    useEffect(() => {
-        if (chatEndRef.current) {
-            chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
-        }
-    }, [chatMessages]);
-
-    const sendChatMessage = async () => {
-        if (!chatInput.trim() || chatLoading) return;
-        const currentQ = quizData?.questions[currentQuestionIndex];
-        if (!currentQ) return;
-        const userMsg = chatInput.trim();
-        setChatInput('');
-        setChatMessages((prev) => [...prev, { role: 'user', text: userMsg }]);
-        setChatLoading(true);
-        try {
-            // Server quiz mein correctAnswer browser ke paas hai hi
-            // nahi; khaali bhejte hain, tutor sawal se samjhata hai.
-            const known = submitResult?.resultsById.get(String(currentQ.id));
-            const response = await apiPost(`${API_BASE_URL}/questions/chat`, {
-                doubt: userMsg,
-                question: currentQ.question,
-                options: currentQ.options || [],
-                correctAnswer: known?.correctAnswer || '',
-            }, {}, { redirectOnAuthRequired: false });
-            const reply = response.data.reply || 'I could not generate a response. Please try again!';
-            setChatMessages((prev) => [...prev, { role: 'ai', text: reply }]);
-        } catch (err) {
-            setChatMessages((prev) => [...prev, { role: 'ai', text: err.code === 'AUTH_REQUIRED' ? '🔒 Please log in to use the AI tutor.' : '⏳ AI tutor is busy right now. Try again in a moment!' }]);
-        } finally {
-            setChatLoading(false);
-        }
-    };
 
     const saveMistakeToBank = async (question, userAnswer, correctAnswer, explanation) => {
         try {
@@ -1306,76 +1264,6 @@ const QuizPage = () => {
                 </div>
             </div>
 
-            {/* 🤖 AI Doubt Solver - Floating Chat */}
-            <button type="button"
-                className="chat-fab"
-                aria-expanded={chatOpen}
-                onClick={() => { setChatOpen(o => !o); if (!chatOpen) setTimeout(() => chatInputRef.current?.focus(), 60); }}
-                aria-label="Ask AI tutor about this question"
-                style={{ minWidth: 52, minHeight: 52, marginBottom: 72 }}
-            >
-                {chatOpen ? <X size={22} /> : <MessageCircle size={22} />}
-                {!chatOpen && <span className="chat-fab-label">Ask AI</span>}
-            </button>
-
-            {chatOpen && (
-                <div className="chat-panel" role="dialog" aria-modal="false" aria-label="AI doubt solver" style={{ marginBottom: 72 }}>
-                    <div className="chat-header">
-                        <Sparkles size={16} />
-                        <span>AI doubt solver</span>
-                        <button type="button" aria-label="Close AI tutor" onClick={() => setChatOpen(false)} className="chat-close icon-tap-target"><X size={16} /></button>
-                    </div>
-                    <div className="chat-messages" aria-live="polite">
-                        {chatMessages.length === 0 && (
-                            <div className="chat-empty">
-                                <p>Ask me anything about this question.</p>
-                                <p style={{ fontSize: '0.85rem', marginTop: '0.4rem', color: 'var(--app-muted)' }}>For example: &quot;Why is option B wrong?&quot; or &quot;Explain the concept used here&quot;</p>
-                            </div>
-                        )}
-                        {chatMessages.map((msg, i) => (
-                            <div key={i} className={`chat-msg ${msg.role}`}>
-                                {msg.role === 'ai' && <span aria-hidden="true" className="chat-avatar">🤖</span>}
-                                <div className="chat-bubble">{msg.text}</div>
-                                {msg.role === 'user' && <span aria-hidden="true" className="chat-avatar">👤</span>}
-                            </div>
-                        ))}
-                        {chatLoading && (
-                            <div className="chat-msg ai">
-                                <span aria-hidden="true" className="chat-avatar">🤖</span>
-                                <div className="chat-bubble chat-typing" role="status" aria-label="AI tutor is thinking">
-                                    <span className="sr-only">AI tutor is thinking…</span>
-                                    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-                                </div>
-                            </div>
-                        )}
-                        <div ref={chatEndRef} />
-                    </div>
-                    <div className="chat-input-row">
-                        <label className="sr-only" htmlFor="quiz-chat-input">Ask the AI tutor</label>
-                        <input
-                            id="quiz-chat-input"
-                            ref={chatInputRef}
-                            type="text"
-                            value={chatInput}
-                            maxLength={1000}
-                            autoComplete="off"
-                            onChange={e => setChatInput(e.target.value)}
-                            onKeyDown={e => e.key === 'Enter' && sendChatMessage()}
-                            placeholder="Type your doubt…"
-                            aria-describedby="quiz-chat-help"
-                            className="chat-input"
-                            style={{ minHeight: 48 }}
-                        />
-                        <button type="button" aria-label="Send question to AI tutor" onClick={sendChatMessage} disabled={chatLoading || !chatInput.trim()} aria-busy={chatLoading} className="chat-send" style={{ minWidth: 48, minHeight: 48 }}>
-                            <Send size={16} />
-                        </button>
-                    </div>
-                    <p id="quiz-chat-help" style={{ margin: '6px 12px 10px', color: 'var(--app-muted)', fontSize: '0.8rem' }}>
-                        Up to 1000 characters. The tutor explains — it does not submit your answer.
-                    </p>
-                </div>
-            )}
-
             <style jsx>{`
                 :root {
                     --primary-bg: var(--app-bg);
@@ -1644,7 +1532,7 @@ const QuizPage = () => {
                 }
 
                 .question-text, .option-btn, .explanation-content,
-                .hint-content, .chat-bubble {
+                .hint-content {
                     overflow-wrap: anywhere;
                 }
 
@@ -1829,150 +1717,6 @@ const QuizPage = () => {
                         padding: 1rem;
                         font-size: 1rem;
                     }
-                }
-
-                /* 🤖 AI Doubt Solver Chat */
-                .chat-fab {
-                    position: fixed;
-                    bottom: 2rem;
-                    right: 2rem;
-                    background: linear-gradient(135deg, var(--app-blue), #2563EB);
-                    border: none;
-                    border-radius: 50px;
-                    color: white;
-                    padding: 0.85rem 1.25rem;
-                    cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    font-size: 0.9rem;
-                    font-weight: 600;
-                    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
-                    z-index: 100;
-                    transition: all 0.3s;
-                }
-                .chat-fab:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(37, 99, 235,0.5); }
-                .chat-fab-label { font-size: 0.85rem; }
-
-                .chat-panel {
-                    position: fixed;
-                    bottom: 5.5rem;
-                    right: 2rem;
-                    width: 340px;
-                    max-height: 480px;
-                    background: var(--app-card);
-                    border: 1px solid rgba(37, 99, 235,0.35);
-                    border-radius: 18px;
-                    display: flex;
-                    flex-direction: column;
-                    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-                    z-index: 99;
-                    overflow: hidden;
-                }
-                .chat-header {
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    padding: 0.85rem 1rem;
-                    background: linear-gradient(135deg, var(--app-blue), #2563EB);
-                    color: white;
-                    font-weight: 700;
-                    font-size: 0.95rem;
-                }
-                .chat-close {
-                    margin-left: auto;
-                    background: none;
-                    border: none;
-                    color: white;
-                    cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                    opacity: 0.8;
-                }
-                .chat-messages {
-                    flex: 1;
-                    overflow-y: auto;
-                    padding: 1rem;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.75rem;
-                }
-                .chat-empty {
-                    text-align: center;
-                    color: var(--app-muted);
-                    padding: 1rem;
-                    font-size: 0.9rem;
-                }
-                .chat-msg {
-                    display: flex;
-                    align-items: flex-start;
-                    gap: 0.5rem;
-                }
-                .chat-msg.user { flex-direction: row-reverse; }
-                .chat-avatar { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
-                .chat-bubble {
-                    background: var(--app-card);
-                    border-radius: 12px;
-                    padding: 0.6rem 0.85rem;
-                    font-size: 0.88rem;
-                    line-height: 1.5;
-                    max-width: 80%;
-                    word-break: break-word;
-                }
-                .chat-msg.user .chat-bubble {
-                    background: rgba(37, 99, 235,0.25);
-                    border: 1px solid rgba(37, 99, 235,0.3);
-                    color: var(--app-blue-text);
-                }
-                .chat-msg.ai .chat-bubble {
-                    background: rgba(37, 99, 235,0.15);
-                    border: 1px solid rgba(37, 99, 235,0.25);
-                }
-                .chat-typing { display: flex; gap: 4px; align-items: center; padding: 0.6rem 1rem; }
-                .chat-typing span {
-                    width: 7px; height: 7px;
-                    background: var(--app-blue);
-                    border-radius: 50%;
-                    animation: chatBounce 1s infinite;
-                }
-                .chat-typing span:nth-child(2) { animation-delay: 0.15s; }
-                .chat-typing span:nth-child(3) { animation-delay: 0.3s; }
-                @keyframes chatBounce {
-                    0%, 60%, 100% { transform: translateY(0); }
-                    30% { transform: translateY(-6px); }
-                }
-                .chat-input-row {
-                    display: flex;
-                    gap: 0.5rem;
-                    padding: 0.75rem;
-                    border-top: 1px solid rgba(255,255,255,0.08);
-                }
-                .chat-input {
-                    flex: 1;
-                    background: var(--app-card);
-                    border: 1px solid var(--app-border);
-                    border-radius: 10px;
-                    padding: 0.55rem 0.85rem;
-                    color: var(--app-ink);
-                    font-size: 0.88rem;
-                    outline: none;
-                }
-                .chat-send {
-                    background: linear-gradient(135deg, var(--app-blue), #2563EB);
-                    border: none;
-                    border-radius: 10px;
-                    color: white;
-                    padding: 0.55rem 0.75rem;
-                    cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                }
-                .chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
-
-                @media (max-width: 480px) {
-                    .chat-panel { width: calc(100vw - 2rem); right: 1rem; bottom: 5rem; }
-                    .chat-fab { right: 1rem; bottom: 1rem; }
-                    .chat-input { font-size: 16px; min-width: 0; }
                 }
             `}</style>
         </main>

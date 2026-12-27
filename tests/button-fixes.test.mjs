@@ -69,19 +69,18 @@ test('backendErrorMessage: purana contract waisa hi', () => {
 
 test('koi site detail array seedha string state mein nahi daalti', () => {
   for (const rel of [
-    'components/AIQuestionGenerator.js', 'components/VoiceMentor.js',
+    'components/VoiceMentor.js',
     'components/NotificationPreferences.js', 'pages/assessment.js',
     'pages/battle.js', 'pages/mock-test.js', 'pages/photo-ai.js',
-    'pages/practice.js', 'pages/profile.js', 'pages/quiz.js',
-    'pages/store.js', 'pages/ncert-mock.js', 'lib/useUnlocks.js',
+    'pages/profile.js', 'pages/quiz.js',
+    'pages/store.js', 'lib/useUnlocks.js',
   ]) {
     assert.ok(!src(rel).includes('response?.data?.detail'), rel);
     assert.ok(src(rel).includes('apiErrorMessage'), rel);
   }
 });
 
-test('input caps: AI topic 200, voice query 2000', () => {
-  assert.match(src('components/AIQuestionGenerator.js'), /maxLength=\{200\}/);
+test('input caps: voice query 2000 (AI generator band hai)', () => {
   assert.match(src('components/VoiceMentor.js'), /slice\(0, 2000\)/);
 });
 
@@ -108,8 +107,7 @@ test('double-tap guards: revision, quiz bookmark, practice, retries', () => {
   assert.match(revision, /withBusy\(`remove:/);
   assert.match(src('pages/quiz.js'), /bookmarkBusyRef/);
   const practice = src('pages/practice.js');
-  for (const cls of ['mode-card', 'topic-button', 'year-button',
-    'institute-button', 'json-year-button']) {
+  for (const cls of ['mode-card', 'json-year-button']) {
     assert.match(practice, new RegExp(`disabled=\\{loading\\}[\\s\\S]{0,200}className="${cls}"`));
   }
   assert.match(src('components/NotificationBell.js'), /disabled=\{retrying\}/);
@@ -125,7 +123,7 @@ test('menu/tabs/panels keyboard: aria sync, Escape, roving tabindex', () => {
   const photoAi = src('pages/photo-ai.js');
   assert.match(photoAi, /tabIndex=\{activeTab === tab\.id \? 0 : -1\}/);
   assert.match(photoAi, /ArrowRight/);
-  assert.match(src('pages/quiz.js'), /e\.key !== 'Escape'/);
+  assert.match(src('pages/quiz.js'), /e\.key === 'Escape'/);
   assert.match(src('components/VoiceMentor.js'), /e\.key === 'Escape'/);
 });
 
@@ -145,7 +143,7 @@ test('tap targets: global classes + hamburger + footer/nav CSS', () => {
     'pages/mock-test.js', 'components/OfflineBanner.js']) {
     const s = src(rel);
     assert.ok(
-      s.includes('tap-target') || s.includes('back-pill') || s.includes('PageHeader'),
+      s.includes('tap-target') || s.includes('back-pill') || s.includes('PageHeader') || s.includes('FeatureClosed'),
       rel
     );
   }
@@ -155,14 +153,15 @@ test('tap targets: global classes + hamburger + footer/nav CSS', () => {
 
 test('orphan pages ke inbound links + results producer', () => {
   const layout = src('components/DashboardLayout.js');
-  // Photo tool ka ek entry Photo AI Hub hai; solve/examiner
-  // uske tab hain aur unke route bhi zinda hain (card dohra tha).
+  // Photo tool ka ek entry Photo AI Hub hai (photo scanning);
+  // examiner band hai, uska route imaandaar closed page hai.
   for (const path of ['photo-ai', 'questions']) {
     assert.ok(layout.includes(`path: '${path}'`), path);
   }
   const hub = src('pages/photo-ai.js');
   assert.ok(hub.includes('Photo solver'));
-  assert.ok(hub.includes('/examiner/check-attempt'));
+  assert.ok(!hub.includes('/examiner/check-attempt'), 'examiner band hai');
+  assert.ok(hub.includes('/solutions/solve-image'));
   assert.match(src('pages/quiz.js'), /router\.push\('\/results'\)/);
   assert.match(src('pages/results.js'), /href="\/progress"/);
   assert.match(src('pages/mock-results.js'), /href="\/progress"/);

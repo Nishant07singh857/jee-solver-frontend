@@ -285,9 +285,8 @@ test('JARVIS: panel band par mic band, save-memory sirf success par', () => {
   assert.ok(!vm.includes('if (query.trim()) {\n                apiPost(`${API_BASE_URL}/users/save-memory`'));
 });
 
-test('confirm-submit stale reset: mock/ncert/assessment/quiz', () => {
+test('confirm-submit stale reset: mock/assessment/quiz', () => {
   assert.ok(src('pages/mock-test.js').includes('setConfirmingSubmit(false);\n        setAnswers'));
-  assert.ok(src('pages/ncert-mock.js').includes('setConfirmingSubmit(false);'));
   assert.ok(src('pages/assessment.js').includes('setConfirmingSubmit(false); setAnswers'));
   assert.ok(src('pages/quiz.js').includes('setConfirmingFinish(false);'));
 });

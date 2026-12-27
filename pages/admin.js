@@ -135,6 +135,10 @@ export default function AdminPage() {
   const reviewHeadingRef = useRef(null);
   const topSearchRef = useRef(null);
   const [actionNote, setActionNote] = useState('');
+  // Roz 100 sawal import: JSON paste -> pending_review queue.
+  const [importText, setImportText] = useState('');
+  const [importBusy, setImportBusy] = useState(false);
+  const [importResult, setImportResult] = useState('');
   const [actionError, setActionError] = useState('');
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -259,7 +263,7 @@ export default function AdminPage() {
     try {
       await apiPost(
         `${API_BASE_URL}/admin/questions/${encodeURIComponent(question.id)}/${action}`,
-        {},
+        action === 'reject' && reason ? { reason } : {},
         {},
         NO_REDIRECT
       );
@@ -287,6 +291,51 @@ export default function AdminPage() {
       toast(msg, 'error');
     } finally {
       if (mountedRef.current) { setActionBusyId(null); setBusyAction(''); }
+    }
+  };
+
+  const importQuestions = async () => {
+    if (importBusy) return;
+    let parsed;
+    try {
+      parsed = JSON.parse(importText);
+    } catch {
+      setImportResult('JSON sahi nahi hai — list paste karo: [{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"..."}]');
+      return;
+    }
+    const questions = Array.isArray(parsed) ? parsed : parsed?.questions;
+    if (!Array.isArray(questions) || questions.length === 0) {
+      setImportResult('Sawalon ki list khaali hai.');
+      return;
+    }
+    if (questions.length > 100) {
+      setImportResult('Ek call mein 100 se zyada sawal nahi — list chhoti karo.');
+      return;
+    }
+    setImportBusy(true);
+    setImportResult('');
+    try {
+      const res = await apiPost(
+        `${API_BASE_URL}/admin/questions/import`,
+        { questions }, {}, NO_REDIRECT
+      );
+      const d = res.data || {};
+      const invalid = Array.isArray(d.invalid) ? d.invalid : [];
+      setImportResult(
+        `Import ho gaya: ${d.imported ?? 0} naye sawal pending review mein, ` +
+        `${d.duplicates ?? 0} dohre ruke, ${invalid.length} galat ruke` +
+        (invalid.length
+          ? ` (${invalid.map((r) => `#${r.index}: ${r.reason}`).join('; ')})`
+          : '') +
+        '. Approve karne par hi students ko dikhenge.'
+      );
+      if ((d.imported ?? 0) > 0) { setImportText(''); loadReview(); }
+    } catch (err) {
+      setImportResult(apiErrorMessage(
+        err, 'Import nahi ho paya — connection check karke phir try karo.'
+      ));
+    } finally {
+      if (mountedRef.current) setImportBusy(false);
     }
   };
 
@@ -397,7 +446,7 @@ export default function AdminPage() {
               type="search"
               value={topSearch}
               onChange={(e) => setAllSearch(e.target.value)}
-              placeholder={ready ? 'Search queue & users…' : 'Search (admin data load hone par)'}
+              placeholder={ready ? 'Search queue & users…' : 'Search (once admin data loads)'}
               aria-label="Search review queue and users"
               disabled={!ready}
             />
@@ -627,6 +676,47 @@ export default function AdminPage() {
                 )}
               </div>
             </div>
+
+            {/* Roz 100 sawal import */}
+            <section aria-labelledby="admin-import-title" className={styles.section}>
+              <div className={styles.sectionHead}>
+                <div>
+                  <h2 id="admin-import-title" className={styles.sectionTitle}>Roz ke sawal import (100 tak)</h2>
+                  <p className={styles.sectionSub}>
+                    JSON list paste karo — har sawal validate + dedupe hokar
+                    pending review mein jayega. Approve ke bina student ko
+                    kabhi nahi dikhega. Topic syllabus unit hona chahiye.
+                  </p>
+                </div>
+              </div>
+              <div className={styles.card}>
+                <label htmlFor="admin-import-json" className={styles.emptyNote}>
+                  Sawal JSON: subject, topic, question, options (4),
+                  answer_index ya correctAnswer, explanation
+                </label>
+                <textarea
+                  id="admin-import-json"
+                  value={importText}
+                  onChange={(e) => setImportText(e.target.value)}
+                  rows={8}
+                  style={{ width: '100%', marginTop: 8 }}
+                  placeholder='[{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"..."}]'
+                />
+                <button
+                  type="button"
+                  onClick={importQuestions}
+                  disabled={importBusy || !importText.trim()}
+                  style={{ marginTop: 8 }}
+                >
+                  {importBusy ? 'Import ho raha hai…' : 'Import karo'}
+                </button>
+                {importResult && (
+                  <p role="status" className={styles.emptyNote} style={{ marginTop: 8 }}>
+                    {importResult}
+                  </p>
+                )}
+              </div>
+            </section>
 
             {/* Review queue list card */}
             <section

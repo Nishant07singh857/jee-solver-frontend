@@ -31,7 +31,7 @@ test('ek feature ek entry: header button, WORKSPACE, promo gaya', () => {
   assert.ok(!layout.includes('sidePromo'));
   assert.ok(!layout.includes('Practice now\n'));
   // Feature card ab bhi hain — pahunch bani hai.
-  for (const path of ['practice', 'progress', 'mock-test', 'revision-shorts', 'store']) {
+  for (const path of ['practice', 'progress', 'mock-test', 'store']) {
     assert.ok(layout.includes(`path: '${path}'`), path);
   }
 });

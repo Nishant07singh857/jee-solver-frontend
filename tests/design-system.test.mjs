@@ -48,9 +48,15 @@ test('PageHeader: back pill + title + subtitle + actions, har inner page par', (
   assert.match(header, /className="page-subtitle"/);
   assert.match(header, /actions/);
   for (const rel of INNER_PAGES) {
-    assert.ok(src(rel).includes('<PageHeader'), `${rel} PageHeader use kare`);
+    // Band AI feature (ncert-mock/revision-shorts) shared
+    // FeatureClosed se aate hain, jo PageHeader hi use karta hai.
+    assert.ok(
+      src(rel).includes('<PageHeader') || src(rel).includes('<FeatureClosed'),
+      `${rel} PageHeader use kare`
+    );
   }
-  // examiner/solve shared component se aate hain
+  assert.ok(src('components/FeatureClosed.js').includes('<PageHeader'));
+  // solve shared component se aata hai
   assert.ok(src('components/PhotoUploadSolver.js').includes('<PageHeader'));
 });
 

@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { validateApiUrl } from '../lib/config.js';
-import { buildGenerateQuizRequest } from '../lib/quizContract.js';
 import {
   buildOfflineResultPayload, newAttemptId,
 } from '../lib/quizResultRecord.js';
@@ -38,17 +37,10 @@ test('validateApiUrl: production fail-fast, dev localhost default', () => {
     { ok: true, url: 'http://localhost:8000/api/v1' });
 });
 
-test('buildGenerateQuizRequest: pyq/coaching backend-valid topic mode', () => {
-  const pyq = buildGenerateQuizRequest({ subject: 'Physics', mode: 'pyq', topic: '2024' });
-  assert.equal(pyq.mode, 'topic');
-  assert.match(pyq.topic, /previous year/);
-  assert.ok(pyq.topic.length <= 200);
-  const coaching = buildGenerateQuizRequest({ subject: 'Maths', mode: 'coaching', topic: 'FIITJEE' });
-  assert.equal(coaching.mode, 'topic');
-  assert.match(coaching.topic, /FIITJEE/);
-  for (const mode of ['quick', 'topic', 'full']) {
-    assert.equal(buildGenerateQuizRequest({ subject: 'Physics', mode }).mode, mode);
-  }
+test('AI generation band: quizContract me generate helper nahi', () => {
+  const contract = src('lib/quizContract.js');
+  assert.ok(!contract.includes('buildGenerateQuizRequest'));
+  assert.ok(!contract.includes('/questions/generate-quiz'));
 });
 
 test('quizResultRecord: offline payload sirf ids+indexes, server likhta hai', () => {

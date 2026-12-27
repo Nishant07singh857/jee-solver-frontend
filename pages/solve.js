@@ -1,7 +1,5 @@
-// P2: pehle ye 1,076-line page examiner.js ka near-identical
-// duplicate tha. Ab shared PhotoUploadSolver component hai;
-// route aur feature (photo doubt -> /solutions/solve-image)
-// waise ke waise hain, purane links nahi tootte.
+// Photo scanning (AI ka allowed raasta): photo doubt ->
+// /solutions/solve-image, shared PhotoUploadSolver component se.
 import PhotoUploadSolver from '../components/PhotoUploadSolver';
 
 const SolvePage = () => (
