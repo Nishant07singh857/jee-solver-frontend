@@ -66,8 +66,17 @@ const PracticePage = () => {
     const [step, setStep] = useState(1);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const [selectedMode, setSelectedMode] = useState(null);
-    const [topics, setTopics] = useState([]);
+    // Ek hi load wala niyam (user report 2026-12-27): `loading`
+    // SIRF asal quiz-start (AI generate / bank session) par true
+    // hota hai. Subject choose karna sirf static topics list hai —
+    // woh background me aati hai, poori screen par "Generating AI
+    // questions" overlay kabhi nahi dikhata.
+    const [topicsState, setTopicsState] = useState({ status: 'idle', subject: null, topics: [] });
     const [loading, setLoading] = useState(false);
+    const [loadingKind, setLoadingKind] = useState(null); // 'ai' | 'bank'
+    // Synchronous lock: setState async hai, tez double-tap par dono
+    // click `loading === false` dekh kar do AI call bhej sakte the.
+    const startLockRef = useRef(false);
     const [error, setError] = useState('');
     // P2: generation cancel + elapsed; P3: error par asal Retry.
     const generationRef = useRef(0);
@@ -81,7 +90,9 @@ const PracticePage = () => {
     }, [loading]);
     const cancelLoading = () => {
         generationRef.current += 1;
+        startLockRef.current = false;
         setLoading(false);
+        setLoadingKind(null);
         toast('Quiz generation cancelled. Pick a mode whenever you are ready.', 'success');
     };
     // SSR par false, hydration ke baad true — setState-in-effect ke bina.
@@ -160,28 +171,62 @@ const PracticePage = () => {
     }, [step, isClient, authState]);
 
     const querySubjectHandledRef = useRef(false);
-    const handleSubjectSelect = useCallback(async (subject) => {
-        if (loading) return; // double-tap par dobara fetch nahi
-        setLastAttempt({ kind: 'subject', subject });
-        setSelectedSubject(subject);
-        setLoading(true);
-        setError('');
+    const topicsRequestRef = useRef(0);
+    // Topics static syllabus hai: 5-minute cache + in-flight dedupe
+    // (clientCache). Background fetch — screen kabhi block nahi hoti.
+    const fetchTopics = useCallback(async (subjectName) => {
+        const requestId = ++topicsRequestRef.current;
+        setTopicsState((prev) => (prev.subject === subjectName && prev.status === 'ready'
+            ? prev
+            : { status: 'loading', subject: subjectName, topics: [] }));
         try {
-            // L16: topics public data hai — 5 minute client cache.
-            const data = await cachedFetch(`topics:${subject.name}`, 300000, async () => {
-                const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject.name}`);
+            const data = await cachedFetch(`topics:${subjectName}`, 300000, async () => {
+                const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subjectName}`);
                 return response.data;
             });
-            setTopics(Array.isArray(data?.topics) ? data.topics : []);
-            setNavigationStack((prev) => [...prev, step]);
-            setStep(2);
+            if (topicsRequestRef.current !== requestId) return;
+            setTopicsState({ status: 'ready', subject: subjectName, topics: Array.isArray(data?.topics) ? data.topics : [] });
         } catch (err) {
-            setError(apiErrorMessage(err, 'Topics could not load. Check your connection, then tap Try again — or pick Quick Quiz, which does not need the topic list.'));
+            if (topicsRequestRef.current !== requestId) return;
             console.error(err);
-        } finally {
-            setLoading(false);
+            setTopicsState({ status: 'error', subject: subjectName, topics: [] });
         }
-    }, [loading, step]);
+    }, []);
+
+    // Page khulte hi teeno subject ke topics + quiz page prefetch:
+    // choose karte waqt kuch load hi na karna pade.
+    useEffect(() => {
+        if (!isClient || !isAuthReady(authState)) return undefined;
+        router.prefetch('/quiz').catch(() => {});
+        const prefetch = () => {
+            SUBJECTS.forEach((subject) => {
+                cachedFetch(`topics:${subject.name}`, 300000, async () => {
+                    const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject.name}`);
+                    return response.data;
+                }).catch(() => { /* asal select par dobara try hoga */ });
+            });
+        };
+        const idle = window.requestIdleCallback
+            ? window.requestIdleCallback(prefetch, { timeout: 2000 })
+            : window.setTimeout(prefetch, 300);
+        return () => {
+            if (window.cancelIdleCallback && window.requestIdleCallback) window.cancelIdleCallback(idle);
+            else window.clearTimeout(idle);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isClient, authState]);
+
+    const handleSubjectSelect = useCallback((subject) => {
+        if (startLockRef.current) return;
+        setLastAttempt({ kind: 'subject', subject });
+        setSelectedSubject(subject);
+        setError('');
+        // Turant agla step — koi loading overlay nahi. Topics
+        // background me; Topic-wise mode chuna toh tab tak ready.
+        setNavigationStack((prev) => (step === 1 ? [...prev, step] : prev));
+        setStep(2);
+        fetchTopics(subject.name);
+    }, [fetchTopics, step]);
 
     useEffect(() => {
         if (!router.isReady || !isAuthReady(authState) || querySubjectHandledRef.current) return;
@@ -190,7 +235,6 @@ const PracticePage = () => {
         querySubjectHandledRef.current = true;
         const subject = SUBJECTS.find((item) => item.name === name);
         // Deep link is external input; run the selection once.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (subject) handleSubjectSelect(subject);
     }, [router.isReady, router.query.subject, authState, handleSubjectSelect]);
 
@@ -229,9 +273,12 @@ const PracticePage = () => {
     };
 
     const handleJsonYearSelect = async (year) => {
-        if (loading) return; // double-tap par do session nahi
+        if (startLockRef.current) return; // double-tap par do session nahi
+        startLockRef.current = true;
         setLastAttempt({ kind: 'bank', year });
         setNavigationStack((prev) => [...prev, step]);
+        setLoadingKind('bank');
+        setElapsed(0);
         setLoading(true);
         setError('');
 
@@ -244,23 +291,30 @@ const PracticePage = () => {
         const localQuestions = bank[String(year)] || [];
         if (localQuestions.length === 0) {
             setError(`No built-in questions for ${subject} ${year} yet. Pick another year, or use Quick Quiz instead.`);
+            startLockRef.current = false;
             setLoading(false);
+            setLoadingKind(null);
             return;
         }
 
-        const startLocal = () => {
+        const startLocal = async () => {
             const quizData = buildLocalBankQuizData({
                 subject, year, questions: localQuestions,
             });
             sessionStorage.setItem('currentQuiz', JSON.stringify({ ...quizData, ownerUid: getCurrentUid() }));
-            router.push('/quiz');
+            // Navigation pura hone tak overlay rakho: pehle overlay
+            // hat-ta, practice page flash hota, phir quiz page apna
+            // "Loading quiz…" dikhata — wahi doosra load lagta tha.
+            await router.push('/quiz');
         };
 
+        let navigated = false;
         try {
             if (bankQuizStartPlan(isOnline()) === 'local') {
                 // Offline: imaandaar client-scored practice; quiz
                 // page saaf kehta hai progress record nahi hoga.
-                startLocal();
+                await startLocal();
+                navigated = true;
                 return;
             }
             const response = await apiPost(
@@ -268,7 +322,8 @@ const PracticePage = () => {
                 buildBankQuizRequest(subject, year)
             );
             sessionStorage.setItem('currentQuiz', JSON.stringify({ ...response.data, ownerUid: getCurrentUid() }));
-            router.push('/quiz');
+            await router.push('/quiz');
+            navigated = true;
         } catch (err) {
             if (err.code === 'AUTH_REQUIRED') {
                 setError(err.message);
@@ -280,18 +335,32 @@ const PracticePage = () => {
             // hota hai aur quiz page progress-na-record hone ki baat
             // pehle hi dikha deta hai.
             console.error('Bank quiz server start failed, local fallback:', err);
-            startLocal();
+            try {
+                await startLocal();
+                navigated = true;
+            } catch (navErr) {
+                console.error(navErr);
+                setError('The quiz could not open. Tap Try again.');
+            }
         } finally {
-            setLoading(false);
+            if (!navigated) {
+                startLockRef.current = false;
+                setLoading(false);
+                setLoadingKind(null);
+            }
         }
     };
     
     const startQuiz = async (mode, topic) => {
-        if (loading) return; // double-submit: ek hi generate-quiz call
+        if (startLockRef.current) return; // double-submit: ek hi generate-quiz call
+        startLockRef.current = true;
         setLastAttempt({ kind: 'quiz', mode, topic });
         const generation = ++generationRef.current;
+        setLoadingKind('ai');
+        setElapsed(0);
         setLoading(true);
         setError('');
+        let navigated = false;
         try {
             // PYQ/coaching UI modes backend enum mein nahi hain;
             // buildGenerateQuizRequest unhe topic mode par map karta
@@ -314,12 +383,21 @@ const PracticePage = () => {
                 ownerUid: getCurrentUid(),
             }));
             toast('Your quiz is ready. Good luck!', 'success');
-            router.push('/quiz');
+            // Overlay navigation pura hone tak: beech me practice
+            // page flash + quiz page ka doosra loading nahi.
+            await router.push('/quiz');
+            navigated = true;
         } catch (err) {
-            setError(apiErrorMessage(err, 'That quiz could not be generated. Check your connection and tap Try again, or choose the built-in question bank, which loads instantly.'));
+            if (generation === generationRef.current) {
+                setError(apiErrorMessage(err, 'That quiz could not be generated. Check your connection and tap Try again, or choose the built-in question bank, which loads instantly.'));
+            }
             console.error(err);
         } finally {
-            setLoading(false);
+            if (!navigated && generation === generationRef.current) {
+                startLockRef.current = false;
+                setLoading(false);
+                setLoadingKind(null);
+            }
         }
     };
 
@@ -863,7 +941,27 @@ const PracticePage = () => {
                         <div className="step-container">
                             <h2 className="step-description">{selectedSubject.name} practice</h2>
                             <p className="sub-step-description">Select a topic to focus on</p>
-                            {topics.length === 0 ? (
+                            {topicsState.subject !== selectedSubject.name || topicsState.status === 'loading' || topicsState.status === 'idle' ? (
+                                <div className="empty-topics" role="status" aria-live="polite">
+                                    <p>Loading topics…</p>
+                                    <div aria-hidden="true" className="skeleton" style={{ height: 12, borderRadius: 999, background: 'var(--app-card-2)', margin: '16px auto', maxWidth: 320 }} />
+                                </div>
+                            ) : topicsState.status === 'error' ? (
+                                <div className="empty-topics" role="alert">
+                                    <p>Topics could not load. Check your connection, then try again — or start Quick Quiz, which does not need the topic list.</p>
+                                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 12 }}>
+                                        <button type="button" onClick={() => fetchTopics(selectedSubject.name)}
+                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                            Try again
+                                        </button>
+                                        <button type="button" disabled={loading} aria-busy={loading}
+                                            onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
+                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
+                                            Start Quick Quiz
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : topicsState.topics.length === 0 ? (
                                 <div className="empty-topics" role="status">
                                     <p>No topics are available for {selectedSubject.name} yet.</p>
                                     <p>Quick Quiz works without a topic list — start there instead.</p>
@@ -875,9 +973,9 @@ const PracticePage = () => {
                                 </div>
                             ) : (
                             <div className="topics-grid">
-                                {topics.map(topic => (
-                                    <button type="button" 
-                                        key={topic} 
+                                {topicsState.topics.map(topic => (
+                                    <button type="button"
+                                        key={topic}
                                         onClick={() => handleTopicSelect(topic)}
                                         disabled={loading}
                                         aria-busy={loading}
@@ -979,10 +1077,10 @@ const PracticePage = () => {
                             <div className="loading-content" role="status" aria-live="polite">
                                 <Loader size={48} className="spinner" aria-hidden="true" />
                                 <h2 className="loading-title">
-                                    {selectedMode?.mode === 'json' ? 'Loading built-in questions' : 'Generating your AI questions'}
+                                    {loadingKind === 'bank' ? 'Loading built-in questions' : 'Generating your AI questions'}
                                 </h2>
                                 <p className="loading-text">
-                                    {selectedMode?.mode === 'json'
+                                    {loadingKind === 'bank'
                                         ? 'Fetching questions from the built-in bank…'
                                         : `AI is crafting your quiz. This usually takes 20–40 seconds. Waiting ${elapsed} second${elapsed === 1 ? '' : 's'} so far.`}
                                 </p>
