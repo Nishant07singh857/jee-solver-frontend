@@ -37,10 +37,13 @@ test('validateApiUrl: production fail-fast, dev localhost default', () => {
     { ok: true, url: 'http://localhost:8000/api/v1' });
 });
 
-test('AI generation band: quizContract me generate helper nahi', () => {
+test('quizContract generate helper sirf database session ke liye hai', () => {
+  // Sawal stock/database se aate hain; helper sirf subject+mode
+  // (+chuna topic) bhejta hai, sawal/answer kabhi nahi.
   const contract = src('lib/quizContract.js');
-  assert.ok(!contract.includes('buildGenerateQuizRequest'));
-  assert.ok(!contract.includes('/questions/generate-quiz'));
+  assert.ok(contract.includes('buildGenerateQuizRequest'));
+  assert.ok(contract.includes('/questions/generate-quiz'));
+  assert.doesNotMatch(contract, /AI-generated/);
 });
 
 test('quizResultRecord: offline payload sirf ids+indexes, server likhta hai', () => {

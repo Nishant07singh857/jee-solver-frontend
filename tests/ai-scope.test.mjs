@@ -19,8 +19,10 @@ function allSource(dir) {
 }
 
 test('band AI generation endpoint student code mein kahin nahi', () => {
+  // /questions/generate-quiz ab AI generation nahi hai: woh
+  // database (reviewed question bank) se stock sawal deta hai,
+  // isliye sirf practice page use karta hai (neeche pin hai).
   const banned = [
-    '/questions/generate-quiz',
     '/examiner/check-attempt',
     '/rag/generate-flashcards',
     '/rag/generate-mock-test',
@@ -44,6 +46,14 @@ test('allowed AI raaste salamat: JARVIS + photo scanning', () => {
 
 test('sawal database se: practice bank-quiz, mock/assessment/battle server', () => {
   assert.ok(src('pages/practice.js').includes('/questions/bank-quiz'));
+  // Purane practice mode (quick/topic/full/pyq/coaching) database
+  // session se chalte hain; generate-quiz sirf practice mein hai.
+  assert.ok(src('pages/practice.js').includes('/questions/generate-quiz'));
+  for (const rel of [...allSource('pages'), ...allSource('components')]) {
+    if (rel === 'pages/practice.js') continue;
+    assert.ok(!src(rel).includes('/questions/generate-quiz'), rel);
+  }
+  assert.doesNotMatch(src('pages/practice.js'), /AI-generated|No AI/);
   assert.ok(src('pages/mock-test.js').includes('/users/mock/start'));
   assert.ok(src('pages/assessment.js').includes('/users/assessment/start'));
   assert.ok(src('pages/battle.js').includes('/users/battle/matchmake'));
