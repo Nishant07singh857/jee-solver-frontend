@@ -3,21 +3,17 @@ import React, { useState, useEffect, useRef, useSyncExternalStore, useCallback }
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { Atom, FlaskConical, Sigma, PlayCircle, FileText, Target, Loader, BookOpen, Award, Calendar, Database, WifiOff } from 'lucide-react';
-import { apiGet, apiPost } from '../lib/apiAuth';
+import { Atom, FlaskConical, Sigma, Loader, Database, WifiOff } from 'lucide-react';
+import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
-import { cachedFetch } from '../lib/clientCache';
 import { isOnline } from '../lib/onlineStatus';
 import { subjectFromQuery } from '../lib/uiLogic';
 import {
     bankQuizStartPlan,
     buildBankQuizRequest,
-    buildGenerateQuizRequest,
     buildLocalBankQuizData,
 } from '../lib/quizContract';
 import { getCurrentUid } from '../lib/sessionCleanup';
-import { apiErrorMessage } from '../lib/backendError';
-import { toast } from '../lib/toast';
 import PageHeader from '../components/PageHeader';
 
 // Import your JSON question data
@@ -37,18 +33,15 @@ const SUBJECTS = [
     { name: 'Maths', icon: <Sigma size={48} />, color: 'text-[var(--app-amber-text)]' },
 ];
 
+// AI question generation band hai: practice ke sawal reviewed
+// question bank (database) se load hote hain. Online server
+// session (bank-quiz) progress record karta hai; offline bundled
+// bank client-scored hai aur progress record nahi hota.
 const PRACTICE_MODES = [
-    { name: 'Quick Quiz', mode: 'quick', description: 'A short, 5-question quiz on random topics.', icon: <PlayCircle size={24} /> },
-    { name: 'Topic-wise Practice', mode: 'topic', description: 'A 10-question quiz on your chosen topic.', icon: <Target size={24} /> },
-    { name: 'Full Mock Test', mode: 'full', description: 'A 30-question test simulating a full exam section.', icon: <FileText size={24} /> },
-    { name: 'PYQ-Style Practice', mode: 'pyq', description: 'AI-generated questions in the style of past JEE papers, by year. These are not the actual exam papers.', icon: <BookOpen size={24} /> },
-    { name: 'Coaching-Style Papers', mode: 'coaching', description: 'AI-generated practice in the style of coaching test papers. Not actual papers from any institute.', icon: <Award size={24} /> },
-    { name: 'Built-in Question Bank', mode: 'json', description: 'Our built-in bank: 162 questions (60 Physics, 60 Chemistry, 42 Maths — 3 for every JEE Main syllabus chapter) with explanations — instant load, no AI. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
-    { name: 'Offline Questions', mode: 'offline', description: 'Bundled questions with full explanations — works offline once the app has loaded. No AI.', icon: <WifiOff size={24} /> },
+    { name: 'Question Bank Practice', mode: 'json', description: 'Reviewed bank: 162 questions (60 Physics, 60 Chemistry, 42 Maths) with explanations, loaded from the database. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
+    { name: 'Offline Questions', mode: 'offline', description: 'Bundled questions with full explanations — works offline once the app has loaded.', icon: <WifiOff size={24} /> },
 ];
 
-const PYQ_YEARS = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017];
-const COACHING_INSTITUTES = ['FIITJEE', 'Allen', 'Resonance', 'Vibrant Academy', 'Motion', 'Aakash'];
 // JSON_YEARS is now computed dynamically inside the component based on selected subject
 
 // Use environment variable for backend URL with fallback
@@ -58,36 +51,11 @@ const PracticePage = () => {
     const authState = useAuthGuard();
     const [step, setStep] = useState(1);
     const [selectedSubject, setSelectedSubject] = useState(null);
-    const [selectedMode, setSelectedMode] = useState(null);
-    // Ek hi load wala niyam (user report 2026-12-27): `loading`
-    // SIRF asal quiz-start (AI generate / bank session) par true
-    // hota hai. Subject choose karna sirf static topics list hai —
-    // woh background me aati hai, poori screen par "Generating AI
-    // questions" overlay kabhi nahi dikhata.
-    const [topicsState, setTopicsState] = useState({ status: 'idle', subject: null, topics: [] });
     const [loading, setLoading] = useState(false);
-    const [loadingKind, setLoadingKind] = useState(null); // 'ai' | 'bank'
-    // Synchronous lock: setState async hai, tez double-tap par dono
-    // click `loading === false` dekh kar do AI call bhej sakte the.
-    const startLockRef = useRef(false);
     const [error, setError] = useState('');
-    // P2: generation cancel + elapsed; P3: error par asal Retry.
-    const generationRef = useRef(0);
+    // Synchronous lock: double-tap par do bank session nahi.
+    const startLockRef = useRef(false);
     const [lastAttempt, setLastAttempt] = useState(null);
-    const [elapsed, setElapsed] = useState(0);
-    useEffect(() => {
-        if (!loading) return undefined;
-        const started = Date.now();
-        const t = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
-        return () => clearInterval(t);
-    }, [loading]);
-    const cancelLoading = () => {
-        generationRef.current += 1;
-        startLockRef.current = false;
-        setLoading(false);
-        setLoadingKind(null);
-        toast('Quiz generation cancelled. Pick a mode whenever you are ready.', 'success');
-    };
     // SSR par false, hydration ke baad true — setState-in-effect ke bina.
     const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
     const [navigationStack, setNavigationStack] = useState([]);
@@ -103,62 +71,14 @@ const PracticePage = () => {
     }, [step, isClient, authState]);
 
     const querySubjectHandledRef = useRef(false);
-    const topicsRequestRef = useRef(0);
-    // Topics static syllabus hai: 5-minute cache + in-flight dedupe
-    // (clientCache). Background fetch — screen kabhi block nahi hoti.
-    const fetchTopics = useCallback(async (subjectName) => {
-        const requestId = ++topicsRequestRef.current;
-        setTopicsState((prev) => (prev.subject === subjectName && prev.status === 'ready'
-            ? prev
-            : { status: 'loading', subject: subjectName, topics: [] }));
-        try {
-            const data = await cachedFetch(`topics:${subjectName}`, 300000, async () => {
-                const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subjectName}`);
-                return response.data;
-            });
-            if (topicsRequestRef.current !== requestId) return;
-            setTopicsState({ status: 'ready', subject: subjectName, topics: Array.isArray(data?.topics) ? data.topics : [] });
-        } catch (err) {
-            if (topicsRequestRef.current !== requestId) return;
-            console.error(err);
-            setTopicsState({ status: 'error', subject: subjectName, topics: [] });
-        }
-    }, []);
-
-    // Page khulte hi teeno subject ke topics + quiz page prefetch:
-    // choose karte waqt kuch load hi na karna pade.
-    useEffect(() => {
-        if (!isClient || !isAuthReady(authState)) return undefined;
-        router.prefetch('/quiz').catch(() => {});
-        const prefetch = () => {
-            SUBJECTS.forEach((subject) => {
-                cachedFetch(`topics:${subject.name}`, 300000, async () => {
-                    const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject.name}`);
-                    return response.data;
-                }).catch(() => { /* asal select par dobara try hoga */ });
-            });
-        };
-        const idle = window.requestIdleCallback
-            ? window.requestIdleCallback(prefetch, { timeout: 2000 })
-            : window.setTimeout(prefetch, 300);
-        return () => {
-            if (window.cancelIdleCallback && window.requestIdleCallback) window.cancelIdleCallback(idle);
-            else window.clearTimeout(idle);
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isClient, authState]);
-
     const handleSubjectSelect = useCallback((subject) => {
         if (startLockRef.current) return;
         setLastAttempt({ kind: 'subject', subject });
         setSelectedSubject(subject);
         setError('');
-        // Turant agla step — koi loading overlay nahi. Topics
-        // background me; Topic-wise mode chuna toh tab tak ready.
         setNavigationStack((prev) => (step === 1 ? [...prev, step] : prev));
         setStep(2);
-        fetchTopics(subject.name);
-    }, [fetchTopics, step]);
+    }, [step]);
 
     useEffect(() => {
         if (!router.isReady || !isAuthReady(authState) || querySubjectHandledRef.current) return;
@@ -171,37 +91,12 @@ const PracticePage = () => {
     }, [router.isReady, router.query.subject, authState, handleSubjectSelect]);
 
     const handleModeSelect = (mode) => {
-        setSelectedMode(mode);
         setNavigationStack((prev) => [...prev, step]);
-        
         if (mode.mode === 'offline') {
             router.push('/offline-quiz');
-        } else if (mode.mode === 'topic') {
-            setStep(3);
-        } else if (mode.mode === 'pyq') {
-            setStep(4);
-        } else if (mode.mode === 'coaching') {
-            setStep(5);
-        } else if (mode.mode === 'json') {
-            setStep(6);
         } else {
-            startQuiz(mode, "random");
+            setStep(6);
         }
-    };
-
-    const handleTopicSelect = (topic) => {
-        setNavigationStack((prev) => [...prev, step]);
-        startQuiz(selectedMode, topic);
-    };
-
-    const handleYearSelect = (year) => {
-        setNavigationStack((prev) => [...prev, step]);
-        startQuiz(selectedMode, `pyq_${year}`);
-    };
-
-    const handleInstituteSelect = (institute) => {
-        setNavigationStack((prev) => [...prev, step]);
-        startQuiz(selectedMode, `coaching_${institute}`);
     };
 
     const handleJsonYearSelect = async (year) => {
@@ -209,8 +104,6 @@ const PracticePage = () => {
         startLockRef.current = true;
         setLastAttempt({ kind: 'bank', year });
         setNavigationStack((prev) => [...prev, step]);
-        setLoadingKind('bank');
-        setElapsed(0);
         setLoading(true);
         setError('');
 
@@ -222,10 +115,9 @@ const PracticePage = () => {
         const bank = SUBJECT_QUESTION_BANKS[subject] || {};
         const localQuestions = bank[String(year)] || [];
         if (localQuestions.length === 0) {
-            setError(`No built-in questions for ${subject} ${year} yet. Pick another year, or use Quick Quiz instead.`);
+            setError(`No bank questions for ${subject} in that set yet. Pick another set.`);
             startLockRef.current = false;
             setLoading(false);
-            setLoadingKind(null);
             return;
         }
 
@@ -283,61 +175,10 @@ const PracticePage = () => {
             if (!navigated) {
                 startLockRef.current = false;
                 setLoading(false);
-                setLoadingKind(null);
-            }
+                }
         }
     };
     
-    const startQuiz = async (mode, topic) => {
-        if (startLockRef.current) return; // double-submit: ek hi generate-quiz call
-        startLockRef.current = true;
-        setLastAttempt({ kind: 'quiz', mode, topic });
-        const generation = ++generationRef.current;
-        setLoadingKind('ai');
-        setElapsed(0);
-        setLoading(true);
-        setError('');
-        let navigated = false;
-        try {
-            // PYQ/coaching UI modes backend enum mein nahi hain;
-            // buildGenerateQuizRequest unhe topic mode par map karta
-            // hai (pehle har PYQ/coaching request 422 hoti thi).
-            const request = buildGenerateQuizRequest({
-                subject: selectedSubject.name,
-                mode: mode.mode,
-                topic,
-            });
-            const response = await apiPost(`${API_BASE_URL}/questions/generate-quiz`, {
-                subject: request.subject,
-                mode: request.mode,
-                topic: request.topic,
-            });
-            if (generation !== generationRef.current) return; // cancel ho gaya tha
-            sessionStorage.setItem('currentQuiz', JSON.stringify({
-                ...response.data,
-                quizTitle: request.quizTitle || response.data.quizTitle,
-                uiMode: request.uiMode,
-                ownerUid: getCurrentUid(),
-            }));
-            toast('Your quiz is ready. Good luck!', 'success');
-            // Overlay navigation pura hone tak: beech me practice
-            // page flash + quiz page ka doosra loading nahi.
-            await router.push('/quiz');
-            navigated = true;
-        } catch (err) {
-            if (generation === generationRef.current) {
-                setError(apiErrorMessage(err, 'That quiz could not be generated. Check your connection and tap Try again, or choose the built-in question bank, which loads instantly.'));
-            }
-            console.error(err);
-        } finally {
-            if (!navigated && generation === generationRef.current) {
-                startLockRef.current = false;
-                setLoading(false);
-                setLoadingKind(null);
-            }
-        }
-    };
-
     const goBack = () => {
         if (navigationStack.length > 0) {
             const previousStep = navigationStack[navigationStack.length - 1];
@@ -686,7 +527,6 @@ const PracticePage = () => {
                                         setError('');
                                         if (lastAttempt.kind === 'subject') handleSubjectSelect(lastAttempt.subject);
                                         else if (lastAttempt.kind === 'bank') handleJsonYearSelect(lastAttempt.year);
-                                        else startQuiz(lastAttempt.mode, lastAttempt.topic);
                                     }}
                                         style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                                         Try again
@@ -751,106 +591,11 @@ const PracticePage = () => {
                                             <span className="mode-title" style={{ display: 'block', ...(mode.mode === 'offline' ? { color: 'var(--app-teal)' } : {}) }}>
                                                 {mode.name}
                                                 {mode.mode === 'offline' && (
-                                                    <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'rgba(34,197,94,0.15)', color: 'var(--app-teal)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', padding: '2px 8px', fontWeight: 700, verticalAlign: 'middle' }}>⚡ No AI</span>
+                                                    <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'rgba(34,197,94,0.15)', color: 'var(--app-teal)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', padding: '2px 8px', fontWeight: 700, verticalAlign: 'middle' }}>No AI</span>
                                                 )}
                                             </span>
                                             <p className="mode-description">{mode.description}</p>
                                         </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {step === 3 && (
-                        <div className="step-container">
-                            <h2 className="step-description">{selectedSubject.name} practice</h2>
-                            <p className="sub-step-description">Select a topic to focus on</p>
-                            {topicsState.subject !== selectedSubject.name || topicsState.status === 'loading' || topicsState.status === 'idle' ? (
-                                <div className="empty-topics" role="status" aria-live="polite">
-                                    <p>Loading topics…</p>
-                                    <div aria-hidden="true" className="skeleton" style={{ height: 12, borderRadius: 999, background: 'var(--app-card-2)', margin: '16px auto', maxWidth: 320 }} />
-                                </div>
-                            ) : topicsState.status === 'error' ? (
-                                <div className="empty-topics" role="alert">
-                                    <p>Topics could not load. Check your connection, then try again — or start Quick Quiz, which does not need the topic list.</p>
-                                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 12 }}>
-                                        <button type="button" onClick={() => fetchTopics(selectedSubject.name)}
-                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
-                                            Try again
-                                        </button>
-                                        <button type="button" disabled={loading} aria-busy={loading}
-                                            onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
-                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
-                                            Start Quick Quiz
-                                        </button>
-                                    </div>
-                                </div>
-                            ) : topicsState.topics.length === 0 ? (
-                                <div className="empty-topics" role="status">
-                                    <p>No topics are available for {selectedSubject.name} yet.</p>
-                                    <p>Quick Quiz works without a topic list — start there instead.</p>
-                                    <button type="button" disabled={loading} aria-busy={loading}
-                                        onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
-                                        style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
-                                        Start Quick Quiz
-                                    </button>
-                                </div>
-                            ) : (
-                            <div className="topics-grid">
-                                {topicsState.topics.map(topic => (
-                                    <button type="button"
-                                        key={topic}
-                                        onClick={() => handleTopicSelect(topic)}
-                                        disabled={loading}
-                                        aria-busy={loading}
-                                        className="topic-button"
-                                    >
-                                        <span className="topic-name" style={{ display: 'block' }}>{topic}</span>
-                                    </button>
-                                ))}
-                            </div>
-                            )}
-                        </div>
-                    )}
-
-                    {step === 4 && (
-                        <div className="step-container">
-                            <h2 className="step-description">{selectedSubject.name} PYQ-style practice (AI-generated, not actual papers)</h2>
-                            <p className="sub-step-description">Select a year to practice</p>
-                            <div className="years-grid">
-                                {PYQ_YEARS.map(year => (
-                                    <button type="button" 
-                                        key={year} 
-                                        onClick={() => handleYearSelect(year)}
-                                        disabled={loading}
-                                        aria-busy={loading}
-                                        className="year-button"
-                                    >
-                                        <Calendar size={24} className="year-icon" aria-hidden="true" />
-                                        <span className="year-name" style={{ display: 'block' }}>JEE {year}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {step === 5 && (
-                        <div className="step-container">
-                            <h2 className="step-description">{selectedSubject.name} coaching-style papers (AI-generated)</h2>
-                            <p className="sub-step-description">Pick a style to imitate — questions are AI-generated, not from that institute</p>
-                            <div className="institutes-grid">
-                                {COACHING_INSTITUTES.map(institute => (
-                                    <button type="button" 
-                                        key={institute} 
-                                        onClick={() => handleInstituteSelect(institute)}
-                                        disabled={loading}
-                                        aria-busy={loading}
-                                        className="institute-button"
-                                    >
-                                        <Award size={24} className="institute-icon" aria-hidden="true" />
-                                        <span className="institute-name" style={{ display: 'block' }}>{institute} style</span>
-                                        <span className="badge" style={{ fontSize: '0.8rem', color: 'var(--app-amber-text)' }}>AI-generated style, not an actual paper</span>
                                     </button>
                                 ))}
                             </div>
@@ -862,17 +607,11 @@ const PracticePage = () => {
                         const availableYears = Object.keys(bank).map(y => parseInt(y)).sort((a,b) => b - a);
                         return (
                             <div className="step-container">
-                                <h2 className="step-description">{selectedSubject.name} — built-in question bank</h2>
-                                <p className="sub-step-description">JEE Main syllabus questions with complete step-by-step solutions. Each sitting serves up to 25 questions. No AI wait time!</p>
+                                <h2 className="step-description">{selectedSubject.name} — question bank</h2>
+                                <p className="sub-step-description">Reviewed JEE Main syllabus questions with complete step-by-step solutions, loaded from the database. Each sitting serves up to 25 questions.</p>
                                 {availableYears.length === 0 ? (
                                     <div role="status" style={{ textAlign: 'center', color: 'var(--app-muted)', padding: '2rem' }}>
-                                        <p>No built-in questions for {selectedSubject.name} yet.</p>
-                                        <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>Quick Quiz does not need the bank.</p>
-                                        <button type="button" disabled={loading} aria-busy={loading}
-                                            onClick={() => startQuiz(PRACTICE_MODES[0], 'random')}
-                                            style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>
-                                            Start Quick Quiz
-                                        </button>
+                                        <p>No bank questions for {selectedSubject.name} yet.</p>
                                     </div>
                                 ) : (
                                     <div className="json-years-grid">
@@ -885,7 +624,7 @@ const PracticePage = () => {
                                         className="json-year-button"
                                             >
                                                 <Database size={24} className="json-year-icon" aria-hidden="true" />
-                                                <span className="json-year-name" style={{ display: 'block' }}>{year} set</span>
+                                                <span className="json-year-name" style={{ display: 'block' }}>{year === 2026 ? 'Original practice set' : `${year} set`}</span>
                                                 <p style={{ fontSize: '0.75rem', color: 'var(--app-muted)', margin: 0 }}>
                                                     {bank[String(year)]?.length || 0} questions
                                                 </p>
@@ -901,19 +640,9 @@ const PracticePage = () => {
                         <div className="loading-overlay">
                             <div className="loading-content" role="status" aria-live="polite">
                                 <Loader size={48} className="spinner" aria-hidden="true" />
-                                <h2 className="loading-title">
-                                    {loadingKind === 'bank' ? 'Loading built-in questions' : 'Generating your AI questions'}
-                                </h2>
-                                <p className="loading-text">
-                                    {loadingKind === 'bank'
-                                        ? 'Fetching questions from the built-in bank…'
-                                        : `AI is crafting your quiz. This usually takes 20–40 seconds. Waiting ${elapsed} second${elapsed === 1 ? '' : 's'} so far.`}
-                                </p>
+                                <h2 className="loading-title">Loading questions</h2>
+                                <p className="loading-text">Fetching questions from the question bank…</p>
                                 <div aria-hidden="true" className="skeleton" style={{ height: 12, borderRadius: 999, background: 'rgba(255,255,255,0.15)', margin: '16px auto', maxWidth: 320 }} />
-                                <button type="button" onClick={cancelLoading}
-                                    style={{ minHeight: 48, padding: '12px 22px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
-                                    Cancel and go back
-                                </button>
                             </div>
                         </div>
                     )}

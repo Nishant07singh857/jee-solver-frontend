@@ -36,13 +36,13 @@ const QuestionList = () => {
   );
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold mb-2 text-gray-800">Question Bank</h2>
-      <p className="text-gray-600 mb-2" role="status">
+    <div className="rounded-lg shadow-md p-6 max-w-4xl mx-auto" style={{ background: 'var(--app-card)', color: 'var(--app-ink)', border: '1px solid var(--app-border)' }}>
+      <h2 className="text-2xl font-bold mb-2">Question Bank</h2>
+      <p className="mb-2" style={{ color: 'var(--app-muted)' }} role="status">
         {ALL_QUESTIONS.length} questions in the local bank
         {subject !== 'All' || search.trim() ? ` · showing ${visible.length}` : ''}.
       </p>
-      <p className="text-gray-600 mb-6">For reading and revision only — options here are not marked, and the correct answer is not shown. Use Practice to attempt questions.</p>
+      <p className="mb-6" style={{ color: 'var(--app-muted)' }}>For reading and revision only — options here are not marked, and the correct answer is not shown. Use Practice to attempt questions.</p>
 
       <div className="flex flex-wrap gap-2 mb-4">
         {SUBJECTS.map((s) => (
@@ -51,10 +51,10 @@ const QuestionList = () => {
             type="button"
             onClick={() => setSubject(s)}
             aria-pressed={subject === s}
-            className={`py-2 px-3 min-h-[44px] rounded-md font-medium border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+            style={subject === s ? { background: 'var(--app-blue)', borderColor: 'var(--app-blue)' } : { background: 'var(--app-card)', color: 'var(--app-ink)', borderColor: 'var(--app-border)' }} className={`py-2 px-3 min-h-[44px] rounded-md font-medium border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
               subject === s
-                ? 'bg-blue-600 text-[#FFFFFF] border-blue-600'
-                : 'bg-white text-gray-700 border-gray-300'
+                ? 'text-[#FFFFFF]'
+                : ''
             }`}
           >
             {s}
@@ -68,10 +68,10 @@ const QuestionList = () => {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search question or topic…"
           aria-describedby="question-search-help"
-          className="flex-1 px-3 py-2 min-h-[44px] border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          style={{ background: 'var(--app-card)', color: 'var(--app-ink)', borderColor: 'var(--app-border)' }} className="flex-1 px-3 py-2 min-h-[44px] border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {search && (
-          <button type="button" onClick={() => setSearch('')} className="py-2 px-3 min-h-[44px] rounded-md font-medium border bg-white text-gray-700 border-gray-300">
+          <button type="button" onClick={() => setSearch('')} style={{ background: 'var(--app-card)', color: 'var(--app-ink)', borderColor: 'var(--app-border)' }} className="py-2 px-3 min-h-[44px] rounded-md font-medium border">
             Clear search
           </button>
         )}
@@ -80,23 +80,23 @@ const QuestionList = () => {
 
       {visible.length === 0 ? (
         <div>
-          <p className="text-gray-600">No questions match this filter. Try a shorter search word, or clear the filters to see the whole bank.</p>
-          <button type="button" onClick={() => { setSearch(''); setSubject('All'); }} className="mt-3 py-2 px-4 min-h-[44px] rounded-md font-medium bg-blue-700 text-[#FFFFFF] hover:bg-blue-800">
+          <p style={{ color: 'var(--app-muted)' }}>No questions match this filter. Try a shorter search word, or clear the filters to see the whole bank.</p>
+          <button type="button" onClick={() => { setSearch(''); setSubject('All'); }} style={{ background: 'var(--app-blue)' }} className="mt-3 py-2 px-4 min-h-[44px] rounded-md font-medium text-[#FFFFFF]">
             Clear filters
           </button>
         </div>
       ) : (
         <ol className="space-y-4">
           {visible.map((q, i) => (
-            <li key={`${q.subject}-${q.year}-${q.id ?? i}`} className="border border-gray-200 rounded-lg p-4">
-              <div className="text-sm text-gray-600 mb-1">
+            <li key={`${q.subject}-${q.year}-${q.id ?? i}`} style={{ borderColor: 'var(--app-border)' }} className="border rounded-lg p-4">
+              <div className="text-sm mb-1" style={{ color: 'var(--app-muted)' }}>
                 {q.subject}
                 {q.topic ? ` · ${q.topic}` : ''}
-                {q.year ? ` · ${q.year}` : ''}
+                {q.year ? ` · ${String(q.year) === '2026' ? 'Original practice set' : `${q.year} set`}` : ''}
               </div>
-              <p className="text-gray-800 font-medium whitespace-pre-wrap">{q.question}</p>
+              <p className="font-medium whitespace-pre-wrap">{q.question}</p>
               {Array.isArray(q.options) && (
-                <ul className="mt-2 space-y-1 text-gray-700">
+                <ul className="mt-2 space-y-1" style={{ color: 'var(--app-text)' }}>
                   {q.options.map((opt, j) => (
                     <li key={j}>
                       {String.fromCharCode(65 + j)}. {opt}

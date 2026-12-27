@@ -252,7 +252,7 @@ const LoginPage = () => {
         if (formData.fullName.trim()) {
           try {
             await updateProfile(userCredential.user, {
-              displayName: formData.fullName.trim()
+              displayName: formData.fullName.trim().slice(0, 100)
             });
           } catch (profileErr) {
             console.error('Profile name update failed:', profileErr);
@@ -273,7 +273,9 @@ const LoginPage = () => {
         // backend/leaderboard absent field ko 0 maanta hai.
         try {
           if (db) await setDoc(doc(db, 'users', userCredential.user.uid), {
-            displayName: formData.fullName.trim() || normalizedEmail().split('@')[0],
+            // Rules cap displayName at 100 chars; slice so a long
+            // name cannot make the user-doc create fail silently.
+            displayName: (formData.fullName.trim() || normalizedEmail().split('@')[0]).slice(0, 100),
             email: userCredential.user.email,
             createdAt: serverTimestamp(),
           }, { merge: true });

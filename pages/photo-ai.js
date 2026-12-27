@@ -240,80 +240,16 @@ const NCERTSolverTab = ({ file, setFile, preview, setPreview }) => {
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// TAB 3: Mistake Finder (AI finds exact wrong step)
-// ═══════════════════════════════════════════════════════════════════════════════
-const MistakeFinderTab = ({ file, setFile, preview, setPreview }) => {
-  const [result, setResult] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [dragOver, setDragOver] = useState(false);
-  const generationRef = useRef(0);
-
-  const handleFile = (f) => { setFile(f); setResult(''); setError(''); const r = new FileReader(); r.onload = e => setPreview(e.target.result); r.readAsDataURL(f); };
-  const reset = () => { setFile(null); setPreview(null); setResult(''); setError(''); };
-
-  const findMistake = async () => {
-    if (!file) return;
-    const generation = ++generationRef.current;
-    setLoading(true); setError(''); setResult('');
-    try {
-      const fd = new FormData(); fd.append('file', file);
-      // Uses examiner endpoint with strict mistake-finding mode
-      const res = await apiPost(`${API_BASE_URL}/examiner/check-attempt`, fd, { timeout: 60000 });
-      if (generation !== generationRef.current) return;
-      if (!res.data.feedback || !String(res.data.feedback).trim()) throw new Error('The AI returned an empty response. Please try again with a clearer photo.');
-      setResult(res.data.feedback);
-    } catch (e) { const msg = apiErrorMessage(e, 'That photo could not be solved. Check your connection, or try a clearer, well-lit photo.'); setError(msg); toast(msg, 'error'); }
-    finally { if (generation === generationRef.current) setLoading(false); }
-  };
-
-  return (
-    <div>
-      <div style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '14px', padding: '12px 18px', marginBottom: '20px' }}>
-        <p style={{ color: 'var(--app-alert)', margin: 0, fontSize: '0.9rem' }}><strong>How to use:</strong> Upload a photo of your <strong>handwritten solution attempt</strong>. AI will point to the step where the mistake starts.</p>
-      </div>
-      <UploadZone preview={preview} onFile={handleFile} onReset={reset} dragOver={dragOver} setDragOver={setDragOver} onInvalid={setError} />
-      {error && <div role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '999px', padding: '12px 16px', marginBottom: '14px', fontSize: '0.9rem' }}>{error}</div>}
-      {!preview && (
-        <p role="status" style={{ color: 'var(--app-muted)', fontSize: '0.9rem', textAlign: 'center' }}>
-          Add a photo first — the solve button appears here.
-        </p>
-      )}
-      {preview && !result && (
-        <button type="button" onClick={findMistake} disabled={loading} style={{ width: '100%', padding: '16px', background: '#B91C1C' /* white AA */, border: 'none', borderRadius: '999px', minHeight: 48, color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {loading && <Spinner />}{loading ? 'AI is checking your work — usually under a minute…' : 'Find my mistake'}
-        </button>
-      )}
-      {loading && (
-        <button type="button" onClick={() => { generationRef.current += 1; setLoading(false); toast('Cancelled. Your photo is still here — solve whenever you are ready.', 'success'); }}
-          style={{ width: '100%', minHeight: 48, marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
-          Cancel
-        </button>
-      )}
-      {result && (
-        <div role="status" aria-live="polite" style={{ background: 'var(--app-card)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
-          <h2 style={{ color: 'var(--app-alert)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Mistake analysis</h2>
-          <FormatText text={result} />
-          <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '999px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
-          <button type="button" onClick={reset} style={{ marginTop: '20px', minHeight: 48, padding: '12px 24px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '999px', color: 'var(--app-ink)', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
-        </div>
-      )}
-    </div>
-  );
-};
-
-// ═══════════════════════════════════════════════════════════════════════════════
 // MAIN PAGE - All-in-One Photo AI Hub
 // ═══════════════════════════════════════════════════════════════════════════════
 const TABS = [
   { id: 'doubt', label: 'Photo solver',    sub: 'Get step-by-step AI solution',  color: 'var(--app-blue)' },
   { id: 'ncert', label: 'NCERT solution',    sub: 'NCERT-style AI answer; grounding shown after solving', color: 'var(--app-amber-text)' },
-  { id: 'mistake', label: 'Mistake finder',    sub: 'Find exact error in your attempt', color: '#ef4444' },
 ];
 
 export default function PhotoAIHub() {
   const authState = useAuthGuard();
-  // P2: ?tab=ncert|doubt|mistake se seedha woh tab khulta hai —
+  // P2: ?tab=ncert|doubt se seedha woh tab khulta hai —
   // purana /photo-solver page yahin redirect hota hai (uski ekmatra
   // feature, NCERT photo solve, is hub ka 'ncert' tab hai).
   const router = useRouter();
@@ -329,7 +265,7 @@ export default function PhotoAIHub() {
       { shallow: true }
     );
   };
-  // PA4: ek photo teeno tabs mein share — dobara upload nahi.
+  // PA4: ek photo dono tabs mein share — dobara upload nahi.
   const [sharedFile, setSharedFile] = useState(null);
   const [sharedPreview, setSharedPreview] = useState(null);
   const sharedPhoto = {
@@ -352,15 +288,15 @@ export default function PhotoAIHub() {
     <div style={{ minHeight: '100vh', background: 'var(--app-bg)', fontFamily: "'Inter', sans-serif" }}>
       <Head>
         <title>Photo AI hub | JEE Solver</title>
-        <meta name="description" content="All-in-one photo upload AI: solve doubts, find mistakes, get NCERT-style AI solutions" />
+        <meta name="description" content="Photo doubt solver: upload a question photo and get a step-by-step or NCERT-style AI solution" />
       </Head>
 
       <main style={{ maxWidth: 'var(--app-container-narrow)', margin: '0 auto', padding: '24px 20px 48px' }}>
         <PageHeader
           title="All-in-one photo solver"
-          subtitle="Upload a Physics, Chemistry or Maths question photo (PNG, JPG or WebP) and choose what you want — AI answer, NCERT-style solution, or mistake analysis."
+          subtitle="Upload a Physics, Chemistry or Maths question photo (PNG, JPG or WebP) and choose what you want — a step-by-step AI answer or an NCERT-style solution."
           actions={(
-            <Link href="/ncert-mock" className="back-pill" style={{ color: 'var(--app-blue-text)' }}>Mock test</Link>
+            <Link href="/mock-test" className="back-pill" style={{ color: 'var(--app-blue-text)' }}>Mock test</Link>
           )}
         />
 
@@ -391,12 +327,11 @@ export default function PhotoAIHub() {
 
           <div role="tabpanel" id="photo-ai-panel-doubt" aria-labelledby="photo-ai-tab-doubt" hidden={activeTab !== 'doubt'}><DoubtSolverTab {...sharedPhoto} /></div>
           <div role="tabpanel" id="photo-ai-panel-ncert" aria-labelledby="photo-ai-tab-ncert" hidden={activeTab !== 'ncert'}><NCERTSolverTab {...sharedPhoto} /></div>
-          <div role="tabpanel" id="photo-ai-panel-mistake" aria-labelledby="photo-ai-tab-mistake" hidden={activeTab !== 'mistake'}><MistakeFinderTab {...sharedPhoto} /></div>
         </div>
 
         {/* Bottom Tip */}
         <div style={{ textAlign: 'center', marginTop: '24px', color: 'var(--app-muted)', fontSize: '0.9rem' }}>
-          Tip: your photo stays when you switch tabs, so you can solve it, check the NCERT-style answer, and find mistakes without uploading again.
+          Tip: your photo stays when you switch tabs, so you can solve it and check the NCERT-style answer without uploading again.
         </div>
       </main>
 
@@ -407,7 +342,7 @@ export default function PhotoAIHub() {
            lag hi nahi sakti thi, isliye class. */
         .photo-ai-mode-grid {
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 10px;
           margin-bottom: 32px;
         }

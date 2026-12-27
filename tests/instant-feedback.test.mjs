@@ -26,13 +26,11 @@ test('offline quiz: sticky next full visible, labels, solution', () => {
   assert.match(s, />Solution<\/strong>/);
 });
 
-test('ncert practice: instant check + sticky next question', () => {
+test('ncert AI mock band hai: imaandaar closed page, DB mock ki taraf', () => {
   const s = read('pages/ncert-mock.js');
-  assert.match(s, /questions\/quiz-check/);
-  assert.match(s, /Next question →/);
-  assert.match(s, /position: 'sticky', bottom:/);
-  assert.match(s, /✓ Correct answer/);
-  assert.match(s, /<strong>Solution:<\/strong>/);
+  assert.match(s, /FeatureClosed/);
+  assert.doesNotMatch(s, /generate-mock-test/);
+  assert.match(s, /\/mock-test/);
 });
 
 test('timed mock: no instant reveal, sticky save-next, review colours', () => {

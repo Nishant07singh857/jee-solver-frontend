@@ -5,7 +5,7 @@ import styles from '../styles/Dashboard.module.css';
 import dynamic from 'next/dynamic';
 import {
   Brain, User, LogOut, CheckCircle2, Target, Search,
-  Camera, BookOpen, ChartColumn, GraduationCap, Layers, Sparkles,
+  Camera, BookOpen, ChartColumn, Layers, Sparkles,
   Swords, Wind, SquareRadical, Store, Trophy, Flame,
   Library, History, ShieldCheck, Home,
   Coins, Play, Pause, Square, Timer, ListChecks, ArrowRight,
@@ -16,19 +16,18 @@ import ThemeToggle from './ThemeToggle';
 const VoiceMentor = dynamic(() => import('./VoiceMentor'), { ssr: false });
 const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false });
 
-// Ek feature, ek entry. Photo doubt ke teen tool Photo AI Hub
-// ke andar hain — /solve aur /examiner route zinda hain, par
-// dashboard par unke alag card nahi (woh Hub ki hi dohar thi).
+// Ek feature, ek entry. AI sirf JARVIS (voice mentor) aur photo
+// scanning (Photo AI Hub / /solve) ke liye hai — question
+// generation, examiner aur AI flashcards band hain; practice ke
+// sawal database (question bank) se aate hain.
 const CARDS = [
-  { path: 'photo-ai', group: 'solve-doubts', icon: Camera, title: 'Photo AI Hub', badge: '3-in-1', badgeColor: '#0B2A5B', description: 'Solve a photo doubt, check your handwritten attempt, or get an NCERT-style solution.', cta: 'Open Hub' },
-  { path: 'practice', group: 'practice-test', icon: BookOpen, title: 'Start Practice', description: 'Practice Physics, Chemistry and Maths with AI-generated questions.', cta: 'Practice now' },
-  { path: 'questions', group: 'practice-test', icon: Library, title: 'Question Generator & Bank', description: 'Generate AI questions on any topic, or browse the built-in question bank.', cta: 'Open questions' },
+  { path: 'photo-ai', group: 'solve-doubts', icon: Camera, title: 'Photo AI Hub', badge: '2-in-1', badgeColor: '#0B2A5B', description: 'Scan a question photo and get a step-by-step or NCERT-style solution.', cta: 'Open Hub' },
+  { path: 'practice', group: 'practice-test', icon: BookOpen, title: 'Start Practice', description: 'Practice Physics, Chemistry and Maths with questions from the reviewed question bank.', cta: 'Practice now' },
+  { path: 'questions', group: 'practice-test', icon: Library, title: 'Question Bank', description: 'Browse the reviewed question bank by subject and topic.', cta: 'Open questions' },
   { path: 'mock-test', group: 'practice-test', icon: Target, title: 'NTA Mock Test', badge: 'Server-scored', badgeColor: '#0B2A5B', description: 'NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.', cta: 'Start Mock Test' },
   { path: 'assessment', group: 'practice-test', icon: Brain, title: 'Diagnostic Assessment', badge: 'Server-scored', badgeColor: '#0B2A5B', description: '30-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.', cta: 'Start assessment' },
-  { path: 'ncert-mock', group: 'practice-test', icon: GraduationCap, title: 'NCERT Mock Test', badge: 'AI', badgeColor: '#0F766E', description: 'Generate chapter-wise MCQs for NCERT topics with AI.', cta: 'Generate test' },
   { path: 'battle', group: 'practice-test', icon: Swords, title: '1v1 Battle', description: 'Quiz battles against other students. Questions come from our built-in bank.', cta: 'Find match' },
   { path: 'progress', group: 'revise-review', icon: ChartColumn, title: 'View Progress', description: 'Track your real quiz performance with weekly activity and analytics.', cta: 'View stats' },
-  { path: 'revision-shorts', group: 'revise-review', icon: Layers, title: 'Revision Shorts', badge: 'New', badgeColor: '#0F766E', description: 'Swipe through AI flashcards for quick revision.', cta: 'Start swiping' },
   { path: 'revision?tab=mistakes', group: 'revise-review', icon: Sparkles, title: 'Mistake Bank', description: 'Revise your wrong answers using spaced repetition, scheduled 3, 7 and 14 days later.', cta: 'Revise now' },
   { path: 'formulas', group: 'revise-review', icon: SquareRadical, title: 'Formula Library', description: 'Quick-reference cheat sheets for Physics, Chemistry and Maths formulas.', cta: 'View formulas' },
   { path: 'results', group: 'revise-review', icon: History, title: 'Quiz Results', description: 'See your latest quiz result with explanations, or open a past attempt.', cta: 'View results' },
@@ -41,9 +40,9 @@ const CARDS = [
 // admin access confirm ho jaaye (pages/dashboard.js probe karta
 // hai) — normal user ko link dikha kar 403 nahi khilaya jaata.
 const CARD_GROUPS = [
-  { id: 'solve-doubts', title: 'Solve doubts', description: 'All three photo tools in one hub.' },
-  { id: 'practice-test', title: 'Practice and test', description: 'Daily practice, question generation, mocks and battles.' },
-  { id: 'revise-review', title: 'Revise and review', description: 'Flashcards, your mistake bank, formulas and past results.' },
+  { id: 'solve-doubts', title: 'Solve doubts', description: 'Photo scanning and JARVIS voice help.' },
+  { id: 'practice-test', title: 'Practice and test', description: 'Daily practice from the question bank, mocks and battles.' },
+  { id: 'revise-review', title: 'Revise and review', description: 'Your mistake bank, formulas and past results.' },
   { id: 'rewards-wellbeing', title: 'Rewards and wellbeing', description: 'Coins, rankings and a calmer study break.' },
   { id: 'admin', title: 'Admin', description: 'Only visible with admin access.' },
 ];

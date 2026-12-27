@@ -13,23 +13,26 @@ the parts that are limited or not finished yet — see
 
 ## What it does
 
-- **AI doubt solving**: type or photograph a question and get a
-  step-by-step solution (`/solve`, `/photo-ai`);
-  upload a handwritten attempt and the examiner points at the step
-  that went wrong (`/examiner`).
+- **AI scope**: AI is used only for the JARVIS voice mentor and
+  photo scanning. AI question generation, the AI examiner and AI
+  flashcards are closed for students (their old routes show an
+  honest closed page). Practice questions load from the reviewed
+  question bank database; new questions enter the bank only after
+  admin review and approval (`/admin`).
+- **Photo doubt solving**: photograph a question and get a
+  step-by-step solution (`/solve`, `/photo-ai`).
 - **JARVIS voice mentor**: ask by voice, get a short spoken answer
   in Hinglish (browser Web Speech APIs + backend AI).
-- **Practice**: AI-generated quizzes by subject/topic (`/quiz`,
+- **Practice**: question-bank quizzes by subject and set (`/quiz`,
   `/practice`, `/questions`), an offline quiz from bundled questions
-  (`/offline-quiz`), formula sheets (`/formulas`), and revision
-  flashcards / mistake review with spaced repetition (`/revision`,
-  `/revision-shorts`).
+  (`/offline-quiz`), formula sheets (`/formulas`), and mistake
+  review with spaced repetition (`/revision`).
 - **Mock test** (`/mock-test`): NTA-style interface with timer and
   question palette. Questions and scoring are server-side: the
   backend serves the paper without the answer key and scores the
   submission (+4 / −1 / 0), awarding JEE Coins once per attempt and
-  once per day. The current bank is **29 questions** (Physics 13,
-  Chemistry 8, Maths 8) — not a full 75-question NTA paper yet, and
+  once per day. The current bank is **162 served questions** (Physics 60,
+  Chemistry 60, Maths 42 — har syllabus unit ke 3), and
   no percentile is shown because there is no cohort data behind one.
 - **1v1 battles** (`/battle`): server-matchmade and server-scored.
   The backend picks 5 questions (answer key never reaches the
@@ -54,7 +57,7 @@ the parts that are limited or not finished yet — see
   and the daily streak is the single server-side login streak. No data yet means an explicit empty state, and there is
   no predicted rank/score.
 - **Assessment diagnostic** (`/assessment`): a server-scored
-  diagnostic on the same 29-question bank — subject-wise breakdown
+  diagnostic on the reviewed question bank — subject-wise breakdown
   and weak topics, no coins (paying for a diagnostic would reward
   gaming the measurement) and no rank/percentile claim, because
   there is no cohort data behind one.
@@ -129,15 +132,15 @@ lazily-loaded Sentry browser SDK (PII-scrubbed); unset means off.
 
 ## Known limitations
 
-- **Mock/assessment bank is 29 questions**, not 75, and there is no
-  percentile/rank prediction. The Advanced mock and Premium RAG
-  store items are Coming Soon (not purchasable).
+- **Bank 162 served sawal hai** (har syllabus unit ke 3), and there is no
+  percentile/rank prediction. Store catalog mein sirf asal
+  available items hain.
 - **Textbook (RAG) grounding is off** unless the backend deployment
   has a FAISS index built and installed; AI answers then come from
   the model alone.
 - Battles need a real second player (no bot, no rating); if nobody
   joins within 60 seconds the waiting room expires.
-- The 29-question bank ships in this bundle with answers
+- The 162-question served bank ships in this bundle with answers
   (`data/*Questions.json`) for client-scored practice/offline
   modes. **Practice/offline award no coins or any other reward**
   (no coin endpoint is called from those pages), so looking up an

@@ -371,9 +371,11 @@ const RevisionPage = () => {
                 await setDoc(progressRef, {
                     userId: currentUser.uid,
                     kind: REVISION_PROGRESS_KIND,
-                    questionId,
-                    subject: question.subject || 'General',
-                    topic: question.topic || 'Unknown',
+                    // Rules caps: questionId <=200, subject/topic
+                    // <=100 -- slice so the create cannot be denied.
+                    questionId: String(questionId || '').slice(0, 200),
+                    subject: String(question.subject || 'General').slice(0, 100),
+                    topic: String(question.topic || 'Unknown').slice(0, 100),
                     totalAttempts: 0,
                     correctAttempts: 0,
                     revisedCount: 1,

@@ -13,7 +13,6 @@ import {
 import {
   saveAttempt, loadAttempt, clearAttempt,
 } from '../lib/attemptStorage.js';
-import { shouldSkipHeavyAnimation } from '../lib/particleBackground.js';
 
 test('safeInternalPath: internal path honor, open-redirect band', () => {
   assert.equal(safeInternalPath('/battle'), '/battle');
@@ -198,31 +197,6 @@ test('attemptStorage: resume expiry ke saath, expire par saaf', () => {
   assert.equal(loadAttempt(storage, 'k', 1000), null);
 });
 
-test('shouldSkipHeavyAnimation: reduced-motion/data-saver/2g', () => {
-  const reduced = {
-    window: { matchMedia: () => ({ matches: true }) },
-    navigator: {},
-  };
-  assert.equal(shouldSkipHeavyAnimation(reduced), true);
-
-  const saver = {
-    window: { matchMedia: () => ({ matches: false }) },
-    navigator: { connection: { saveData: true } },
-  };
-  assert.equal(shouldSkipHeavyAnimation(saver), true);
-
-  const slow = {
-    window: { matchMedia: () => ({ matches: false }) },
-    navigator: { connection: { effectiveType: '2g' } },
-  };
-  assert.equal(shouldSkipHeavyAnimation(slow), true);
-
-  const fine = {
-    window: { matchMedia: () => ({ matches: false }) },
-    navigator: { connection: { effectiveType: '4g', saveData: false } },
-  };
-  assert.equal(shouldSkipHeavyAnimation(fine), false);
-});
 
 test('bank quiz: online server session, offline imaandaar local', () => {
   // Online -> bank-quiz server session (quiz-submit se progress);

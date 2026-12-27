@@ -157,7 +157,7 @@ const CosmicFocus = () => {
       setAudioError('');
       return audioCtxRef.current;
     } catch {
-      setAudioError('Sound start nahi ho paya. Browser ki sound permission check karke phir try karo.');
+      setAudioError('Sound could not start. Check your browser sound permission and try again.');
       return null;
     }
   }, []);
@@ -554,7 +554,7 @@ const CosmicFocus = () => {
             </div>
             <p className={styles.status} role="status">
               {sessionComplete
-                ? 'Session complete. Chhota break lo, stretch karo, screen se nazar hatao.'
+                ? 'Session complete. Take a short break, stretch, and look away from the screen.'
                 : `${Math.round(totalSeconds / 60)} minute session · ${isTimerRunning ? 'Running' : remainingSeconds < totalSeconds && remainingSeconds > 0 ? 'Paused' : 'Ready when you are'}`}
             </p>
 
@@ -610,7 +610,7 @@ const CosmicFocus = () => {
             <p className={styles.status} role="status" aria-live="polite">
               {isBreathing
                 ? `${breathText} · ${breathCycles} full breath${breathCycles === 1 ? '' : 's'} so far`
-                : 'Ready. Har phase 4 second ka hai.'}
+                : 'Ready. Each phase lasts 4 seconds.'}
             </p>
             {breathCycles > 0 && (
               <p className={styles.cycleChip}>{breathCycles} breath cycle{breathCycles === 1 ? '' : 's'} complete</p>
