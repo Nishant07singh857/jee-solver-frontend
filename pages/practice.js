@@ -51,7 +51,7 @@ const PRACTICE_MODES = [
     { name: 'Full Mock Test', mode: 'full', description: 'A full 30-question test, just like the real paper pattern.', icon: <ClipboardList size={24} /> },
     { name: 'Previous Year Papers', mode: 'pyq', description: 'Real questions from previous years — pick a year to begin.', icon: <CalendarClock size={24} /> },
     { name: 'Coaching Modal Papers', mode: 'coaching', description: 'A 25-question modal paper set, coaching-test style.', icon: <GraduationCap size={24} /> },
-    { name: 'Question Bank Practice', mode: 'json', description: 'Reviewed bank: 162 questions (60 Physics, 60 Chemistry, 42 Maths) with explanations. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
+    { name: 'Question Bank Practice', mode: 'json', description: 'Reviewed bank: 262 questions (94 Physics, 93 Chemistry, 75 Maths) with explanations. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
     { name: 'Offline Questions', mode: 'offline', description: 'Bundled questions with full explanations — works offline once the app has loaded.', icon: <WifiOff size={24} /> },
 ];
 
