@@ -3,15 +3,22 @@ import React, { useState, useEffect, useRef, useSyncExternalStore, useCallback }
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { Atom, FlaskConical, Sigma, Loader, Database, WifiOff } from 'lucide-react';
+import {
+    Atom, FlaskConical, Sigma, Loader, Database, WifiOff,
+    Zap, Layers, ClipboardList, CalendarClock, GraduationCap,
+} from 'lucide-react';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { isOnline } from '../lib/onlineStatus';
+import { apiErrorMessage } from '../lib/backendError';
 import { subjectFromQuery } from '../lib/uiLogic';
 import {
     bankQuizStartPlan,
     buildBankQuizRequest,
+    buildGenerateQuizRequest,
     buildLocalBankQuizData,
+    practicePyqYearsFromBank,
+    practiceTopicsFromBank,
 } from '../lib/quizContract';
 import { getCurrentUid } from '../lib/sessionCleanup';
 import PageHeader from '../components/PageHeader';
@@ -33,12 +40,18 @@ const SUBJECTS = [
     { name: 'Maths', icon: <Sigma size={48} />, color: 'text-[var(--app-amber-text)]' },
 ];
 
-// AI question generation band hai: practice ke sawal reviewed
-// question bank (database) se load hote hain. Online server
-// session (bank-quiz) progress record karta hai; offline bundled
-// bank client-scored hai aur progress record nahi hota.
+// Practice ke saare purane option, pehle jaise naam/flow/ginati
+// ke saath. Sawal peeche se database (reviewed question bank) se
+// aate hain — stock sawal, kuch generate nahi hota. Server session
+// progress record karta hai; offline bundled bank client-scored
+// hai aur progress record nahi hota.
 const PRACTICE_MODES = [
-    { name: 'Question Bank Practice', mode: 'json', description: 'Reviewed bank: 162 questions (60 Physics, 60 Chemistry, 42 Maths) with explanations, loaded from the database. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
+    { name: 'Quick Quiz', mode: 'quick', description: '5 random questions for a quick warm-up.', icon: <Zap size={24} /> },
+    { name: 'Topic-wise Practice', mode: 'topic', description: 'Pick a topic and practise 10 questions from it.', icon: <Layers size={24} /> },
+    { name: 'Full Mock Test', mode: 'full', description: 'A full 30-question test, just like the real paper pattern.', icon: <ClipboardList size={24} /> },
+    { name: 'Previous Year Papers', mode: 'pyq', description: 'Real questions from previous years — pick a year to begin.', icon: <CalendarClock size={24} /> },
+    { name: 'Coaching Modal Papers', mode: 'coaching', description: 'A 25-question modal paper set, coaching-test style.', icon: <GraduationCap size={24} /> },
+    { name: 'Question Bank Practice', mode: 'json', description: 'Reviewed bank: 162 questions (60 Physics, 60 Chemistry, 42 Maths) with explanations. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
     { name: 'Offline Questions', mode: 'offline', description: 'Bundled questions with full explanations — works offline once the app has loaded.', icon: <WifiOff size={24} /> },
 ];
 
@@ -90,12 +103,67 @@ const PracticePage = () => {
         if (subject) handleSubjectSelect(subject);
     }, [router.isReady, router.query.subject, authState, handleSubjectSelect]);
 
+    // quick/topic/full/pyq/coaching: server session database se.
+    // Server na mile ya us selection ke sawal na hon toh imaandaar
+    // error + Try again — nakli sawal kabhi nahi bante.
+    const startServerQuiz = async (mode, topic) => {
+        if (startLockRef.current) return; // double-tap par do session nahi
+        startLockRef.current = true;
+        setLastAttempt({ kind: 'server', mode, topic });
+        setLoading(true);
+        setError('');
+
+        let navigated = false;
+        try {
+            if (!isOnline()) {
+                setError('You are offline right now, so these questions cannot load. Check your connection and tap Try again — or use Offline Questions.');
+                return;
+            }
+            const response = await apiPost(
+                `${API_BASE_URL}/questions/generate-quiz`,
+                buildGenerateQuizRequest(selectedSubject.name, mode, topic)
+            );
+            const data = response.data || {};
+            if (!data.sessionId || !Array.isArray(data.questions) || data.questions.length === 0) {
+                setError('No questions are available for this selection yet. Pick another option, or tap Try again in a little while.');
+                return;
+            }
+            sessionStorage.setItem('currentQuiz', JSON.stringify({ ...data, ownerUid: getCurrentUid() }));
+            // Overlay navigation pura hone tak (bank mode jaisa hi).
+            await router.push('/quiz');
+            navigated = true;
+        } catch (err) {
+            console.error('Practice quiz start failed:', err);
+            const fallback = 'The questions could not load from the server. Check your connection and tap Try again.';
+            const message = apiErrorMessage(err, fallback);
+            // Student ko source ke baare mein koi band/generation
+            // wala sandesh kabhi nahi — sirf imaandaar load error.
+            setError(/generation is closed|AI generation/i.test(message) ? fallback : message);
+        } finally {
+            if (!navigated) {
+                startLockRef.current = false;
+                setLoading(false);
+            }
+        }
+    };
+
     const handleModeSelect = (mode) => {
-        setNavigationStack((prev) => [...prev, step]);
+        if (startLockRef.current || loading) return;
+        setError('');
         if (mode.mode === 'offline') {
             router.push('/offline-quiz');
-        } else {
+        } else if (mode.mode === 'topic') {
+            setNavigationStack((prev) => [...prev, step]);
+            setStep(3);
+        } else if (mode.mode === 'pyq') {
+            setNavigationStack((prev) => [...prev, step]);
+            setStep(4);
+        } else if (mode.mode === 'json') {
+            setNavigationStack((prev) => [...prev, step]);
             setStep(6);
+        } else {
+            // quick / full / coaching seedha shuru hote hain, pehle jaise.
+            startServerQuiz(mode.mode);
         }
     };
 
@@ -527,6 +595,7 @@ const PracticePage = () => {
                                         setError('');
                                         if (lastAttempt.kind === 'subject') handleSubjectSelect(lastAttempt.subject);
                                         else if (lastAttempt.kind === 'bank') handleJsonYearSelect(lastAttempt.year);
+                                        else if (lastAttempt.kind === 'server') startServerQuiz(lastAttempt.mode, lastAttempt.topic);
                                     }}
                                         style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                                         Try again
@@ -590,9 +659,6 @@ const PracticePage = () => {
                                         <div className="mode-content">
                                             <span className="mode-title" style={{ display: 'block', ...(mode.mode === 'offline' ? { color: 'var(--app-teal)' } : {}) }}>
                                                 {mode.name}
-                                                {mode.mode === 'offline' && (
-                                                    <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'rgba(34,197,94,0.15)', color: 'var(--app-teal)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '12px', padding: '2px 8px', fontWeight: 700, verticalAlign: 'middle' }}>No AI</span>
-                                                )}
                                             </span>
                                             <p className="mode-description">{mode.description}</p>
                                         </div>
@@ -602,13 +668,78 @@ const PracticePage = () => {
                         </div>
                     )}
 
+                    {step === 3 && (() => {
+                        const topics = practiceTopicsFromBank(SUBJECT_QUESTION_BANKS[selectedSubject?.name]);
+                        return (
+                            <div className="step-container">
+                                <h2 className="step-description">{selectedSubject.name} — choose a topic</h2>
+                                <p className="sub-step-description">Pick a topic to practise 10 questions from it. The count shows how many questions the bank holds for that topic.</p>
+                                {topics.length === 0 ? (
+                                    <div role="status" className="empty-topics">
+                                        <p>No topics with questions for {selectedSubject.name} yet. Go back and pick another practice option.</p>
+                                    </div>
+                                ) : (
+                                    <div className="topics-grid">
+                                        {topics.map(topic => (
+                                            <button type="button"
+                                                key={topic.name}
+                                                onClick={() => startServerQuiz('topic', topic.name)}
+                                                disabled={loading}
+                                                aria-busy={loading}
+                                                className="topic-button"
+                                            >
+                                                <span className="topic-name" style={{ display: 'block' }}>{topic.name}</span>
+                                                <p style={{ fontSize: '0.75rem', color: 'var(--app-muted)', margin: '0.25rem 0 0' }}>
+                                                    {topic.count} {topic.count === 1 ? 'question' : 'questions'} in the bank
+                                                </p>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })()}
+
+                    {step === 4 && (() => {
+                        const pyqYears = practicePyqYearsFromBank(SUBJECT_QUESTION_BANKS[selectedSubject?.name]);
+                        return (
+                            <div className="step-container">
+                                <h2 className="step-description">{selectedSubject.name} — previous year papers</h2>
+                                <p className="sub-step-description">Pick a year to practise its real previous-year questions.</p>
+                                {pyqYears.length === 0 ? (
+                                    <div role="status" className="empty-topics">
+                                        <p>No previous-year questions for {selectedSubject.name} yet. Go back and pick another practice option.</p>
+                                    </div>
+                                ) : (
+                                    <div className="years-grid">
+                                        {pyqYears.map(({ year, count }) => (
+                                            <button type="button"
+                                                key={year}
+                                                onClick={() => startServerQuiz('pyq', `pyq_${year}`)}
+                                                disabled={loading}
+                                                aria-busy={loading}
+                                                className="year-button"
+                                            >
+                                                <CalendarClock size={24} className="year-icon" aria-hidden="true" />
+                                                <span className="year-name" style={{ display: 'block' }}>{year}</span>
+                                                <p style={{ fontSize: '0.75rem', color: 'var(--app-muted)', margin: 0 }}>
+                                                    {count} {count === 1 ? 'question' : 'questions'}
+                                                </p>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })()}
+
                     {step === 6 && (() => {
                         const bank = SUBJECT_QUESTION_BANKS[selectedSubject?.name] || {};
                         const availableYears = Object.keys(bank).map(y => parseInt(y)).sort((a,b) => b - a);
                         return (
                             <div className="step-container">
                                 <h2 className="step-description">{selectedSubject.name} — question bank</h2>
-                                <p className="sub-step-description">Reviewed JEE Main syllabus questions with complete step-by-step solutions, loaded from the database. Each sitting serves up to 25 questions.</p>
+                                <p className="sub-step-description">Reviewed JEE Main syllabus questions with complete step-by-step solutions. Each sitting serves up to 25 questions.</p>
                                 {availableYears.length === 0 ? (
                                     <div role="status" style={{ textAlign: 'center', color: 'var(--app-muted)', padding: '2rem' }}>
                                         <p>No bank questions for {selectedSubject.name} yet.</p>

@@ -21,9 +21,11 @@ test('subject select kabhi loading overlay nahi kholta, turant step 2', () => {
   assert.match(body, /setStep\(2\)/);
 });
 
-test('practice me AI generation ka koi raasta nahi', () => {
-  assert.doesNotMatch(practice, /generate-quiz/);
-  assert.doesNotMatch(practice, /AI-generated/);
+test('practice ke sawal database se, AI generation ka koi raasta nahi', () => {
+  // generate-quiz ab database session hai (stock sawal); ek hi
+  // call site hai aur student ko AI wala koi message nahi dikhta.
+  assert.equal((practice.match(/questions\/generate-quiz/g) || []).length, 1);
+  assert.doesNotMatch(practice, /AI-generated|No AI/);
   assert.doesNotMatch(practice, /fetchTopics/);
 });
 
