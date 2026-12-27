@@ -421,6 +421,8 @@ const OfflineQuizPage = () => {
                             >
                                 <span style={{ fontWeight: 700, minWidth: '22px', color: answered ? color : 'var(--app-muted)' }}>{String.fromCharCode(65 + i)}.</span>
                                 <span className="offline-opt-text" style={{ flex: 1, minWidth: 0 }}>{opt}</span>
+                                {answered && opt === q.correctAnswer && <strong style={{ color: 'var(--app-teal)', whiteSpace: 'nowrap' }}>✓ Correct answer</strong>}
+                                {answered && opt === answered.selected && !answered.isCorrect && <strong style={{ color: 'var(--app-alert)', whiteSpace: 'nowrap' }}>✗ Your answer</strong>}
                                 {icon}
                             </button>
                         );
@@ -458,7 +460,7 @@ const OfflineQuizPage = () => {
                     <div style={{ background: 'var(--app-amber-soft)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
                             <BookOpen size={18} style={{ color: 'var(--app-amber-text)' }} />
-                            <strong style={{ color: 'var(--app-amber-text)', fontSize: '1rem' }}>Explanation</strong>
+                            <strong style={{ color: 'var(--app-amber-text)', fontSize: '1rem' }}>Solution</strong>
                         </div>
                         <div className="offline-explanation" style={{ color: 'var(--app-text)', lineHeight: 1.75, fontSize: '0.95rem' }}>
                             {q.explanation.split('\n').map((line, i) => (
@@ -469,20 +471,20 @@ const OfflineQuizPage = () => {
                 )}
 
                 {/* Navigation */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', marginTop: '1.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', marginTop: '1.25rem', position: 'sticky', bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 60, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 16, padding: 10, boxShadow: '0 12px 32px rgba(15,23,42,0.22)' }}>
                     <button type="button" className="offline-navbtn" style={{ ...S.navBtn, background: 'var(--app-card)', color: 'var(--app-ink)', opacity: currentIndex === 0 ? 0.4 : 1 }}
                         onClick={goPrev} disabled={currentIndex === 0}>
                         <ChevronLeft size={20} /> Previous
                     </button>
-                    <button type="button" className="offline-navbtn" style={{ ...S.navBtn, background: 'linear-gradient(to right,var(--app-blue),var(--app-blue))', color: 'white', opacity: !answered ? 0.45 : 1, marginLeft: 'auto' }}
-                        onClick={goNext} disabled={!answered}
+                    <button type="button" className="offline-navbtn" style={{ ...S.navBtn, background: !answered ? 'var(--app-card-2)' : '#1d4ed8', color: !answered ? 'var(--app-ink)' : '#ffffff', border: !answered ? '2px dashed var(--app-border-strong)' : '2px solid #1d4ed8', opacity: 1, flex: 1, justifyContent: 'center', fontWeight: 800, fontSize: '1.05rem', marginLeft: 'auto' }}
+                        onClick={goNext} disabled={!answered} aria-label={currentIndex === activeQuestions.length - 1 ? 'Finish quiz' : 'Next question'}
                         aria-describedby={!answered ? 'offline-next-help' : undefined}>
                         {currentIndex === activeQuestions.length - 1 ? 'Finish' : 'Next question'} <ChevronRight size={20} />
                     </button>
                 </div>
                 {!answered && (
                     <p id="offline-next-help" style={{ color: 'var(--app-muted)', fontSize: '0.9rem', textAlign: 'right', margin: '8px 0 0' }}>
-                        Choose an option above to continue — answers lock once chosen.
+                        Next question yahin dikhega — pehle ek option chuno, jawab lock hote hi solution turant milega.
                     </p>
                 )}
             </div>

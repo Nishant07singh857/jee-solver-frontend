@@ -68,12 +68,15 @@ export default function NCERTMockTest() {
   const startedAtRef = useRef(null);
   const generationRef = useRef(0);
   const [shownHints, setShownHints] = useState({});
+  const [checked, setChecked] = useState({});
+  const [checkingIdx, setCheckingIdx] = useState(-1);
 
   const generateTest = async () => {
     const generation = ++generationRef.current;
     setLoading(true);
     setQuiz(null);
     setAnswers({});
+    setChecked({});
     setSubmitted(false);
     setSubmitResult(null);
     setError('');
@@ -98,11 +101,46 @@ export default function NCERTMockTest() {
     }
   };
 
-  const handleSelect = (qIdx, optIdx) => {
-    if (submitted) return;
-    // Confirm-submit stale na rahe (panel F9).
+  const handleSelect = async (qIdx, optIdx) => {
+    if (submitted || checked[qIdx] || checkingIdx === qIdx) return;
     setConfirmingSubmit(false);
     setAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
+    const q = quiz?.questions[qIdx];
+    if (!q || !quiz.sessionId) return;
+    setCheckingIdx(qIdx);
+    setError('');
+    try {
+      const res = await apiPost(`${API_BASE_URL}/questions/quiz-check`, {
+        sessionId: quiz.sessionId,
+        questionId: q.id,
+        selectedIndex: optIdx,
+      });
+      const row = res.data || {};
+      const locked = typeof row.selectedIndex === 'number' ? row.selectedIndex : optIdx;
+      setAnswers((prev) => ({ ...prev, [qIdx]: locked }));
+      setChecked((prev) => ({
+        ...prev,
+        [qIdx]: {
+          isCorrect: Boolean(row.isCorrect),
+          correctIndex: row.correctIndex ?? null,
+          correctAnswer: row.correctAnswer || null,
+          explanation: row.explanation || null,
+          selectedIndex: locked,
+        },
+      }));
+    } catch (e) {
+      setAnswers((prev) => { const next = { ...prev }; delete next[qIdx]; return next; });
+      setError(apiErrorMessage(e, 'Answer could not be checked right now — tap your option again.'));
+    } finally {
+      setCheckingIdx(-1);
+    }
+  };
+
+  const goNextQuestion = () => {
+    if (!quiz) return;
+    const next = quiz.questions.findIndex((_, i) => answers[i] === undefined);
+    const target = next === -1 ? quiz.questions.length - 1 : next;
+    document.getElementById(`ncert-q-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   // Backend flag: rag/generate-mock-test ab session pattern par hai
@@ -146,16 +184,16 @@ export default function NCERTMockTest() {
   const getOptionStyle = (qIdx, optIdx) => {
     const q = quiz.questions[qIdx];
     const selected = answers[qIdx] === optIdx;
-    const r = submitResult?.resultsById.get(String(q.id));
+    const r = submitResult?.resultsById.get(String(q.id)) || checked[qIdx];
     const correct = r ? r.correctIndex === optIdx : false;
 
-    if (!submitted) {
+    if (!submitted && !checked[qIdx]) {
       return selected
         ? { background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', color: '#fff', border: '2px solid #818cf8' }
         : { background: 'var(--app-card)', color: 'var(--app-text)', border: '1px solid var(--app-border)' };
     }
-    if (correct) return { background: 'linear-gradient(135deg, #065f46, #047857)', color: '#fff', border: '2px solid #34d399' };
-    if (selected && !correct) return { background: 'linear-gradient(135deg, #7f1d1d, #b91c1c)', color: '#fff', border: '2px solid #f87171' };
+    if (correct) return { background: 'var(--app-teal-soft)', color: 'var(--app-ink)', border: '3px solid #15803d', fontWeight: 700 };
+    if (selected && !correct) return { background: 'var(--app-alert-soft)', color: 'var(--app-ink)', border: '3px solid #dc2626', fontWeight: 700 };
     return { background: 'var(--app-card)', color: 'var(--app-muted)', border: '1px solid var(--app-border)' };
   };
 
@@ -285,7 +323,7 @@ export default function NCERTMockTest() {
             </div>
 
             {quiz.questions.map((q, qIdx) => (
-              <div key={qIdx} className="ncert-card" style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '16px', padding: '24px', marginBottom: '20px', backdropFilter: 'blur(12px)' }}>
+              <div key={qIdx} id={`ncert-q-${qIdx}`} className="ncert-card" style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '16px', padding: '24px', marginBottom: '20px', backdropFilter: 'blur(12px)', scrollMarginTop: 150 }}>
                 <div style={{ display: 'flex', gap: '14px', marginBottom: '20px' }}>
                   <span style={{ background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', color: '#fff', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.9rem', flexShrink: 0 }}>Q{qIdx + 1}</span>
                   <p style={{ color: 'var(--app-ink)', fontSize: '1rem', lineHeight: 1.7, margin: 0 }}>{q.question}</p>
@@ -294,14 +332,28 @@ export default function NCERTMockTest() {
                   {q.options.map((opt, optIdx) => (
                     <button type="button" key={optIdx} role="radio" aria-checked={answers[qIdx] === optIdx}
                       aria-label={`Option ${String.fromCharCode(65 + optIdx)}: ${opt}`}
+                      disabled={Boolean(checked[qIdx]) || checkingIdx === qIdx}
                       onClick={() => handleSelect(qIdx, optIdx)}
                       style={{ textAlign: 'left', minHeight: 52, padding: '14px 18px', borderRadius: '12px', cursor: 'pointer', fontSize: '0.95rem', lineHeight: 1.5, transition: 'all 0.2s', ...getOptionStyle(qIdx, optIdx) }}>
                       <strong>{String.fromCharCode(65 + optIdx)}.</strong> {opt}
-                      {answers[qIdx] === optIdx && <span> (selected)</span>}
+                      {checked[qIdx] && checked[qIdx].correctIndex === optIdx && <strong> ✓ Correct answer</strong>}
+                      {checked[qIdx] && answers[qIdx] === optIdx && checked[qIdx].correctIndex !== optIdx && <strong> ✗ Your answer</strong>}
+                      {!checked[qIdx] && answers[qIdx] === optIdx && <span> (selected)</span>}
                     </button>
                   ))}
                 </div>
-                {q.hint && (
+                {checkingIdx === qIdx && <p role="status" style={{ fontWeight: 700, color: 'var(--app-blue-text)' }}>Checking your answer…</p>}
+                {checked[qIdx] && (
+                  <div role="status" aria-live="polite" style={{ marginTop: 14, border: `2px solid ${checked[qIdx].isCorrect ? '#15803d' : '#dc2626'}`, background: checked[qIdx].isCorrect ? 'var(--app-teal-soft)' : 'var(--app-alert-soft)', borderRadius: 14, padding: '14px 16px' }}>
+                    <p style={{ margin: '0 0 6px', fontWeight: 800, color: 'var(--app-ink)' }}>
+                      {checked[qIdx].isCorrect ? '✓ Correct!' : `✗ Not quite — correct answer: ${checked[qIdx].correctAnswer || q.options[checked[qIdx].correctIndex] || ''}`}
+                    </p>
+                    <p style={{ margin: 0, color: 'var(--app-ink)', lineHeight: 1.7 }}>
+                      <strong>Solution:</strong> {checked[qIdx].explanation || 'Solution is not available for this question yet.'}
+                    </p>
+                  </div>
+                )}
+                {q.hint && !checked[qIdx] && (
                   <div style={{ marginTop: '12px' }}>
                     <button type="button" aria-expanded={Boolean(shownHints[qIdx])}
                       onClick={() => setShownHints((prev) => ({ ...prev, [qIdx]: !prev[qIdx] }))}
@@ -317,14 +369,19 @@ export default function NCERTMockTest() {
             ))}
 
             {error && <div role="alert" style={{ marginBottom: '16px', color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px' }}>{error}</div>}
+            <div style={{ position: 'sticky', bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 60, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 16, padding: 10, boxShadow: '0 12px 32px rgba(15,23,42,0.22)', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" onClick={goNextQuestion} style={{ flex: '1 1 180px', minHeight: 56, padding: '14px 18px', background: '#1d4ed8', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.05rem', fontWeight: 800, cursor: 'pointer' }}>
+              Next question →
+            </button>
             <button type="button" onClick={() => {
               const unanswered = quiz.questions.length - Object.keys(answers).length;
               if (unanswered > 0 && !confirmingSubmit) { setConfirmingSubmit(true); return; }
               setConfirmingSubmit(false);
               submitTest();
-            }} disabled={submitting} style={{ width: '100%', padding: '16px', background: 'linear-gradient(135deg, #15803d, #166534)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer', transition: 'all 0.3s' }}>
+            }} disabled={submitting} style={{ flex: '1 1 220px', minHeight: 56, padding: '16px', background: 'linear-gradient(135deg, #15803d, #166534)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer', transition: 'all 0.3s' }}>
               {submitting ? 'Submitting…' : confirmingSubmit ? `Submit now? ${quiz.questions.length - Object.keys(answers).length} unanswered will score 0 — tap again to confirm` : `Submit and see results (${Object.keys(answers).length}/${quiz.questions.length} answered)`}
             </button>
+            </div>
           </div>
         )}
 
@@ -350,7 +407,7 @@ export default function NCERTMockTest() {
                   <span style={{ color: 'var(--app-teal)', fontWeight: 700 }}>Correct answer: </span>
                   <span style={{ color: 'var(--app-ink)' }}>{correctText}</span>
                 </div>
-                <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}><strong style={{ color: 'var(--app-blue-text)' }}>Explanation:</strong> {r?.explanation || 'Explanation is not available for this question yet.'}</p>
+                <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}><strong style={{ color: 'var(--app-blue-text)' }}>Solution:</strong> {r?.explanation || 'Explanation is not available for this question yet.'}</p>
               </div>
               );
             })}

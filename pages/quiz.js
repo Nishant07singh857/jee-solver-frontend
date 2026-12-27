@@ -93,6 +93,13 @@ const QuizPage = () => {
     const [submitError, setSubmitError] = useState('');
     // normalizeQuizSubmitResult ka shape; null = abhi submit nahi
     const [submitResult, setSubmitResult] = useState(null);
+    // Instant practice feedback: key -> {isCorrect, correctIndex,
+    // correctAnswer, explanation, selectedIndex}. Jawab chunte hi
+    // lock + green/red + solution turant (server quiz-check /
+    // local bank). Timed mock/assessment is flow me nahi hain.
+    const [checkedAnswers, setCheckedAnswers] = useState({});
+    const [checkingKey, setCheckingKey] = useState('');
+    const [checkError, setCheckError] = useState('');
     const submittedRef = useRef(false);
     const submitRef = useRef(null);
 
@@ -212,6 +219,9 @@ const QuizPage = () => {
                     if (savedProgress.answers && typeof savedProgress.answers === 'object') {
                         setUserAnswers(savedProgress.answers);
                     }
+                    if (savedProgress.checked && typeof savedProgress.checked === 'object') {
+                        setCheckedAnswers(savedProgress.checked);
+                    }
                     if (typeof savedProgress.currentIndex === 'number') {
                         setCurrentQuestionIndex(Math.min(Math.max(0, savedProgress.currentIndex), data.questions.length - 1));
                     }
@@ -254,11 +264,12 @@ const QuizPage = () => {
                 quizKey: quizData.sessionId || quizData.quizTitle || 'local',
                 ownerUid: getCurrentUid(),
                 answers: userAnswers,
+                checked: checkedAnswers,
                 currentIndex: currentQuestionIndex,
                 deadlineMs: deadlineRef.current,
             }));
         } catch { /* quota: resume na mile, quiz chale */ }
-    }, [quizData, userAnswers, currentQuestionIndex, submitResult]);
+    }, [quizData, userAnswers, checkedAnswers, currentQuestionIndex, submitResult]);
 
     // Galti se tab band/refresh par chetaavni (jawab resume hote hain,
     // phir bhi server session expiry ka risk rehta hai).
@@ -547,24 +558,80 @@ const QuizPage = () => {
         }
     };
 
-    const handleAnswerSelect = (questionId, option, optionIndex) => {
+    const handleAnswerSelect = async (questionId, option, optionIndex) => {
         if (submitResult || submitting) return;
-        // Confirm-submit stale na rahe: jawab badla toh dobara confirm.
-        setConfirmingFinish(false);
         const currentQuestion = quizData.questions[currentQuestionIndex];
         if (!currentQuestion) return;
         const key = getQuestionKey(currentQuestion);
+        // Ek baar check = lock. Reveal ke baad jawab nahi badlega.
+        if (checkedAnswers[key] || checkingKey === key) return;
+        setConfirmingFinish(false);
+        setCheckError('');
         const timeSpent = questionStartTimeRef.current
             ? Math.round((Date.now() - questionStartTimeRef.current) / 1000)
             : 0;
         setQuestionTimings((prev) => ({ ...prev, [key]: (prev[key] || 0) + timeSpent }));
         questionStartTimeRef.current = Date.now();
-        // Submit se pehle jawab badla ja sakta hai; score server
-        // submit par tay karta hai, yahan koi correct/incorrect nahi.
         setUserAnswers((prev) => ({
             ...prev,
             [key]: { selectedIndex: optionIndex, answer: option },
         }));
+        if (!quizData.sessionId) {
+            // Local bank: key browser me hai, turant check.
+            const correctIndex = currentQuestion.options
+                ? currentQuestion.options.indexOf(currentQuestion.correctAnswer)
+                : null;
+            setCheckedAnswers((prev) => ({
+                ...prev,
+                [key]: {
+                    isCorrect: option === currentQuestion.correctAnswer,
+                    correctIndex,
+                    correctAnswer: currentQuestion.correctAnswer || null,
+                    explanation: currentQuestion.explanation || null,
+                    selectedIndex: optionIndex,
+                },
+            }));
+            return;
+        }
+        // Server quiz: key server par hai, quiz-check pehla jawab
+        // lock karke turant sahi/galat + solution deta hai.
+        setCheckingKey(key);
+        try {
+            const res = await apiPost(`${API_BASE_URL}/questions/quiz-check`, {
+                sessionId: quizData.sessionId,
+                questionId: currentQuestion.id,
+                selectedIndex: optionIndex,
+            });
+            const row = res.data || {};
+            const lockedIndex = typeof row.selectedIndex === 'number' ? row.selectedIndex : optionIndex;
+            setUserAnswers((prev) => ({
+                ...prev,
+                [key]: {
+                    selectedIndex: lockedIndex,
+                    answer: currentQuestion.options?.[lockedIndex] ?? option,
+                },
+            }));
+            setCheckedAnswers((prev) => ({
+                ...prev,
+                [key]: {
+                    isCorrect: Boolean(row.isCorrect),
+                    correctIndex: row.correctIndex ?? null,
+                    correctAnswer: row.correctAnswer || null,
+                    explanation: row.explanation || null,
+                    selectedIndex: lockedIndex,
+                },
+            }));
+        } catch (err) {
+            // Check fail = lock nahi hua; jawab hata kar dobara try.
+            setUserAnswers((prev) => {
+                const next = { ...prev };
+                delete next[key];
+                return next;
+            });
+            setCheckError(apiErrorMessage(err, 'Answer could not be checked right now — tap your option again.'));
+        } finally {
+            setCheckingKey('');
+        }
     };
 
     // Canonical bookmark write (DB-01 reconcile): server par
@@ -1059,20 +1126,22 @@ const QuizPage = () => {
                 )}
                 <h2 ref={questionHeadingRef} tabIndex={-1} className="question-text" style={{ whiteSpace: 'pre-wrap' }}>{currentQuestion.question}</h2>
                 <p style={{ color: 'var(--app-muted)', fontSize: '0.85rem', margin: '0 0 10px' }}>
-                    Choose one answer. You can change it before submitting. Keyboard: press A, B, C or D.
+                    Choose one answer — it locks and the solution appears instantly. Keyboard: press A, B, C or D.
                 </p>
 
                 <div className="options-grid" role="radiogroup" aria-label="Answer options">
                     {currentQuestion.options.map((option, index) => {
                         const isSelected = answered?.selectedIndex === index;
-                        const resultForQ = submitResult?.resultsById.get(String(currentQuestion.id));
-                        const isCorrectOption = Boolean(submitResult) && (
+                        const resultForQ = submitResult?.resultsById.get(String(currentQuestion.id))
+                            || checkedAnswers[currentQuestionKey];
+                        const revealed = Boolean(submitResult || checkedAnswers[currentQuestionKey]);
+                        const isCorrectOption = revealed && (
                             resultForQ?.correctIndex !== null && resultForQ?.correctIndex !== undefined
                                 ? index === resultForQ.correctIndex
                                 : option === (resultForQ?.correctAnswer || currentQuestion.correctAnswer)
                         );
                         let buttonClass = 'option-btn';
-                        if (submitResult) {
+                        if (revealed) {
                             if (isCorrectOption) buttonClass += ' correct';
                             else if (isSelected) buttonClass += ' incorrect';
                             else buttonClass += ' disabled';
@@ -1086,20 +1155,20 @@ const QuizPage = () => {
                                 className={buttonClass}
                                 role="radio"
                                 aria-checked={isSelected}
-                                aria-label={`Option ${'ABCD'[index] || index + 1}: ${option}${submitResult && isCorrectOption ? ' (correct answer)' : ''}${submitResult && isSelected && !isCorrectOption ? ' (your answer, incorrect)' : ''}`}
+                                aria-label={`Option ${'ABCD'[index] || index + 1}: ${option}${revealed && isCorrectOption ? ' (correct answer)' : ''}${revealed && isSelected && !isCorrectOption ? ' (your answer, incorrect)' : ''}`}
                                 onClick={() => handleAnswerSelect(currentQuestionKey, option, index)}
-                                disabled={Boolean(submitResult) || submitting}
+                                disabled={revealed || submitting || checkingKey === currentQuestionKey}
                                 style={{ minHeight: 52, textAlign: 'left' }}
                             >
                                 <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, borderRadius: '50%', border: '2px solid currentColor', fontWeight: 800, marginRight: 10, flexShrink: 0 }}>
                                     {'ABCD'[index] || index + 1}
                                 </span>
                                 {option}
-                                {submitResult && isCorrectOption && (
-                                    <span className="correct-indicator"> ✓ correct</span>
+                                {revealed && isCorrectOption && (
+                                    <span className="correct-indicator"> ✓ Correct answer</span>
                                 )}
-                                {submitResult && isSelected && !isCorrectOption && (
-                                    <span className="incorrect-indicator"> ✗ your answer</span>
+                                {revealed && isSelected && !isCorrectOption && (
+                                    <span className="incorrect-indicator"> ✗ Your answer</span>
                                 )}
                             </button>
                         );
@@ -1126,6 +1195,27 @@ const QuizPage = () => {
                 )}
                 
                 <div className="explanation-section">
+                    {checkingKey === currentQuestionKey && (
+                        <p role="status" style={{ fontWeight: 700, color: 'var(--app-blue-text)' }}>Checking your answer…</p>
+                    )}
+                    {checkError && (
+                        <p role="alert" style={{ color: 'var(--app-alert)', fontWeight: 600 }}>{checkError}</p>
+                    )}
+                    {!submitResult && checkedAnswers[currentQuestionKey] && (() => {
+                        const r = checkedAnswers[currentQuestionKey];
+                        const expl = r.explanation || currentQuestion.explanation;
+                        return (
+                            <div role="status" aria-live="polite" style={{ border: `2px solid ${r.isCorrect ? '#15803d' : '#dc2626'}`, background: r.isCorrect ? 'var(--app-teal-soft)' : 'var(--app-alert-soft)', borderRadius: 14, padding: '14px 16px', marginBottom: 12 }}>
+                                <p style={{ margin: '0 0 6px', fontWeight: 800, fontSize: '1.05rem', color: 'var(--app-ink)' }}>
+                                    {r.isCorrect ? '✓ Correct!' : `✗ Not quite — correct answer: ${r.correctAnswer || currentQuestion.options?.[r.correctIndex] || ''}`}
+                                </p>
+                                <p style={{ margin: 0, color: 'var(--app-ink)', lineHeight: 1.7 }}>
+                                    <strong>Solution:</strong>{' '}
+                                    {expl ? expl.replace(/\*\*/g, '') : 'Solution is not available for this question yet.'}
+                                </p>
+                            </div>
+                        );
+                    })()}
                     {submitResult && (() => {
                         const r = submitResult.resultsById.get(String(currentQuestion.id));
                         const expl = r?.explanation || currentQuestion.explanation;
@@ -1135,6 +1225,11 @@ const QuizPage = () => {
                                     <Sparkles size={24} className="explanation-icon" />
                                     <h3>{answered ? (r?.isCorrect ? 'Correct!' : 'Not quite') : 'Not attempted'} — Explanation</h3>
                                 </div>
+                                {answered && !r?.isCorrect && (
+                                    <p role="status" style={{ fontWeight: 800, color: 'var(--app-ink)' }}>
+                                        ✗ Correct answer: {r?.correctAnswer || currentQuestion.options?.[r?.correctIndex] || currentQuestion.correctAnswer || ''}
+                                    </p>
+                                )}
                                 <div
                                     className="explanation-content"
                                     dangerouslySetInnerHTML={{
@@ -1574,15 +1669,9 @@ const QuizPage = () => {
                 }
 
                 .option-btn.selected { background: rgba(37, 99, 235,0.18); border-color: var(--app-blue-text); }
-                .option-btn.correct {
-                    border-color: var(--accent-green);
-                    background: rgba(34, 197, 94, 0.1);
-                }
+                .option-btn.correct { border: 3px solid #15803d; background: var(--app-teal-soft); color: var(--app-ink); font-weight: 700; }
 
-                .option-btn.incorrect {
-                    border-color: var(--accent-red);
-                    background: rgba(239, 68, 68, 0.1);
-                }
+                .option-btn.incorrect { border: 3px solid #dc2626; background: var(--app-alert-soft); color: var(--app-ink); font-weight: 700; }
 
                 .option-btn.disabled {
                     opacity: 0.7;
@@ -1662,11 +1751,21 @@ const QuizPage = () => {
                     justify-content: space-between;
                     margin-top: 2rem;
                     gap: 1rem;
+                    position: sticky;
+                    bottom: calc(10px + env(safe-area-inset-bottom));
+                    z-index: 60;
+                    background: var(--app-card);
+                    border: 1px solid var(--app-border);
+                    border-radius: 16px;
+                    padding: 10px;
+                    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
                 }
 
                 .nav-btn {
                     display: flex;
                     align-items: center;
+                    justify-content: center;
+                    min-height: 52px;
                     gap: 0.5rem;
                     padding: 0.75rem 1.5rem;
                     border-radius: 12px;
@@ -1692,8 +1791,12 @@ const QuizPage = () => {
                 }
 
                 .next-btn {
-                    background: var(--accent-blue);
-                    color: white;
+                    background: #1d4ed8;
+                    color: #ffffff;
+                    flex: 1;
+                    font-weight: 800;
+                    font-size: 1.05rem;
+                    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
                 }
 
                 .next-btn:hover {
@@ -1716,8 +1819,9 @@ const QuizPage = () => {
 
                 @media (max-width: 480px) {
                     .navigation-buttons {
-                        flex-direction: column;
+                        flex-direction: row;
                     }
+                    .prev-btn { flex: 0 0 auto; }
 
                     .nav-btn {
                         justify-content: center;
