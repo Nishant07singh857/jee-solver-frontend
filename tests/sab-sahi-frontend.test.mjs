@@ -194,11 +194,13 @@ test('notifications: cursor URL + merge dedupe + galat cursor band', () => {
   assert.deepEqual(merged.map((n) => n.id), ['a', 'b', 'c']);
 });
 
-test('notifications UI: load-more button + persistent nav bell wiring', () => {
+test('notifications UI: load-more button + dashboard bell, nav patti hati hui', () => {
   assert.ok(src('components/NotificationBell.js').includes('Load older notifications'));
   assert.ok(src('lib/useNotifications.js').includes('loadMore'));
-  assert.ok(src('components/AppNav.js').includes('NotificationBell'));
-  assert.ok(src('pages/_app.js').includes('AppNav'));
+  // Bell dashboard top bar mein hai; upar wali Dashboard/Practice/
+  // Progress patti user ke kehne par hata di gayi hai.
+  assert.ok(src('components/DashboardLayout.js').includes('NotificationBell'));
+  assert.ok(!src('pages/_app.js').includes('AppNav'));
 });
 
 // ── M-11/M-10 profile naam, password, verification ─────────────
