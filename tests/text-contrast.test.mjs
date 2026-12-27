@@ -52,7 +52,8 @@ test('dashboard shell does not force light tokens in dark mode', () => {
 
 test('conditional white text only on filled background', () => {
   assert.ok(read('pages/quiz.js').includes("color: roughMode === mode ? '#fff' : 'var(--app-ink)'"));
-  assert.ok(read('pages/mock-results.js').includes("color: reviewFilter === value ? '#fff' : 'var(--app-ink)'"));
+  // Filter bar shared ResultsReview mein gaya; wahi guarantee wahan.
+  assert.ok(read('components/ResultsReview.js').includes("color: filter === value ? '#fff' : 'var(--app-ink)'"));
 });
 
 test('gayab text wale pattern dobara nahi aayenge', () => {

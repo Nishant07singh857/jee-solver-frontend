@@ -209,7 +209,7 @@ test('toast UI: aria-live, icon+shabd, auto-dismiss, _app mount', () => {
 
 test('fonts: Inter primary, Syne display, DM Sans nahi', () => {
   const doc = src('pages/_document.js');
-  assert.match(doc, /Inter:wght@400;500;600;700/);
+  assert.match(doc, /Inter:wght@400;500;600;700;800/);
   assert.match(doc, /Syne:wght@/);
   assert.ok(!doc.includes('family=DM'), 'DM Sans font load nahi hota');
 });
@@ -250,7 +250,7 @@ test('DashboardLayout: persistent nav, active state, props salamat', () => {
     assert.ok(layout.includes(`href: '${href}'`), href);
   }
   // Maujooda props/API nahi toota
-  for (const prop of ['canvasRef', 'handleCardClick', 'handleLogout', 'isAdmin', 'dailyGoal']) {
+  for (const prop of ['handleCardClick', 'handleLogout', 'isAdmin', 'dailyGoal', 'remainingChapters']) {
     assert.ok(layout.includes(prop), prop);
   }
   assert.ok(layout.includes('isAdmin ? [...CARDS, ADMIN_CARD] : CARDS'));

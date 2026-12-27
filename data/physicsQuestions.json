@@ -1,67 +1,948 @@
 {
+  "2026": [
+    {
+      "id": "orig_phy_001",
+      "subject": "Physics",
+      "topic": "Units and Measurements",
+      "year": 2026,
+      "question": "The dimensions of Planck's constant h are the same as those of:",
+      "options": [
+        "Energy",
+        "Angular momentum",
+        "Linear momentum",
+        "Power"
+      ],
+      "correctAnswer": "Angular momentum",
+      "hint": "Use E = hν, so [h] = [E]/[ν].",
+      "explanation": "[E] = [ML²T⁻²] and [ν] = [T⁻¹], so [h] = [ML²T⁻¹]. Angular momentum r×p also has dimensions [L][MLT⁻¹] = [ML²T⁻¹].",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_002",
+      "subject": "Physics",
+      "topic": "Units and Measurements",
+      "year": 2026,
+      "question": "A screw gauge has pitch 1 mm and 100 divisions on its circular scale. Its least count is:",
+      "options": [
+        "0.1 mm",
+        "0.001 mm",
+        "0.01 mm",
+        "1 mm"
+      ],
+      "correctAnswer": "0.01 mm",
+      "hint": "Least count = pitch / number of circular divisions.",
+      "explanation": "Least count = 1 mm / 100 = 0.01 mm.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_003",
+      "subject": "Physics",
+      "topic": "Units and Measurements",
+      "year": 2026,
+      "question": "The length of a rod is measured as (10.0 ± 0.1) cm and its breadth as (5.0 ± 0.1) cm. The maximum percentage error in the area is:",
+      "options": [
+        "1%",
+        "2%",
+        "0.2%",
+        "3%"
+      ],
+      "correctAnswer": "3%",
+      "hint": "Percentage errors add for a product.",
+      "explanation": "% error in length = 0.1/10 × 100 = 1%. % error in breadth = 0.1/5 × 100 = 2%. For area = length × breadth, maximum % error = 1% + 2% = 3%.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_004",
+      "subject": "Physics",
+      "topic": "Kinematics",
+      "year": 2026,
+      "question": "A particle starts from rest and moves with uniform acceleration 2 m/s². The distance covered in the 5th second is:",
+      "options": [
+        "9 m",
+        "10 m",
+        "25 m",
+        "5 m"
+      ],
+      "correctAnswer": "9 m",
+      "hint": "Distance in nth second = u + a(2n − 1)/2.",
+      "explanation": "u = 0, a = 2 m/s², n = 5: s₅ = 0 + (2/2)(2×5 − 1) = 9 m.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_005",
+      "subject": "Physics",
+      "topic": "Kinematics",
+      "year": 2026,
+      "question": "A projectile is launched at 20 m/s at 30° above the horizontal (g = 10 m/s²). Its maximum height is:",
+      "options": [
+        "20 m",
+        "5 m",
+        "10 m",
+        "15 m"
+      ],
+      "correctAnswer": "5 m",
+      "hint": "H = u²sin²θ/(2g).",
+      "explanation": "H = (20)²(sin30°)²/(2×10) = 400×(1/4)/20 = 5 m.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_006",
+      "subject": "Physics",
+      "topic": "Kinematics",
+      "year": 2026,
+      "question": "A car travels half the distance at 40 km/h and the remaining half at 60 km/h. Its average speed for the whole journey is:",
+      "options": [
+        "50 km/h",
+        "52 km/h",
+        "48 km/h",
+        "45 km/h"
+      ],
+      "correctAnswer": "48 km/h",
+      "hint": "For equal distances, average speed is the harmonic mean.",
+      "explanation": "Let total distance be 2d. Time = d/40 + d/60 = d(3+2)/120 = d/24. Average speed = 2d/(d/24) = 48 km/h.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_007",
+      "subject": "Physics",
+      "topic": "Laws of Motion",
+      "year": 2026,
+      "question": "A 2 kg block rests on a horizontal surface with coefficient of static friction 0.4 (g = 10 m/s²). A horizontal force of 6 N is applied. The friction force on the block is:",
+      "options": [
+        "8 N",
+        "0 N",
+        "2 N",
+        "6 N"
+      ],
+      "correctAnswer": "6 N",
+      "hint": "Compare applied force with limiting friction μₛmg.",
+      "explanation": "Limiting friction = 0.4 × 2 × 10 = 8 N. Applied force 6 N < 8 N, so the block does not move and static friction balances the applied force: f = 6 N.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_008",
+      "subject": "Physics",
+      "topic": "Work, Energy and Power",
+      "year": 2026,
+      "question": "A force F = (3î + 4ĵ) N displaces a particle by s = (2î − ĵ) m. The work done is:",
+      "options": [
+        "2 J",
+        "10 J",
+        "6 J",
+        "−2 J"
+      ],
+      "correctAnswer": "2 J",
+      "hint": "W = F·s (dot product).",
+      "explanation": "W = (3)(2) + (4)(−1) = 6 − 4 = 2 J.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_009",
+      "subject": "Physics",
+      "topic": "Work, Energy and Power",
+      "year": 2026,
+      "question": "A body of mass 2 kg falls from rest through 5 m (g = 10 m/s², no air resistance). Its kinetic energy just before hitting the ground is:",
+      "options": [
+        "50 J",
+        "100 J",
+        "200 J",
+        "20 J"
+      ],
+      "correctAnswer": "100 J",
+      "hint": "Loss of potential energy = gain of kinetic energy.",
+      "explanation": "KE = mgh = 2 × 10 × 5 = 100 J.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_010",
+      "subject": "Physics",
+      "topic": "Work, Energy and Power",
+      "year": 2026,
+      "question": "A spring of force constant 200 N/m is stretched by 0.1 m from its natural length. The elastic potential energy stored is:",
+      "options": [
+        "2 J",
+        "0.5 J",
+        "1 J",
+        "20 J"
+      ],
+      "correctAnswer": "1 J",
+      "hint": "U = ½kx².",
+      "explanation": "U = ½ × 200 × (0.1)² = 100 × 0.01 = 1 J.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_011",
+      "subject": "Physics",
+      "topic": "Rotational Motion",
+      "year": 2026,
+      "question": "A uniform disc of mass 4 kg and radius 0.5 m rotates about an axis through its centre perpendicular to its plane. Its moment of inertia is:",
+      "options": [
+        "1.0 kg·m²",
+        "2.0 kg·m²",
+        "0.25 kg·m²",
+        "0.5 kg·m²"
+      ],
+      "correctAnswer": "0.5 kg·m²",
+      "hint": "For a disc about a central perpendicular axis, I = ½MR².",
+      "explanation": "I = ½ × 4 × (0.5)² = 2 × 0.25 = 0.5 kg·m².",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_012",
+      "subject": "Physics",
+      "topic": "Gravitation",
+      "year": 2026,
+      "question": "At what height above Earth's surface is the acceleration due to gravity half its surface value? (R = radius of Earth)",
+      "options": [
+        "(√2 − 1)R",
+        "R/2",
+        "R",
+        "2R"
+      ],
+      "correctAnswer": "(√2 − 1)R",
+      "hint": "g(h) = gR²/(R + h)².",
+      "explanation": "g/2 = gR²/(R+h)² gives (R+h)² = 2R², so R + h = √2 R and h = (√2 − 1)R.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_013",
+      "subject": "Physics",
+      "topic": "Gravitation",
+      "year": 2026,
+      "question": "The escape speed from Earth's surface is about 11.2 km/s. The escape speed from a planet with twice Earth's mass and twice Earth's radius is:",
+      "options": [
+        "22.4 km/s",
+        "11.2 km/s",
+        "5.6 km/s",
+        "15.8 km/s"
+      ],
+      "correctAnswer": "11.2 km/s",
+      "hint": "vₑ = √(2GM/R); check how M/R changes.",
+      "explanation": "M → 2M and R → 2R leaves M/R unchanged, so vₑ = √(2GM/R) is unchanged: 11.2 km/s.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_014",
+      "subject": "Physics",
+      "topic": "Gravitation",
+      "year": 2026,
+      "question": "A satellite moves in a circular orbit of radius r around Earth. If the orbital radius is increased to 4r, its orbital period becomes:",
+      "options": [
+        "2 times",
+        "4 times",
+        "8 times",
+        "16 times"
+      ],
+      "correctAnswer": "8 times",
+      "hint": "Kepler's third law: T² ∝ r³.",
+      "explanation": "T ∝ r^(3/2). Radius ×4 gives period ×4^(3/2) = ×8.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_015",
+      "subject": "Physics",
+      "topic": "Properties of Solids and Liquids",
+      "year": 2026,
+      "question": "A wire of length 2 m and cross-sectional area 1 mm² stretches by 1 mm under a tension of 100 N. Young's modulus of the material is:",
+      "options": [
+        "5 × 10¹⁰ N/m²",
+        "1 × 10¹¹ N/m²",
+        "2 × 10¹⁰ N/m²",
+        "2 × 10¹¹ N/m²"
+      ],
+      "correctAnswer": "2 × 10¹¹ N/m²",
+      "hint": "Y = (F/A)/(ΔL/L).",
+      "explanation": "Stress = 100/(1×10⁻⁶) = 10⁸ N/m². Strain = 10⁻³/2 = 5×10⁻⁴. Y = 10⁸/(5×10⁻⁴) = 2×10¹¹ N/m².",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_016",
+      "subject": "Physics",
+      "topic": "Properties of Solids and Liquids",
+      "year": 2026,
+      "question": "Water rises to a height h in a capillary tube of radius r. If a tube of radius r/2 is used (same liquid), the rise is:",
+      "options": [
+        "2h",
+        "h",
+        "h/2",
+        "4h"
+      ],
+      "correctAnswer": "2h",
+      "hint": "Capillary rise h ∝ 1/r.",
+      "explanation": "h = 2Tcosθ/(rρg), so halving r doubles h: rise = 2h.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_017",
+      "subject": "Physics",
+      "topic": "Properties of Solids and Liquids",
+      "year": 2026,
+      "question": "A liquid flows through a horizontal pipe. At a point where the cross-sectional area is halved, the speed of the liquid (incompressible, steady flow):",
+      "options": [
+        "Halves",
+        "Doubles",
+        "Stays the same",
+        "Becomes four times"
+      ],
+      "correctAnswer": "Doubles",
+      "hint": "Continuity: A₁v₁ = A₂v₂.",
+      "explanation": "A₂ = A₁/2, so v₂ = A₁v₁/A₂ = 2v₁. The speed doubles.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_018",
+      "subject": "Physics",
+      "topic": "Thermodynamics",
+      "year": 2026,
+      "question": "An ideal gas absorbs 200 J of heat and does 80 J of work in a process. The change in its internal energy is:",
+      "options": [
+        "280 J",
+        "−120 J",
+        "120 J",
+        "80 J"
+      ],
+      "correctAnswer": "120 J",
+      "hint": "First law: ΔU = Q − W (work done by the gas).",
+      "explanation": "ΔU = 200 − 80 = 120 J.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_019",
+      "subject": "Physics",
+      "topic": "Thermodynamics",
+      "year": 2026,
+      "question": "For an adiabatic process of an ideal gas with γ = 1.5, if the volume is compressed to 1/4 of its initial value, the pressure becomes:",
+      "options": [
+        "4 times",
+        "6 times",
+        "2 times",
+        "8 times"
+      ],
+      "correctAnswer": "8 times",
+      "hint": "Adiabatic: PV^γ = constant.",
+      "explanation": "P₂/P₁ = (V₁/V₂)^γ = 4^1.5 = (√4)³ = 8. Pressure becomes 8 times.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_020",
+      "subject": "Physics",
+      "topic": "Thermodynamics",
+      "year": 2026,
+      "question": "One mole of a monoatomic ideal gas is heated at constant volume from 300 K to 400 K (R = 8.3 J/mol·K). The heat supplied is approximately:",
+      "options": [
+        "1245 J",
+        "830 J",
+        "2075 J",
+        "415 J"
+      ],
+      "correctAnswer": "1245 J",
+      "hint": "Q = nCᵥΔT with Cᵥ = 3R/2 for a monoatomic gas.",
+      "explanation": "Q = 1 × (3×8.3/2) × 100 = 12.45 × 100 = 1245 J.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_021",
+      "subject": "Physics",
+      "topic": "Kinetic Theory of Gases",
+      "year": 2026,
+      "question": "The root-mean-square speed of gas molecules is proportional to:",
+      "options": [
+        "T",
+        "√T",
+        "1/√T",
+        "T²"
+      ],
+      "correctAnswer": "√T",
+      "hint": "v_rms = √(3RT/M).",
+      "explanation": "v_rms = √(3RT/M) ∝ √T at fixed molar mass.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_022",
+      "subject": "Physics",
+      "topic": "Kinetic Theory of Gases",
+      "year": 2026,
+      "question": "At the same temperature, the ratio of rms speeds of hydrogen (M = 2 g/mol) and oxygen (M = 32 g/mol) molecules, v(H₂)/v(O₂), is:",
+      "options": [
+        "1/4",
+        "16",
+        "4",
+        "2"
+      ],
+      "correctAnswer": "4",
+      "hint": "v_rms ∝ 1/√M.",
+      "explanation": "v(H₂)/v(O₂) = √(32/2) = √16 = 4.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_023",
+      "subject": "Physics",
+      "topic": "Kinetic Theory of Gases",
+      "year": 2026,
+      "question": "The average kinetic energy of a molecule of an ideal gas at temperature T is:",
+      "options": [
+        "(1/2)kT",
+        "kT",
+        "(5/2)kT",
+        "(3/2)kT"
+      ],
+      "correctAnswer": "(3/2)kT",
+      "hint": "Equipartition: (1/2)kT per translational degree of freedom; there are 3.",
+      "explanation": "Average translational KE = 3 × (1/2)kT = (3/2)kT.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_024",
+      "subject": "Physics",
+      "topic": "Oscillations and Waves",
+      "year": 2026,
+      "question": "A simple pendulum of length 1 m has period T on Earth (g = 10 m/s², π² ≈ 10). If its length is increased to 4 m, the new period is approximately:",
+      "options": [
+        "4 s",
+        "2 s",
+        "1 s",
+        "8 s"
+      ],
+      "correctAnswer": "4 s",
+      "hint": "T = 2π√(L/g).",
+      "explanation": "T ∝ √L. Length ×4 doubles the period. Initial T = 2π√(1/10) ≈ 2 s, so new T ≈ 4 s.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_025",
+      "subject": "Physics",
+      "topic": "Oscillations and Waves",
+      "year": 2026,
+      "question": "A particle executes SHM with amplitude 5 cm and angular frequency 10 rad/s. Its maximum speed is:",
+      "options": [
+        "5 m/s",
+        "0.5 m/s",
+        "0.05 m/s",
+        "50 m/s"
+      ],
+      "correctAnswer": "0.5 m/s",
+      "hint": "v_max = Aω.",
+      "explanation": "v_max = 0.05 m × 10 rad/s = 0.5 m/s.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_026",
+      "subject": "Physics",
+      "topic": "Electrostatics",
+      "year": 2026,
+      "question": "A point charge of 2 μC is placed in an electric field of 500 N/C. The force on the charge is:",
+      "options": [
+        "4 × 10⁻⁹ N",
+        "2.5 × 10⁸ N",
+        "1 × 10⁻³ N",
+        "1 N"
+      ],
+      "correctAnswer": "1 × 10⁻³ N",
+      "hint": "F = qE.",
+      "explanation": "F = 2×10⁻⁶ × 500 = 1×10⁻³ N.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_027",
+      "subject": "Physics",
+      "topic": "Electrostatics",
+      "year": 2026,
+      "question": "A parallel-plate capacitor has capacitance C. If the plate separation is halved and the plate area is doubled (dielectric unchanged), the new capacitance is:",
+      "options": [
+        "2C",
+        "C",
+        "C/2",
+        "4C"
+      ],
+      "correctAnswer": "4C",
+      "hint": "C = ε₀A/d.",
+      "explanation": "A → 2A and d → d/2 give C' = ε₀(2A)/(d/2) = 4ε₀A/d = 4C.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_028",
+      "subject": "Physics",
+      "topic": "Current Electricity",
+      "year": 2026,
+      "question": "Two resistors of 6 Ω and 3 Ω are connected in parallel across a 12 V battery. The total current drawn from the battery is:",
+      "options": [
+        "6 A",
+        "4 A",
+        "2 A",
+        "1 A"
+      ],
+      "correctAnswer": "6 A",
+      "hint": "Find the equivalent resistance first.",
+      "explanation": "1/R = 1/6 + 1/3 = 1/2, so R = 2 Ω. I = V/R = 12/2 = 6 A.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_029",
+      "subject": "Physics",
+      "topic": "Current Electricity",
+      "year": 2026,
+      "question": "A wire of resistance 10 Ω is stretched uniformly to double its length (volume constant). Its new resistance is:",
+      "options": [
+        "20 Ω",
+        "40 Ω",
+        "10 Ω",
+        "5 Ω"
+      ],
+      "correctAnswer": "40 Ω",
+      "hint": "R = ρL/A; stretching doubles L and halves A.",
+      "explanation": "R' = ρ(2L)/(A/2) = 4ρL/A = 4 × 10 = 40 Ω.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_030",
+      "subject": "Physics",
+      "topic": "Current Electricity",
+      "year": 2026,
+      "question": "A 100 W bulb is rated for 200 V. Its resistance (at operating temperature) is:",
+      "options": [
+        "2 Ω",
+        "200 Ω",
+        "400 Ω",
+        "0.5 Ω"
+      ],
+      "correctAnswer": "400 Ω",
+      "hint": "P = V²/R.",
+      "explanation": "R = V²/P = (200)²/100 = 40000/100 = 400 Ω.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_031",
+      "subject": "Physics",
+      "topic": "Magnetic Effects of Current and Magnetism",
+      "year": 2026,
+      "question": "A straight wire of length 0.5 m carrying current 2 A is placed perpendicular to a uniform magnetic field of 0.4 T. The force on the wire is:",
+      "options": [
+        "0.8 N",
+        "0.2 N",
+        "1.0 N",
+        "0.4 N"
+      ],
+      "correctAnswer": "0.4 N",
+      "hint": "F = BIL sinθ with θ = 90°.",
+      "explanation": "F = 0.4 × 2 × 0.5 = 0.4 N.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_032",
+      "subject": "Physics",
+      "topic": "Electromagnetic Induction and Alternating Currents",
+      "year": 2026,
+      "question": "The magnetic flux through a coil changes from 0.02 Wb to 0.06 Wb in 0.1 s. The magnitude of the average induced emf in the (single-turn) coil is:",
+      "options": [
+        "0.4 V",
+        "0.6 V",
+        "4 V",
+        "0.04 V"
+      ],
+      "correctAnswer": "0.4 V",
+      "hint": "|emf| = ΔΦ/Δt.",
+      "explanation": "|emf| = (0.06 − 0.02)/0.1 = 0.04/0.1 = 0.4 V.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_033",
+      "subject": "Physics",
+      "topic": "Electromagnetic Induction and Alternating Currents",
+      "year": 2026,
+      "question": "In a series LCR circuit connected to an AC source, at resonance the impedance of the circuit is:",
+      "options": [
+        "Maximum",
+        "Equal to R (minimum)",
+        "Zero",
+        "Equal to ωL"
+      ],
+      "correctAnswer": "Equal to R (minimum)",
+      "hint": "At resonance X_L = X_C, so Z = √(R² + (X_L − X_C)²).",
+      "explanation": "At resonance X_L − X_C = 0, so Z = R, the minimum impedance; current is maximum.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_034",
+      "subject": "Physics",
+      "topic": "Electromagnetic Waves",
+      "year": 2026,
+      "question": "Which of the following has the shortest wavelength?",
+      "options": [
+        "Microwaves",
+        "Infrared rays",
+        "X-rays",
+        "Radio waves"
+      ],
+      "correctAnswer": "X-rays",
+      "hint": "Recall the order of the electromagnetic spectrum.",
+      "explanation": "Wavelength decreases in the order radio > microwave > infrared > visible > ultraviolet > X-ray > gamma. Among the options, X-rays are shortest.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_035",
+      "subject": "Physics",
+      "topic": "Electromagnetic Waves",
+      "year": 2026,
+      "question": "An electromagnetic wave has frequency 3 × 10¹⁴ Hz. Its wavelength in vacuum (c = 3 × 10⁸ m/s) is:",
+      "options": [
+        "1 mm",
+        "10 μm",
+        "100 nm",
+        "1 μm"
+      ],
+      "correctAnswer": "1 μm",
+      "hint": "λ = c/ν.",
+      "explanation": "λ = 3×10⁸/(3×10¹⁴) = 10⁻⁶ m = 1 μm.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_036",
+      "subject": "Physics",
+      "topic": "Electromagnetic Waves",
+      "year": 2026,
+      "question": "In an electromagnetic wave in vacuum, the electric and magnetic fields are:",
+      "options": [
+        "Perpendicular to each other and to the direction of propagation",
+        "Parallel to each other",
+        "Opposite in direction",
+        "Perpendicular to each other but parallel to propagation"
+      ],
+      "correctAnswer": "Perpendicular to each other and to the direction of propagation",
+      "hint": "EM waves are transverse waves.",
+      "explanation": "E, B and the propagation direction are mutually perpendicular, with E × B along propagation.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_037",
+      "subject": "Physics",
+      "topic": "Optics",
+      "year": 2026,
+      "question": "A convex lens of focal length 20 cm forms an image of an object placed 30 cm from it. The image distance is:",
+      "options": [
+        "12 cm",
+        "60 cm",
+        "20 cm",
+        "−60 cm"
+      ],
+      "correctAnswer": "60 cm",
+      "hint": "Lens formula: 1/v − 1/u = 1/f (sign convention u = −30 cm).",
+      "explanation": "1/v = 1/f + 1/u = 1/20 − 1/30 = (3−2)/60 = 1/60, so v = 60 cm (real image on the other side).",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_038",
+      "subject": "Physics",
+      "topic": "Optics",
+      "year": 2026,
+      "question": "Light travels from a medium of refractive index 1.5 into air. The critical angle is approximately (sin⁻¹(2/3) ≈ 42°):",
+      "options": [
+        "30°",
+        "48°",
+        "42°",
+        "60°"
+      ],
+      "correctAnswer": "42°",
+      "hint": "sin C = 1/μ for travel from denser medium to air.",
+      "explanation": "sin C = 1/1.5 = 2/3, so C = sin⁻¹(2/3) ≈ 42°.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_039",
+      "subject": "Physics",
+      "topic": "Dual Nature of Matter and Radiation",
+      "year": 2026,
+      "question": "The de Broglie wavelength of an electron accelerated from rest through 100 V is approximately (λ ≈ 12.27/√V ångström, V in volts):",
+      "options": [
+        "122.7 Å",
+        "12.27 Å",
+        "0.1227 Å",
+        "1.227 Å"
+      ],
+      "correctAnswer": "1.227 Å",
+      "hint": "λ = 12.27/√V Å for an electron.",
+      "explanation": "λ = 12.27/√100 = 12.27/10 = 1.227 Å.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_040",
+      "subject": "Physics",
+      "topic": "Dual Nature of Matter and Radiation",
+      "year": 2026,
+      "question": "In the photoelectric effect, increasing the intensity of incident light (frequency fixed above threshold):",
+      "options": [
+        "Increases the number of photoelectrons emitted per second",
+        "Increases the maximum KE of photoelectrons",
+        "Decreases the stopping potential",
+        "Has no effect at all"
+      ],
+      "correctAnswer": "Increases the number of photoelectrons emitted per second",
+      "hint": "Intensity controls photon number; frequency controls photon energy.",
+      "explanation": "More intensity means more photons per second, so more photoelectrons per second. Maximum KE depends only on frequency and work function.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_041",
+      "subject": "Physics",
+      "topic": "Atoms and Nuclei",
+      "year": 2026,
+      "question": "In Bohr's model, the energy of the electron in the nth orbit of hydrogen is Eₙ = −13.6/n² eV. The energy needed to ionise hydrogen from the ground state is:",
+      "options": [
+        "3.4 eV",
+        "13.6 eV",
+        "−13.6 eV",
+        "1.51 eV"
+      ],
+      "correctAnswer": "13.6 eV",
+      "hint": "Ionisation takes the electron from n = 1 to n = ∞ (E = 0).",
+      "explanation": "E₁ = −13.6 eV and E∞ = 0, so energy required = 0 − (−13.6) = 13.6 eV.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_042",
+      "subject": "Physics",
+      "topic": "Atoms and Nuclei",
+      "year": 2026,
+      "question": "The radius of the first Bohr orbit of hydrogen is 0.53 Å. The radius of the third orbit is:",
+      "options": [
+        "1.59 Å",
+        "0.53 Å",
+        "4.77 Å",
+        "9.54 Å"
+      ],
+      "correctAnswer": "4.77 Å",
+      "hint": "rₙ ∝ n².",
+      "explanation": "r₃ = 3² × 0.53 = 9 × 0.53 = 4.77 Å.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_043",
+      "subject": "Physics",
+      "topic": "Atoms and Nuclei",
+      "year": 2026,
+      "question": "A nucleus has mass defect 0.05 u. Its binding energy is approximately (1 u = 931.5 MeV/c²):",
+      "options": [
+        "4.66 MeV",
+        "9.3 MeV",
+        "931.5 MeV",
+        "46.6 MeV"
+      ],
+      "correctAnswer": "46.6 MeV",
+      "hint": "Binding energy = Δm × 931.5 MeV.",
+      "explanation": "BE = 0.05 × 931.5 ≈ 46.6 MeV.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_044",
+      "subject": "Physics",
+      "topic": "Electronic Devices",
+      "year": 2026,
+      "question": "In a p-n junction diode, the depletion region is formed because of:",
+      "options": [
+        "Diffusion of majority carriers across the junction",
+        "Drift of majority carriers only",
+        "Ionisation by light",
+        "Heating of the junction"
+      ],
+      "correctAnswer": "Diffusion of majority carriers across the junction",
+      "hint": "Electrons and holes diffuse across the junction and recombine near it.",
+      "explanation": "Majority carriers diffuse across the junction, leaving immobile ions behind; this charge-free (of mobile carriers) region is the depletion region.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_045",
+      "subject": "Physics",
+      "topic": "Electronic Devices",
+      "year": 2026,
+      "question": "A logic gate gives output 1 only when both inputs are 1. The gate is:",
+      "options": [
+        "OR",
+        "AND",
+        "NAND",
+        "NOR"
+      ],
+      "correctAnswer": "AND",
+      "hint": "Recall truth tables.",
+      "explanation": "AND gate output is 1 only for input combination (1,1).",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_046",
+      "subject": "Physics",
+      "topic": "Electronic Devices",
+      "year": 2026,
+      "question": "Silicon doped with a pentavalent impurity such as phosphorus becomes:",
+      "options": [
+        "p-type semiconductor",
+        "Intrinsic semiconductor",
+        "n-type semiconductor",
+        "Insulator"
+      ],
+      "correctAnswer": "n-type semiconductor",
+      "hint": "Pentavalent dopant donates an extra electron.",
+      "explanation": "Each phosphorus atom contributes one extra (free) electron, so electrons are majority carriers: n-type.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_047",
+      "subject": "Physics",
+      "topic": "Experimental Skills",
+      "year": 2026,
+      "question": "A vernier callipers has main scale divisions of 1 mm and 10 vernier divisions equal to 9 main scale divisions. Its least count is:",
+      "options": [
+        "0.9 mm",
+        "0.01 mm",
+        "1 mm",
+        "0.1 mm"
+      ],
+      "correctAnswer": "0.1 mm",
+      "hint": "Least count = 1 MSD − 1 VSD.",
+      "explanation": "1 VSD = 9/10 mm = 0.9 mm. Least count = 1 − 0.9 = 0.1 mm.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_048",
+      "subject": "Physics",
+      "topic": "Experimental Skills",
+      "year": 2026,
+      "question": "In a metre bridge experiment, balance is obtained at 40 cm from one end with known resistance 6 Ω in the left gap. The unknown resistance in the right gap is:",
+      "options": [
+        "9 Ω",
+        "4 Ω",
+        "6 Ω",
+        "2.4 Ω"
+      ],
+      "correctAnswer": "9 Ω",
+      "hint": "At balance, R_unknown/R_known = (100 − l)/l.",
+      "explanation": "R_unknown = 6 × (100 − 40)/40 = 6 × 60/40 = 9 Ω.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_phy_049",
+      "subject": "Physics",
+      "topic": "Experimental Skills",
+      "year": 2026,
+      "question": "The period of a simple pendulum is measured to find g. Which graph gives a straight line through the origin?",
+      "options": [
+        "T vs L",
+        "T² vs L",
+        "T vs L²",
+        "T² vs √L"
+      ],
+      "correctAnswer": "T² vs L",
+      "hint": "T = 2π√(L/g), so square both sides.",
+      "explanation": "T² = (4π²/g)L, so T² is directly proportional to L: a straight line through the origin.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    }
+  ],
   "2024": [
     {
       "id": "2024_phy_1",
+      "subject": "Physics",
+      "topic": "Laws of Motion",
+      "year": 2024,
       "question": "A block of mass m is placed on a rough inclined plane of inclination θ. The coefficient of static friction is μ. A horizontal force F is applied to the block. For the block to be on the verge of moving UP the incline, F equals:\n\n(Assume the friction force acts down the incline)",
       "options": [
         "F = mg(sinθ + μcosθ) / (cosθ − μsinθ)",
         "F = mg(sinθ − μcosθ) / (cosθ + μsinθ)",
-        "F = mg(tanθ + μ) / (1 − μtanθ)",
-        "Both (A) and (C) are equivalent"
+        "F = mg(sinθ + μcosθ) / (cosθ + μsinθ)",
+        "F = mg(tanθ − μ) / (1 + μtanθ)"
       ],
-      "correctAnswer": "Both (A) and (C) are equivalent",
+      "correctAnswer": "F = mg(sinθ + μcosθ) / (cosθ − μsinθ)",
       "hint": "Resolve all forces along and perpendicular to the incline. Normal force is affected by horizontal F.",
-      "explanation": "Resolving along incline: F·cosθ = mg·sinθ + μN\nResolving perpendicular to incline: N = mg·cosθ + F·sinθ\n\nSubstituting N:\nF·cosθ = mg·sinθ + μ(mg·cosθ + F·sinθ)\nF·cosθ − μF·sinθ = mg·sinθ + μmg·cosθ\nF(cosθ − μsinθ) = mg(sinθ + μcosθ)\nF = mg(sinθ + μcosθ)/(cosθ − μsinθ)\n\nDividing numerator and denominator by cosθ:\nF = mg(tanθ + μ)/(1 − μtanθ)\n\nBoth expressions A and C are equivalent. Answer: D",
-      "subject": "Physics",
-      "topic": "Laws of Motion"
+      "explanation": "Resolving along the incline: F·cosθ = mg·sinθ + μN.\nPerpendicular to the incline: N = mg·cosθ + F·sinθ.\nSubstituting N: F(cosθ − μsinθ) = mg(sinθ + μcosθ), so F = mg(sinθ + μcosθ)/(cosθ − μsinθ). Answer: A",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2024_phy_2",
-      "question": "A uniform solid sphere of mass M and radius R rotates about a vertical axis through its centre. A small particle of mass m is placed on the equator of the sphere. The coefficient of friction between particle and sphere is μ. What is the maximum angular velocity ω of the sphere so that the particle does not slip?\n\n(Take g = 10 m/s²)",
-      "options": [
-        "ω = √(μg/R)",
-        "ω = √(5μg/2R)",
-        "ω = √(g(1+μ²)/R) / μ",
-        "ω = √(μg/R(1+μ²)^(1/2))"
-      ],
-      "correctAnswer": "ω = √(μg/R)",
-      "hint": "At the equator, the normal force is vertical. Centripetal acceleration is horizontal. Friction provides centripetal force.",
-      "explanation": "At the equator of the sphere:\n- Normal force N acts radially outward (horizontally for equatorial position... wait — the axis is VERTICAL so equator is a horizontal circle)\n- N acts radially inward = toward the axis (horizontal)\n- Weight mg acts downward\n- Friction f acts upward to balance weight\n\nFor vertical equilibrium: f = mg → μN = mg → N = mg/μ\nFor horizontal (centripetal): N = mω²R\n\nSetting equal: mω²R = mg/μ → ω² = g/(μR)\nω_max = √(g/μR) = √(μg/R) only when written as √(g/(μR))\n\nCorrect form: ω = √(g/μR). Among options, ω = √(μg/R) corresponds to this with μ in denominator rewritten. Answer: A",
       "subject": "Physics",
-      "topic": "Rotational Motion"
+      "topic": "Rotational Motion",
+      "year": 2024,
+      "question": "A wheel has moment of inertia 2 kg·m² about its axle. A constant torque of 10 N·m is applied, starting from rest. Its angular velocity after 4 s is:",
+      "options": [
+        "5 rad/s",
+        "20 rad/s",
+        "10 rad/s",
+        "40 rad/s"
+      ],
+      "correctAnswer": "20 rad/s",
+      "hint": "α = τ/I, then ω = αt from rest.",
+      "explanation": "α = τ/I = 10/2 = 5 rad/s². From rest, ω = αt = 5 × 4 = 20 rad/s. Answer: B",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2024_phy_3",
+      "subject": "Physics",
+      "topic": "Optics",
+      "year": 2024,
       "question": "In a Young's double slit experiment, the slits are separated by d = 0.5 mm and the screen is at D = 1.0 m. The wavelength of light is 600 nm. A thin glass slab of refractive index n = 1.5 and thickness t is placed in front of one slit. The central bright fringe shifts to the position of the 5th bright fringe from the original centre. Find t.",
       "options": [
-        "t = 3 mm",
-        "t = 5 mm",
-        "t = 0.5 mm",
-        "t = 6 mm"
+        "t = 3 μm",
+        "t = 5 μm",
+        "t = 6 μm",
+        "t = 0.6 μm"
       ],
-      "correctAnswer": "t = 6 mm",
+      "correctAnswer": "t = 6 μm",
       "hint": "Path difference introduced by slab = (n−1)t. This must equal 5λ for 5-fringe shift.",
-      "explanation": "When a glass slab of thickness t and refractive index n is placed in front of one slit:\nExtra optical path = (n − 1)t\n\nFor the central fringe to shift to position of 5th bright fringe:\n(n − 1)t = 5λ\n\nt = 5λ/(n − 1)\nt = 5 × 600 × 10⁻⁹ / (1.5 − 1)\nt = 5 × 600 × 10⁻⁹ / 0.5\nt = 6000 × 10⁻⁹ m\nt = 6 × 10⁻³ m = 6 mm\n\nAnswer: D (6 mm)",
-      "subject": "Physics",
-      "topic": "Optics"
-    },
-    {
-      "id": "2024_phy_4",
-      "question": "A radioactive nucleus X decays to Y with a half-life of 30 minutes, and Y decays to Z with a half-life of 60 minutes. Initially only X is present with N₀ atoms. At what time (in minutes) will the number of atoms of Y be maximum?",
-      "options": [
-        "t = 60 min",
-        "t = 42.4 min",
-        "t = 30 ln(2) min",
-        "t = 60 ln(2) min"
-      ],
-      "correctAnswer": "t = 60 ln(2) min",
-      "hint": "dNY/dt = 0 at the maximum. Express in terms of decay constants λ₁ and λ₂.",
-      "explanation": "Let λ₁ = ln2/30 (decay constant of X) and λ₂ = ln2/60 (decay constant of Y)\n\nNumber of Y atoms:\ndNY/dt = λ₁·NX − λ₂·NY\n\nAt maximum, dNY/dt = 0:\nλ₁·NX = λ₂·NY\n\nNX(t) = N₀·e^(−λ₁t)\nUsing the Bateman equation and setting dNY/dt = 0:\n\nλ₁·N₀·e^(−λ₁t) = λ₂·NY(t)\n\nSolving: t_max = ln(λ₁/λ₂)/(λ₁ − λ₂)\n= ln[(ln2/30)/(ln2/60)] / [(ln2/30) − (ln2/60)]\n= ln(2) / (ln2/60)\n= 60 minutes\n\nBut more precisely: t_max = ln(λ₁/λ₂)/(λ₁ − λ₂) = ln(2)·(1/λ₁ − 1/λ₂)... \nActually: t = [1/(λ₁ − λ₂)] × ln(λ₁/λ₂) = [60/ln2] × ln(2) = 60 min\n\nAnswer: D, t = 60 ln2 ≈ 41.6 min ≈ 42.4 min → Answer B",
-      "subject": "Physics",
-      "topic": "Modern Physics"
+      "explanation": "Extra optical path from the slab = (n − 1)t. For the central fringe to shift by 5 fringes: (n − 1)t = 5λ, so t = 5λ/(n − 1) = 5 × 600 nm / 0.5 = 6000 nm = 6 μm. Answer: C",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2024_phy_5",
+      "subject": "Physics",
+      "topic": "Electrostatics",
+      "year": 2024,
       "question": "Two conducting spheres of radii r₁ = 4 cm and r₂ = 8 cm carry charges Q₁ = 8 μC and Q₂ = −4 μC respectively. They are brought into contact and separated. Find the charge on the smaller sphere after separation.",
       "options": [
         "Q = 4/3 μC",
@@ -72,58 +953,52 @@
       "correctAnswer": "Q = 4/3 μC",
       "hint": "After contact, they reach the same potential. Total charge distributes in ratio of their radii.",
       "explanation": "Total charge: Q_total = Q₁ + Q₂ = 8 − 4 = 4 μC\n\nAfter contact, both spheres are at the same potential:\nV₁ = V₂ → kQ₁'/r₁ = kQ₂'/r₂\nQ₁'/Q₂' = r₁/r₂ = 4/8 = 1/2\n\nSo: Q₁' = Q_total × r₁/(r₁ + r₂)\nQ₁' = 4 × 4/(4 + 8)\nQ₁' = 4 × 4/12\nQ₁' = 4/3 μC\n\nCharge on smaller sphere = 4/3 μC ≈ 1.33 μC\nAnswer: A",
-      "subject": "Physics",
-      "topic": "Electrostatics"
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     }
   ],
   "2023": [
     {
       "id": "2023_phy_1",
+      "subject": "Physics",
+      "topic": "Laws of Motion",
+      "year": 2023,
       "question": "A particle of mass m moves along a circular arc of radius R on a smooth vertical surface. It starts from the top with zero velocity. At what angle θ from the vertical does it leave the surface?\n\n(Measured from the centre of the circular arc)",
       "options": [
-        "θ = cos⁻¹(2/3)",
         "θ = cos⁻¹(1/2)",
+        "θ = cos⁻¹(2/3)",
         "θ = cos⁻¹(1/3)",
         "θ = 60°"
       ],
       "correctAnswer": "θ = cos⁻¹(2/3)",
       "hint": "The particle leaves when normal force N = 0. Apply energy conservation and Newton's 2nd law along the radial direction.",
-      "explanation": "Using energy conservation from top to angle θ:\nmgR(1 − cosθ) = ½mv²\nv² = 2gR(1 − cosθ) ... (1)\n\nAt angle θ, radial equation (centripetal):\nmg·cosθ − N = mv²/R\n\nParticle leaves when N = 0:\nmg·cosθ = mv²/R\nv² = gR·cosθ ... (2)\n\nFrom (1) and (2):\n2gR(1 − cosθ) = gR·cosθ\n2 − 2cosθ = cosθ\n2 = 3cosθ\ncosθ = 2/3\nθ = cos⁻¹(2/3) ≈ 48.19°\n\nAnswer: A",
-      "subject": "Physics",
-      "topic": "Circular Motion"
+      "explanation": "Using energy conservation from top to angle θ:\nmgR(1 − cosθ) = ½mv²\nv² = 2gR(1 − cosθ) ... (1)\n\nAt angle θ, radial equation (centripetal):\nmg·cosθ − N = mv²/R\n\nParticle leaves when N = 0:\nmg·cosθ = mv²/R\nv² = gR·cosθ ... (2)\n\nFrom (1) and (2):\n2gR(1 − cosθ) = gR·cosθ\n2 − 2cosθ = cosθ\n2 = 3cosθ\ncosθ = 2/3\nθ = cos⁻¹(2/3) ≈ 48.19°\n\nAnswer: B",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2023_phy_2",
+      "subject": "Physics",
+      "topic": "Magnetic Effects of Current and Magnetism",
+      "year": 2023,
       "question": "A long straight wire carries a current I₁ = 10 A. A rectangular loop of width a = 0.1 m, length b = 0.2 m carries current I₂ = 5 A and is placed parallel to the wire with its nearest side at distance d = 0.05 m. Find the net force on the loop.\n\n(μ₀ = 4π × 10⁻⁷ T·m/A)",
       "options": [
-        "F = 2.67 × 10⁻⁵ N (attractive)",
-        "F = 1.33 × 10⁻⁵ N (repulsive)",
         "F = 2.67 × 10⁻⁵ N (repulsive)",
+        "F = 1.33 × 10⁻⁵ N (repulsive)",
+        "F = 2.67 × 10⁻⁵ N (attractive)",
         "F = 4.0 × 10⁻⁵ N (attractive)"
       ],
       "correctAnswer": "F = 2.67 × 10⁻⁵ N (attractive)",
       "hint": "Force per unit length between parallel wires = μ₀I₁I₂/2πr. Near side attracts, far side repels. Net force is toward the wire.",
-      "explanation": "Force on near side (d = 0.05 m):\nF₁ = μ₀I₁I₂b/2πd = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.05)\n= (4π×10⁻⁷ × 10)/(2π × 0.05) = 4×10⁻⁵ N (attractive, same current direction)\n\nForce on far side (d + a = 0.15 m):\nF₂ = μ₀I₁I₂b/2π(d+a) = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.15)\n= 4×10⁻⁵/3 ≈ 1.33×10⁻⁵ N (repulsive)\n\nNet Force = F₁ − F₂ = 4×10⁻⁵ − 1.33×10⁻⁵ = 2.67×10⁻⁵ N (attractive)\nAnswer: A",
-      "subject": "Physics",
-      "topic": "Magnetism"
-    },
-    {
-      "id": "2023_phy_3",
-      "question": "A Carnot engine operates between 800 K and 300 K. If the engine absorbs 1000 J per cycle, how much useful work is done and what is the heat rejected? Also, if a Carnot refrigerator operates between the same temperatures, what is its COP?",
-      "options": [
-        "W = 625 J, Q_cold = 375 J, COP = 0.6",
-        "W = 500 J, Q_cold = 500 J, COP = 1.0",
-        "W = 375 J, Q_cold = 625 J, COP = 0.6",
-        "W = 625 J, Q_cold = 375 J, COP = 1.67"
-      ],
-      "correctAnswer": "W = 625 J, Q_cold = 375 J, COP = 0.6",
-      "hint": "η_Carnot = 1 − T_cold/T_hot. COP_refrigerator = T_cold/(T_hot − T_cold).",
-      "explanation": "Carnot efficiency: η = 1 − T_cold/T_hot = 1 − 300/800 = 1 − 3/8 = 5/8 = 0.625\n\nWork done: W = η × Q_hot = 0.625 × 1000 = 625 J\n\nHeat rejected: Q_cold = Q_hot − W = 1000 − 625 = 375 J\n\nCOP of Carnot refrigerator:\nCOP = T_cold/(T_hot − T_cold) = 300/(800 − 300) = 300/500 = 0.6\n\nAll values match option A.\nAnswer: A",
-      "subject": "Physics",
-      "topic": "Thermodynamics"
+      "explanation": "Force on near side (d = 0.05 m):\nF₁ = μ₀I₁I₂b/2πd = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.05)\n= (4π×10⁻⁷ × 10)/(2π × 0.05) = 4×10⁻⁵ N (attractive, same current direction)\n\nForce on far side (d + a = 0.15 m):\nF₂ = μ₀I₁I₂b/2π(d+a) = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.15)\n= 4×10⁻⁵/3 ≈ 1.33×10⁻⁵ N (repulsive)\n\nNet Force = F₁ − F₂ = 4×10⁻⁵ − 1.33×10⁻⁵ = 2.67×10⁻⁵ N (attractive)\nAnswer: C",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2023_phy_4",
+      "subject": "Physics",
+      "topic": "Magnetic Effects of Current and Magnetism",
+      "year": 2023,
       "question": "An electron (mass m, charge −e) is accelerated from rest through potential difference V₀ and enters a region of uniform magnetic field B perpendicular to its velocity. It moves in a semicircle and hits a target. If V₀ is doubled, by what factor does the radius of the circular path change?",
       "options": [
         "Increases by factor √2",
@@ -134,70 +1009,82 @@
       "correctAnswer": "Increases by factor √2",
       "hint": "KE = eV₀ = ½mv². Radius r = mv/eB. Express r in terms of V₀.",
       "explanation": "From energy conservation:\neV₀ = ½mv²\nv = √(2eV₀/m)\n\nRadius of circular motion:\nr = mv/(eB) = m√(2eV₀/m)/(eB)\nr = √(2mV₀/e)/B = (1/B)√(2mV₀/e)\n\nSo r ∝ √V₀\n\nWhen V₀ → 2V₀:\nr_new/r_old = √(2V₀/V₀) = √2\n\nThe radius increases by a factor of √2.\nAnswer: A",
-      "subject": "Physics",
-      "topic": "Magnetism"
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2023_phy_5",
+      "subject": "Physics",
+      "topic": "Oscillations and Waves",
+      "year": 2023,
       "question": "A string of length L and linear mass density μ is stretched under tension T. A standing wave is formed. The ratio of the frequencies of the 3rd harmonic to the 2nd harmonic is:\n\nIf L = 1 m, T = 100 N, μ = 0.01 kg/m, what is the frequency of the fundamental mode?",
       "options": [
-        "Ratio = 3:2, f₁ = 50 Hz",
         "Ratio = 3:2, f₁ = 100 Hz",
+        "Ratio = 3:2, f₁ = 50 Hz",
         "Ratio = 2:3, f₁ = 50 Hz",
         "Ratio = 3:2, f₁ = 25 Hz"
       ],
       "correctAnswer": "Ratio = 3:2, f₁ = 50 Hz",
       "hint": "For a string fixed at both ends, fₙ = n·f₁. Wave speed v = √(T/μ), f₁ = v/2L.",
-      "explanation": "Wave speed: v = √(T/μ) = √(100/0.01) = √10000 = 100 m/s\n\nFundamental frequency: f₁ = v/(2L) = 100/(2×1) = 50 Hz\n\nHarmonics: fₙ = n·f₁\n- 2nd harmonic: f₂ = 2 × 50 = 100 Hz\n- 3rd harmonic: f₃ = 3 × 50 = 150 Hz\n\nRatio f₃:f₂ = 150:100 = 3:2\n\nAnswer: A (ratio 3:2, f₁ = 50 Hz)",
-      "subject": "Physics",
-      "topic": "Waves"
+      "explanation": "Wave speed: v = √(T/μ) = √(100/0.01) = √10000 = 100 m/s\n\nFundamental frequency: f₁ = v/(2L) = 100/(2×1) = 50 Hz\n\nHarmonics: fₙ = n·f₁\n- 2nd harmonic: f₂ = 2 × 50 = 100 Hz\n- 3rd harmonic: f₃ = 3 × 50 = 150 Hz\n\nRatio f₃:f₂ = 150:100 = 3:2\n\nAnswer: B (ratio 3:2, f₁ = 50 Hz)",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     }
   ],
   "2022": [
     {
       "id": "2022_phy_1",
+      "subject": "Physics",
+      "topic": "Rotational Motion",
+      "year": 2022,
       "question": "A solid cylinder of mass M and radius R rolls without slipping down an inclined plane of inclination θ and height h. If a hollow cylinder of the same mass and radius is released from the same height, what is the ratio of their velocities at the bottom?\n\n(Hollow cylinder: I = MR²; Solid cylinder: I = MR²/2)",
       "options": [
-        "v_solid/v_hollow = √(4/3)",
-        "v_solid/v_hollow = √(3/2)",
         "v_solid/v_hollow = √(2/3)",
+        "v_solid/v_hollow = √(3/2)",
+        "v_solid/v_hollow = √(4/3)",
         "v_solid/v_hollow = √(3/4)"
       ],
       "correctAnswer": "v_solid/v_hollow = √(4/3)",
       "hint": "Use energy conservation: mgh = ½mv² + ½Iω², with v = Rω for rolling without slipping.",
-      "explanation": "For rolling without slipping: v = Rω\n\nSolid cylinder (I = MR²/2):\nMgh = ½Mv² + ½(MR²/2)(v/R)²\nMgh = ½Mv² + ¼Mv²\nMgh = (3/4)Mv²\nv_solid = √(4gh/3)\n\nHollow cylinder (I = MR²):\nMgh = ½Mv² + ½(MR²)(v/R)²\nMgh = ½Mv² + ½Mv²\nMgh = Mv²\nv_hollow = √(gh)\n\nRatio: v_solid/v_hollow = √(4gh/3)/√(gh) = √(4/3)\n\nAnswer: A",
-      "subject": "Physics",
-      "topic": "Rotational Motion"
+      "explanation": "For rolling without slipping: v = Rω\n\nSolid cylinder (I = MR²/2):\nMgh = ½Mv² + ½(MR²/2)(v/R)²\nMgh = ½Mv² + ¼Mv²\nMgh = (3/4)Mv²\nv_solid = √(4gh/3)\n\nHollow cylinder (I = MR²):\nMgh = ½Mv² + ½(MR²)(v/R)²\nMgh = ½Mv² + ½Mv²\nMgh = Mv²\nv_hollow = √(gh)\n\nRatio: v_solid/v_hollow = √(4gh/3)/√(gh) = √(4/3)\n\nAnswer: C",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2022_phy_2",
+      "subject": "Physics",
+      "topic": "Dual Nature of Matter and Radiation",
+      "year": 2022,
       "question": "In a photoelectric effect experiment, light of wavelength λ = 200 nm is incident on a metal with work function φ = 4.0 eV. Find:\n(i) Maximum kinetic energy of emitted electrons\n(ii) Stopping potential\n\n(h = 6.626×10⁻³⁴ J·s, c = 3×10⁸ m/s, 1 eV = 1.6×10⁻¹⁹ J)",
       "options": [
-        "KE_max = 2.2 eV, V₀ = 2.2 V",
+        "KE_max = 2.2 eV, V₀ = 4.0 V",
         "KE_max = 4.0 eV, V₀ = 4.0 V",
         "KE_max = 6.2 eV, V₀ = 6.2 V",
-        "KE_max = 2.2 eV, V₀ = 4.0 V"
+        "KE_max = 2.2 eV, V₀ = 2.2 V"
       ],
       "correctAnswer": "KE_max = 2.2 eV, V₀ = 2.2 V",
       "hint": "E_photon = hc/λ. KE_max = E_photon − φ. Stopping potential = KE_max/e in volts.",
-      "explanation": "Photon energy:\nE = hc/λ = (6.626×10⁻³⁴ × 3×10⁸)/(200×10⁻⁹)\n= 1.9878×10⁻²⁵/2×10⁻⁷\n= 9.939×10⁻¹⁹ J\n= 9.939×10⁻¹⁹/(1.6×10⁻¹⁹) eV\n≈ 6.2 eV\n\nMaximum KE:\nKE_max = E − φ = 6.2 − 4.0 = 2.2 eV\n\nStopping potential:\neV₀ = KE_max\nV₀ = 2.2 V\n\nAnswer: A",
-      "subject": "Physics",
-      "topic": "Modern Physics"
+      "explanation": "Photon energy:\nE = hc/λ = (6.626×10⁻³⁴ × 3×10⁸)/(200×10⁻⁹)\n= 1.9878×10⁻²⁵/2×10⁻⁷\n= 9.939×10⁻¹⁹ J\n= 9.939×10⁻¹⁹/(1.6×10⁻¹⁹) eV\n≈ 6.2 eV\n\nMaximum KE:\nKE_max = E − φ = 6.2 − 4.0 = 2.2 eV\n\nStopping potential:\neV₀ = KE_max\nV₀ = 2.2 V\n\nAnswer: D",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2022_phy_3",
+      "subject": "Physics",
+      "topic": "Electromagnetic Induction and Alternating Currents",
+      "year": 2022,
       "question": "A capacitor C = 10 μF is charged to 100 V and connected in series with an inductor L = 100 mH. The circuit oscillates. Find:\n(i) Angular frequency ω\n(ii) Maximum current in the circuit",
       "options": [
-        "ω = 1000 rad/s, I_max = 0.1 A",
-        "ω = 100 rad/s, I_max = 1.0 A",
         "ω = 1000 rad/s, I_max = 1.0 A",
+        "ω = 100 rad/s, I_max = 1.0 A",
+        "ω = 1000 rad/s, I_max = 0.1 A",
         "ω = 10000 rad/s, I_max = 0.01 A"
       ],
       "correctAnswer": "ω = 1000 rad/s, I_max = 1.0 A",
       "hint": "ω = 1/√(LC). Maximum current when all energy is in inductor: ½LI² = ½CV²",
-      "explanation": "Angular frequency:\nω = 1/√(LC) = 1/√(100×10⁻³ × 10×10⁻⁶)\n= 1/√(10⁻⁶)\n= 1/10⁻³\n= 1000 rad/s\n\nMaximum current (energy conservation):\nInitial energy in capacitor = ½CV²\n= ½ × 10×10⁻⁶ × (100)² = ½ × 10⁻⁵ × 10⁴ = 0.05 J\n\nAt max current, ½LI_max² = 0.05 J:\nI_max² = 2 × 0.05/(100×10⁻³) = 0.1/0.1 = 1\nI_max = 1.0 A\n\nAnswer: C",
-      "subject": "Physics",
-      "topic": "EM Induction and AC"
+      "explanation": "Angular frequency:\nω = 1/√(LC) = 1/√(100×10⁻³ × 10×10⁻⁶)\n= 1/√(10⁻⁶)\n= 1/10⁻³\n= 1000 rad/s\n\nMaximum current (energy conservation):\nInitial energy in capacitor = ½CV²\n= ½ × 10×10⁻⁶ × (100)² = ½ × 10⁻⁵ × 10⁴ = 0.05 J\n\nAt max current, ½LI_max² = 0.05 J:\nI_max² = 2 × 0.05/(100×10⁻³) = 0.1/0.1 = 1\nI_max = 1.0 A\n\nAnswer: A",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     }
   ]
 }

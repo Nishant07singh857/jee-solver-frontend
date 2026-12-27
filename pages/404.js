@@ -5,7 +5,7 @@ export default function NotFound() {
     <main style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <Head><title>Page not found | JEE Solver</title></Head>
       <div style={{ maxWidth: 520, textAlign: 'center' }}>
-        <p style={{ fontSize: '3rem', fontWeight: 900, margin: 0 }}>404</p>
+        <p style={{ fontSize: '3rem', fontWeight: 800, margin: 0 }}>404</p>
         <h1 style={{ fontSize: '1.6rem', margin: '8px 0 12px' }}>This page does not exist</h1>
         <p style={{ color: 'var(--app-text)', lineHeight: 1.7 }}>The link may be old or mistyped. Start from the home page, or jump to a popular section below. Some sections ask you to sign in first.</p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 24 }}>

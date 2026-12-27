@@ -2,13 +2,14 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { auth, isFirebaseInitialized } from '../lib/firebaseAuth';
-import { ArrowLeft, Trophy, Medal, Flame, Crown } from 'lucide-react';
+import { Medal, Flame, Crown } from 'lucide-react';
 import { apiGet } from '../lib/apiAuth';
 import { cachedFetch } from '../lib/clientCache';
 import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { isCurrentPlayer, leaderboardStanding } from '../lib/uiLogic';
+import PageHeader from '../components/PageHeader';
 
 
 const LeaderboardPage = () => {
@@ -89,23 +90,17 @@ const LeaderboardPage = () => {
                 <title>Leaderboard | JEE Solver</title>
                 <style>{`
                     body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
-                    .lb-container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
-                    .lb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
-                    .btn-back { background: none; border: none; color: var(--app-text); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1rem; min-height: 44px; padding: 8px; }
-                    .btn-back:hover { color: var(--app-blue-text); }
-                    .lb-title { text-align: center; }
-                    .lb-title h1 { font-size: 2.5rem; font-weight: 900; margin: 0; background: linear-gradient(to right, var(--app-amber-text), var(--app-amber-text)); -webkit-background-clip: text; color: transparent; }
-                    .lb-title p { color: var(--app-muted); margin-top: 5px; }
+                    .lb-container { max-width: var(--app-container-narrow); margin: 0 auto; padding: 30px 20px; }
                     .lb-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
-                    .lb-row { background: var(--app-card); border-radius: 12px; }
+                    .lb-row { background: var(--app-card); border-radius: 20px; box-shadow: var(--app-shadow); }
                     .lb-row td { padding: 16px 20px; }
-                    .lb-row td:first-child { border-radius: 12px 0 0 12px; width: 60px; text-align: center; }
-                    .lb-row td:last-child { border-radius: 0 12px 12px 0; text-align: right; }
+                    .lb-row td:first-child { border-radius: 20px 0 0 20px; width: 60px; text-align: center; }
+                    .lb-row td:last-child { border-radius: 0 20px 20px 0; text-align: right; }
                     .lb-row.me { background: var(--app-blue-soft); border: 1px solid rgba(37, 99, 235,0.4); }
                     .lb-row:hover { background: var(--app-card); }
                     .player-info { display: flex; align-items: center; gap: 12px; }
-                    .player-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; }
-                    .coins-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f59e0b, #fbbf24); padding: 6px 14px; border-radius: 20px; color: #451A03; font-weight: 900; font-size: 0.95rem; }
+                    .player-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; }
+                    .coins-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--app-amber-soft); padding: 6px 14px; border-radius: 999px; color: var(--app-amber-text); font-weight: 800; font-size: 0.95rem; }
                     .streak-badge { display: inline-flex; align-items: center; gap: 4px; color: var(--app-amber-text); font-weight: 700; font-size: 0.9rem; margin-left: 10px; }
                     .loading-box { text-align: center; padding: 80px 20px; color: var(--app-muted); font-size: 1.2rem; }
                     .streak-under { display: none; }
@@ -114,9 +109,6 @@ const LeaderboardPage = () => {
                         /* Pehle .lb-header > div:last-child tha jo kabhi match
                            hi nahi hota tha (aakhri child Refresh button hai).
                            Ab title poori chaudi line mein upar, buttons neeche. */
-                        .lb-header { flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-                        .lb-title { order: -1; flex: 1 1 100%; min-width: 0; }
-                        .lb-title h1 { font-size: 1.6rem; }
                         .lb-row td { padding: 12px 6px; }
                         .lb-row td:first-child { width: 44px; }
                         .player-info { gap: 8px; }
@@ -133,19 +125,17 @@ const LeaderboardPage = () => {
             </Head>
 
             <main className="lb-container">
-                <div className="lb-header">
-                    <button type="button" className="btn-back" onClick={() => router.push('/dashboard')}>
-                        <ArrowLeft size={20} /> Dashboard
-                    </button>
-                    <div className="lb-title">
-                        <h1><Trophy size={30} style={{ verticalAlign: 'middle', marginRight: '10px' }} />Leaderboard</h1>
-                        <p>Students ranked by JEE Coins. Coins reward practice — your accuracy and weak topics on the progress page matter more.</p>
-                        {updatedAt && <p role="status" style={{ fontSize: '0.85rem' }}>Updated {updatedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</p>}
-                    </div>
-                    <button type="button" className="btn-back" onClick={() => fetchLeaderboard(true)} disabled={loading}>
-                        {loading ? 'Refreshing…' : 'Refresh'}
-                    </button>
-                </div>
+                <PageHeader
+                    title="Leaderboard"
+                    subtitle="Students ranked by JEE Coins. Coins reward practice — your accuracy and weak topics on the progress page matter more."
+                    onBack={() => router.push('/dashboard')}
+                    actions={(
+                        <button type="button" className="back-pill" onClick={() => fetchLeaderboard(true)} disabled={loading}>
+                            {loading ? 'Refreshing…' : 'Refresh'}
+                        </button>
+                    )}
+                />
+                {updatedAt && <p role="status" style={{ color: 'var(--app-muted)', fontSize: '0.85rem', margin: '-12px 0 20px' }}>Updated {updatedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</p>}
 
                 {loading ? (
                     <div className="loading-box" role="status">
@@ -159,12 +149,12 @@ const LeaderboardPage = () => {
                 ) : loadError ? (
                     <div className="loading-box" role="alert">
                         <p>{loadError}</p>
-                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={loading} aria-busy={loading} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid var(--app-border)', background: 'var(--app-card)', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
+                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={loading} aria-busy={loading} style={{ padding: '12px 24px', minHeight: 48, borderRadius: 999, border: '1px solid var(--app-border)', background: 'var(--app-card)', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
                     </div>
                 ) : leaderboard.length === 0 ? (
                     <div className="loading-box">
                         <p>No players yet. Complete a practice quiz and you could be the first name here.</p>
-                        <button type="button" onClick={() => router.push('/practice')} style={{ padding: '12px 24px', minHeight: 48, borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                        <button type="button" onClick={() => router.push('/practice')} style={{ padding: '12px 24px', minHeight: 48, borderRadius: 999, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                             Start practice
                         </button>
                     </div>
@@ -211,7 +201,7 @@ const LeaderboardPage = () => {
                                     </td>
                                     <td>
                                         <span className="coins-badge">
-                                            <span aria-hidden="true">🪙</span> {player.coins} coins
+                                            {player.coins} coins
                                         </span>
                                     </td>
                                 </tr>
@@ -226,7 +216,7 @@ const LeaderboardPage = () => {
                         {standing.inList
                             ? `You are #${standing.rank} on this leaderboard. Your own progress matters more than coins — `
                             : `${standing.message} Your own progress matters more than coins — `}
-                        <button type="button" className="btn-back" style={{ display: 'inline-flex', minHeight: 44, color: 'var(--app-blue-text)' }} onClick={() => router.push('/progress')}>
+                        <button type="button" className="back-pill" style={{ color: 'var(--app-blue-text)' }} onClick={() => router.push('/progress')}>
                             see your progress
                         </button>
                     </p>

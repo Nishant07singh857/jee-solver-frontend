@@ -10,8 +10,9 @@ import {
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { apiErrorMessage } from '../lib/backendError';
 import { toast } from '../lib/toast';
+import PageHeader from '../components/PageHeader';
 
-// P3: assessment asal hai, maujooda 29-sawal bank par server-scored.
+// P3: assessment asal hai, bank ke balanced sample par server-scored.
 // Contract (backend assessment.py se field-by-field milaya gaya,
 // P3 final integration):
 //   POST /users/assessment/start {}
@@ -41,12 +42,12 @@ import { toast } from '../lib/toast';
 //        summary = { attemptId, submittedAtEpoch, total, correct,
 //          incorrect, unattempted, score, maxScore, accuracy,
 //          subjectBreakdown }
-// Coins nahi milte. Ye 29-sawal diagnostic hai — JEE rank/percentile
+// Coins nahi milte. Ye 30-sawal diagnostic hai — JEE rank/percentile
 // ka koi dawa nahi (cohort data hai hi nahi).
-const shell = { minHeight: '100vh', background: 'linear-gradient(135deg,var(--app-bg) 0%,var(--app-bg) 60%,var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif", color: 'var(--app-ink)', padding: '24px 16px 64px' };
-const card = { maxWidth: 760, margin: '0 auto', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 20, padding: '28px 24px' };
-const primaryBtn = { padding: '14px 28px', minHeight: 48, borderRadius: 14, border: 'none', background: 'linear-gradient(135deg,var(--app-blue),var(--app-blue))', color: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' };
-const ghostBtn = { padding: '12px 22px', minHeight: 44, borderRadius: 12, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-ink)', fontWeight: 600, cursor: 'pointer' };
+const shell = { minHeight: '100vh', background: 'var(--app-bg)', fontFamily: "'Inter', sans-serif", color: 'var(--app-ink)', padding: '24px 16px 64px' };
+const card = { background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 20, boxShadow: 'var(--app-shadow)', padding: '28px 24px' };
+const primaryBtn = { padding: '12px 28px', minHeight: 48, borderRadius: 999, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' };
+const ghostBtn = { padding: '12px 22px', minHeight: 48, borderRadius: 999, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-ink)', fontWeight: 600, cursor: 'pointer' };
 
 function breakdownRows(result) {
   const raw = result.subjectBreakdown || result.subject_breakdown || result.subjects || null;
@@ -199,7 +200,7 @@ export default function AssessmentPage() {
     return (
       <main style={shell}>
         <Head><title>Diagnostic assessment | JEE Solver</title></Head>
-        <div style={card} role="status">
+        <div style={{ ...card, maxWidth: 760, margin: '0 auto' }} role="status">
           <p style={{ color: 'var(--app-text)', margin: 0 }}>Checking your sign-in…</p>
           <div aria-hidden="true" className="skeleton" style={{ height: 140, borderRadius: 16, background: 'var(--app-card)', marginTop: 16 }} />
         </div>
@@ -222,15 +223,18 @@ export default function AssessmentPage() {
           }
         `}</style>
       </Head>
+      <div style={{ maxWidth: 760, margin: '0 auto' }}>
+        <PageHeader
+          title="Diagnostic assessment"
+          subtitle="A short, server-scored check of where you stand subject-wise today."
+        />
       <div style={card} className="assessment-card">
-        <p style={{ margin: '0 0 16px' }}><Link href="/dashboard" className="tap-target" style={{ color: 'var(--app-blue-text)' }}>← Dashboard</Link></p>
-        <h1 style={{ fontSize: '1.9rem', margin: '0 0 12px' }}>Diagnostic assessment</h1>
 
         {phase === 'intro' || phase === 'loading' ? (
           <>
             <p style={{ color: 'var(--app-text)', lineHeight: 1.7 }}>
-              A short diagnostic from our current question bank (29 questions across
-              Physics, Chemistry and Maths), scored on the server. It shows where you
+              A short diagnostic from our current question bank (30 questions —
+              10 each from Physics, Chemistry and Maths), scored on the server. It shows where you
               stand subject-wise today — it is <strong>not</strong> a full JEE paper and
               it does not predict a rank or percentile. No coins are awarded.
             </p>
@@ -263,7 +267,7 @@ export default function AssessmentPage() {
           </>
         ) : phase === 'test' || phase === 'submitting' ? (
           <>
-            <div style={{ position: 'sticky', top: 12, zIndex: 50, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 14, padding: '12px 16px', marginBottom: 16 }}>
+            <div style={{ position: 'sticky', top: 12, zIndex: 50, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 20, boxShadow: 'var(--app-shadow)', padding: '12px 16px', marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <span style={{ color: 'var(--app-ink)', fontWeight: 700 }}>
                   Answered {answered} of {questions.length}
@@ -331,7 +335,7 @@ export default function AssessmentPage() {
         ) : result ? (
           <>
             <div role="status" style={{ textAlign: 'center', padding: '12px 0 20px' }}>
-              <p style={{ fontSize: '2.4rem', fontWeight: 900, margin: 0 }}>{result.score} / {result.maxScore}</p>
+              <p style={{ fontSize: '2.4rem', fontWeight: 800, margin: 0 }}>{result.score} / {result.maxScore}</p>
               <p style={{ color: 'var(--app-text)' }}>
                 {result.correct} correct · {result.incorrect} incorrect · {result.unattempted} unattempted of {result.total}
               </p>
@@ -402,6 +406,7 @@ export default function AssessmentPage() {
             </div>
           </>
         ) : null}
+      </div>
       </div>
     </main>
   );

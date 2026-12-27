@@ -25,16 +25,16 @@ test('student dashboard: premium shell + asal data cards', () => {
 test('streak card: text kata nahi, pura dikhta hai', () => {
   const layout = src('components/DashboardLayout.js');
   const css = src('styles/Dashboard.module.css');
-  // Sidebar streak: 1 par day, baaki par days — "3 days streak" pura.
-  assert.ok(layout.includes("{dailyStreak === 1 ? 'day' : 'days'} streak"));
+  // Streak sirf stat card mein (sidebar promo gaya): 1 par
+  // singular, baaki par plural — pura text, kata nahi.
+  assert.ok(layout.includes("'1 day of studying in a row'"));
+  assert.ok(layout.includes('days of studying in a row'));
+  assert.ok(!layout.includes('sidePromo'));
   // Tang card mein chip/sub wrap honge, overflow se katenga nahi.
   assert.match(css, /\.statTop \{[^}]*flex-wrap: wrap;/s);
   assert.match(css, /\.deltaChip \{[^}]*max-width: 100%;[^}]*white-space: normal;/s);
   assert.match(css, /\.statSub \{[^}]*overflow-wrap: anywhere;/s);
   assert.match(css, /@media \(max-width: 640px\) \{[^}]*\.statTop \{ flex-direction: column;/s);
-  // Sidebar streak card sikudega nahi, title wrap hoga.
-  assert.match(css, /\.sidePromo \{[^}]*flex: 0 0 auto;/s);
-  assert.match(css, /\.sidePromoTitle \{[^}]*flex-wrap: wrap;/s);
 });
 
 test('admin panel: premium shell + gate salamat', () => {

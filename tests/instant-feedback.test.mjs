@@ -40,7 +40,8 @@ test('timed mock: no instant reveal, sticky save-next, review colours', () => {
   assert.doesNotMatch(mock, /quiz-check/);
   assert.match(mock, /\.bottom-bar \{[^}]*position: sticky/s);
   assert.match(mock, /Checked after submit/);
-  const results = read('pages/mock-results.js');
+  // Review card ab shared iskelet mein hai (results + mock-results).
+  const results = read('components/ResultsReview.js');
   assert.match(results, /✓ Correct answer/);
   assert.match(results, /✗ Your answer/);
   assert.match(results, /<strong>Solution:<\/strong>/);

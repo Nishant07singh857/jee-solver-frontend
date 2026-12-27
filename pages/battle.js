@@ -3,12 +3,13 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { Swords, Clock, CheckCircle, ArrowLeft, Zap } from 'lucide-react';
+import { Swords, Clock, CheckCircle, Zap } from 'lucide-react';
 import { gsap } from 'gsap';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { displayInitial } from '../lib/uiLogic';
 import { apiErrorMessage } from '../lib/backendError';
+import PageHeader from '../components/PageHeader';
 
 // Server-scored 1v1 battle (P3). The server matchmakes, picks the
 // questions (answer key never reaches the client -- no local question
@@ -291,32 +292,26 @@ const BattlePage = () => {
                 <title>1v1 Quiz Battle | JEE Solver</title>
                 <style>{`
                     body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
-                    .battle-container { min-height: 100vh; padding: 20px; position: relative; }
-                    .bg-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80vw; height: 80vw; background: radial-gradient(circle, rgba(220,38,38,0.1) 0%, rgba(0,0,0,0) 70%); z-index: -1; }
-                    .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: var(--app-card); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid var(--app-border); }
-                    .btn-back { background: none; border: none; color: var(--app-text); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 48px; padding: 10px; }
-                    .btn-back:hover { color: var(--app-blue-text); }
+                    .battle-container { min-height: 100vh; max-width: var(--app-container-narrow); margin: 0 auto; padding: 24px 20px 48px; }
                     
                     .finding-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; min-height: 70dvh; padding: 24px 0; box-sizing: border-box; }
-                    .radar { width: 150px; height: 150px; border-radius: 50%; border: 2px solid #2563EB; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(37, 99, 235,0.3); }
-                    .radar::after { content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 70%, rgba(37, 99, 235,0.5) 100%); animation: scan 2s linear infinite; }
-                    @keyframes scan { 100% { transform: rotate(360deg); } }
+                    .radar { width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--app-border); background: var(--app-card); display: flex; align-items: center; justify-content: center; box-shadow: var(--app-shadow); } }
                     
-                    .vs-board { display: flex; justify-content: space-between; align-items: center; margin: 40px auto; max-width: 800px; background: var(--app-card); padding: 20px; border-radius: 20px; border: 1px solid var(--app-border); }
+                    .vs-board { display: flex; justify-content: space-between; align-items: center; margin: 24px auto; background: var(--app-card); padding: 20px; border-radius: 20px; border: 1px solid var(--app-border); box-shadow: var(--app-shadow); }
                     .player-card { text-align: center; width: 30%; }
                     .p-avatar { color: #FFFFFF; width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; margin-bottom: 10px; }
-                    .p1-av { background: linear-gradient(135deg, #2563EB, #2563eb); border: 3px solid #60a5fa; box-shadow: 0 0 20px rgba(37, 99, 235,0.5); }
-                    .p2-av { background: linear-gradient(135deg, #b91c1c, #991b1b); border: 3px solid #f87171; box-shadow: 0 0 20px rgba(239,68,68,0.5); }
-                    .score { font-size: 2.5rem; font-weight: 900; margin-top: 10px; }
+                    .p1-av { background: var(--app-blue); }
+                    .p2-av { background: #B91C1C; }
+                    .score { font-size: 2.5rem; font-weight: 800; margin-top: 10px; }
                     .score.p1 { color: var(--app-blue-text); }
                     .score.p2 { color: var(--app-alert); }
-                    .vs-text { font-size: 3rem; font-weight: 900; background: linear-gradient(to bottom, var(--app-amber-text), var(--app-amber-text)); -webkit-background-clip: text; color: transparent; font-style: italic; }
+                    .vs-text { font-size: 1.5rem; font-weight: 800; color: var(--app-muted); }
                     
                     .game-area { max-width: 800px; margin: 0 auto; }
                     .timer-bar { height: 10px; background: #334155; border-radius: 5px; overflow: hidden; margin-bottom: 20px; }
-                    .timer-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); transition: width 1s linear; }
+                    .timer-fill { height: 100%; background: var(--app-blue); transition: width 1s linear; }
                     
-                    .question-card { background: var(--app-card); padding: 30px; border-radius: 16px; border: 1px solid var(--app-border); margin-bottom: 20px; }
+                    .question-card { background: var(--app-card); padding: 28px; border-radius: 20px; border: 1px solid var(--app-border); box-shadow: var(--app-shadow); margin-bottom: 20px; }
                     .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; color: var(--app-muted); font-weight: 600; }
                     .q-text { font-size: 1.2rem; line-height: 1.6; margin-bottom: 30px; }
                     .options-grid { display: grid; gap: 15px; }
@@ -327,21 +322,19 @@ const BattlePage = () => {
                     .option-btn.wrong { background: rgba(239,68,68,0.3); border-color: #ef4444; }
                     
                     .finished-screen { text-align: center; margin-top: 50px; }
-                    .winner-text { font-size: clamp(1.8rem, 6vw, 3rem); overflow-wrap: anywhere; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, var(--app-amber-text), var(--app-amber-text)); -webkit-background-clip: text; color: transparent; }
-                    .btn-primary { min-height: 52px; background: linear-gradient(to right, var(--app-blue), var(--app-blue)); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
-                    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(124,58,237,0.3); }
+                    .winner-text { font-size: clamp(28px, 3.4vw, 38px); overflow-wrap: anywhere; font-weight: 800; letter-spacing: -0.02em; margin: 20px 0; color: var(--app-ink); }
+                    .btn-primary { min-height: 48px; background: var(--app-blue); color: white; border: none; padding: 12px 30px; font-size: 1.05rem; font-weight: 700; border-radius: 999px; cursor: pointer; margin-top: 30px; }
+                    .btn-primary:hover:not(:disabled) { background: var(--app-blue-hover); }
                     .btn-primary:disabled { opacity: 1; cursor: wait; }
                     .btn-primary { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
                     .q-text, .option-btn { overflow-wrap: anywhere; }
                     .player-card h2 { overflow-wrap: anywhere; }
                     @media (max-width: 640px) {
                         .battle-container { padding: 12px; }
-                        .top-nav { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
-                        .btn-back { text-align: left; overflow-wrap: anywhere; min-width: 0; }
                         .vs-board { gap: 8px; padding: 16px 10px; margin: 24px auto; }
                         .player-card { flex: 1 1 0; width: auto; min-width: 0; }
                         .p-avatar { width: 64px; height: 64px; font-size: 1.6rem; }
-                        .vs-text { font-size: 2rem; flex-shrink: 0; }
+                        .vs-text { flex-shrink: 0; }
                         .score { font-size: 2rem; }
                         .question-card { padding: 20px 16px; }
                         .q-header { flex-wrap: wrap; gap: 6px 12px; }
@@ -350,22 +343,17 @@ const BattlePage = () => {
                 `}</style>
             </Head>
 
-            <div aria-hidden="true" className="bg-glow"></div>
-
-            <nav className="top-nav">
-                <button type="button" className="btn-back" onClick={exitBattle} disabled={exiting} aria-busy={exiting}>
-                    <ArrowLeft size={20} aria-hidden="true" />
-                    {exiting ? 'Leaving…'
-                        : status === 'playing'
-                            ? (confirmingLeave ? 'Forfeit this battle? Tap again to leave' : 'Leave battle (forfeit)')
-                            : (status === 'finding' || status === 'waiting') ? 'Cancel search'
-                            : 'Back to dashboard'}
-                </button>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Swords size={24} color="var(--app-alert)" aria-hidden="true" />
-                    <h1 style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '1px', margin: 0 }}>1v1 battle</h1>
-                </div>
-            </nav>
+            <PageHeader
+                title="1v1 battle"
+                subtitle="Answer faster than your opponent. Each answer locks once you tap it."
+                onBack={exitBattle}
+                backDisabled={exiting}
+                backLabel={exiting ? 'Leaving…'
+                    : status === 'playing'
+                        ? (confirmingLeave ? 'Forfeit this battle? Tap again to leave' : '← Leave battle (forfeit)')
+                        : (status === 'finding' || status === 'waiting') ? '← Cancel search'
+                        : '← Dashboard'}
+            />
 
             {error && (
                 <div role="alert" style={{ maxWidth: '800px', margin: '20px auto 0', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '12px 16px', color: 'var(--app-alert)' }}>

@@ -41,9 +41,11 @@ test('mobile safety: badge wrap, input 16px, bottom nav token par', () => {
   assert.match(css, /input, select, textarea \{ font-size: 16px !important; \}/);
 });
 
-test('quiz activity: heatmap gaya, weekly rhythm card aaya', () => {
+test('quiz activity: heatmap gaya, ek activity card (7 din / 4 hafte toggle)', () => {
   const layout = src('components/DashboardLayout.js');
-  assert.ok(layout.includes('function WeeklyActivity'));
+  assert.ok(layout.includes('function StudyActivity'));
+  assert.ok(layout.includes('Last 7 days') && layout.includes('Last 4 weeks'));
+  assert.ok(!layout.includes('function WeeklyActivity'));
   assert.ok(layout.includes('This week'));
   assert.ok(!layout.includes('HeatmapWidget'));
   assert.ok(!layout.includes('91 days'));

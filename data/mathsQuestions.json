@@ -1,107 +1,764 @@
 {
+  "2026": [
+    {
+      "id": "orig_math_001",
+      "subject": "Maths",
+      "topic": "Sets, Relations and Functions",
+      "year": 2026,
+      "question": "If n(A) = 10, n(B) = 6 and n(A ∩ B) = 4, then n(A ∪ B) is:",
+      "options": [
+        "20",
+        "8",
+        "16",
+        "12"
+      ],
+      "correctAnswer": "12",
+      "hint": "n(A ∪ B) = n(A) + n(B) − n(A ∩ B).",
+      "explanation": "n(A ∪ B) = 10 + 6 − 4 = 12.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_002",
+      "subject": "Maths",
+      "topic": "Sets, Relations and Functions",
+      "year": 2026,
+      "question": "The function f(x) = x² from R to R is:",
+      "options": [
+        "Neither one-one nor onto",
+        "One-one but not onto",
+        "Onto but not one-one",
+        "One-one and onto"
+      ],
+      "correctAnswer": "Neither one-one nor onto",
+      "hint": "f(2) = f(−2); negative numbers have no pre-image.",
+      "explanation": "f(2) = f(−2) = 4, so not one-one. Range is [0, ∞), not all R, so not onto.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_003",
+      "subject": "Maths",
+      "topic": "Sets, Relations and Functions",
+      "year": 2026,
+      "question": "If f(x) = 2x + 1 and g(x) = x², then (f ∘ g)(2) is:",
+      "options": [
+        "25",
+        "9",
+        "5",
+        "17"
+      ],
+      "correctAnswer": "9",
+      "hint": "First apply g, then f.",
+      "explanation": "g(2) = 4; f(4) = 2×4 + 1 = 9.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_004",
+      "subject": "Maths",
+      "topic": "Complex Numbers and Quadratic Equations",
+      "year": 2026,
+      "question": "If z = 3 + 4i, then |z| is:",
+      "options": [
+        "7",
+        "25",
+        "5",
+        "1"
+      ],
+      "correctAnswer": "5",
+      "hint": "|a + bi| = √(a² + b²).",
+      "explanation": "|z| = √(9 + 16) = √25 = 5.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_005",
+      "subject": "Maths",
+      "topic": "Complex Numbers and Quadratic Equations",
+      "year": 2026,
+      "question": "The roots of x² − 5x + 6 = 0 are:",
+      "options": [
+        "5 and 6",
+        "−2 and −3",
+        "1 and 6",
+        "2 and 3"
+      ],
+      "correctAnswer": "2 and 3",
+      "hint": "Factorise: find two numbers with sum 5 and product 6.",
+      "explanation": "x² − 5x + 6 = (x − 2)(x − 3) = 0, so x = 2 or x = 3.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_006",
+      "subject": "Maths",
+      "topic": "Matrices and Determinants",
+      "year": 2026,
+      "question": "If A is a 2×2 matrix with det(A) = 3, then det(2A) is:",
+      "options": [
+        "12",
+        "6",
+        "3",
+        "24"
+      ],
+      "correctAnswer": "12",
+      "hint": "det(kA) = kⁿ det(A) for n×n matrix.",
+      "explanation": "det(2A) = 2² × det(A) = 4 × 3 = 12.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_007",
+      "subject": "Maths",
+      "topic": "Matrices and Determinants",
+      "year": 2026,
+      "question": "The value of the determinant |2 3; 1 4| is:",
+      "options": [
+        "11",
+        "5",
+        "8",
+        "−5"
+      ],
+      "correctAnswer": "5",
+      "hint": "det = ad − bc for |a b; c d|.",
+      "explanation": "det = 2×4 − 3×1 = 8 − 3 = 5.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_008",
+      "subject": "Maths",
+      "topic": "Permutations and Combinations",
+      "year": 2026,
+      "question": "The number of ways to arrange the letters of the word 'MATH' is:",
+      "options": [
+        "12",
+        "4",
+        "24",
+        "16"
+      ],
+      "correctAnswer": "24",
+      "hint": "All 4 letters are distinct: 4! arrangements.",
+      "explanation": "4! = 4×3×2×1 = 24.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_009",
+      "subject": "Maths",
+      "topic": "Permutations and Combinations",
+      "year": 2026,
+      "question": "The value of C(6, 2) is:",
+      "options": [
+        "30",
+        "36",
+        "12",
+        "15"
+      ],
+      "correctAnswer": "15",
+      "hint": "C(n, r) = n!/(r!(n−r)!).",
+      "explanation": "C(6,2) = (6×5)/(2×1) = 15.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_010",
+      "subject": "Maths",
+      "topic": "Binomial Theorem and Its Simple Applications",
+      "year": 2026,
+      "question": "The coefficient of x² in the expansion of (1 + x)⁵ is:",
+      "options": [
+        "10",
+        "5",
+        "20",
+        "1"
+      ],
+      "correctAnswer": "10",
+      "hint": "Coefficient of xʳ in (1+x)ⁿ is C(n, r).",
+      "explanation": "Coefficient = C(5,2) = 10.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_011",
+      "subject": "Maths",
+      "topic": "Binomial Theorem and Its Simple Applications",
+      "year": 2026,
+      "question": "The number of terms in the expansion of (x + y)¹⁰ is:",
+      "options": [
+        "10",
+        "11",
+        "9",
+        "20"
+      ],
+      "correctAnswer": "11",
+      "hint": "(a + b)ⁿ has n + 1 terms.",
+      "explanation": "n = 10, so terms = 11.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_012",
+      "subject": "Maths",
+      "topic": "Binomial Theorem and Its Simple Applications",
+      "year": 2026,
+      "question": "The middle term in the expansion of (1 + x)⁶ is:",
+      "options": [
+        "20x²",
+        "15x³",
+        "20x³",
+        "6x³"
+      ],
+      "correctAnswer": "20x³",
+      "hint": "For even n, middle term is (n/2 + 1)th term.",
+      "explanation": "Middle term = 4th term = C(6,3)x³ = 20x³.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_013",
+      "subject": "Maths",
+      "topic": "Sequence and Series",
+      "year": 2026,
+      "question": "The sum of the first 20 terms of the AP 2, 5, 8, 11, … is:",
+      "options": [
+        "570",
+        "590",
+        "620",
+        "610"
+      ],
+      "correctAnswer": "610",
+      "hint": "Sₙ = n/2[2a + (n−1)d].",
+      "explanation": "a = 2, d = 3, n = 20: S = 20/2[4 + 19×3] = 10[4 + 57] = 610.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_014",
+      "subject": "Maths",
+      "topic": "Sequence and Series",
+      "year": 2026,
+      "question": "The sum to infinity of the GP 1 + 1/2 + 1/4 + 1/8 + … is:",
+      "options": [
+        "2",
+        "1",
+        "3/2",
+        "Infinite"
+      ],
+      "correctAnswer": "2",
+      "hint": "S∞ = a/(1 − r) for |r| < 1.",
+      "explanation": "a = 1, r = 1/2: S∞ = 1/(1 − 1/2) = 2.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_015",
+      "subject": "Maths",
+      "topic": "Limit, Continuity and Differentiability",
+      "year": 2026,
+      "question": "lim (x→0) sin(3x)/x equals:",
+      "options": [
+        "1",
+        "3",
+        "1/3",
+        "0"
+      ],
+      "correctAnswer": "3",
+      "hint": "Use lim (t→0) sin t/t = 1 with t = 3x.",
+      "explanation": "sin(3x)/x = 3·sin(3x)/(3x) → 3×1 = 3.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_016",
+      "subject": "Maths",
+      "topic": "Limit, Continuity and Differentiability",
+      "year": 2026,
+      "question": "If f(x) = ln(sin x), then f′(x) is:",
+      "options": [
+        "1/sin x",
+        "tan x",
+        "cot x",
+        "cos x"
+      ],
+      "correctAnswer": "cot x",
+      "hint": "Chain rule: derivative of ln u is u′/u.",
+      "explanation": "f′(x) = cos x / sin x = cot x.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_017",
+      "subject": "Maths",
+      "topic": "Integral Calculus",
+      "year": 2026,
+      "question": "∫₀¹ x² dx equals:",
+      "options": [
+        "1/2",
+        "1/4",
+        "1",
+        "1/3"
+      ],
+      "correctAnswer": "1/3",
+      "hint": "∫xⁿ dx = xⁿ⁺¹/(n+1).",
+      "explanation": "∫₀¹ x² dx = [x³/3]₀¹ = 1/3.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_018",
+      "subject": "Maths",
+      "topic": "Integral Calculus",
+      "year": 2026,
+      "question": "∫ x·eˣ dx equals:",
+      "options": [
+        "eˣ(x − 1) + C",
+        "eˣ(x + 1) + C",
+        "x·eˣ + C",
+        "eˣ/2 + C"
+      ],
+      "correctAnswer": "eˣ(x − 1) + C",
+      "hint": "Integration by parts: ∫u dv = uv − ∫v du with u = x.",
+      "explanation": "∫x eˣ dx = x eˣ − ∫eˣ dx = x eˣ − eˣ + C = eˣ(x − 1) + C.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_019",
+      "subject": "Maths",
+      "topic": "Differential Equations",
+      "year": 2026,
+      "question": "The order of the differential equation d²y/dx² + 3(dy/dx)³ = 0 is:",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "5"
+      ],
+      "correctAnswer": "2",
+      "hint": "Order is the highest derivative present.",
+      "explanation": "Highest derivative is d²y/dx², so order = 2 (the power 3 is the degree of dy/dx, not the order).",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_020",
+      "subject": "Maths",
+      "topic": "Differential Equations",
+      "year": 2026,
+      "question": "The general solution of dy/dx = 2x is:",
+      "options": [
+        "y = x + C",
+        "y = 2x² + C",
+        "y = x² + C",
+        "y = e^(2x) + C"
+      ],
+      "correctAnswer": "y = x² + C",
+      "hint": "Integrate both sides with respect to x.",
+      "explanation": "y = ∫2x dx = x² + C.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_021",
+      "subject": "Maths",
+      "topic": "Differential Equations",
+      "year": 2026,
+      "question": "The solution of dy/dx = y with y(0) = 1 is:",
+      "options": [
+        "y = ln x",
+        "y = e^(−x)",
+        "y = x + 1",
+        "y = eˣ"
+      ],
+      "correctAnswer": "y = eˣ",
+      "hint": "Separate variables: dy/y = dx.",
+      "explanation": "ln|y| = x + C, so y = Aeˣ. y(0) = 1 gives A = 1, hence y = eˣ.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_022",
+      "subject": "Maths",
+      "topic": "Co-ordinate Geometry",
+      "year": 2026,
+      "question": "The distance between points (1, 2) and (4, 6) is:",
+      "options": [
+        "5",
+        "7",
+        "√7",
+        "25"
+      ],
+      "correctAnswer": "5",
+      "hint": "Distance = √[(x₂−x₁)² + (y₂−y₁)²].",
+      "explanation": "√[(4−1)² + (6−2)²] = √(9 + 16) = 5.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_023",
+      "subject": "Maths",
+      "topic": "Co-ordinate Geometry",
+      "year": 2026,
+      "question": "The slope of the line joining (2, 3) and (6, 11) is:",
+      "options": [
+        "1/2",
+        "2",
+        "4",
+        "8"
+      ],
+      "correctAnswer": "2",
+      "hint": "Slope = (y₂ − y₁)/(x₂ − x₁).",
+      "explanation": "Slope = (11 − 3)/(6 − 2) = 8/4 = 2.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_024",
+      "subject": "Maths",
+      "topic": "Co-ordinate Geometry",
+      "year": 2026,
+      "question": "The centre of the circle x² + y² − 6x + 4y − 12 = 0 is:",
+      "options": [
+        "(6, −4)",
+        "(−3, 2)",
+        "(3, −2)",
+        "(3, 2)"
+      ],
+      "correctAnswer": "(3, −2)",
+      "hint": "For x² + y² + 2gx + 2fy + c = 0, centre is (−g, −f).",
+      "explanation": "2g = −6 → g = −3; 2f = 4 → f = 2. Centre = (3, −2).",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_025",
+      "subject": "Maths",
+      "topic": "Three-Dimensional Geometry",
+      "year": 2026,
+      "question": "The distance of the point (1, 2, 2) from the origin is:",
+      "options": [
+        "9",
+        "5",
+        "√5",
+        "3"
+      ],
+      "correctAnswer": "3",
+      "hint": "Distance = √(x² + y² + z²).",
+      "explanation": "√(1 + 4 + 4) = √9 = 3.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_026",
+      "subject": "Maths",
+      "topic": "Three-Dimensional Geometry",
+      "year": 2026,
+      "question": "Direction ratios of a line are (1, 2, 2). Its direction cosines are:",
+      "options": [
+        "(1/3, 2/3, 2/3)",
+        "(1, 2, 2)",
+        "(1/9, 2/9, 2/9)",
+        "(1/√5, 2/√5, 2/√5)"
+      ],
+      "correctAnswer": "(1/3, 2/3, 2/3)",
+      "hint": "Divide each ratio by √(a² + b² + c²).",
+      "explanation": "√(1+4+4) = 3, so direction cosines are (1/3, 2/3, 2/3).",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_027",
+      "subject": "Maths",
+      "topic": "Vector Algebra",
+      "year": 2026,
+      "question": "If a = î + 2ĵ + 2k̂, then |a| is:",
+      "options": [
+        "5",
+        "3",
+        "√5",
+        "9"
+      ],
+      "correctAnswer": "3",
+      "hint": "|a| = √(a₁² + a₂² + a₃²).",
+      "explanation": "|a| = √(1 + 4 + 4) = 3.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_028",
+      "subject": "Maths",
+      "topic": "Vector Algebra",
+      "year": 2026,
+      "question": "If a·b = 0 and neither a nor b is the zero vector, then a and b are:",
+      "options": [
+        "Parallel",
+        "Equal",
+        "Perpendicular",
+        "Opposite in direction"
+      ],
+      "correctAnswer": "Perpendicular",
+      "hint": "a·b = |a||b|cosθ.",
+      "explanation": "a·b = 0 with nonzero magnitudes gives cosθ = 0, so θ = 90°: perpendicular.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_029",
+      "subject": "Maths",
+      "topic": "Vector Algebra",
+      "year": 2026,
+      "question": "The projection of vector a = 2î + 3ĵ on vector b = î is:",
+      "options": [
+        "5",
+        "3",
+        "√13",
+        "2"
+      ],
+      "correctAnswer": "2",
+      "hint": "Projection = (a·b)/|b|.",
+      "explanation": "a·b = 2, |b| = 1, so projection = 2.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_030",
+      "subject": "Maths",
+      "topic": "Statistics and Probability",
+      "year": 2026,
+      "question": "The variance of the numbers 2, 4, 6, 8, 10 is:",
+      "options": [
+        "8",
+        "6",
+        "10",
+        "4"
+      ],
+      "correctAnswer": "8",
+      "hint": "Variance = mean of squared deviations from the mean.",
+      "explanation": "Mean = 6. Deviations: −4, −2, 0, 2, 4; squares sum = 16+4+0+4+16 = 40. Variance = 40/5 = 8.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_031",
+      "subject": "Maths",
+      "topic": "Statistics and Probability",
+      "year": 2026,
+      "question": "A bag has 3 red and 5 blue balls. Two balls are drawn one after another without replacement. The probability that both are red is:",
+      "options": [
+        "9/64",
+        "3/28",
+        "3/8",
+        "1/4"
+      ],
+      "correctAnswer": "3/28",
+      "hint": "Multiply probabilities for the two draws.",
+      "explanation": "P = (3/8) × (2/7) = 6/56 = 3/28.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_032",
+      "subject": "Maths",
+      "topic": "Trigonometry",
+      "year": 2026,
+      "question": "The value of sin 75° is:",
+      "options": [
+        "√3/2",
+        "(√6 − √2)/4",
+        "(√6 + √2)/4",
+        "1/√2"
+      ],
+      "correctAnswer": "(√6 + √2)/4",
+      "hint": "Write 75° = 45° + 30° and use sin(A + B).",
+      "explanation": "sin75° = sin45°cos30° + cos45°sin30° = (1/√2)(√3/2) + (1/√2)(1/2) = (√6 + √2)/4.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_033",
+      "subject": "Maths",
+      "topic": "Trigonometry",
+      "year": 2026,
+      "question": "If sin θ = 3/5 and θ is acute, then cos 2θ is:",
+      "options": [
+        "−7/25",
+        "24/25",
+        "1/5",
+        "7/25"
+      ],
+      "correctAnswer": "7/25",
+      "hint": "cos 2θ = 1 − 2sin²θ.",
+      "explanation": "cos2θ = 1 − 2(9/25) = 1 − 18/25 = 7/25.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    },
+    {
+      "id": "orig_math_034",
+      "subject": "Maths",
+      "topic": "Trigonometry",
+      "year": 2026,
+      "question": "The value of cos 120° is:",
+      "options": [
+        "−1/2",
+        "1/2",
+        "√3/2",
+        "−√3/2"
+      ],
+      "correctAnswer": "−1/2",
+      "hint": "cos(180° − θ) = −cos θ.",
+      "explanation": "cos 120° = cos(180° − 60°) = −cos 60° = −1/2.",
+      "syllabus": "jee-main-2026",
+      "source": "original-2026"
+    }
+  ],
   "2024": [
     {
       "id": "2024_math_1",
+      "subject": "Maths",
+      "topic": "Integral Calculus",
+      "year": 2024,
       "question": "Evaluate the definite integral:\n∫₀^π x·sin(x)/(1 + cos²x) dx",
-      "options": ["π²/4", "π/4", "π²/2", "π²/8"],
+      "options": [
+        "π/4",
+        "π²/4",
+        "π²/2",
+        "π²/8"
+      ],
       "correctAnswer": "π²/4",
       "hint": "Use the property: ∫₀^π f(x)dx = ∫₀^π f(π−x)dx. Add the two forms to simplify.",
-      "explanation": "Let I = ∫₀^π x·sinx/(1 + cos²x) dx\n\nUsing property: ∫₀^a f(x)dx = ∫₀^a f(a−x)dx with a = π:\nI = ∫₀^π (π−x)·sin(π−x)/(1 + cos²(π−x)) dx\n= ∫₀^π (π−x)·sinx/(1 + cos²x) dx\n\nAdding both forms:\n2I = ∫₀^π π·sinx/(1 + cos²x) dx\n= π∫₀^π sinx/(1 + cos²x) dx\n\nLet u = cosx, du = −sinx dx\nWhen x=0, u=1; when x=π, u=−1\n\n2I = π∫₁^(−1) (−du)/(1+u²) = π∫_(−1)^1 du/(1+u²)\n= π[arctan(u)]_(−1)^1\n= π[π/4 − (−π/4)]\n= π × π/2 = π²/2\n\nI = π²/4\nAnswer: A",
-      "subject": "Maths",
-      "topic": "Integrals"
+      "explanation": "Let I = ∫₀^π x·sinx/(1 + cos²x) dx\n\nUsing property: ∫₀^a f(x)dx = ∫₀^a f(a−x)dx with a = π:\nI = ∫₀^π (π−x)·sin(π−x)/(1 + cos²(π−x)) dx\n= ∫₀^π (π−x)·sinx/(1 + cos²x) dx\n\nAdding both forms:\n2I = ∫₀^π π·sinx/(1 + cos²x) dx\n= π∫₀^π sinx/(1 + cos²x) dx\n\nLet u = cosx, du = −sinx dx\nWhen x=0, u=1; when x=π, u=−1\n\n2I = π∫₁^(−1) (−du)/(1+u²) = π∫_(−1)^1 du/(1+u²)\n= π[arctan(u)]_(−1)^1\n= π[π/4 − (−π/4)]\n= π × π/2 = π²/2\n\nI = π²/4\nAnswer: B",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2024_math_2",
+      "subject": "Maths",
+      "topic": "Complex Numbers and Quadratic Equations",
+      "year": 2024,
       "question": "Let z = x + iy be a complex number satisfying |z − 3i| = |z + i|. The locus of z in the Argand plane is:\n\nIf additionally arg(z − 1) = π/4, find z.",
       "options": [
         "y = −1, z = 1 + 0i",
-        "y = 1, z = 1+i... wait",
-        "Locus: y = 1; z = 1+i when arg(z−1) = π/4",
-        "Locus: y = 1; z = 2+i"
+        "Locus: y = 1; z = 1 + i",
+        "Locus: y = 1; z = 2+i",
+        "Locus: y = 1; z = 1+i when arg(z−1) = π/4"
       ],
       "correctAnswer": "Locus: y = 1; z = 2+i",
       "hint": "|z−3i| = |z+i| means equidistant from (0,3) and (0,−1). Perpendicular bisector of these points is y = 1.",
-      "explanation": "Condition 1: |z − 3i| = |z + i|\nPoint P(x,y) is equidistant from A(0,3) and B(0,−1)\n\nPerpendicular bisector of AB:\nMidpoint of AB = (0, 1)\nAB is vertical, so bisector is horizontal: y = 1\n\nLocus: y = 1 → z = x + i\n\nCondition 2: arg(z − 1) = π/4\nz − 1 = (x−1) + i\narg = arctan(1/(x−1)) = π/4\n→ 1/(x−1) = tan(π/4) = 1\n→ x − 1 = 1 → x = 2\n\nSo z = 2 + i\nAnswer: D",
-      "subject": "Maths",
-      "topic": "Complex Numbers"
+      "explanation": "Condition 1: |z − 3i| = |z + i|\nPoint P(x,y) is equidistant from A(0,3) and B(0,−1)\n\nPerpendicular bisector of AB:\nMidpoint of AB = (0, 1)\nAB is vertical, so bisector is horizontal: y = 1\n\nLocus: y = 1 → z = x + i\n\nCondition 2: arg(z − 1) = π/4\nz − 1 = (x−1) + i\narg = arctan(1/(x−1)) = π/4\n→ 1/(x−1) = tan(π/4) = 1\n→ x − 1 = 1 → x = 2\n\nSo z = 2 + i\nAnswer: C",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2024_math_3",
+      "subject": "Maths",
+      "topic": "Statistics and Probability",
+      "year": 2024,
       "question": "A pair of dice is thrown. Event A = sum of numbers on dice is 7. Event B = at least one die shows 3.\n\nAre A and B independent? Find P(A∩B) and verify.",
       "options": [
         "P(A∩B) = 1/18, Independent (P(A)×P(B) = 1/18)",
-        "P(A∩B) = 2/36, Not independent",
+        "P(A∩B) = 1/6, Dependent",
         "P(A∩B) = 1/12, Independent",
-        "P(A∩B) = 1/6, Dependent"
+        "P(A∩B) = 2/36, Not independent"
       ],
-      "correctAnswer": "P(A∩B) = 1/18, Independent (P(A)×P(B) = 1/18)",
+      "correctAnswer": "P(A∩B) = 2/36, Not independent",
       "hint": "P(A) = 6/36 = 1/6. P(B) = 11/36. Check if P(A∩B) = P(A)×P(B).",
-      "explanation": "Total outcomes: 36\n\nEvent A (sum = 7): (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) → 6 outcomes\nP(A) = 6/36 = 1/6\n\nEvent B (at least one 3):\nTotal with at least one 3 = 11 outcomes\n[(3,1),(3,2),(3,3),(3,4),(3,5),(3,6),(1,3),(2,3),(4,3),(5,3),(6,3)]\nP(B) = 11/36\n\nEvent A∩B (sum=7 AND at least one 3):\nFrom sum=7 cases: (3,4) and (4,3) both have a 3 → 2 outcomes\nP(A∩B) = 2/36 = 1/18\n\nCheck independence:\nP(A) × P(B) = (1/6) × (11/36) = 11/216 ≠ 1/18 = 12/216\n\nSo A and B are NOT independent.\n\nBut option A says P(A∩B) = 1/18 which is correct (2/36).\nHowever, the independence claim is wrong → Answer A has the correct P(A∩B) value.\nAnswer: A for the value; technically they are NOT independent.",
-      "subject": "Maths",
-      "topic": "Probability"
+      "explanation": "P(A) = 6/36 = 1/6 (sum 7). P(B) = 11/36 (at least one 3). A∩B = {(3,4), (4,3)}, so P(A∩B) = 2/36 = 1/18 = 12/216. P(A)·P(B) = (1/6)(11/36) = 11/216 ≠ 12/216, so A and B are not independent. Answer: D",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2024_math_4",
+      "subject": "Maths",
+      "topic": "Permutations and Combinations",
+      "year": 2024,
       "question": "The number of 4-digit numbers with no digit repeated, formed using digits {1, 2, 3, 4, 5, 6, 7}, that are divisible by 4, is:",
-      "options": ["120", "200", "300", "180"],
+      "options": [
+        "200",
+        "120",
+        "300",
+        "180"
+      ],
       "correctAnswer": "200",
       "hint": "A number is divisible by 4 if its last two digits form a number divisible by 4. List valid last-2-digit pairs from {1..7} with no repetition.",
-      "explanation": "For divisibility by 4, last two digits must form a number divisible by 4.\n\nPossible last-2-digit combos from {1,2,3,4,5,6,7} with no repetition, divisible by 4:\n12, 16, 24, 32, 36, 52, 56, 64, 72, 76\n\nCount = 10 valid endings (check each: 12÷4=3✓, 16÷4=4✓, 24÷4=6✓, 32÷4=8✓, 36÷4=9✓, 52÷4=13✓, 56÷4=14✓, 64÷4=16✓, 72÷4=18✓, 76÷4=19✓)\n\nFor each valid ending, the remaining 2 digits of the 4-digit number are chosen from the remaining 5 digits (7 − 2 used):\n= 5 × 4 = 20 ways\n\nTotal = 10 × 20 = 200\nAnswer: B",
-      "subject": "Maths",
-      "topic": "Permutations and Combinations"
+      "explanation": "For divisibility by 4, last two digits must form a number divisible by 4.\n\nPossible last-2-digit combos from {1,2,3,4,5,6,7} with no repetition, divisible by 4:\n12, 16, 24, 32, 36, 52, 56, 64, 72, 76\n\nCount = 10 valid endings (check each: 12÷4=3✓, 16÷4=4✓, 24÷4=6✓, 32÷4=8✓, 36÷4=9✓, 52÷4=13✓, 56÷4=14✓, 64÷4=16✓, 72÷4=18✓, 76÷4=19✓)\n\nFor each valid ending, the remaining 2 digits of the 4-digit number are chosen from the remaining 5 digits (7 − 2 used):\n= 5 × 4 = 20 ways\n\nTotal = 10 × 20 = 200\nAnswer: A",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2024_math_5",
+      "subject": "Maths",
+      "topic": "Matrices and Determinants",
+      "year": 2024,
       "question": "If A is a 3×3 matrix with det(A) = 5, find det(3A⁻¹·adj(A)).\n\n(adj = adjugate/classical adjoint)",
-      "options": ["27", "135", "675", "45"],
-      "correctAnswer": "675",
+      "options": [
+        "27",
+        "135",
+        "675",
+        "45"
+      ],
+      "correctAnswer": "135",
       "hint": "Use: adj(A) = det(A)·A⁻¹, so A⁻¹·adj(A) = A⁻¹·(det(A)·A⁻¹) = det(A)·(A⁻¹)². Also det(kB) = k³det(B) for 3×3.",
       "explanation": "Given: det(A) = 5, A is 3×3\n\nKey identities:\n- adj(A) = det(A)·A⁻¹\n- A⁻¹ = adj(A)/det(A)\n\nCompute A⁻¹·adj(A):\n= A⁻¹ · [det(A)·A⁻¹]\n= det(A)·(A⁻¹)²\n= 5·(A⁻¹)²\n\nNow 3A⁻¹·adj(A) = 3·[5·(A⁻¹)²] = 15·(A⁻¹)²\n\ndet(15·(A⁻¹)²) = 15³ · det(A⁻¹)² [since det(kB) = k³det(B) for 3×3]\n= 3375 · (1/det(A))²\n= 3375 × (1/25)\n= 135\n\nWait: recalculate more carefully.\ndet(3A⁻¹·adj(A)) = det(3 × 5 × (A⁻¹)²) = det(15(A⁻¹)²)\n= 15³ × det((A⁻¹)²) = 15³ × (1/5)² = 3375/25 = 135\n\nAnswer: B (135)",
-      "correctAnswer": "135",
-      "subject": "Maths",
-      "topic": "Matrices Determinants"
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     }
   ],
   "2023": [
     {
       "id": "2023_math_1",
+      "subject": "Maths",
+      "topic": "Limit, Continuity and Differentiability",
+      "year": 2023,
       "question": "Let f(x) = x³ − 3x² + 3x + 7. Find the number of real roots of f'(x) = 0 and determine the nature of f at its critical points.",
       "options": [
-        "1 critical point, which is a point of inflection (neither max nor min)",
-        "2 critical points, one local max and one local min",
         "No critical points",
+        "2 critical points, one local max and one local min",
+        "1 critical point, which is a point of inflection (neither max nor min)",
         "1 critical point, which is a local minimum"
       ],
       "correctAnswer": "1 critical point, which is a point of inflection (neither max nor min)",
       "hint": "Compute f'(x) and find its discriminant. If discriminant < 0, only one real critical point exists.",
-      "explanation": "f(x) = x³ − 3x² + 3x + 7\n\nf'(x) = 3x² − 6x + 3 = 3(x² − 2x + 1) = 3(x−1)²\n\nSetting f'(x) = 0:\n3(x−1)² = 0 → x = 1 (only one critical point, repeated)\n\nf''(x) = 6x − 6\nf''(1) = 6(1) − 6 = 0\n\nSince f''(1) = 0, the second derivative test is inconclusive.\n\nCheck sign of f'(x) = 3(x−1)² ≥ 0 for all x.\nf'(x) does NOT change sign at x = 1 (positive on both sides).\n\nTherefore x = 1 is a POINT OF INFLECTION (not a local max or min).\nf is monotonically non-decreasing everywhere.\n\nAnswer: A",
-      "subject": "Maths",
-      "topic": "Applications of Derivatives"
+      "explanation": "f(x) = x³ − 3x² + 3x + 7\n\nf'(x) = 3x² − 6x + 3 = 3(x² − 2x + 1) = 3(x−1)²\n\nSetting f'(x) = 0:\n3(x−1)² = 0 → x = 1 (only one critical point, repeated)\n\nf''(x) = 6x − 6\nf''(1) = 6(1) − 6 = 0\n\nSince f''(1) = 0, the second derivative test is inconclusive.\n\nCheck sign of f'(x) = 3(x−1)² ≥ 0 for all x.\nf'(x) does NOT change sign at x = 1 (positive on both sides).\n\nTherefore x = 1 is a POINT OF INFLECTION (not a local max or min).\nf is monotonically non-decreasing everywhere.\n\nAnswer: C",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2023_math_2",
+      "subject": "Maths",
+      "topic": "Three-Dimensional Geometry",
+      "year": 2023,
       "question": "The angle between the lines whose direction cosines satisfy:\nl + m + n = 0\nl² + m² − n² = 0\nis:",
-      "options": ["π/6", "π/4", "π/3", "π/2"],
+      "options": [
+        "π/6",
+        "π/4",
+        "π/2",
+        "π/3"
+      ],
       "correctAnswer": "π/3",
       "hint": "Eliminate n from both equations. Get a quadratic in l/m. Use the formula for angle between lines.",
-      "explanation": "From equation 1: n = −(l + m)\nSubstitute in equation 2:\nl² + m² − (l+m)² = 0\nl² + m² − l² − 2lm − m² = 0\n−2lm = 0\nlm = 0 → either l=0 or m=0\n\nCase 1: l = 0\nFrom eq1: m + n = 0 → n = −m\nDirection ratios: (0, m, −m) → (0, 1, −1)\nDirection cosines: (0, 1/√2, −1/√2)\n\nCase 2: m = 0\nFrom eq1: l + n = 0 → n = −l\nDirection ratios: (l, 0, −l) → (1, 0, −1)\nDirection cosines: (1/√2, 0, −1/√2)\n\nCosine of angle between lines:\ncos θ = |(0)(1/√2) + (1/√2)(0) + (−1/√2)(−1/√2)|\n= |0 + 0 + 1/2| = 1/2\nθ = π/3 = 60°\n\nAnswer: C",
-      "subject": "Maths",
-      "topic": "3D Geometry"
+      "explanation": "From equation 1: n = −(l + m)\nSubstitute in equation 2:\nl² + m² − (l+m)² = 0\nl² + m² − l² − 2lm − m² = 0\n−2lm = 0\nlm = 0 → either l=0 or m=0\n\nCase 1: l = 0\nFrom eq1: m + n = 0 → n = −m\nDirection ratios: (0, m, −m) → (0, 1, −1)\nDirection cosines: (0, 1/√2, −1/√2)\n\nCase 2: m = 0\nFrom eq1: l + n = 0 → n = −l\nDirection ratios: (l, 0, −l) → (1, 0, −1)\nDirection cosines: (1/√2, 0, −1/√2)\n\nCosine of angle between lines:\ncos θ = |(0)(1/√2) + (1/√2)(0) + (−1/√2)(−1/√2)|\n= |0 + 0 + 1/2| = 1/2\nθ = π/3 = 60°\n\nAnswer: D",
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     },
     {
       "id": "2023_math_3",
+      "subject": "Maths",
+      "topic": "Sequence and Series",
+      "year": 2023,
       "question": "The sum of the series:\n1/(1×2×3) + 1/(2×3×4) + 1/(3×4×5) + ... to n terms\n\nusing partial fractions equals:",
       "options": [
         "n(n+3)/[4(n+1)(n+2)]",
-        "1/4 − 1/[2(n+1)(n+2)]",
+        "1/4 − 1/[(n+1)(n+2)]",
         "n/(2(n+1)(n+2))",
         "1/2 − 1/[(n+1)(n+2)]"
       ],
       "correctAnswer": "n(n+3)/[4(n+1)(n+2)]",
       "hint": "Use partial fractions: 1/[r(r+1)(r+2)] = (1/2)[1/(r(r+1)) − 1/((r+1)(r+2))]. Then telescope.",
       "explanation": "Using partial fractions:\n1/[r(r+1)(r+2)] = (1/2)[1/(r(r+1)) − 1/((r+1)(r+2))]\n\nThis is a telescoping series:\nS = (1/2)∑ᵣ₌₁ⁿ [1/(r(r+1)) − 1/((r+1)(r+2))]\n= (1/2)[1/(1×2) − 1/((n+1)(n+2))]\n= (1/2)[1/2 − 1/((n+1)(n+2))]\n= 1/4 − 1/[2(n+1)(n+2)]\n= [(n+1)(n+2) − 2] / [4(n+1)(n+2)]\n= [n² + 3n + 2 − 2] / [4(n+1)(n+2)]\n= [n² + 3n] / [4(n+1)(n+2)]\n= n(n+3) / [4(n+1)(n+2)]\n\nAnswer: A",
-      "subject": "Maths",
-      "topic": "Sequences and Series"
+      "syllabus": "jee-main-2026",
+      "source": "legacy-bank"
     }
   ]
 }

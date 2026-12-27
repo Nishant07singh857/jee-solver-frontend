@@ -3,8 +3,8 @@ import Head from 'next/head';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { 
-  ArrowLeft, BarChart2, CheckCircle, Target, 
-  Award, Calendar, Zap, Star, 
+  BarChart2, CheckCircle, Target, 
+  Calendar, Zap,
   Atom, FlaskConical, Sigma
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -19,36 +19,28 @@ const WeeklyProgressChart = dynamic(
   { ssr: false, loading: () => <p role="status">Loading chart…</p> }
 );
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
-import { collection, query, where, getDocs, orderBy, limit, doc, getDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { normalizeSubject } from '../lib/quizContract';
-import { localDateKey, safePercent } from '../lib/uiLogic';
+import { lastSevenDaysActivity } from '../lib/weeklyActivity';
+import PageHeader from '../components/PageHeader';
 
 // Register GSAP plugins
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Predefined particle positions — render mein Math.random impure hai
-// aur hydration mismatch bhi deta hai (practice.js wala hi pattern).
-const PREDEFINED_PARTICLES = Array.from({ length: 40 }, (_, i) => ({
-    top: `${(i * 23 + 11) % 100}%`,
-    left: `${(i * 31 + 7) % 100}%`,
-    opacity: (i % 10) * 0.03 + 0.1,
-    width: `${(i % 8) + 4}px`,
-    height: `${(i % 7) + 4}px`,
-    background: `rgba(255, 255, 255, ${(i % 5) * 0.05 + 0.05})`,
-    boxShadow: `0 0 ${(i % 10) + 5}px rgba(255, 255, 255, 0.5)`,
-}));
 
 const ProgressPage = () => {
+    // Sirf do stat card: total + correct (accuracy ek hi jagah,
+    // correct card ke neeche). Streak aur performance-level card
+    // dashboard dohrate the — hata diye; ye page gehra hai
+    // (subject/topic/trend), dashboard roz ka haal hai.
     const [overallStats, setOverallStats] = useState({
         totalQuestions: 0,
         correctAnswers: 0,
-        accuracy: 0,
-        streak: 0,
-        performanceLabel: "N/A"
+        accuracy: 0
     });
     const [subjectPerformance, setSubjectPerformance] = useState([
         { name: 'Physics', accuracy: 0, color: '#2563EB' },
@@ -66,8 +58,6 @@ const ProgressPage = () => {
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your progress cannot load.'
         : '');
     const router = useRouter();
-    const particlesRef = useRef([]);
-    const lightsRef = useRef([]);
     const lenisRef = useRef(null);
 
     useEffect(() => {
@@ -102,56 +92,14 @@ const ProgressPage = () => {
         };
     }, []);
 
-    // Helper function to calculate weekly progress
-    const calculateWeeklyProgress = useCallback((results) => {
-        const weeklyData = [];
-        const today = new Date();
-        
-        for (let i = 6; i >= 0; i--) {
-            const date = new Date();
-            date.setDate(today.getDate() - i);
-            const dateStr = localDateKey(date);
-            
-            const dayResults = results.filter(result => {
-                if (!result.completedAt) return false;
-                const resultDate = localDateKey(result.completedAt.toDate ?
-                    result.completedAt.toDate() : result.completedAt);
-                return resultDate === dateStr;
-            });
-            
-            let dayQuestions = 0;
-            let dayCorrect = 0;
-            
-            dayResults.forEach(result => {
-                if (result.questions) {
-                    dayQuestions += result.questions.length;
-                    dayCorrect += result.correctAnswers || 0;
-                }
-            });
-            
-            const dayAccuracy = safePercent(dayCorrect, dayQuestions);
-            
-            weeklyData.push({
-                day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()],
-                accuracy: dayAccuracy,
-                questions: dayQuestions
-            });
-        }
-        
-        return weeklyData;
-    }, []);
-
-    // Accuracy label — cohort data hai hi nahi, isliye "Top X%"
-    // jaisa nakli rank dawa nahi; sirf apni accuracy ka label hai.
-    const calculatePerformanceLabel = useCallback((accuracy) => {
-        if (accuracy >= 90) return "Excellent";
-        if (accuracy >= 80) return "Very Good";
-        if (accuracy >= 70) return "Good";
-        if (accuracy >= 60) return "Fair";
-        if (accuracy >= 50) return "Improving";
-        if (accuracy > 0) return "Needs Improvement";
-        return "Start Practicing";
-    }, []);
+    // Last 7 days: dashboard wala hi hisaab — har din complete
+    // hue quizzes ki ginti (lib/weeklyActivity). Pehle yahan usi
+    // naam se din ki accuracy% banti thi, ek naam do number tha.
+    const calculateWeeklyProgress = useCallback((results) => (
+        lastSevenDaysActivity(
+            (results || []).map((result) => result.completedAt).filter(Boolean)
+        )
+    ), []);
 
     const fetchUserProgress = useCallback(async (userId) => {
         if (!db) { setLoading(false); return; }
@@ -299,26 +247,12 @@ const ProgressPage = () => {
             // Calculate weekly progress (last 7 days)
             const weeklyData = calculateWeeklyProgress(results);
             
-            // Streak ek hi hisab: server ka users/{uid}.streak
-            // (dashboard bhi wahi dikhata hai; pehle progress quiz
-            // dates se alag number banata tha).
-            let streak = 0;
-            try {
-                const userSnap = await getDoc(doc(db, 'users', userId));
-                if (userSnap.exists() && typeof userSnap.data().streak === 'number') {
-                    streak = userSnap.data().streak;
-                }
-            } catch { /* streak na mile toh 0, baaki stats chalein */ }
-            
-            // Set all state with calculated data
             setOverallStats({
                 totalQuestions,
                 correctAnswers,
-                accuracy,
-                streak,
-                performanceLabel: calculatePerformanceLabel(accuracy)
+                accuracy
             });
-            
+
             setSubjectPerformance(subjectPerformanceData);
             setTopicHeatmapData(heatmapData);
             setWeeklyProgress(weeklyData);
@@ -332,7 +266,7 @@ const ProgressPage = () => {
         } finally {
             setLoading(false);
         }
-    }, [calculateWeeklyProgress, calculatePerformanceLabel]);
+    }, [calculateWeeklyProgress]);
 
     useEffect(() => {
         if (!isFirebaseInitialized || !auth || !db) return undefined;
@@ -351,51 +285,6 @@ const ProgressPage = () => {
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         const initAnimations = () => {
-            // Animate ambient lights
-            lightsRef.current.forEach((light, index) => {
-                if (light) {
-                    gsap.to(light, {
-                        x: Math.random() * 100 - 50,
-                        y: Math.random() * 100 - 50,
-                        duration: 20 + Math.random() * 10,
-                        repeat: -1,
-                        yoyo: true,
-                        ease: "sine.inOut",
-                        delay: index * 2
-                    });
-                }
-            });
-
-            // Animate particles with flowing motion
-            particlesRef.current.forEach((particle, index) => {
-                if (particle) {
-                    const timeline = gsap.timeline({ repeat: -1 });
-                    
-                    timeline.to(particle, {
-                        x: `+=${Math.random() * 100 - 50}`,
-                        y: `+=${Math.random() * 60 - 30}`,
-                        rotation: Math.random() * 20 - 10,
-                        duration: 30 + Math.random() * 20,
-                        ease: "sine.inOut",
-                    }).to(particle, {
-                        x: `+=${Math.random() * 80 - 40}`,
-                        y: `+=${Math.random() * 40 - 20}`,
-                        rotation: Math.random() * 15 - 7.5,
-                        duration: 25 + Math.random() * 15,
-                        ease: "sine.inOut",
-                    });
-                    
-                    gsap.to(particle, {
-                        opacity: Math.random() * 0.3 + 0.2,
-                        duration: 5 + Math.random() * 10,
-                        repeat: -1,
-                        yoyo: true,
-                        ease: "sine.inOut",
-                        delay: index * 0.5
-                    });
-                }
-            });
-
             // Scroll animations for sections
             gsap.utils.toArray('.progress-section').forEach((section, i) => {
                 gsap.fromTo(section, 
@@ -436,12 +325,8 @@ const ProgressPage = () => {
         };
 
         const timer = setTimeout(initAnimations, 100);
-        const animatedEls = [...lightsRef.current, ...particlesRef.current];
         return () => {
             clearTimeout(timer);
-            animatedEls.forEach((el) => {
-                if (el) gsap.killTweensOf(el);
-            });
             ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
             gsap.killTweensOf('.progress-section, .stat-card');
         };
@@ -524,7 +409,7 @@ const ProgressPage = () => {
                     
                     body { 
                         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
-                        background: linear-gradient(135deg, var(--app-bg) 0%, var(--app-card) 100%); 
+                        background: var(--app-bg); 
                         color: var(--app-ink); 
                         overflow-x: hidden; 
                         min-height: 100vh;
@@ -559,23 +444,12 @@ const ProgressPage = () => {
                         z-index: 10; 
                     }
                     
-                    .header { 
-                        display: flex; 
-                        align-items: center; 
-                        justify-content: space-between; 
-                        margin-bottom: 2rem;
-                        position: relative;
-                    }
-                    
                     @media (min-width: 768px) {
-                        .header {
-                            margin-bottom: 3rem;
-                        }
                     }
                     
                     .mobile-menu-button {
                         display: block;
-                        background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%);
+                        background: var(--app-blue-soft);
                         border: 1px solid rgba(96, 165, 250, 0.2);
                         border-radius: 0.75rem;
                         padding: 0.75rem;
@@ -596,7 +470,7 @@ const ProgressPage = () => {
                         right: 0;
                         bottom: 0;
                         background: var(--app-card);
-                        backdrop-filter: blur(10px);
+                        
                         z-index: 40;
                         display: flex;
                         flex-direction: column;
@@ -609,58 +483,13 @@ const ProgressPage = () => {
                         display: none;
                     }
                     
-                    .back-button { 
-                        display: flex; 
-                        align-items: center; 
-                        gap: 0.5rem; 
-                        color: var(--app-blue-text); 
-                        background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%); 
-                        padding: 0.75rem 1.25rem; 
-                        border-radius: 1rem; 
-                        border: 1px solid rgba(96, 165, 250, 0.2); 
-                        transition: all 0.3s ease; 
-                                                backdrop-filter: blur(10px); 
-                        font-weight: 500; 
-                        font-size: 0.875rem;
-                    }
-                    
                     @media (min-width: 640px) {
-                        .back-button {
-                            font-size: 1rem;
-                            padding: 0.75rem 1.5rem;
-                        }
                     }
                     
-                    .back-button:hover { 
-                        color: var(--app-blue-text); 
-                        border-color: rgba(96, 165, 250, 0.4); 
-                        transform: translateX(-5px); 
-                        box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3); 
-                    }
-                    
-                    .title {
-                        font-size: 1.375rem;
-                        min-width: 0;
-                        font-weight: 900; 
-                        text-align: center; 
-                        background: linear-gradient(135deg, var(--app-blue-text) 0%, var(--app-teal) 100%); 
-                        -webkit-background-clip: text; 
-                        -webkit-text-fill-color: transparent; 
-                        background-clip: text; 
-                        padding: 0 1rem; 
-                        line-height: 1.2;
-                    }
-                    
-                    @media (min-width: 640px) { 
-                        .title { 
-                            font-size: 2.5rem; 
-                        } 
+                    @media (min-width: 640px) {  
                     }
                     
                     @media (min-width: 1024px) {
-                        .title {
-                            font-size: 3rem;
-                        }
                     }
                     
                     .stats-grid { 
@@ -679,12 +508,12 @@ const ProgressPage = () => {
                     
                     @media (min-width: 1024px) {
                         .stats-grid {
-                            grid-template-columns: repeat(4, 1fr);
+                            grid-template-columns: repeat(2, 1fr);
                         }
                     }
                     
                     .stat-card { 
-                        background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%); 
+                        background: var(--app-card); 
                         border: 1px solid var(--app-border); 
                         border-radius: 1.25rem; 
                         padding: 1.25rem; 
@@ -692,22 +521,22 @@ const ProgressPage = () => {
                         flex-direction: column; 
                         gap: 1rem; 
                         transition: all 0.3s ease; 
-                        backdrop-filter: blur(10px); 
+                         
                         opacity: 1; 
                         transform: translateY(20px); 
-                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); 
+                        box-shadow: var(--app-shadow); 
                     }
                     
                     @media (min-width: 640px) {
                         .stat-card {
                             padding: 1.5rem;
-                            border-radius: 1.5rem;
+                            border-radius: 20px;
                         }
                     }
                     
                     .stat-card:hover { 
-                        transform: translateY(-8px); 
-                        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); 
+                        transform: translateY(-2px); 
+                        box-shadow: var(--app-shadow); 
                         border-color: rgba(255, 255, 255, 0.15); 
                     }
                     
@@ -720,7 +549,7 @@ const ProgressPage = () => {
                     .stat-icon { 
                         padding: 0.6rem; 
                         border-radius: 0.875rem; 
-                        background: linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.1) 100%); 
+                        background: var(--app-card-2); 
                     }
                     
                     @media (min-width: 640px) {
@@ -732,7 +561,7 @@ const ProgressPage = () => {
                     
                     .stat-badge { 
                         padding: 0.25rem 0.6rem; 
-                        border-radius: 1.5rem; 
+                        border-radius: 20px; 
                         font-size: 0.75rem; 
                         font-weight: 600; 
                         background: var(--app-card-2); 
@@ -810,18 +639,18 @@ const ProgressPage = () => {
                     }
                     
                     .chart-container { 
-                        background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%); 
+                        background: var(--app-card); 
                         border: 1px solid var(--app-border); 
                         border-radius: 1.25rem; 
                         padding: 1.25rem; 
-                        backdrop-filter: blur(10px); 
-                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); 
+                         
+                        box-shadow: var(--app-shadow); 
                     }
                     
                     @media (min-width: 640px) {
                         .chart-container {
                             padding: 1.5rem;
-                            border-radius: 1.5rem;
+                            border-radius: 20px;
                         }
                     }
                     
@@ -844,18 +673,18 @@ const ProgressPage = () => {
                     }
                     
                     .heatmap-container { 
-                        background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%); 
+                        background: var(--app-card); 
                         border: 1px solid var(--app-border); 
                         border-radius: 1.25rem; 
                         padding: 1.25rem; 
-                        backdrop-filter: blur(10px); 
-                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); 
+                         
+                        box-shadow: var(--app-shadow); 
                     }
                     
                     @media (min-width: 640px) {
                         .heatmap-container {
                             padding: 1.5rem;
-                            border-radius: 1.5rem;
+                            border-radius: 20px;
                         }
                     }
                     
@@ -998,32 +827,6 @@ const ProgressPage = () => {
                         transform: translateY(20px); 
                     }
                     
-                    .ambient-light { 
-                        position: absolute; 
-                        border-radius: 50%; 
-                        filter: blur(80px); 
-                        opacity: 0.2; 
-                        z-index: 0; 
-                    }
-                    
-                    .particle { 
-                        position: absolute; 
-                        border-radius: 50%; 
-                        z-index: 0; 
-                    }
-                    
-                    .background-grid { 
-                        position: fixed; 
-                        top: 0; 
-                        left: 0; 
-                        right: 0; 
-                        bottom: 0; 
-                        z-index: 0; 
-                        opacity: 0.03; 
-                        background-image: linear-gradient(to right, rgba(128, 128, 128, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(128, 128, 128, 0.1) 1px, transparent 1px); 
-                        background-size: 24px 24px; 
-                    }
-                    
                     /* Chart container (ProgressCharts ResponsiveContainer
                        height=300) ke barabar — pehle mobile par 250 tha,
                        chart 50px neeche wale card par overlap karta tha. */
@@ -1072,14 +875,6 @@ const ProgressPage = () => {
                     @media (max-width: 639px) {
                         .header-spacer {
                             display: none;
-                        }
-
-                        .header {
-                            gap: 0.5rem;
-                        }
-
-                        .title {
-                            padding: 0 0.25rem;
                         }
 
                         .stats-grid {
@@ -1165,35 +960,12 @@ const ProgressPage = () => {
             </Head>
             
             <div className="app-container">
-                {/* Ambient Light Elements */}
-                <div ref={el => lightsRef.current[0] = el} aria-hidden="true" className="ambient-light -top-20 -left-20 w-80 h-80 bg-blue-500"></div>
-                <div ref={el => lightsRef.current[1] = el} aria-hidden="true" className="ambient-light -bottom-20 -right-20 w-80 h-80 bg-purple-500"></div>
-                <div ref={el => lightsRef.current[2] = el} aria-hidden="true" className="ambient-light top-1/2 right-1/4 w-60 h-60 bg-cyan-500"></div>
-                
-                {/* Floating Particles */}
-                {PREDEFINED_PARTICLES.map((particle, i) => (
-                    <div
-                        key={i}
-                        ref={el => particlesRef.current[i] = el}
-                        aria-hidden="true" className="particle"
-                        style={particle}
-                    ></div>
-                ))}
-                
                 <main className="max-width-container">
-                    {/* Header */}
-                    <div className="header">
-                        <button type="button" onClick={handleBackClick} className="back-button">
-                            <ArrowLeft size={18} />
-                            Dashboard
-                        </button>
-
-                        <h1 className="title">Your progress</h1>
-                        <span aria-hidden="true" className="header-spacer" style={{ minWidth: 44 }} />
-                    </div>
-                    <p style={{ color: 'var(--app-text)', lineHeight: 1.7, margin: '0 0 24px' }}>
-                        Based on your most recent 200 saved quizzes. The weekly chart covers the last 7 days.
-                    </p>
+                    <PageHeader
+                        title="Your progress"
+                        subtitle="Based on your most recent 200 saved quizzes — subject, topic and trend detail. Your streak and daily goal live on the dashboard."
+                        onBack={handleBackClick}
+                    />
                     
                     {/* Overall Stats Section */}
                     <div className="stats-grid">
@@ -1216,7 +988,7 @@ const ProgressPage = () => {
                                 <div className="stat-icon text-[var(--app-teal)]">
                                     <CheckCircle size={20} className="sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="stat-badge">{overallStats.correctAnswers > 0 ? `${overallStats.accuracy}%` : '0%'}</div>
+                                <div className="stat-badge">Recent quizzes</div>
                             </div>
                             <div className="stat-content">
                                 <p className="stat-label">Correct answers</p>
@@ -1225,33 +997,6 @@ const ProgressPage = () => {
                             </div>
                         </div>
                         
-                        <div className="stat-card">
-                            <div className="stat-header">
-                                <div className="stat-icon text-[var(--app-amber-text)]">
-                                    <Award size={20} className="sm:w-6 sm:h-6" />
-                                </div>
-                                <div className="stat-badge">{overallStats.streak > 0 ? 'Active' : 'Not started'}</div>
-                            </div>
-                            <div className="stat-content">
-                                <p className="stat-label">Daily streak</p>
-                                <p className="stat-value">{overallStats.streak} days</p>
-                                <p className="stat-subvalue">{overallStats.streak > 0 ? 'One quiz today keeps it going' : 'A quiz today starts your streak'}</p>
-                            </div>
-                        </div>
-                        
-                        <div className="stat-card">
-                            <div className="stat-header">
-                                <div className="stat-icon text-[var(--app-blue-text)]">
-                                    <Star size={20} className="sm:w-6 sm:h-6" />
-                                </div>
-                                <div className="stat-badge">Accuracy based</div>
-                            </div>
-                            <div className="stat-content">
-                                <p className="stat-label">Performance level</p>
-                                <p className="stat-value">{overallStats.performanceLabel}</p>
-                                <p className="stat-subvalue">Based only on your accuracy</p>
-                            </div>
-                        </div>
                     </div>
 
                     <div className="content-grid">
@@ -1280,7 +1025,10 @@ const ProgressPage = () => {
                                 <Calendar className="text-[var(--app-teal)] w-5 h-5 sm:w-7 sm:h-7" />
                                 Last 7 days
                             </h2>
-                            {weeklyProgress.some(day => day.questions > 0) ? (
+                            <p style={{ color: 'var(--app-muted)', margin: '-8px 0 4px', lineHeight: 1.6 }}>
+                                Quizzes completed each day — the same count as your dashboard.
+                            </p>
+                            {weeklyProgress.some(day => day.count > 0) ? (
                                 <div className="trend-chart">
                                     <WeeklyProgressChart data={weeklyProgress} />
                                 </div>
@@ -1340,7 +1088,6 @@ const ProgressPage = () => {
                 </main>
 
                 {/* Animated background grid */}
-                <div className="background-grid" aria-hidden="true"></div>
             </div>
         </>
     );

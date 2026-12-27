@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
-import { useRouter } from 'next/router';
-import { ArrowLeft, BookOpen, Search, Atom, FlaskConical, SquareRadical, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Atom, FlaskConical, SquareRadical, ChevronDown, ChevronUp } from 'lucide-react';
 import { toast } from '../lib/toast';
+import PageHeader from '../components/PageHeader';
 
 const FORMULAS = {
   Physics: [
@@ -270,7 +270,6 @@ const FORMULAS = {
 };
 
 const FormulasPage = () => {
-  const router = useRouter();
   const [activeSubject, setActiveSubject] = useState('Physics');
   const [search, setSearch] = useState('');
   const [expandedTopics, setExpandedTopics] = useState({});
@@ -312,15 +311,12 @@ const FormulasPage = () => {
       </Head>
 
       <main className="page">
-        {/* Header */}
-        <div className="header">
-          <button type="button" className="back-btn" onClick={() => router.push('/')} style={{ minHeight: 44 }}>
-            <ArrowLeft size={18} aria-hidden="true" /> Home
-          </button>
-          <div className="header-center">
-            <BookOpen size={22} style={{ color: 'var(--app-amber-text)', marginRight: '0.5rem' }} aria-hidden="true" />
-            <h1 className="title">Formula library</h1>
-          </div>
+        <PageHeader
+          title="Formula library"
+          subtitle="Quick-reference cheat sheets for Physics, Chemistry and Maths."
+          backHref="/"
+          backLabel="← Home"
+          actions={(
           <div className="search-box">
             <Search size={18} aria-hidden="true" />
             <label className="sr-only" htmlFor="formula-search">Search formulas in all subjects</label>
@@ -340,7 +336,8 @@ const FormulasPage = () => {
               </button>
             )}
           </div>
-        </div>
+          )}
+        />
 
         {/* Subject Tabs */}
         <div className="tabs" role="tablist" aria-label="Subject">
@@ -403,7 +400,7 @@ const FormulasPage = () => {
                       </div>
                       <button type="button" onClick={() => copyFormula(f)}
                         aria-label={`Copy ${f.name} formula`}
-                        style={{ minHeight: 44, marginTop: '0.5rem', padding: '8px 14px', borderRadius: 10, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>
+                        style={{ minHeight: 44, marginTop: '0.5rem', padding: '8px 14px', borderRadius: 999, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>
                         Copy
                       </button>
                     </div>
@@ -418,7 +415,7 @@ const FormulasPage = () => {
               <p>No formulas match &quot;{search}&quot; in any subject.</p>
               <p style={{ marginTop: '0.5rem' }}>Check the spelling, or try a topic name like &quot;optics&quot; or &quot;integration&quot;.</p>
               <button type="button" onClick={() => setSearch('')}
-                style={{ minHeight: 48, marginTop: '1rem', padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ minHeight: 48, marginTop: '1rem', padding: '12px 22px', borderRadius: 999, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                 Clear search and show {activeSubject}
               </button>
             </div>
@@ -429,42 +426,13 @@ const FormulasPage = () => {
       <style jsx>{`
         * { margin: 0; padding: 0; box-sizing: border-box; }
         .page {
+          max-width: var(--app-container-wide);
+          margin: 0 auto;
           min-height: 100vh;
-          background: linear-gradient(135deg, var(--app-bg) 0%, var(--app-card) 100%);
+          background: var(--app-bg);
           color: var(--app-ink);
           font-family: 'Inter', sans-serif;
           padding: 1.5rem;
-        }
-        .header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 2rem;
-          gap: 1rem;
-          flex-wrap: wrap;
-        }
-        .back-btn {
-          background: var(--app-card);
-          border: 1px solid var(--app-border);
-          color: var(--app-blue-text);
-          padding: 0.6rem 1.2rem;
-          border-radius: 10px;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          font-size: 0.9rem;
-          transition: all 0.2s;
-        }
-        .back-btn:hover { background: rgba(37, 99, 235,0.15); transform: translateX(-3px); }
-        .header-center {
-          display: flex;
-          align-items: center;
-          font-size: 1.6rem;
-          font-weight: 800;
-          background: linear-gradient(135deg, var(--app-amber-text), var(--app-blue-text), var(--app-blue-text));
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
         }
         .search-box {
           display: flex;
@@ -472,7 +440,8 @@ const FormulasPage = () => {
           gap: 0.5rem;
           background: var(--app-card);
           border: 1px solid var(--app-border);
-          border-radius: 10px;
+          border-radius: 999px;
+          min-height: 48px;
           padding: 0.6rem 1rem;
           color: var(--app-muted);
         }
@@ -501,16 +470,17 @@ const FormulasPage = () => {
           transition: all 0.3s;
         }
         .tab.active {
-          background: linear-gradient(135deg, #2563eb, var(--app-blue)); /* white AA */
+          background: var(--app-blue);
           border-color: transparent;
           color: white;
-          box-shadow: 0 4px 15px rgba(37, 99, 235,0.35);
+          box-shadow: none;
         }
         .sections { display: flex; flex-direction: column; gap: 1.25rem; }
         .section-card {
           background: var(--app-card);
           border: 1px solid var(--app-border);
-          border-radius: 14px;
+          border-radius: 20px;
+          box-shadow: var(--app-shadow);
           overflow: hidden;
           transition: all 0.3s;
         }
@@ -535,13 +505,13 @@ const FormulasPage = () => {
           padding: 0 1.5rem 1.5rem;
         }
         .formula-item {
-          background: rgba(0,0,0,0.2);
+          background: var(--app-card-2);
           border-radius: 10px;
           padding: 0.9rem 1rem;
           border: 1px solid var(--app-border);
           transition: transform 0.2s;
         }
-        .formula-item:hover { transform: translateY(-2px); }
+        
         .formula-name {
           font-size: 0.85rem;
           color: var(--app-text);
@@ -565,7 +535,6 @@ const FormulasPage = () => {
           align-items: center;
         }
         @media (max-width: 600px) {
-          .header { flex-direction: column; align-items: flex-start; }
           .search-box { width: 100%; }
           /* iOS focus par zoom na kare isliye 16px. */
           .search-box input { flex: 1; min-width: 0; width: auto; font-size: 16px; }

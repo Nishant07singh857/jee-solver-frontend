@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
 import { 
-  ArrowLeft, BrainCircuit, Lightbulb, RefreshCw, Bookmark, X, Filter, 
+  BrainCircuit, Lightbulb, RefreshCw, Bookmark, X, Filter, 
   Target, TrendingUp, AlertCircle, BarChart3, BookOpen, ChevronDown, 
   ChevronUp, Sparkles, Zap, Layers, GraduationCap,
   Trophy, Flame, Eye, ChevronRight
@@ -12,6 +12,7 @@ import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { sanitizeHtml } from '../lib/sanitize';
 import { clampIndex, validTab } from '../lib/uiLogic';
 import { ErrorState } from '../components/PageStates';
+import PageHeader from '../components/PageHeader';
 import { toast } from '../lib/toast';
 import {
   bookmarksToArray,
@@ -22,6 +23,7 @@ import {
   mergeBookmarkDetails,
 } from '../lib/bookmarks';
 import { dedupeMistakes } from '../lib/mistakeBank';
+import { reasonLabel } from '../lib/mistakeReason';
 import { isTopicAggregateDoc, REVISION_PROGRESS_KIND } from '../lib/userProgress';
 import Link from 'next/link';
 import {
@@ -514,7 +516,7 @@ const RevisionPage = () => {
                 <style jsx>{`
                     .loading-screen {
                         min-height: 100vh;
-                        background: linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 100%);
+                        background: var(--app-bg);
                         display: flex;
                         justify-content: center;
                         align-items: center;
@@ -547,37 +549,13 @@ const RevisionPage = () => {
             </Head>
 
             <div className="revision-page">
-                {/* Animated Background */}
-                <div className="bg-effects" aria-hidden="true">
-                    <div className="orb blue"></div>
-                    <div className="orb purple"></div>
-                    <div className="orb cyan"></div>
-                    <div className="noise"></div>
-                    <div className="grid-pattern"></div>
-                </div>
-
                 <main className="content-container">
                     {loadError && <ErrorState message={retryingLoad ? 'Retrying…' : loadError} onRetry={retryLoad} />}
-                    {/* Header */}
-                    <div className="header-section">
-                        <button type="button" onClick={handleBackClick} className="back-button">
-                            <ArrowLeft size={18} />
-                            <span>Dashboard</span>
-                        </button>
-                        
-                        <div className="hero-badge">
-                            <BrainCircuit size={16} />
-                            <span>Your bookmarks and mistakes</span>
-                        </div>
-                        
-                        <h1 className="hero-title">
-                            Revision
-                        </h1>
-                        
-                        <p className="hero-description">
-                            Work through due mistakes first, then flip your bookmarked questions as flashcards.
-                        </p>
-                    </div>
+                    <PageHeader
+                        title="Revision"
+                        subtitle="Work through due mistakes first, then flip your bookmarked questions as flashcards."
+                        onBack={handleBackClick}
+                    />
 
                     {/* Stats Cards - Real Data */}
                     {!(loadError && bookmarkedQuestions.length === 0 && mistakes.length === 0) && (
@@ -707,13 +685,18 @@ const RevisionPage = () => {
                                                         {isDue ? 'Due for review' : `Next review: ${new Date(mistake.nextReviewDate).toLocaleDateString()}`}
                                                     </span>
                                                     <span className="topic-badge">{mistake.topic}</span>
+                                                    {reasonLabel(mistake.mistakeReason) && (
+                                                        <span className="topic-badge" style={{ background: 'var(--app-amber-soft)', color: 'var(--app-amber-text)', fontWeight: 700 }}>
+                                                            {reasonLabel(mistake.mistakeReason)}
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <p className="mistake-question">{mistake.question}</p>
                                                 
                                                 <div className="mistake-answers">
                                                     <div className="wrong-answer">
                                                         <span className="label">You answered:</span>
-                                                        <span className="text">{mistake.userAnswer}</span>
+                                                        <span className="text">{mistake.userAnswer || 'Not attempted'}</span>
                                                     </div>
                                                     <div className="correct-answer">
                                                         <span className="label">Correct answer:</span>
@@ -1091,7 +1074,7 @@ const RevisionPage = () => {
                                 <div className="resources-list">
                                     {weakSubjects.filter(s => s.strength < 60).slice(0, 3).map(subject => (
                                         <div key={subject.name} className="resource-item">
-                                            <div className="resource-icon" aria-hidden="true">📚</div>
+                                            <div className="resource-icon" aria-hidden="true"><BookOpen size={20} /></div>
                                             <div>
                                                 <h3>{subject.name}</h3>
                                                 <p>{(RECOMMENDED_RESOURCES[subject.name] || RECOMMENDED_RESOURCES.General).join(' · ')}</p>
@@ -1103,7 +1086,7 @@ const RevisionPage = () => {
                                     ))}
                                     {weakSubjects.filter(s => s.strength < 60).length === 0 && (
                                         <div className="resource-item">
-                                            <div className="resource-icon" aria-hidden="true">🎯</div>
+                                            <div className="resource-icon" aria-hidden="true"><Target size={20} /></div>
                                             <div>
                                                 <h3>Advanced practice</h3>
                                                 <p>No subject is below 60% — try a mock test for exam conditions.</p>
@@ -1131,141 +1114,15 @@ const RevisionPage = () => {
                 }
 
                 /* Background Effects */
-                .bg-effects {
-                    position: fixed;
-                    inset: 0;
-                    z-index: 0;
-                    overflow: hidden;
-                }
-
-                .orb {
-                    position: absolute;
-                    border-radius: 50%;
-                    filter: blur(80px);
-                    opacity: 0.3;
-                    animation: float 15s ease-in-out infinite;
-                }
-
-                .orb.blue {
-                    width: 500px;
-                    height: 500px;
-                    background: #2563EB;
-                    top: -200px;
-                    right: -200px;
-                }
-
-                .orb.purple {
-                    width: 400px;
-                    height: 400px;
-                    background: var(--app-blue);
-                    bottom: -150px;
-                    left: -150px;
-                    animation-delay: -5s;
-                }
-
-                .orb.cyan {
-                    width: 300px;
-                    height: 300px;
-                    background: #06b6d4;
-                    top: 50%;
-                    left: 50%;
-                    transform: translate(-50%, -50%);
-                    animation-delay: -10s;
-                }
-
-                .noise {
-                    position: absolute;
-                    inset: 0;
-                    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-                    background-size: 256px;
-                    opacity: 0.02;
-                    pointer-events: none;
-                }
-
-                .grid-pattern {
-                    position: absolute;
-                    inset: 0;
-                    background-image: linear-gradient(rgba(37, 99, 235, 0.03) 1px, transparent 1px),
-                                      linear-gradient(90deg, rgba(37, 99, 235, 0.03) 1px, transparent 1px);
-                    background-size: 60px 60px;
-                }
-
-                @keyframes float {
-                    0%, 100% { transform: translate(0, 0) scale(1); }
-                    33% { transform: translate(30px, -30px) scale(1.1); }
-                    66% { transform: translate(-20px, 20px) scale(0.9); }
-                }
-
                 .content-container {
                     position: relative;
                     z-index: 2;
-                    max-width: 1400px;
+                    max-width: var(--app-container-wide);
                     margin: 0 auto;
                     padding: 2rem;
                 }
 
                 /* Header */
-                .header-section {
-                    text-align: center;
-                    margin-bottom: 2rem;
-                }
-
-                .back-button {
-                    position: absolute;
-                    left: 2rem;
-                    top: 2rem;
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    background: var(--app-card);
-                    border: 1px solid var(--app-border);
-                    padding: 0.6rem 1.2rem;
-                    border-radius: 50px;
-                    color: var(--app-muted);
-                    cursor: pointer;
-                    transition: all 0.3s ease;
-                }
-
-                .back-button:hover {
-                    background: rgba(37, 99, 235, 0.2);
-                    border-color: rgba(37, 99, 235, 0.3);
-                    color: var(--app-blue-text);
-                    transform: translateX(-4px);
-                }
-
-                .hero-badge {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.2));
-                    border: 1px solid rgba(37, 99, 235, 0.3);
-                    padding: 0.5rem 1rem;
-                    border-radius: 50px;
-                    margin-bottom: 1.5rem;
-                    font-size: 0.85rem;
-                    color: var(--app-blue-text);
-                }
-
-                .hero-title {
-                    font-size: 3rem;
-                    font-weight: 800;
-                    margin-bottom: 1rem;
-                    color: var(--app-ink);
-                }
-
-                .gradient-text {
-                    background: linear-gradient(135deg, var(--app-blue-text), var(--app-teal));
-                    -webkit-background-clip: text;
-                    background-clip: text;
-                    color: transparent;
-                }
-
-                .hero-description {
-                    font-size: 1.1rem;
-                    color: var(--app-muted);
-                    max-width: 600px;
-                    margin: 0 auto;
-                }
 
                 /* Stats Grid */
                 .stats-grid {
@@ -1277,7 +1134,7 @@ const RevisionPage = () => {
 
                 .stat-card {
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
                     border-radius: 20px;
                     padding: 1rem 1.5rem;
@@ -1285,10 +1142,11 @@ const RevisionPage = () => {
                     align-items: center;
                     gap: 1rem;
                     transition: transform 0.3s ease;
+                                    box-shadow: var(--app-shadow);
                 }
 
                 .stat-card:hover {
-                    transform: translateY(-4px);
+                    transform: translateY(-2px);
                 }
 
                 .stat-icon {
@@ -1300,10 +1158,10 @@ const RevisionPage = () => {
                     justify-content: center;
                 }
 
-                .stat-icon.bookmarks { background: linear-gradient(135deg, #2563EB, #2563eb); }
-                .stat-icon.streak { background: linear-gradient(135deg, #f59e0b, #d97706); }
-                .stat-icon.progress { background: linear-gradient(135deg, #10b981, #059669); }
-                .stat-icon.mastered { background: linear-gradient(135deg, var(--app-blue), var(--app-blue)); }
+                .stat-icon.bookmarks { background: var(--app-blue-soft); color: var(--app-blue-text); }
+                .stat-icon.streak { background: var(--app-amber-soft); color: var(--app-amber-text); }
+                .stat-icon.progress { background: var(--app-teal-soft); color: var(--app-teal); }
+                .stat-icon.mastered { background: var(--app-blue-soft); color: var(--app-blue-text); }
 
                 .stat-info .stat-value {
                     font-size: 1.8rem;
@@ -1321,7 +1179,7 @@ const RevisionPage = () => {
                 /* Tab Navigation */
                 .tab-navigation {
                     display: flex;
-                    justify-content: center;
+                    flex-wrap: wrap;
                     gap: 1rem;
                     margin-bottom: 2rem;
                 }
@@ -1329,6 +1187,7 @@ const RevisionPage = () => {
                 .tab-btn {
                     display: flex;
                     align-items: center;
+                    min-height: 48px;
                     gap: 0.5rem;
                     padding: 0.75rem 1.5rem;
                     background: var(--app-card);
@@ -1342,7 +1201,7 @@ const RevisionPage = () => {
                 }
 
                 .tab-btn.active {
-                    background: linear-gradient(135deg, #2563EB, var(--app-blue));
+                    background: var(--app-blue);
                     border-color: transparent;
                     color: #FFFFFF;
                 }
@@ -1372,10 +1231,11 @@ const RevisionPage = () => {
 
                 .flashcard-section, .catalog-section {
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
-                    border-radius: 24px;
+                    border-radius: 20px;
                     padding: 1.5rem;
+                                    box-shadow: var(--app-shadow);
                 }
 
                 .section-header {
@@ -1478,12 +1338,12 @@ const RevisionPage = () => {
                 }
 
                 .flashcard-front {
-                    background: linear-gradient(135deg, var(--app-card), var(--app-bg));
+                    background: var(--app-card);
                     border: 1px solid rgba(37, 99, 235, 0.3);
                 }
 
                 .flashcard-back {
-                    background: linear-gradient(135deg, var(--app-bg), var(--app-card));
+                    background: var(--app-card-2);
                     border: 1px solid rgba(16, 185, 129, 0.3);
                     transform: rotateY(180deg);
                 }
@@ -1584,7 +1444,7 @@ const RevisionPage = () => {
                 }
 
                 .next-btn {
-                    background: linear-gradient(135deg, #2563EB, #2563eb);
+                    background: var(--app-blue);
                     border: none;
                     padding: 0.75rem 2rem;
                     border-radius: 12px;
@@ -1599,7 +1459,7 @@ const RevisionPage = () => {
 
                 .next-btn:hover {
                     transform: translateY(-2px);
-                    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+                    box-shadow: var(--app-shadow);
                 }
 
                 /* Catalog Section */
@@ -1737,9 +1597,9 @@ const RevisionPage = () => {
                     text-align: center;
                     padding: 4rem;
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
-                    border-radius: 24px;
+                    border-radius: 20px;
                 }
 
                 .empty-icon {
@@ -1766,7 +1626,7 @@ const RevisionPage = () => {
                 }
 
                 .primary-btn {
-                    background: linear-gradient(135deg, #2563EB, #2563eb);
+                    background: var(--app-blue);
                     border: none;
                     padding: 0.75rem 1.5rem;
                     border-radius: 12px;
@@ -1781,7 +1641,7 @@ const RevisionPage = () => {
 
                 .primary-btn:hover {
                     transform: translateY(-2px);
-                    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+                    box-shadow: var(--app-shadow);
                 }
 
                 .primary-btn.small {
@@ -1798,9 +1658,9 @@ const RevisionPage = () => {
 
                 .performance-card, .improvement-card, .resources-card {
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
-                    border-radius: 24px;
+                    border-radius: 20px;
                     padding: 1.5rem;
                 }
 
@@ -1974,7 +1834,7 @@ const RevisionPage = () => {
                     align-items: flex-start;
                     gap: 0.5rem;
                     padding: 1rem;
-                    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(37, 99, 235, 0.1));
+                    background: var(--app-amber-soft);
                     border-radius: 12px;
                     margin-top: 1rem;
                 }
@@ -2051,16 +1911,6 @@ const RevisionPage = () => {
                         padding: 1rem;
                     }
                     
-                    .hero-title {
-                        font-size: 2rem;
-                    }
-                    
-                    .back-button {
-                        position: static;
-                        margin-bottom: 1rem;
-                        display: inline-flex;
-                    }
-                    
                     .flashcards-layout {
                         grid-template-columns: 1fr;
                     }
@@ -2123,7 +1973,8 @@ const RevisionPage = () => {
                     border: 1px solid var(--app-border);
                     border-radius: 20px;
                     padding: 2rem;
-                    backdrop-filter: blur(10px);
+                    
+                                    box-shadow: var(--app-shadow);
                 }
 
                 .mistakes-grid {
@@ -2144,7 +1995,7 @@ const RevisionPage = () => {
 
                 .mistake-card.due {
                     border-left: 4px solid var(--accent-red, #ef4444);
-                    background: linear-gradient(to right, rgba(239, 68, 68, 0.05), rgba(255, 255, 255, 0.02));
+                    background: var(--app-alert-soft);
                 }
 
                 .mistake-card.upcoming {
