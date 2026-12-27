@@ -1,1088 +1,1682 @@
 {
-  "2026": [
-    {
-      "id": "orig_chem_001",
-      "subject": "Chemistry",
-      "topic": "Some Basic Concepts in Chemistry",
-      "year": 2026,
-      "question": "How many moles are present in 8 g of methane, CH₄? (C = 12, H = 1)",
-      "options": [
-        "0.25 mol",
-        "1 mol",
-        "0.5 mol",
-        "2 mol"
-      ],
-      "correctAnswer": "0.5 mol",
-      "hint": "Moles = mass / molar mass.",
-      "explanation": "Molar mass of CH₄ = 12 + 4 = 16 g/mol. Moles = 8/16 = 0.5 mol.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_002",
-      "subject": "Chemistry",
-      "topic": "Some Basic Concepts in Chemistry",
-      "year": 2026,
-      "question": "A compound contains 40% carbon, 6.67% hydrogen and 53.33% oxygen by mass. Its empirical formula is (C = 12, H = 1, O = 16):",
-      "options": [
-        "CHO",
-        "CH₄O",
-        "C₂H₄O₂",
-        "CH₂O"
-      ],
-      "correctAnswer": "CH₂O",
-      "hint": "Divide percentages by atomic masses and take the simplest ratio.",
-      "explanation": "C: 40/12 = 3.33; H: 6.67/1 = 6.67; O: 53.33/16 = 3.33. Ratio = 1 : 2 : 1, so empirical formula is CH₂O.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_003",
-      "subject": "Chemistry",
-      "topic": "Some Basic Concepts in Chemistry",
-      "year": 2026,
-      "question": "For the reaction N₂ + 3H₂ → 2NH₃, if 1 mol N₂ and 2 mol H₂ are taken, the limiting reagent is:",
-      "options": [
-        "H₂",
-        "N₂",
-        "Both are consumed completely",
-        "Neither reacts"
-      ],
-      "correctAnswer": "H₂",
-      "hint": "Compare available moles with the stoichiometric requirement.",
-      "explanation": "1 mol N₂ needs 3 mol H₂, but only 2 mol H₂ is available, so H₂ runs out first: H₂ is limiting.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_004",
-      "subject": "Chemistry",
-      "topic": "Atomic Structure",
-      "year": 2026,
-      "question": "The number of radial nodes in a 3p orbital is:",
-      "options": [
-        "0",
-        "1",
-        "2",
-        "3"
-      ],
-      "correctAnswer": "1",
-      "hint": "Radial nodes = n − l − 1.",
-      "explanation": "For 3p, n = 3 and l = 1: radial nodes = 3 − 1 − 1 = 1.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_005",
-      "subject": "Chemistry",
-      "topic": "Atomic Structure",
-      "year": 2026,
-      "question": "Which set of quantum numbers is NOT allowed?",
-      "options": [
-        "n = 3, l = 2, m = −2",
-        "n = 2, l = 1, m = 0",
-        "n = 1, l = 1, m = 0",
-        "n = 4, l = 3, m = 3"
-      ],
-      "correctAnswer": "n = 1, l = 1, m = 0",
-      "hint": "l ranges from 0 to n − 1.",
-      "explanation": "For n = 1, l can only be 0. So n = 1, l = 1 is not allowed.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_006",
-      "subject": "Chemistry",
-      "topic": "Atomic Structure",
-      "year": 2026,
-      "question": "The wavelength of light emitted when an electron in hydrogen falls from n = 3 to n = 2 lies in which series?",
-      "options": [
-        "Lyman",
-        "Brackett",
-        "Paschen",
-        "Balmer"
-      ],
-      "correctAnswer": "Balmer",
-      "hint": "Series is named by the lower level n₁.",
-      "explanation": "Transitions ending at n = 2 form the Balmer series (visible region).",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_007",
-      "subject": "Chemistry",
-      "topic": "Chemical Bonding and Molecular Structure",
-      "year": 2026,
-      "question": "The shape of the NH₃ molecule is:",
-      "options": [
-        "Trigonal pyramidal",
-        "Trigonal planar",
-        "Tetrahedral",
-        "Square planar"
-      ],
-      "correctAnswer": "Trigonal pyramidal",
-      "hint": "Nitrogen has 3 bond pairs and 1 lone pair.",
-      "explanation": "Steric number 4 gives tetrahedral electron geometry; with one lone pair the molecular shape is trigonal pyramidal.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_008",
-      "subject": "Chemistry",
-      "topic": "Chemical Bonding and Molecular Structure",
-      "year": 2026,
-      "question": "The bond order of O₂ according to molecular orbital theory is:",
-      "options": [
-        "1",
-        "2",
-        "1.5",
-        "2.5"
-      ],
-      "correctAnswer": "2",
-      "hint": "Bond order = (bonding electrons − antibonding electrons)/2.",
-      "explanation": "O₂ has 10 bonding and 6 antibonding electrons in MO filling: bond order = (10 − 6)/2 = 2.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_009",
-      "subject": "Chemistry",
-      "topic": "Chemical Bonding and Molecular Structure",
-      "year": 2026,
-      "question": "Which molecule has zero dipole moment?",
-      "options": [
-        "NH₃",
-        "H₂O",
-        "CO₂",
-        "HCl"
-      ],
-      "correctAnswer": "CO₂",
-      "hint": "Check whether bond dipoles cancel by symmetry.",
-      "explanation": "CO₂ is linear and symmetric (O=C=O); the two C=O bond dipoles cancel, so net dipole moment is zero.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_010",
-      "subject": "Chemistry",
-      "topic": "Chemical Thermodynamics",
-      "year": 2026,
-      "question": "For a process, ΔH = −40 kJ/mol and ΔS = −100 J/mol·K. At what temperature is the process at equilibrium (ΔG = 0)?",
-      "options": [
-        "4000 K",
-        "40 K",
-        "0.4 K",
-        "400 K"
-      ],
-      "correctAnswer": "400 K",
-      "hint": "ΔG = ΔH − TΔS = 0 gives T = ΔH/ΔS.",
-      "explanation": "T = (−40000 J/mol)/(−100 J/mol·K) = 400 K.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_011",
-      "subject": "Chemistry",
-      "topic": "Chemical Thermodynamics",
-      "year": 2026,
-      "question": "Given C(s) + O₂(g) → CO₂(g), ΔH = −393 kJ/mol and CO(g) + ½O₂(g) → CO₂(g), ΔH = −283 kJ/mol, the enthalpy of formation of CO(g) is:",
-      "options": [
-        "−110 kJ/mol",
-        "−676 kJ/mol",
-        "+110 kJ/mol",
-        "−283 kJ/mol"
-      ],
-      "correctAnswer": "−110 kJ/mol",
-      "hint": "Subtract the second equation from the first (Hess's law).",
-      "explanation": "C + ½O₂ → CO: ΔH = −393 − (−283) = −110 kJ/mol.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_012",
-      "subject": "Chemistry",
-      "topic": "Chemical Thermodynamics",
-      "year": 2026,
-      "question": "A process has ΔH > 0 and ΔS > 0. It is spontaneous:",
-      "options": [
-        "At all temperatures",
-        "At high temperature",
-        "At no temperature",
-        "At low temperature"
-      ],
-      "correctAnswer": "At high temperature",
-      "hint": "ΔG = ΔH − TΔS must be negative.",
-      "explanation": "With ΔH > 0 and ΔS > 0, ΔG becomes negative only when TΔS > ΔH, i.e. at high temperature.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_013",
-      "subject": "Chemistry",
-      "topic": "Solutions",
-      "year": 2026,
-      "question": "The molarity of a solution containing 4 g NaOH (molar mass 40 g/mol) in 250 mL solution is:",
-      "options": [
-        "0.1 M",
-        "1.0 M",
-        "0.4 M",
-        "0.04 M"
-      ],
-      "correctAnswer": "0.4 M",
-      "hint": "Molarity = moles / volume in litres.",
-      "explanation": "Moles NaOH = 4/40 = 0.1 mol. Volume = 0.25 L. Molarity = 0.1/0.25 = 0.4 M.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_014",
-      "subject": "Chemistry",
-      "topic": "Solutions",
-      "year": 2026,
-      "question": "Which aqueous solution has the highest boiling point (same molality)?",
-      "options": [
-        "Glucose",
-        "NaCl",
-        "Urea",
-        "CaCl₂"
-      ],
-      "correctAnswer": "CaCl₂",
-      "hint": "Elevation in boiling point ∝ van't Hoff factor i.",
-      "explanation": "i values: glucose 1, urea 1, NaCl ≈ 2, CaCl₂ ≈ 3. CaCl₂ gives the largest ΔT_b, hence highest boiling point.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_015",
-      "subject": "Chemistry",
-      "topic": "Solutions",
-      "year": 2026,
-      "question": "The osmotic pressure of a 0.1 M solution at 300 K is (R = 0.082 L·atm/mol·K):",
-      "options": [
-        "2.46 atm",
-        "0.246 atm",
-        "24.6 atm",
-        "0.0246 atm"
-      ],
-      "correctAnswer": "2.46 atm",
-      "hint": "π = CRT.",
-      "explanation": "π = 0.1 × 0.082 × 300 = 2.46 atm.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_016",
-      "subject": "Chemistry",
-      "topic": "Equilibrium",
-      "year": 2026,
-      "question": "The pH of a 0.001 M HCl solution (complete dissociation) is:",
-      "options": [
-        "1",
-        "3",
-        "2",
-        "11"
-      ],
-      "correctAnswer": "3",
-      "hint": "pH = −log[H⁺].",
-      "explanation": "[H⁺] = 10⁻³ M, so pH = −log(10⁻³) = 3.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_017",
-      "subject": "Chemistry",
-      "topic": "Equilibrium",
-      "year": 2026,
-      "question": "For the reaction 2SO₂(g) + O₂(g) ⇌ 2SO₃(g), the relation between Kp and Kc is:",
-      "options": [
-        "Kp = Kc(RT)",
-        "Kp = Kc",
-        "Kp = Kc/(RT)",
-        "Kp = Kc(RT)²"
-      ],
-      "correctAnswer": "Kp = Kc/(RT)",
-      "hint": "Kp = Kc(RT)^Δn_g.",
-      "explanation": "Δn_g = 2 − (2 + 1) = −1, so Kp = Kc(RT)⁻¹ = Kc/(RT).",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_018",
-      "subject": "Chemistry",
-      "topic": "Redox Reactions and Electrochemistry",
-      "year": 2026,
-      "question": "For the cell Zn|Zn²⁺(1 M)||Cu²⁺(1 M)|Cu, given E°(Zn²⁺/Zn) = −0.76 V and E°(Cu²⁺/Cu) = +0.34 V, the standard cell emf is:",
-      "options": [
-        "0.42 V",
-        "0.34 V",
-        "−1.10 V",
-        "1.10 V"
-      ],
-      "correctAnswer": "1.10 V",
-      "hint": "E°_cell = E°_cathode − E°_anode.",
-      "explanation": "E°_cell = 0.34 − (−0.76) = 1.10 V.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_019",
-      "subject": "Chemistry",
-      "topic": "Chemical Kinetics",
-      "year": 2026,
-      "question": "For a zero-order reaction with rate constant k, the half-life is:",
-      "options": [
-        "[A]₀/(2k)",
-        "0.693/k",
-        "1/(k[A]₀)",
-        "[A]₀/k"
-      ],
-      "correctAnswer": "[A]₀/(2k)",
-      "hint": "For zero order, [A] = [A]₀ − kt; set [A] = [A]₀/2.",
-      "explanation": "[A]₀/2 = [A]₀ − kt₁/₂ gives kt₁/₂ = [A]₀/2, so t₁/₂ = [A]₀/(2k).",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_020",
-      "subject": "Chemistry",
-      "topic": "Chemical Kinetics",
-      "year": 2026,
-      "question": "The rate of a reaction doubles when the concentration of reactant A is doubled, and becomes four times when concentration of B is doubled (A fixed). The overall order is:",
-      "options": [
-        "1",
-        "3",
-        "2",
-        "4"
-      ],
-      "correctAnswer": "3",
-      "hint": "Order in A from doubling; order in B from quadrupling.",
-      "explanation": "Rate ∝ [A]¹ (doubles) and ∝ [B]² (quadruples). Overall order = 1 + 2 = 3.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_021",
-      "subject": "Chemistry",
-      "topic": "Classification of Elements and Periodicity in Properties",
-      "year": 2026,
-      "question": "Which has the smallest ionic radius?",
-      "options": [
-        "Na⁺",
-        "Mg²⁺",
-        "Al³⁺",
-        "O²⁻"
-      ],
-      "correctAnswer": "Al³⁺",
-      "hint": "Na⁺, Mg²⁺, Al³⁺ are isoelectronic (10 electrons); more nuclear charge pulls electrons closer.",
-      "explanation": "All three cations have 10 electrons; Al³⁺ has the highest nuclear charge (13), so it is smallest. O²⁻ is much larger.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_022",
-      "subject": "Chemistry",
-      "topic": "Classification of Elements and Periodicity in Properties",
-      "year": 2026,
-      "question": "The first ionisation enthalpy is highest for:",
-      "options": [
-        "Na",
-        "Mg",
-        "Al",
-        "Si"
-      ],
-      "correctAnswer": "Si",
-      "hint": "Ionisation enthalpy generally increases across a period (with Mg > Al exception).",
-      "explanation": "Across period 3, IE₁ increases overall; Si has the highest among Na, Mg, Al, Si (Mg > Al is the known exception, but Si exceeds both).",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_023",
-      "subject": "Chemistry",
-      "topic": "Classification of Elements and Periodicity in Properties",
-      "year": 2026,
-      "question": "Which oxide is amphoteric?",
-      "options": [
-        "Al₂O₃",
-        "MgO",
-        "Na₂O",
-        "CO₂"
-      ],
-      "correctAnswer": "Al₂O₃",
-      "hint": "Amphoteric oxides react with both acids and bases.",
-      "explanation": "Al₂O₃ reacts with both acids and alkalis, so it is amphoteric. Na₂O, MgO are basic; CO₂ is acidic.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_024",
-      "subject": "Chemistry",
-      "topic": "p-Block Elements",
-      "year": 2026,
-      "question": "The inert pair effect is most pronounced in which group-13 element, making its +1 oxidation state most stable?",
-      "options": [
-        "Boron",
-        "Thallium",
-        "Gallium",
-        "Aluminium"
-      ],
-      "correctAnswer": "Thallium",
-      "hint": "Inert pair effect increases down the group.",
-      "explanation": "Down group 13 the ns² pair becomes increasingly reluctant to bond; for thallium the +1 state is most stable.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_025",
-      "subject": "Chemistry",
-      "topic": "p-Block Elements",
-      "year": 2026,
-      "question": "The correct order of acidic strength of the oxides is:",
-      "options": [
-        "CO₂ < SiO₂ < GeO₂",
-        "SiO₂ < CO₂ < GeO₂",
-        "GeO₂ < SiO₂ < CO₂",
-        "CO₂ < GeO₂ < SiO₂"
-      ],
-      "correctAnswer": "GeO₂ < SiO₂ < CO₂",
-      "hint": "Acidic character of group-14 dioxides decreases down the group.",
-      "explanation": "Down group 14, oxides become less acidic: CO₂ (acidic) > SiO₂ (weakly acidic) > GeO₂ (amphoteric/acidic, weaker). So GeO₂ < SiO₂ < CO₂.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_026",
-      "subject": "Chemistry",
-      "topic": "d- and f-Block Elements",
-      "year": 2026,
-      "question": "The oxidation state of chromium in K₂Cr₂O₇ is:",
-      "options": [
-        "+3",
-        "+2",
-        "+7",
-        "+6"
-      ],
-      "correctAnswer": "+6",
-      "hint": "Sum of oxidation states = 0; K is +1, O is −2.",
-      "explanation": "2(+1) + 2x + 7(−2) = 0 → 2x = 12 → x = +6.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_027",
-      "subject": "Chemistry",
-      "topic": "d- and f-Block Elements",
-      "year": 2026,
-      "question": "The spin-only magnetic moment of Fe³⁺ (atomic number of Fe = 26) is approximately:",
-      "options": [
-        "5.92 BM",
-        "3.87 BM",
-        "1.73 BM",
-        "4.90 BM"
-      ],
-      "correctAnswer": "5.92 BM",
-      "hint": "μ = √[n(n+2)] BM, n = unpaired electrons.",
-      "explanation": "Fe³⁺ is 3d⁵ with 5 unpaired electrons. μ = √(5×7) = √35 ≈ 5.92 BM.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_028",
-      "subject": "Chemistry",
-      "topic": "d- and f-Block Elements",
-      "year": 2026,
-      "question": "Lanthanoid contraction is due to:",
-      "options": [
-        "Strong shielding by 4f electrons",
-        "Poor shielding by 4f electrons",
-        "Increase in number of shells",
-        "Relativistic effect only"
-      ],
-      "correctAnswer": "Poor shielding by 4f electrons",
-      "hint": "4f electrons shield the increasing nuclear charge poorly.",
-      "explanation": "As atomic number increases across lanthanoids, 4f electrons shield poorly, so effective nuclear charge rises and size contracts.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_029",
-      "subject": "Chemistry",
-      "topic": "Co-ordination Compounds",
-      "year": 2026,
-      "question": "The coordination number of the metal in [Co(NH₃)₆]³⁺ is:",
-      "options": [
-        "3",
-        "9",
-        "6",
-        "12"
-      ],
-      "correctAnswer": "6",
-      "hint": "Count donor atoms attached to the metal.",
-      "explanation": "Six NH₃ ligands, each monodentate, so coordination number = 6.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_030",
-      "subject": "Chemistry",
-      "topic": "Co-ordination Compounds",
-      "year": 2026,
-      "question": "The IUPAC name of [Cu(NH₃)₄]SO₄ is:",
-      "options": [
-        "Ammonium copper sulphate",
-        "Copper tetraammine sulphate",
-        "Tetraamminecopper(I) sulphate",
-        "Tetraamminecopper(II) sulphate"
-      ],
-      "correctAnswer": "Tetraamminecopper(II) sulphate",
-      "hint": "Find oxidation state of Cu: 4 NH₃ neutral, SO₄²⁻, so Cu is +2.",
-      "explanation": "Cu is +2 with four ammine ligands: tetraamminecopper(II) sulphate.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_031",
-      "subject": "Chemistry",
-      "topic": "Co-ordination Compounds",
-      "year": 2026,
-      "question": "Which ligand is bidentate?",
-      "options": [
-        "Ethane-1,2-diamine (en)",
-        "Cl⁻",
-        "NH₃",
-        "H₂O"
-      ],
-      "correctAnswer": "Ethane-1,2-diamine (en)",
-      "hint": "Bidentate ligands bind through two donor atoms.",
-      "explanation": "Ethane-1,2-diamine (en) has two nitrogen donor atoms and binds at two sites; the others are monodentate.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_032",
-      "subject": "Chemistry",
-      "topic": "Purification and Characterisation of Organic Compounds",
-      "year": 2026,
-      "question": "In Lassaigne's test, nitrogen in an organic compound is detected by the formation of:",
-      "options": [
-        "Violet colour with sodium nitroprusside",
-        "Prussian blue colour",
-        "Black precipitate",
-        "Yellow precipitate"
-      ],
-      "correctAnswer": "Prussian blue colour",
-      "hint": "Sodium fusion converts N to NaCN, which forms ferric ferrocyanide.",
-      "explanation": "NaCN + FeSO₄/FeCl₃ gives Prussian blue (Fe₄[Fe(CN)₆]₃), confirming nitrogen.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_033",
-      "subject": "Chemistry",
-      "topic": "Purification and Characterisation of Organic Compounds",
-      "year": 2026,
-      "question": "A mixture of two liquids with boiling points differing by less than 25 K is best separated by:",
-      "options": [
-        "Simple distillation",
-        "Filtration",
-        "Fractional distillation",
-        "Sublimation"
-      ],
-      "correctAnswer": "Fractional distillation",
-      "hint": "Close boiling points need repeated vaporisation–condensation.",
-      "explanation": "Fractional distillation, using a fractionating column, separates liquids with close boiling points.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_034",
-      "subject": "Chemistry",
-      "topic": "Purification and Characterisation of Organic Compounds",
-      "year": 2026,
-      "question": "In paper chromatography, a compound travels 3 cm while the solvent front travels 10 cm. Its R_f value is:",
-      "options": [
-        "3.33",
-        "30",
-        "0.7",
-        "0.3"
-      ],
-      "correctAnswer": "0.3",
-      "hint": "R_f = distance moved by compound / distance moved by solvent front.",
-      "explanation": "R_f = 3/10 = 0.3.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_035",
-      "subject": "Chemistry",
-      "topic": "Some Basic Principles of Organic Chemistry",
-      "year": 2026,
-      "question": "The most stable carbocation among the following is:",
-      "options": [
-        "(CH₃)₃C⁺",
-        "CH₃CH₂⁺",
-        "(CH₃)₂CH⁺",
-        "CH₃⁺"
-      ],
-      "correctAnswer": "(CH₃)₃C⁺",
-      "hint": "Alkyl groups stabilise carbocations by hyperconjugation and +I effect.",
-      "explanation": "Stability order: tertiary > secondary > primary > methyl. (CH₃)₃C⁺ is tertiary, most stable.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_036",
-      "subject": "Chemistry",
-      "topic": "Some Basic Principles of Organic Chemistry",
-      "year": 2026,
-      "question": "Which of the following is an electrophile?",
-      "options": [
-        "OH⁻",
-        "NO₂⁺",
-        "NH₃",
-        "H₂O"
-      ],
-      "correctAnswer": "NO₂⁺",
-      "hint": "Electrophiles are electron-seeking (electron-deficient) species.",
-      "explanation": "NO₂⁺ (nitronium ion) is electron-deficient and accepts an electron pair: an electrophile.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_037",
-      "subject": "Chemistry",
-      "topic": "Some Basic Principles of Organic Chemistry",
-      "year": 2026,
-      "question": "The IUPAC name of CH₃–CH(CH₃)–CH₂–CH₃ is:",
-      "options": [
-        "Pentane",
-        "3-methylbutane",
-        "2-methylbutane",
-        "2,2-dimethylpropane"
-      ],
-      "correctAnswer": "2-methylbutane",
-      "hint": "Longest chain has 4 carbons with a methyl branch; number to give lowest locant.",
-      "explanation": "Parent chain: butane; methyl substituent at carbon 2 → 2-methylbutane.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_038",
-      "subject": "Chemistry",
-      "topic": "Hydrocarbons",
-      "year": 2026,
-      "question": "Propene reacts with HBr in the absence of peroxide. The major product is:",
-      "options": [
-        "1-bromopropane",
-        "Propane",
-        "1,2-dibromopropane",
-        "2-bromopropane"
-      ],
-      "correctAnswer": "2-bromopropane",
-      "hint": "Markovnikov addition: Br goes to the more substituted carbon.",
-      "explanation": "H⁺ adds to give the more stable secondary carbocation; Br⁻ attacks there, giving 2-bromopropane.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_039",
-      "subject": "Chemistry",
-      "topic": "Hydrocarbons",
-      "year": 2026,
-      "question": "Benzene reacts with CH₃Cl in presence of anhydrous AlCl₃ to give:",
-      "options": [
-        "Toluene",
-        "Chlorobenzene",
-        "Benzyl chloride",
-        "m-xylene"
-      ],
-      "correctAnswer": "Toluene",
-      "hint": "Friedel–Crafts alkylation.",
-      "explanation": "AlCl₃ generates CH₃⁺ electrophile, which substitutes a ring hydrogen: product is toluene (methylbenzene).",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_040",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Halogens",
-      "year": 2026,
-      "question": "Which alkyl halide undergoes S_N1 reaction fastest?",
-      "options": [
-        "CH₃Cl",
-        "(CH₃)₃CCl",
-        "(CH₃)₂CHCl",
-        "CH₃CH₂Cl"
-      ],
-      "correctAnswer": "(CH₃)₃CCl",
-      "hint": "S_N1 rate depends on carbocation stability.",
-      "explanation": "Tertiary carbocation from (CH₃)₃CCl is most stable, so it reacts fastest by S_N1.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_041",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Halogens",
-      "year": 2026,
-      "question": "Chlorobenzene is less reactive than chloroethane towards nucleophilic substitution mainly because:",
-      "options": [
-        "Benzene ring repels nucleophiles by charge",
-        "Chlorine is more electronegative in chlorobenzene",
-        "C–Cl bond in chlorobenzene has partial double-bond character due to resonance",
-        "Chlorobenzene is insoluble in water"
-      ],
-      "correctAnswer": "C–Cl bond in chlorobenzene has partial double-bond character due to resonance",
-      "hint": "Lone pair of Cl conjugates with the ring.",
-      "explanation": "Resonance gives the C–Cl bond partial double-bond character, making it stronger and harder to break; sp² carbon also holds Cl tightly.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_042",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Halogens",
-      "year": 2026,
-      "question": "An optically active alkyl halide undergoing S_N1 reaction gives:",
-      "options": [
-        "Complete inversion",
-        "Complete retention",
-        "No reaction",
-        "Racemic mixture"
-      ],
-      "correctAnswer": "Racemic mixture",
-      "hint": "Planar carbocation can be attacked from either face.",
-      "explanation": "The planar sp² carbocation is attacked equally from both sides, giving a racemic (±) mixture.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_043",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Oxygen",
-      "year": 2026,
-      "question": "Which compound gives a positive Tollens' test (silver mirror)?",
-      "options": [
-        "Acetaldehyde",
-        "Acetone",
-        "Ethanol",
-        "Acetic acid"
-      ],
-      "correctAnswer": "Acetaldehyde",
-      "hint": "Tollens' reagent oxidises aldehydes, not ketones.",
-      "explanation": "Acetaldehyde is an aldehyde and reduces Tollens' reagent to metallic silver; acetone (ketone) does not.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_044",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Oxygen",
-      "year": 2026,
-      "question": "Phenol reacts with bromine water to give a white precipitate of:",
-      "options": [
-        "o-bromophenol",
-        "2,4,6-tribromophenol",
-        "p-bromophenol",
-        "Bromobenzene"
-      ],
-      "correctAnswer": "2,4,6-tribromophenol",
-      "hint": "–OH strongly activates ortho and para positions.",
-      "explanation": "Bromine water brominates all ortho/para positions, giving white precipitate of 2,4,6-tribromophenol.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_045",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Oxygen",
-      "year": 2026,
-      "question": "The correct order of acidic strength is:",
-      "options": [
-        "Ethanol > Phenol > Acetic acid",
-        "Phenol > Acetic acid > Ethanol",
-        "Acetic acid > Phenol > Ethanol",
-        "Acetic acid > Ethanol > Phenol"
-      ],
-      "correctAnswer": "Acetic acid > Phenol > Ethanol",
-      "hint": "Compare stability of conjugate bases: carboxylate > phenoxide > alkoxide.",
-      "explanation": "Acetic acid (pKa ≈ 4.8) > phenol (pKa ≈ 10) > ethanol (pKa ≈ 16).",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_046",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Nitrogen",
-      "year": 2026,
-      "question": "Which amine is most basic in aqueous solution?",
-      "options": [
-        "Aniline",
-        "Ammonia",
-        "p-nitroaniline",
-        "Ethylamine"
-      ],
-      "correctAnswer": "Ethylamine",
-      "hint": "Alkyl groups increase basicity (+I); aryl delocalisation decreases it.",
-      "explanation": "Ethylamine is more basic than ammonia due to +I effect of ethyl; aniline is much weaker as the lone pair is delocalised into the ring, and p-nitroaniline weaker still.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_047",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Nitrogen",
-      "year": 2026,
-      "question": "Benzene diazonium chloride reacts with phenol in alkaline medium to give an orange dye. This reaction is called:",
-      "options": [
-        "Coupling reaction",
-        "Sandmeyer reaction",
-        "Friedel–Crafts reaction",
-        "Carbylamine reaction"
-      ],
-      "correctAnswer": "Coupling reaction",
-      "hint": "Diazonium salt + activated aromatic ring → azo dye.",
-      "explanation": "Electrophilic substitution by diazonium ion on phenol forms p-hydroxyazobenzene (orange dye): azo coupling.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_048",
-      "subject": "Chemistry",
-      "topic": "Biomolecules",
-      "year": 2026,
-      "question": "Glucose and fructose are:",
-      "options": [
-        "Anomers",
-        "Functional isomers",
-        "Epimers",
-        "Identical"
-      ],
-      "correctAnswer": "Functional isomers",
-      "hint": "Glucose is an aldose; fructose is a ketose, same molecular formula C₆H₁₂O₆.",
-      "explanation": "Same formula but different functional group (aldehyde vs ketone): functional isomers.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_049",
-      "subject": "Chemistry",
-      "topic": "Biomolecules",
-      "year": 2026,
-      "question": "The two strands of DNA are held together by:",
-      "options": [
-        "Covalent bonds between bases",
-        "Ionic bonds",
-        "Hydrogen bonds between complementary bases",
-        "Peptide bonds"
-      ],
-      "correctAnswer": "Hydrogen bonds between complementary bases",
-      "hint": "A pairs with T and G pairs with C.",
-      "explanation": "Complementary base pairs are joined by hydrogen bonds (A=T, G≡C).",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_050",
-      "subject": "Chemistry",
-      "topic": "Biomolecules",
-      "year": 2026,
-      "question": "Deficiency of vitamin C causes:",
-      "options": [
-        "Night blindness",
-        "Beri-beri",
-        "Rickets",
-        "Scurvy"
-      ],
-      "correctAnswer": "Scurvy",
-      "hint": "Recall vitamin deficiency diseases.",
-      "explanation": "Vitamin C (ascorbic acid) deficiency causes scurvy. Night blindness: A; rickets: D; beri-beri: B₁.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_051",
-      "subject": "Chemistry",
-      "topic": "Principles Related to Practical Chemistry",
-      "year": 2026,
-      "question": "A salt gives a golden-yellow flame colour. The cation present is most likely:",
-      "options": [
-        "Na⁺",
-        "K⁺",
-        "Ca²⁺",
-        "Cu²⁺"
-      ],
-      "correctAnswer": "Na⁺",
-      "hint": "Flame colours: Na golden yellow, K lilac, Ca brick red, Cu green/blue.",
-      "explanation": "Golden-yellow flame indicates sodium, Na⁺.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_052",
-      "subject": "Chemistry",
-      "topic": "Principles Related to Practical Chemistry",
-      "year": 2026,
-      "question": "Which reagent is used to test for sulphate ions in solution?",
-      "options": [
-        "AgNO₃ solution",
-        "BaCl₂ solution (white precipitate insoluble in dilute HCl)",
-        "Dilute HCl (effervescence)",
-        "Lime water"
-      ],
-      "correctAnswer": "BaCl₂ solution (white precipitate insoluble in dilute HCl)",
-      "hint": "Ba²⁺ + SO₄²⁻ → BaSO₄ white precipitate.",
-      "explanation": "Barium chloride gives white BaSO₄ precipitate insoluble in dilute HCl, confirming sulphate.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    },
-    {
-      "id": "orig_chem_053",
-      "subject": "Chemistry",
-      "topic": "Principles Related to Practical Chemistry",
-      "year": 2026,
-      "question": "In qualitative analysis, H₂S gas in presence of dilute HCl precipitates which group of cations as sulphides?",
-      "options": [
-        "Group I",
-        "Group III",
-        "Group II",
-        "Group V"
-      ],
-      "correctAnswer": "Group II",
-      "hint": "Acidic medium keeps sulphide concentration low; only very insoluble sulphides precipitate.",
-      "explanation": "In dilute HCl, H₂S precipitates Group II cations (e.g. Cu²⁺, Pb²⁺, Cd²⁺) as sulphides.",
-      "syllabus": "jee-main-2026",
-      "source": "original-2026"
-    }
-  ],
-  "2024": [
-    {
-      "id": "2024_chem_1",
-      "subject": "Chemistry",
-      "topic": "Organic Compounds Containing Nitrogen",
-      "year": 2024,
-      "question": "Consider the following reaction sequence:\nBenzene → A (nitration) → B (reduction with Sn/HCl) → C (diazotization at 0°C) → D (Sandmeyer with CuCN) → E (hydrolysis)\n\nIdentify compound E.",
-      "options": [
-        "Benzaldehyde",
-        "Benzoic acid",
-        "Phenylacetic acid",
-        "Salicylic acid"
-      ],
-      "correctAnswer": "Benzoic acid",
-      "hint": "Sandmeyer with CuCN introduces a CN group. Hydrolysis of CN gives COOH (carboxylic acid).",
-      "explanation": "Step by step:\n1. Benzene + HNO₃/H₂SO₄ → Nitrobenzene (A)\n2. Nitrobenzene + Sn/HCl → Aniline (B) [PhNH₂]\n3. Aniline + NaNO₂/HCl at 0°C → Benzene diazonium chloride (C) [PhN₂⁺Cl⁻]\n4. Diazonium + CuCN (Sandmeyer) → Benzonitrile (D) [PhCN]\n5. Benzonitrile + H₂O/H⁺ (hydrolysis) → Benzoic acid (E) [PhCOOH]\n\nThe CN group hydrolyzes: R−CN + H₂O/H⁺ → R−COOH\nFinal product E = Benzoic acid\nAnswer: B",
-      "syllabus": "jee-main-2026",
-      "source": "legacy-bank"
-    },
-    {
-      "id": "2024_chem_2",
-      "subject": "Chemistry",
-      "topic": "Equilibrium",
-      "year": 2024,
-      "question": "For the reaction: N₂(g) + 3H₂(g) ⇌ 2NH₃(g)\n\nAt 500 K, Kp = 1.5 × 10⁻⁵ atm⁻². If the initial pressures are P(N₂) = 3 atm and P(H₂) = 9 atm, and the equilibrium pressure of NH₃ is found to be x atm, which of the following correctly relates Kp?",
-      "options": [
-        "Kp = x/[(3)(9)³]",
-        "Kp = x²/[3 × 9³]",
-        "Kp = x²/[(3−x/2)(9−3x/2)³]",
-        "Kp = x²/[(3)(9)³] only when x << initial pressures"
-      ],
-      "correctAnswer": "Kp = x²/[(3−x/2)(9−3x/2)³]",
-      "hint": "For every 2 mol NH₃ formed, 1 mol N₂ and 3 mol H₂ are consumed. Set up ICE table.",
-      "explanation": "N₂ + 3H₂ ⇌ 2NH₃\n\nICE table (in atm):\nN₂: 3 − x/2\nH₂: 9 − 3x/2\nNH₃: x\n\nKp = P(NH₃)²/[P(N₂) × P(H₂)³]\nKp = x²/[(3 − x/2)(9 − 3x/2)³]\n\nThis is the exact expression. An approximation assuming x is negligible would give x²/(3 × 9³) = x²/2187, which is only valid when x is very small; the exact expression above is the correct one.\nAnswer: C",
-      "syllabus": "jee-main-2026",
-      "source": "legacy-bank"
-    },
-    {
-      "id": "2024_chem_3",
-      "subject": "Chemistry",
-      "topic": "Redox Reactions and Electrochemistry",
-      "year": 2024,
-      "question": "In the electrolysis of acidified water, if 2.24 L of O₂ gas is collected at STP at the anode, what mass of H₂ is liberated at the cathode?\n\n(Molar mass: H₂ = 2 g/mol, O₂ = 32 g/mol; 1 mole of gas at STP = 22.4 L)",
-      "options": [
-        "0.1 g",
-        "0.2 g",
-        "0.8 g",
-        "0.4 g"
-      ],
-      "correctAnswer": "0.4 g",
-      "hint": "Moles of O₂ = 2.24/22.4. From stoichiometry: 2H₂O → 2H₂ + O₂, ratio H₂:O₂ = 2:1.",
-      "explanation": "n(O₂) = 2.24/22.4 = 0.1 mol. Overall electrolysis: 2H₂O → 2H₂ + O₂, so n(H₂) = 2 × 0.1 = 0.2 mol. Mass of H₂ = 0.2 × 2 = 0.4 g. Answer: D",
-      "syllabus": "jee-main-2026",
-      "source": "legacy-bank"
-    },
-    {
-      "id": "2024_chem_5",
-      "subject": "Chemistry",
-      "topic": "Redox Reactions and Electrochemistry",
-      "year": 2024,
-      "question": "The standard electrode potentials are:\nFe²⁺/Fe: −0.44 V\nFe³⁺/Fe²⁺: +0.77 V\n\nWhat is the standard electrode potential for Fe³⁺/Fe?",
-      "options": [
-        "+0.045 V",
-        "-0.036 V",
-        "+0.036 V",
-        "+0.33 V"
-      ],
-      "correctAnswer": "-0.036 V",
-      "hint": "Use ΔG = −nFE. Add the Gibbs free energies, not the potentials directly.",
-      "explanation": "We cannot simply add E° values. We must use ΔG° = −nFE°\n\nReaction 1: Fe³⁺ + e⁻ → Fe²⁺, E₁° = +0.77 V, n₁ = 1\nΔG₁° = −1 × F × 0.77 = −0.77F\n\nReaction 2: Fe²⁺ + 2e⁻ → Fe, E₂° = −0.44 V, n₂ = 2\nΔG₂° = −2 × F × (−0.44) = +0.88F\n\nTarget: Fe³⁺ + 3e⁻ → Fe, n₃ = 3\nΔG₃° = ΔG₁° + ΔG₂° = −0.77F + 0.88F = +0.11F\n\nE₃° = −ΔG₃°/(n₃F) = −0.11F/(3F) = −0.11/3 ≈ −0.036 V\n\nAnswer: B (−0.036 V)",
-      "syllabus": "jee-main-2026",
-      "source": "legacy-bank"
-    }
-  ],
-  "2023": [
-    {
-      "id": "2023_chem_1",
-      "subject": "Chemistry",
-      "topic": "p-Block Elements",
-      "year": 2023,
-      "question": "Which of the following orders of boiling points of hydrides of Group 16 elements is CORRECT?\n\nH₂O > H₂Te > H₂Se > H₂S",
-      "options": [
-        "H₂Te > H₂Se > H₂S > H₂O",
-        "H₂O > H₂S > H₂Se > H₂Te",
-        "H₂O > H₂Te > H₂Se > H₂S",
-        "H₂O > H₂Se > H₂S > H₂Te"
-      ],
-      "correctAnswer": "H₂O > H₂Te > H₂Se > H₂S",
-      "hint": "H₂O has anomalously high BP due to H-bonding. For H₂S, H₂Se, H₂Te — larger molecule = stronger van der Waals forces.",
-      "explanation": "Boiling Point Analysis for Group 16 Hydrides:\n\n1. H₂O: Has extensive hydrogen bonding (O−H···O). Anomalously HIGH boiling point: 100°C\n\n2. For H₂S, H₂Se, H₂Te (no H-bonding):\n   - Only London dispersion forces + dipole-dipole\n   - Larger molecule → more electrons → stronger London forces\n   - BP order: H₂Te > H₂Se > H₂S\n   - H₂Te: −2°C, H₂Se: −41°C, H₂S: −61°C\n\nOverall order: H₂O > H₂Te > H₂Se > H₂S\nAnswer: C",
-      "syllabus": "jee-main-2026",
-      "source": "legacy-bank"
-    },
-    {
-      "id": "2023_chem_2",
-      "subject": "Chemistry",
-      "topic": "Hydrocarbons",
-      "year": 2023,
-      "question": "A compound X has molecular formula C₈H₈. It decolorizes bromine water, and ozonolysis of X gives benzaldehyde and formaldehyde. X is:",
-      "options": [
-        "Ethylbenzene",
-        "Phenylacetylene",
-        "ortho-Xylene",
-        "Styrene"
-      ],
-      "correctAnswer": "Styrene",
-      "hint": "Ozonolysis cleaves C=C; work backwards from the two carbonyl products.",
-      "explanation": "Benzaldehyde (C₆H₅CHO) + formaldehyde (HCHO) from ozonolysis means the double bond was C₆H₅–CH=CH₂, i.e. styrene (C₈H₈), which also decolorizes bromine water. Ethylbenzene and xylene are C₈H₁₀ and do not decolorize bromine water; phenylacetylene is C₈H₆. Answer: D",
-      "syllabus": "jee-main-2026",
-      "source": "legacy-bank"
-    },
-    {
-      "id": "2023_chem_3",
-      "subject": "Chemistry",
-      "topic": "Chemical Kinetics",
-      "year": 2023,
-      "question": "For a first-order reaction, the time taken for 75% completion is:\n(Given: ln 2 = 0.693)",
-      "options": [
-        "2 × t₁/₂",
-        "1.5 × t₁/₂",
-        "t₁/₂",
-        "4 × t₁/₂"
-      ],
-      "correctAnswer": "2 × t₁/₂",
-      "hint": "After 1 half-life: 50% left. After 2 half-lives: 25% left → 75% complete.",
-      "explanation": "For a first-order reaction:\nAfter 1 half-life (t₁/₂): 50% reacted, 50% remaining\nAfter 2 half-lives (2t₁/₂): 75% reacted, 25% remaining ✓\n\nVerification using formula:\nt = (2.303/k) × log[A₀/(A₀ − x)]\nFor 75% completion: x = 0.75A₀, remaining = 0.25A₀\nt = (2.303/k) × log(1/0.25)\nt = (2.303/k) × log(4)\nt = (2.303/k) × 2log(2)\nt = 2 × (2.303/k) × log(2)\nt = 2 × t₁/₂\n\nAnswer: A (2 × t₁/₂)",
-      "syllabus": "jee-main-2026",
-      "source": "legacy-bank"
-    }
-  ]
+ "2026": [
+  {
+   "id": "orig_chem_001",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "How many moles are present in 8 g of methane, CH₄? (C = 12, H = 1)",
+   "options": [
+    "0.25 mol",
+    "1 mol",
+    "0.5 mol",
+    "2 mol"
+   ],
+   "correctAnswer": "0.5 mol",
+   "hint": "Moles = mass / molar mass.",
+   "explanation": "Molar mass of CH₄ = 12 + 4 = 16 g/mol. Moles = 8/16 = 0.5 mol.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_002",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "A compound contains 40% carbon, 6.67% hydrogen and 53.33% oxygen by mass. Its empirical formula is (C = 12, H = 1, O = 16):",
+   "options": [
+    "CHO",
+    "CH₄O",
+    "C₂H₄O₂",
+    "CH₂O"
+   ],
+   "correctAnswer": "CH₂O",
+   "hint": "Divide percentages by atomic masses and take the simplest ratio.",
+   "explanation": "C: 40/12 = 3.33; H: 6.67/1 = 6.67; O: 53.33/16 = 3.33. Ratio = 1 : 2 : 1, so empirical formula is CH₂O.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_003",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "For the reaction N₂ + 3H₂ → 2NH₃, if 1 mol N₂ and 2 mol H₂ are taken, the limiting reagent is:",
+   "options": [
+    "H₂",
+    "N₂",
+    "Both are consumed completely",
+    "Neither reacts"
+   ],
+   "correctAnswer": "H₂",
+   "hint": "Compare available moles with the stoichiometric requirement.",
+   "explanation": "1 mol N₂ needs 3 mol H₂, but only 2 mol H₂ is available, so H₂ runs out first: H₂ is limiting.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_004",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "The number of radial nodes in a 3p orbital is:",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "correctAnswer": "1",
+   "hint": "Radial nodes = n − l − 1.",
+   "explanation": "For 3p, n = 3 and l = 1: radial nodes = 3 − 1 − 1 = 1.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_005",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "Which set of quantum numbers is NOT allowed?",
+   "options": [
+    "n = 3, l = 2, m = −2",
+    "n = 2, l = 1, m = 0",
+    "n = 1, l = 1, m = 0",
+    "n = 4, l = 3, m = 3"
+   ],
+   "correctAnswer": "n = 1, l = 1, m = 0",
+   "hint": "l ranges from 0 to n − 1.",
+   "explanation": "For n = 1, l can only be 0. So n = 1, l = 1 is not allowed.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_006",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "The wavelength of light emitted when an electron in hydrogen falls from n = 3 to n = 2 lies in which series?",
+   "options": [
+    "Lyman",
+    "Brackett",
+    "Paschen",
+    "Balmer"
+   ],
+   "correctAnswer": "Balmer",
+   "hint": "Series is named by the lower level n₁.",
+   "explanation": "Transitions ending at n = 2 form the Balmer series (visible region).",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_007",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "The shape of the NH₃ molecule is:",
+   "options": [
+    "Trigonal pyramidal",
+    "Trigonal planar",
+    "Tetrahedral",
+    "Square planar"
+   ],
+   "correctAnswer": "Trigonal pyramidal",
+   "hint": "Nitrogen has 3 bond pairs and 1 lone pair.",
+   "explanation": "Steric number 4 gives tetrahedral electron geometry; with one lone pair the molecular shape is trigonal pyramidal.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_008",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "The bond order of O₂ according to molecular orbital theory is:",
+   "options": [
+    "1",
+    "2",
+    "1.5",
+    "2.5"
+   ],
+   "correctAnswer": "2",
+   "hint": "Bond order = (bonding electrons − antibonding electrons)/2.",
+   "explanation": "O₂ has 10 bonding and 6 antibonding electrons in MO filling: bond order = (10 − 6)/2 = 2.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_009",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "Which molecule has zero dipole moment?",
+   "options": [
+    "NH₃",
+    "H₂O",
+    "CO₂",
+    "HCl"
+   ],
+   "correctAnswer": "CO₂",
+   "hint": "Check whether bond dipoles cancel by symmetry.",
+   "explanation": "CO₂ is linear and symmetric (O=C=O); the two C=O bond dipoles cancel, so net dipole moment is zero.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_010",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "For a process, ΔH = −40 kJ/mol and ΔS = −100 J/mol·K. At what temperature is the process at equilibrium (ΔG = 0)?",
+   "options": [
+    "4000 K",
+    "40 K",
+    "0.4 K",
+    "400 K"
+   ],
+   "correctAnswer": "400 K",
+   "hint": "ΔG = ΔH − TΔS = 0 gives T = ΔH/ΔS.",
+   "explanation": "T = (−40000 J/mol)/(−100 J/mol·K) = 400 K.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_011",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "Given C(s) + O₂(g) → CO₂(g), ΔH = −393 kJ/mol and CO(g) + ½O₂(g) → CO₂(g), ΔH = −283 kJ/mol, the enthalpy of formation of CO(g) is:",
+   "options": [
+    "−110 kJ/mol",
+    "−676 kJ/mol",
+    "+110 kJ/mol",
+    "−283 kJ/mol"
+   ],
+   "correctAnswer": "−110 kJ/mol",
+   "hint": "Subtract the second equation from the first (Hess's law).",
+   "explanation": "C + ½O₂ → CO: ΔH = −393 − (−283) = −110 kJ/mol.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_012",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "A process has ΔH > 0 and ΔS > 0. It is spontaneous:",
+   "options": [
+    "At all temperatures",
+    "At high temperature",
+    "At no temperature",
+    "At low temperature"
+   ],
+   "correctAnswer": "At high temperature",
+   "hint": "ΔG = ΔH − TΔS must be negative.",
+   "explanation": "With ΔH > 0 and ΔS > 0, ΔG becomes negative only when TΔS > ΔH, i.e. at high temperature.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_013",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "The molarity of a solution containing 4 g NaOH (molar mass 40 g/mol) in 250 mL solution is:",
+   "options": [
+    "0.1 M",
+    "1.0 M",
+    "0.4 M",
+    "0.04 M"
+   ],
+   "correctAnswer": "0.4 M",
+   "hint": "Molarity = moles / volume in litres.",
+   "explanation": "Moles NaOH = 4/40 = 0.1 mol. Volume = 0.25 L. Molarity = 0.1/0.25 = 0.4 M.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_014",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "Which aqueous solution has the highest boiling point (same molality)?",
+   "options": [
+    "Glucose",
+    "NaCl",
+    "Urea",
+    "CaCl₂"
+   ],
+   "correctAnswer": "CaCl₂",
+   "hint": "Elevation in boiling point ∝ van't Hoff factor i.",
+   "explanation": "i values: glucose 1, urea 1, NaCl ≈ 2, CaCl₂ ≈ 3. CaCl₂ gives the largest ΔT_b, hence highest boiling point.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_015",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "The osmotic pressure of a 0.1 M solution at 300 K is (R = 0.082 L·atm/mol·K):",
+   "options": [
+    "2.46 atm",
+    "0.246 atm",
+    "24.6 atm",
+    "0.0246 atm"
+   ],
+   "correctAnswer": "2.46 atm",
+   "hint": "π = CRT.",
+   "explanation": "π = 0.1 × 0.082 × 300 = 2.46 atm.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_016",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "The pH of a 0.001 M HCl solution (complete dissociation) is:",
+   "options": [
+    "1",
+    "3",
+    "2",
+    "11"
+   ],
+   "correctAnswer": "3",
+   "hint": "pH = −log[H⁺].",
+   "explanation": "[H⁺] = 10⁻³ M, so pH = −log(10⁻³) = 3.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_017",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "For the reaction 2SO₂(g) + O₂(g) ⇌ 2SO₃(g), the relation between Kp and Kc is:",
+   "options": [
+    "Kp = Kc(RT)",
+    "Kp = Kc",
+    "Kp = Kc/(RT)",
+    "Kp = Kc(RT)²"
+   ],
+   "correctAnswer": "Kp = Kc/(RT)",
+   "hint": "Kp = Kc(RT)^Δn_g.",
+   "explanation": "Δn_g = 2 − (2 + 1) = −1, so Kp = Kc(RT)⁻¹ = Kc/(RT).",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_018",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2026,
+   "question": "For the cell Zn|Zn²⁺(1 M)||Cu²⁺(1 M)|Cu, given E°(Zn²⁺/Zn) = −0.76 V and E°(Cu²⁺/Cu) = +0.34 V, the standard cell emf is:",
+   "options": [
+    "0.42 V",
+    "0.34 V",
+    "−1.10 V",
+    "1.10 V"
+   ],
+   "correctAnswer": "1.10 V",
+   "hint": "E°_cell = E°_cathode − E°_anode.",
+   "explanation": "E°_cell = 0.34 − (−0.76) = 1.10 V.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_019",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2026,
+   "question": "For a zero-order reaction with rate constant k, the half-life is:",
+   "options": [
+    "[A]₀/(2k)",
+    "0.693/k",
+    "1/(k[A]₀)",
+    "[A]₀/k"
+   ],
+   "correctAnswer": "[A]₀/(2k)",
+   "hint": "For zero order, [A] = [A]₀ − kt; set [A] = [A]₀/2.",
+   "explanation": "[A]₀/2 = [A]₀ − kt₁/₂ gives kt₁/₂ = [A]₀/2, so t₁/₂ = [A]₀/(2k).",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_020",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2026,
+   "question": "The rate of a reaction doubles when the concentration of reactant A is doubled, and becomes four times when concentration of B is doubled (A fixed). The overall order is:",
+   "options": [
+    "1",
+    "3",
+    "2",
+    "4"
+   ],
+   "correctAnswer": "3",
+   "hint": "Order in A from doubling; order in B from quadrupling.",
+   "explanation": "Rate ∝ [A]¹ (doubles) and ∝ [B]² (quadruples). Overall order = 1 + 2 = 3.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_021",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "Which has the smallest ionic radius?",
+   "options": [
+    "Na⁺",
+    "Mg²⁺",
+    "Al³⁺",
+    "O²⁻"
+   ],
+   "correctAnswer": "Al³⁺",
+   "hint": "Na⁺, Mg²⁺, Al³⁺ are isoelectronic (10 electrons); more nuclear charge pulls electrons closer.",
+   "explanation": "All three cations have 10 electrons; Al³⁺ has the highest nuclear charge (13), so it is smallest. O²⁻ is much larger.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_022",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "The first ionisation enthalpy is highest for:",
+   "options": [
+    "Na",
+    "Mg",
+    "Al",
+    "Si"
+   ],
+   "correctAnswer": "Si",
+   "hint": "Ionisation enthalpy generally increases across a period (with Mg > Al exception).",
+   "explanation": "Across period 3, IE₁ increases overall; Si has the highest among Na, Mg, Al, Si (Mg > Al is the known exception, but Si exceeds both).",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_023",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "Which oxide is amphoteric?",
+   "options": [
+    "Al₂O₃",
+    "MgO",
+    "Na₂O",
+    "CO₂"
+   ],
+   "correctAnswer": "Al₂O₃",
+   "hint": "Amphoteric oxides react with both acids and bases.",
+   "explanation": "Al₂O₃ reacts with both acids and alkalis, so it is amphoteric. Na₂O, MgO are basic; CO₂ is acidic.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_024",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2026,
+   "question": "The inert pair effect is most pronounced in which group-13 element, making its +1 oxidation state most stable?",
+   "options": [
+    "Boron",
+    "Thallium",
+    "Gallium",
+    "Aluminium"
+   ],
+   "correctAnswer": "Thallium",
+   "hint": "Inert pair effect increases down the group.",
+   "explanation": "Down group 13 the ns² pair becomes increasingly reluctant to bond; for thallium the +1 state is most stable.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_025",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2026,
+   "question": "The correct order of acidic strength of the oxides is:",
+   "options": [
+    "CO₂ < SiO₂ < GeO₂",
+    "SiO₂ < CO₂ < GeO₂",
+    "GeO₂ < SiO₂ < CO₂",
+    "CO₂ < GeO₂ < SiO₂"
+   ],
+   "correctAnswer": "GeO₂ < SiO₂ < CO₂",
+   "hint": "Acidic character of group-14 dioxides decreases down the group.",
+   "explanation": "Down group 14, oxides become less acidic: CO₂ (acidic) > SiO₂ (weakly acidic) > GeO₂ (amphoteric/acidic, weaker). So GeO₂ < SiO₂ < CO₂.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_026",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "The oxidation state of chromium in K₂Cr₂O₇ is:",
+   "options": [
+    "+3",
+    "+2",
+    "+7",
+    "+6"
+   ],
+   "correctAnswer": "+6",
+   "hint": "Sum of oxidation states = 0; K is +1, O is −2.",
+   "explanation": "2(+1) + 2x + 7(−2) = 0 → 2x = 12 → x = +6.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_027",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "The spin-only magnetic moment of Fe³⁺ (atomic number of Fe = 26) is approximately:",
+   "options": [
+    "5.92 BM",
+    "3.87 BM",
+    "1.73 BM",
+    "4.90 BM"
+   ],
+   "correctAnswer": "5.92 BM",
+   "hint": "μ = √[n(n+2)] BM, n = unpaired electrons.",
+   "explanation": "Fe³⁺ is 3d⁵ with 5 unpaired electrons. μ = √(5×7) = √35 ≈ 5.92 BM.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_028",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "Lanthanoid contraction is due to:",
+   "options": [
+    "Strong shielding by 4f electrons",
+    "Poor shielding by 4f electrons",
+    "Increase in number of shells",
+    "Relativistic effect only"
+   ],
+   "correctAnswer": "Poor shielding by 4f electrons",
+   "hint": "4f electrons shield the increasing nuclear charge poorly.",
+   "explanation": "As atomic number increases across lanthanoids, 4f electrons shield poorly, so effective nuclear charge rises and size contracts.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_029",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "The coordination number of the metal in [Co(NH₃)₆]³⁺ is:",
+   "options": [
+    "3",
+    "9",
+    "6",
+    "12"
+   ],
+   "correctAnswer": "6",
+   "hint": "Count donor atoms attached to the metal.",
+   "explanation": "Six NH₃ ligands, each monodentate, so coordination number = 6.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_030",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "The IUPAC name of [Cu(NH₃)₄]SO₄ is:",
+   "options": [
+    "Ammonium copper sulphate",
+    "Copper tetraammine sulphate",
+    "Tetraamminecopper(I) sulphate",
+    "Tetraamminecopper(II) sulphate"
+   ],
+   "correctAnswer": "Tetraamminecopper(II) sulphate",
+   "hint": "Find oxidation state of Cu: 4 NH₃ neutral, SO₄²⁻, so Cu is +2.",
+   "explanation": "Cu is +2 with four ammine ligands: tetraamminecopper(II) sulphate.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_031",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "Which ligand is bidentate?",
+   "options": [
+    "Ethane-1,2-diamine (en)",
+    "Cl⁻",
+    "NH₃",
+    "H₂O"
+   ],
+   "correctAnswer": "Ethane-1,2-diamine (en)",
+   "hint": "Bidentate ligands bind through two donor atoms.",
+   "explanation": "Ethane-1,2-diamine (en) has two nitrogen donor atoms and binds at two sites; the others are monodentate.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_032",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "In Lassaigne's test, nitrogen in an organic compound is detected by the formation of:",
+   "options": [
+    "Violet colour with sodium nitroprusside",
+    "Prussian blue colour",
+    "Black precipitate",
+    "Yellow precipitate"
+   ],
+   "correctAnswer": "Prussian blue colour",
+   "hint": "Sodium fusion converts N to NaCN, which forms ferric ferrocyanide.",
+   "explanation": "NaCN + FeSO₄/FeCl₃ gives Prussian blue (Fe₄[Fe(CN)₆]₃), confirming nitrogen.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_033",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "A mixture of two liquids with boiling points differing by less than 25 K is best separated by:",
+   "options": [
+    "Simple distillation",
+    "Filtration",
+    "Fractional distillation",
+    "Sublimation"
+   ],
+   "correctAnswer": "Fractional distillation",
+   "hint": "Close boiling points need repeated vaporisation–condensation.",
+   "explanation": "Fractional distillation, using a fractionating column, separates liquids with close boiling points.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_034",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "In paper chromatography, a compound travels 3 cm while the solvent front travels 10 cm. Its R_f value is:",
+   "options": [
+    "3.33",
+    "30",
+    "0.7",
+    "0.3"
+   ],
+   "correctAnswer": "0.3",
+   "hint": "R_f = distance moved by compound / distance moved by solvent front.",
+   "explanation": "R_f = 3/10 = 0.3.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_035",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "The most stable carbocation among the following is:",
+   "options": [
+    "(CH₃)₃C⁺",
+    "CH₃CH₂⁺",
+    "(CH₃)₂CH⁺",
+    "CH₃⁺"
+   ],
+   "correctAnswer": "(CH₃)₃C⁺",
+   "hint": "Alkyl groups stabilise carbocations by hyperconjugation and +I effect.",
+   "explanation": "Stability order: tertiary > secondary > primary > methyl. (CH₃)₃C⁺ is tertiary, most stable.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_036",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "Which of the following is an electrophile?",
+   "options": [
+    "OH⁻",
+    "NO₂⁺",
+    "NH₃",
+    "H₂O"
+   ],
+   "correctAnswer": "NO₂⁺",
+   "hint": "Electrophiles are electron-seeking (electron-deficient) species.",
+   "explanation": "NO₂⁺ (nitronium ion) is electron-deficient and accepts an electron pair: an electrophile.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_037",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "The IUPAC name of CH₃–CH(CH₃)–CH₂–CH₃ is:",
+   "options": [
+    "Pentane",
+    "3-methylbutane",
+    "2-methylbutane",
+    "2,2-dimethylpropane"
+   ],
+   "correctAnswer": "2-methylbutane",
+   "hint": "Longest chain has 4 carbons with a methyl branch; number to give lowest locant.",
+   "explanation": "Parent chain: butane; methyl substituent at carbon 2 → 2-methylbutane.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_038",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2026,
+   "question": "Propene reacts with HBr in the absence of peroxide. The major product is:",
+   "options": [
+    "1-bromopropane",
+    "Propane",
+    "1,2-dibromopropane",
+    "2-bromopropane"
+   ],
+   "correctAnswer": "2-bromopropane",
+   "hint": "Markovnikov addition: Br goes to the more substituted carbon.",
+   "explanation": "H⁺ adds to give the more stable secondary carbocation; Br⁻ attacks there, giving 2-bromopropane.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_039",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2026,
+   "question": "Benzene reacts with CH₃Cl in presence of anhydrous AlCl₃ to give:",
+   "options": [
+    "Toluene",
+    "Chlorobenzene",
+    "Benzyl chloride",
+    "m-xylene"
+   ],
+   "correctAnswer": "Toluene",
+   "hint": "Friedel–Crafts alkylation.",
+   "explanation": "AlCl₃ generates CH₃⁺ electrophile, which substitutes a ring hydrogen: product is toluene (methylbenzene).",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_040",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "Which alkyl halide undergoes S_N1 reaction fastest?",
+   "options": [
+    "CH₃Cl",
+    "(CH₃)₃CCl",
+    "(CH₃)₂CHCl",
+    "CH₃CH₂Cl"
+   ],
+   "correctAnswer": "(CH₃)₃CCl",
+   "hint": "S_N1 rate depends on carbocation stability.",
+   "explanation": "Tertiary carbocation from (CH₃)₃CCl is most stable, so it reacts fastest by S_N1.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_041",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "Chlorobenzene is less reactive than chloroethane towards nucleophilic substitution mainly because:",
+   "options": [
+    "Benzene ring repels nucleophiles by charge",
+    "Chlorine is more electronegative in chlorobenzene",
+    "C–Cl bond in chlorobenzene has partial double-bond character due to resonance",
+    "Chlorobenzene is insoluble in water"
+   ],
+   "correctAnswer": "C–Cl bond in chlorobenzene has partial double-bond character due to resonance",
+   "hint": "Lone pair of Cl conjugates with the ring.",
+   "explanation": "Resonance gives the C–Cl bond partial double-bond character, making it stronger and harder to break; sp² carbon also holds Cl tightly.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_042",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "An optically active alkyl halide undergoing S_N1 reaction gives:",
+   "options": [
+    "Complete inversion",
+    "Complete retention",
+    "No reaction",
+    "Racemic mixture"
+   ],
+   "correctAnswer": "Racemic mixture",
+   "hint": "Planar carbocation can be attacked from either face.",
+   "explanation": "The planar sp² carbocation is attacked equally from both sides, giving a racemic (±) mixture.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_043",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "Which compound gives a positive Tollens' test (silver mirror)?",
+   "options": [
+    "Acetaldehyde",
+    "Acetone",
+    "Ethanol",
+    "Acetic acid"
+   ],
+   "correctAnswer": "Acetaldehyde",
+   "hint": "Tollens' reagent oxidises aldehydes, not ketones.",
+   "explanation": "Acetaldehyde is an aldehyde and reduces Tollens' reagent to metallic silver; acetone (ketone) does not.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_044",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "Phenol reacts with bromine water to give a white precipitate of:",
+   "options": [
+    "o-bromophenol",
+    "2,4,6-tribromophenol",
+    "p-bromophenol",
+    "Bromobenzene"
+   ],
+   "correctAnswer": "2,4,6-tribromophenol",
+   "hint": "–OH strongly activates ortho and para positions.",
+   "explanation": "Bromine water brominates all ortho/para positions, giving white precipitate of 2,4,6-tribromophenol.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_045",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "The correct order of acidic strength is:",
+   "options": [
+    "Ethanol > Phenol > Acetic acid",
+    "Phenol > Acetic acid > Ethanol",
+    "Acetic acid > Phenol > Ethanol",
+    "Acetic acid > Ethanol > Phenol"
+   ],
+   "correctAnswer": "Acetic acid > Phenol > Ethanol",
+   "hint": "Compare stability of conjugate bases: carboxylate > phenoxide > alkoxide.",
+   "explanation": "Acetic acid (pKa ≈ 4.8) > phenol (pKa ≈ 10) > ethanol (pKa ≈ 16).",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_046",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2026,
+   "question": "Which amine is most basic in aqueous solution?",
+   "options": [
+    "Aniline",
+    "Ammonia",
+    "p-nitroaniline",
+    "Ethylamine"
+   ],
+   "correctAnswer": "Ethylamine",
+   "hint": "Alkyl groups increase basicity (+I); aryl delocalisation decreases it.",
+   "explanation": "Ethylamine is more basic than ammonia due to +I effect of ethyl; aniline is much weaker as the lone pair is delocalised into the ring, and p-nitroaniline weaker still.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_047",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2026,
+   "question": "Benzene diazonium chloride reacts with phenol in alkaline medium to give an orange dye. This reaction is called:",
+   "options": [
+    "Coupling reaction",
+    "Sandmeyer reaction",
+    "Friedel–Crafts reaction",
+    "Carbylamine reaction"
+   ],
+   "correctAnswer": "Coupling reaction",
+   "hint": "Diazonium salt + activated aromatic ring → azo dye.",
+   "explanation": "Electrophilic substitution by diazonium ion on phenol forms p-hydroxyazobenzene (orange dye): azo coupling.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_048",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "Glucose and fructose are:",
+   "options": [
+    "Anomers",
+    "Functional isomers",
+    "Epimers",
+    "Identical"
+   ],
+   "correctAnswer": "Functional isomers",
+   "hint": "Glucose is an aldose; fructose is a ketose, same molecular formula C₆H₁₂O₆.",
+   "explanation": "Same formula but different functional group (aldehyde vs ketone): functional isomers.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_049",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "The two strands of DNA are held together by:",
+   "options": [
+    "Covalent bonds between bases",
+    "Ionic bonds",
+    "Hydrogen bonds between complementary bases",
+    "Peptide bonds"
+   ],
+   "correctAnswer": "Hydrogen bonds between complementary bases",
+   "hint": "A pairs with T and G pairs with C.",
+   "explanation": "Complementary base pairs are joined by hydrogen bonds (A=T, G≡C).",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_050",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "Deficiency of vitamin C causes:",
+   "options": [
+    "Night blindness",
+    "Beri-beri",
+    "Rickets",
+    "Scurvy"
+   ],
+   "correctAnswer": "Scurvy",
+   "hint": "Recall vitamin deficiency diseases.",
+   "explanation": "Vitamin C (ascorbic acid) deficiency causes scurvy. Night blindness: A; rickets: D; beri-beri: B₁.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_051",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "A salt gives a golden-yellow flame colour. The cation present is most likely:",
+   "options": [
+    "Na⁺",
+    "K⁺",
+    "Ca²⁺",
+    "Cu²⁺"
+   ],
+   "correctAnswer": "Na⁺",
+   "hint": "Flame colours: Na golden yellow, K lilac, Ca brick red, Cu green/blue.",
+   "explanation": "Golden-yellow flame indicates sodium, Na⁺.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_052",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "Which reagent is used to test for sulphate ions in solution?",
+   "options": [
+    "AgNO₃ solution",
+    "BaCl₂ solution (white precipitate insoluble in dilute HCl)",
+    "Dilute HCl (effervescence)",
+    "Lime water"
+   ],
+   "correctAnswer": "BaCl₂ solution (white precipitate insoluble in dilute HCl)",
+   "hint": "Ba²⁺ + SO₄²⁻ → BaSO₄ white precipitate.",
+   "explanation": "Barium chloride gives white BaSO₄ precipitate insoluble in dilute HCl, confirming sulphate.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "orig_chem_053",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "In qualitative analysis, H₂S gas in presence of dilute HCl precipitates which group of cations as sulphides?",
+   "options": [
+    "Group I",
+    "Group III",
+    "Group II",
+    "Group V"
+   ],
+   "correctAnswer": "Group II",
+   "hint": "Acidic medium keeps sulphide concentration low; only very insoluble sulphides precipitate.",
+   "explanation": "In dilute HCl, H₂S precipitates Group II cations (e.g. Cu²⁺, Pb²⁺, Cd²⁺) as sulphides.",
+   "syllabus": "jee-main-2026",
+   "source": "original-2026"
+  },
+  {
+   "id": "daily_20261227_chem_001",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "A 0.95 g mixture of Na₂CO₃ and NaHCO₃ is titrated with 0.20 M HCl. The phenolphthalein end point is reached at 25.0 mL and the methyl orange end point (total volume) at 75.0 mL. The mass percentage of Na₂CO₃ in the mixture is closest to:",
+   "options": [
+    "44.2%",
+    "55.8%",
+    "66.7%",
+    "33.3%"
+   ],
+   "correctAnswer": "55.8%",
+   "hint": "Track what each indicator end point converts: first carbonate to bicarbonate, then all bicarbonate to carbonic acid.",
+   "explanation": "Step 1: To phenolphthalein, CO₃²⁻ + H⁺ → HCO₃⁻, so moles Na₂CO₃ = 0.20 × 0.0250 = 0.0050 mol. Step 2: Total acid to methyl orange is 0.20 × 0.0750 = 0.0150 mol = 2(0.0050) + moles NaHCO₃, giving 0.0050 mol NaHCO₃. Step 3: Mass Na₂CO₃ = 0.0050 × 106 = 0.53 g, so percentage = 0.53/0.95 × 100 = 55.8%. Common mistake: treating the methyl orange volume as only the second stage instead of the total volume, or swapping the two component masses.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_002",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "For He⁺ in the n = 3 Bohr orbit, using a₀ = 0.529 Å and v₁(H) = 2.18 × 10⁶ m s⁻¹, the orbit radius and electron speed are respectively:",
+   "options": [
+    "4.76 Å and 1.45 × 10⁶ m s⁻¹",
+    "2.38 Å and 4.36 × 10⁶ m s⁻¹",
+    "2.38 Å and 1.45 × 10⁶ m s⁻¹",
+    "1.59 Å and 0.73 × 10⁶ m s⁻¹"
+   ],
+   "correctAnswer": "2.38 Å and 1.45 × 10⁶ m s⁻¹",
+   "hint": "Recall how Bohr radius and speed scale with n and nuclear charge Z.",
+   "explanation": "Step 1: r = a₀n²/Z = 0.529 × 9/2 = 2.38 Å. Step 2: v = v₁(H) × Z/n = 2.18 × 10⁶ × 2/3 = 1.45 × 10⁶ m s⁻¹. Common mistake: forgetting division by Z in the radius, or using Z/n² for speed instead of Z/n.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_003",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "A metal has threshold wavelength 400 nm. Light of wavelength 200 nm ejects photoelectrons (use hc = 1240 eV nm). If the intensity of the same 200 nm light is doubled, the stopping potential and photocurrent respectively:",
+   "options": [
+    "remain 3.1 V and double",
+    "become 6.2 V and double",
+    "remain 3.1 V and remain unchanged",
+    "become 6.2 V and remain unchanged"
+   ],
+   "correctAnswer": "remain 3.1 V and double",
+   "hint": "Separate the roles of photon energy, fixed by frequency, and photon number, fixed by intensity.",
+   "explanation": "Step 1: Work function φ = 1240/400 = 3.1 eV. Step 2: Photon energy = 1240/200 = 6.2 eV, so maximum kinetic energy = 6.2 − 3.1 = 3.1 eV and stopping potential = 3.1 V. Step 3: Doubling intensity at fixed wavelength doubles photon flux, so photocurrent doubles, but each photon still has the same energy, so stopping potential is unchanged. Common mistake: assuming brighter light gives each electron more energy.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_004",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "Which pair consists of one polar and one non-polar molecule, in that order?",
+   "options": [
+    "XeF₄ and SF₄",
+    "ClF₃ and SF₄",
+    "XeF₂ and XeF₄",
+    "SF₄ and XeF₄"
+   ],
+   "correctAnswer": "SF₄ and XeF₄",
+   "hint": "Draw the VSEPR shapes first; lone pairs decide whether bond dipoles cancel.",
+   "explanation": "Step 1: SF₄ has a see-saw shape (one lone pair on S), so bond dipoles do not cancel and it is polar. Step 2: XeF₄ is square planar with two lone pairs opposite each other; the four Xe–F dipoles cancel, so it is non-polar. ClF₃ (T-shaped) is also polar, and XeF₂ (linear) is non-polar, so the other pairs fail the stated order. Common mistake: judging polarity from bond polarity alone without checking molecular symmetry.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_005",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "For O₂⁺, O₂, O₂⁻ and O₂²⁻, the correct order of bond order is:",
+   "options": [
+    "O₂ > O₂⁺ > O₂⁻ > O₂²⁻",
+    "O₂²⁻ > O₂⁻ > O₂ > O₂⁺",
+    "O₂⁺ > O₂ > O₂⁻ > O₂²⁻",
+    "O₂⁺ > O₂⁻ > O₂ > O₂²⁻"
+   ],
+   "correctAnswer": "O₂⁺ > O₂ > O₂⁻ > O₂²⁻",
+   "hint": "Electrons are added to or removed from antibonding π* orbitals in this series.",
+   "explanation": "Step 1: O₂ has bond order 2 with two π* electrons. Step 2: Removing one π* electron (O₂⁺) raises bond order to 2.5; adding one (O₂⁻) lowers it to 1.5; adding two (O₂²⁻) lowers it to 1. Step 3: Hence O₂⁺ > O₂ > O₂⁻ > O₂²⁻. Common mistake: assuming a positive charge weakens the bond, when here ionisation removes an antibonding electron and strengthens it.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_006",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "A reaction has ΔH = −120 kJ mol⁻¹ and ΔS = −200 J K⁻¹ mol⁻¹, both independent of temperature. ΔG at 400 K and the temperature above which the reaction becomes non-spontaneous are respectively:",
+   "options": [
+    "−40 kJ mol⁻¹ and 600 K",
+    "−200 kJ mol⁻¹ and 600 K",
+    "−40 kJ mol⁻¹ and 400 K",
+    "40 kJ mol⁻¹ and 600 K"
+   ],
+   "correctAnswer": "−40 kJ mol⁻¹ and 600 K",
+   "hint": "Use ΔG = ΔH − TΔS and find where ΔG crosses zero.",
+   "explanation": "Step 1: ΔG at 400 K = −120 − 400 × (−0.200) = −120 + 80 = −40 kJ mol⁻¹. Step 2: Setting ΔG = 0 gives T = ΔH/ΔS = (−120)/(−0.200) = 600 K. Step 3: Because ΔS is negative, −TΔS is positive and grows with T, so above 600 K ΔG becomes positive. Common mistake: dropping the sign of ΔS or failing to convert joules to kilojoules.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_007",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "For C₂H₄(g) + 3O₂(g) → 2CO₂(g) + 2H₂O(l), ΔH = −1411 kJ mol⁻¹ at 298 K. ΔU for the reaction is closest to (R = 8.314 J K⁻¹ mol⁻¹):",
+   "options": [
+    "−1416.0 kJ mol⁻¹",
+    "−1411.0 kJ mol⁻¹",
+    "−1401.1 kJ mol⁻¹",
+    "−1406.0 kJ mol⁻¹"
+   ],
+   "correctAnswer": "−1406.0 kJ mol⁻¹",
+   "hint": "Count only gaseous moles when finding Δn(g), then relate ΔH and ΔU.",
+   "explanation": "Step 1: Δn(g) = 2 − (1 + 3) = −2; liquid water is not counted. Step 2: ΔH = ΔU + Δn(g)RT, so ΔU = ΔH − Δn(g)RT = −1411 − (−2 × 8.314 × 298/1000) = −1411 + 4.96 ≈ −1406.0 kJ mol⁻¹. Common mistake: counting liquid water as a gas, or applying the ΔnRT term with the wrong sign.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_008",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "A 0.10 molal aqueous solution of Na₂SO₄ shows freezing point depression of 0.465 K (Kf of water = 1.86 K kg mol⁻¹). The van't Hoff factor i and degree of dissociation α are respectively:",
+   "options": [
+    "i = 3.0, α = 1.00",
+    "i = 2.5, α = 0.75",
+    "i = 2.5, α = 0.50",
+    "i = 1.5, α = 0.25"
+   ],
+   "correctAnswer": "i = 2.5, α = 0.75",
+   "hint": "First get i from the observed depression, then relate i to α using the number of ions formed.",
+   "explanation": "Step 1: i = ΔTf/(Kf·m) = 0.465/(1.86 × 0.10) = 2.5. Step 2: Na₂SO₄ gives n = 3 ions, and i = 1 + (n − 1)α, so 2.5 = 1 + 2α and α = 0.75. Common mistake: using i = 1 + nα, or assuming complete dissociation (i = 3) despite the observed data.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_009",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "At a certain temperature the vapour pressure of pure water is 24.0 torr and that of an aqueous solution of a non-volatile solute is 22.8 torr. The molality of the solution is closest to:",
+   "options": [
+    "2.92 mol kg⁻¹",
+    "2.78 mol kg⁻¹",
+    "1.46 mol kg⁻¹",
+    "5.55 mol kg⁻¹"
+   ],
+   "correctAnswer": "2.92 mol kg⁻¹",
+   "hint": "Relative lowering equals the solute mole fraction exactly; solve for solute moles per 1000 g water without the dilute approximation.",
+   "explanation": "Step 1: (p° − p)/p° = (24.0 − 22.8)/24.0 = 0.050 = x(solute) = n/(n + 55.5) for 1000 g water. Step 2: Solving, n = 0.050 × 55.5/0.950 = 2.92 mol, so molality ≈ 2.92 mol kg⁻¹. Common mistake: using the dilute approximation n/55.5 = 0.050, which gives 2.78 and is inaccurate at this concentration.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_010",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "The pH of 0.10 M NH₄Cl solution is closest to (Kb of NH₃ = 1.8 × 10⁻⁵, Kw = 1.0 × 10⁻¹⁴):",
+   "options": [
+    "4.63",
+    "8.87",
+    "9.37",
+    "5.13"
+   ],
+   "correctAnswer": "5.13",
+   "hint": "NH₄⁺ is the conjugate acid of a weak base and hydrolyses to give H⁺.",
+   "explanation": "Step 1: Ka(NH₄⁺) = Kw/Kb = 1.0 × 10⁻¹⁴/1.8 × 10⁻⁵ = 5.6 × 10⁻¹⁰. Step 2: [H⁺] = √(Ka·C) = √(5.6 × 10⁻¹⁰ × 0.10) = 7.5 × 10⁻⁶ M. Step 3: pH = −log(7.5 × 10⁻⁶) ≈ 5.13, acidic as expected for a salt of weak base and strong acid. Common mistake: treating NH₄Cl as neutral, or using Kb directly instead of Ka of NH₄⁺.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_011",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "2.0 mol PCl₅ is placed in a 2.0 L vessel and dissociates as PCl₅(g) ⇌ PCl₃(g) + Cl₂(g). At equilibrium at 500 K the degree of dissociation is 0.50. Kc and Kp are respectively (R = 0.0821 L atm K⁻¹ mol⁻¹):",
+   "options": [
+    "Kc = 0.25 mol L⁻¹, Kp = 10.3 atm",
+    "Kc = 0.50 mol L⁻¹, Kp = 20.5 atm",
+    "Kc = 0.50 mol L⁻¹, Kp = 0.50 atm",
+    "Kc = 1.0 mol L⁻¹, Kp = 41.0 atm"
+   ],
+   "correctAnswer": "Kc = 0.50 mol L⁻¹, Kp = 20.5 atm",
+   "hint": "Convert equilibrium moles to concentrations using the vessel volume, then apply Kp = Kc(RT)^Δn.",
+   "explanation": "Step 1: At α = 0.50, moles are PCl₅ = 1.0, PCl₃ = 1.0, Cl₂ = 1.0 in 2.0 L, so each concentration is 0.50 M. Step 2: Kc = (0.50 × 0.50)/0.50 = 0.50 mol L⁻¹. Step 3: Δn = 1, so Kp = Kc·RT = 0.50 × 0.0821 × 500 ≈ 20.5 atm. Common mistake: using moles instead of concentrations in Kc, or forgetting the (RT)^Δn factor.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_012",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2026,
+   "question": "For the cell Zn(s) | Zn²⁺(0.010 M) || Cu²⁺(1.0 M) | Cu(s) with E°cell = 1.10 V at 298 K, the cell potential is closest to:",
+   "options": [
+    "1.041 V",
+    "1.100 V",
+    "1.159 V",
+    "1.218 V"
+   ],
+   "correctAnswer": "1.159 V",
+   "hint": "Write the reaction quotient for Zn + Cu²⁺ → Zn²⁺ + Cu and apply the Nernst equation with n = 2.",
+   "explanation": "Step 1: E = E° − (0.059/2) log([Zn²⁺]/[Cu²⁺]) = 1.10 − 0.0295 × log(0.010/1.0). Step 2: log(0.010) = −2, so E = 1.10 + 0.059 = 1.159 V. The low Zn²⁺ concentration drives the reaction forward and raises E above E°. Common mistake: inverting the reaction quotient, which gives 1.041 V.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_013",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2026,
+   "question": "In H₂S₂O₈ (peroxodisulphuric acid), the oxidation state of sulphur is:",
+   "options": [
+    "+7",
+    "+5",
+    "+4",
+    "+6"
+   ],
+   "correctAnswer": "+6",
+   "hint": "Use the structure: two oxygens are joined by a peroxide linkage and carry a different oxidation state.",
+   "explanation": "Step 1: H₂S₂O₈ contains one –O–O– peroxide linkage, so two oxygens have oxidation state −1 and the remaining six have −2. Step 2: With H at +1 and S at x: 2(+1) + 2x + 2(−1) + 6(−2) = 0, giving 2x = 12 and x = +6. Common mistake: treating all oxygens as −2, which gives the impossible value +7, above sulphur's group maximum.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_014",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2026,
+   "question": "A first-order reaction is 75% complete in 60 minutes. Its rate constant k and the time for 87.5% completion are respectively:",
+   "options": [
+    "k = 0.0116 min⁻¹, 90 min",
+    "k = 0.0231 min⁻¹, 90 min",
+    "k = 0.0231 min⁻¹, 120 min",
+    "k = 0.0462 min⁻¹, 90 min"
+   ],
+   "correctAnswer": "k = 0.0231 min⁻¹, 90 min",
+   "hint": "75% completion means two half-lives; 87.5% means three.",
+   "explanation": "Step 1: 75% complete leaves 25% = (1/2)², so two half-lives take 60 min and t½ = 30 min. Step 2: k = 0.693/t½ = 0.693/30 = 0.0231 min⁻¹. Step 3: 87.5% complete leaves 12.5% = (1/2)³, i.e. three half-lives = 90 min. Common mistake: assuming percentage completion grows linearly with time, which would wrongly give 70 min or 120 min.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_015",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2026,
+   "question": "For A + B → products, initial rates are: [A]=0.10, [B]=0.10, rate = 1.0 × 10⁻³; [A]=0.20, [B]=0.10, rate = 4.0 × 10⁻³; [A]=0.10, [B]=0.20, rate = 2.0 × 10⁻³ (concentrations in mol L⁻¹, rates in mol L⁻¹ s⁻¹). The rate law and k are:",
+   "options": [
+    "rate = k[A]²[B], k = 1.0 L² mol⁻² s⁻¹",
+    "rate = k[A][B], k = 0.10 L mol⁻¹ s⁻¹",
+    "rate = k[A][B]², k = 1.0 L² mol⁻² s⁻¹",
+    "rate = k[A]²[B]², k = 10 L³ mol⁻³ s⁻¹"
+   ],
+   "correctAnswer": "rate = k[A]²[B], k = 1.0 L² mol⁻² s⁻¹",
+   "hint": "Compare experiments where only one concentration changes, then substitute to find k and its units.",
+   "explanation": "Step 1: Doubling [A] at fixed [B] quadruples rate, so order in A is 2. Step 2: Doubling [B] at fixed [A] doubles rate, so order in B is 1; overall order 3. Step 3: k = rate/([A]²[B]) = 1.0 × 10⁻³/(0.010 × 0.10) = 1.0 L² mol⁻² s⁻¹. Common mistake: reading the stoichiometric coefficients as orders instead of using the data.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_016",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "Which statement about periodic trends in ionisation enthalpy, electron gain enthalpy and ionic radii is correct?",
+   "options": [
+    "First ionisation enthalpy: B > Be",
+    "Magnitude of electron gain enthalpy: F > Cl",
+    "First ionisation enthalpy: N > O > C",
+    "Ionic radius of isoelectronic species: Al³⁺ > Mg²⁺ > Na⁺"
+   ],
+   "correctAnswer": "First ionisation enthalpy: N > O > C",
+   "hint": "Look for half-filled subshell stability and for how nuclear charge affects isoelectronic size.",
+   "explanation": "Step 1: N (2p³, half-filled) has higher first ionisation enthalpy than O (2p⁴, paired electron repulsion), and both exceed C, so N > O > C is correct. Step 2: Be (2s² filled) exceeds B, Cl has more negative electron gain enthalpy than F due to small-size repulsion in F, and among isoelectronic Na⁺, Mg²⁺, Al³⁺ radius decreases as nuclear charge rises. Common mistake: applying periodic trends mechanically without the filled/half-filled subshell and size-repulsion exceptions.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_017",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2026,
+   "question": "The correct order of acidic strength of the oxoacids of chlorine is:",
+   "options": [
+    "HClO > HClO₂ > HClO₃ > HClO₄",
+    "HClO₄ > HClO₃ > HClO₂ > HClO",
+    "HClO₂ > HClO₄ > HClO > HClO₃",
+    "HClO₃ > HClO₄ > HClO₂ > HClO"
+   ],
+   "correctAnswer": "HClO₄ > HClO₃ > HClO₂ > HClO",
+   "hint": "More terminal oxygens on Cl withdraw electron density and stabilise the conjugate base by delocalisation.",
+   "explanation": "Step 1: Oxidation state of Cl rises from +1 in HClO to +7 in HClO₄. Step 2: Each extra non-hydroxyl oxygen stabilises the anion (ClO⁻ to ClO₄⁻) by inductive withdrawal and resonance delocalisation over more oxygens. Step 3: Hence HClO₄ > HClO₃ > HClO₂ > HClO. Common mistake: thinking more oxygens means more –OH groups; only one oxygen carries the acidic H in each acid.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_018",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2026,
+   "question": "Which set of shapes for xenon fluorides is correct?",
+   "options": [
+    "XeF₂ bent, XeF₄ tetrahedral, XeF₆ octahedral",
+    "XeF₂ linear, XeF₄ tetrahedral, XeF₆ pentagonal bipyramidal",
+    "XeF₂ bent, XeF₄ square planar, XeF₆ regular octahedral",
+    "XeF₂ linear, XeF₄ square planar, XeF₆ distorted octahedral"
+   ],
+   "correctAnswer": "XeF₂ linear, XeF₄ square planar, XeF₆ distorted octahedral",
+   "hint": "Count bond pairs plus lone pairs on Xe in each molecule and apply VSEPR.",
+   "explanation": "Step 1: XeF₂ has 2 bond pairs and 3 lone pairs; lone pairs occupy equatorial positions, giving a linear molecule. Step 2: XeF₄ has 4 bond pairs and 2 lone pairs opposite each other, giving square planar. Step 3: XeF₆ has 6 bond pairs and 1 lone pair, which distorts the octahedron. Common mistake: ignoring lone pairs and predicting shapes from bond pairs alone.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_019",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "The spin-only magnetic moments (in BM) of Mn²⁺, Fe²⁺ (high spin), Cu²⁺ and Zn²⁺ are respectively closest to:",
+   "options": [
+    "5.92, 4.90, 1.73, 0",
+    "4.90, 5.92, 1.73, 0",
+    "5.92, 4.90, 0, 1.73",
+    "3.87, 4.90, 1.73, 0"
+   ],
+   "correctAnswer": "5.92, 4.90, 1.73, 0",
+   "hint": "Find unpaired electrons from the d-electron count of each ion, then use √(n(n+2)).",
+   "explanation": "Step 1: Mn²⁺ is 3d⁵ (n = 5, μ = √35 = 5.92 BM); high-spin Fe²⁺ is 3d⁶ (n = 4, μ = √24 = 4.90 BM). Step 2: Cu²⁺ is 3d⁹ (n = 1, μ = √3 = 1.73 BM); Zn²⁺ is 3d¹⁰ (n = 0, μ = 0). Common mistake: using the neutral atom configurations instead of removing 4s electrons first when forming the ions.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_020",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "Which statement about lanthanoids and actinoids is correct?",
+   "options": [
+    "Ce⁴⁺ is a strong reducing agent because it attains 4f⁰ configuration",
+    "Eu²⁺ is readily oxidised because +3 is the only stable state for all lanthanoids",
+    "Zr and Hf have almost identical radii because of lanthanoid contraction",
+    "Actinoids show fewer oxidation states than lanthanoids because 5f orbitals are buried"
+   ],
+   "correctAnswer": "Zr and Hf have almost identical radii because of lanthanoid contraction",
+   "hint": "Think about poor shielding by 4f electrons and the relative energies of 5f, 6d and 7s orbitals.",
+   "explanation": "Step 1: Poor shielding by 4f electrons causes lanthanoid contraction, cancelling the expected size increase from Zr to Hf, so their radii are almost identical. Step 2: Ce⁴⁺ (4f⁰) is a strong oxidising agent, not reducing; Eu²⁺ (4f⁷ half-filled) is relatively stable; actinoids show more oxidation states because 5f, 6d and 7s are close in energy. Common mistake: reversing the oxidising/reducing character of Ce⁴⁺.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_021",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "In [Fe(CN)₆]³⁻ and [FeF₆]³⁻, the numbers of unpaired electrons are respectively:",
+   "options": [
+    "5 and 1",
+    "1 and 1",
+    "5 and 5",
+    "1 and 5"
+   ],
+   "correctAnswer": "1 and 5",
+   "hint": "CN⁻ is a strong-field ligand causing pairing; F⁻ is weak-field. Iron is Fe(III), d⁵, in both.",
+   "explanation": "Step 1: Fe³⁺ is 3d⁵ in both complexes. Step 2: CN⁻ produces large Δo, so electrons pair in t₂g: t₂g⁵ eg⁰, leaving 1 unpaired electron (low spin, d²sp³). Step 3: F⁻ produces small Δo, so the configuration is t₂g³ eg² with 5 unpaired electrons (high spin, sp³d²). Common mistake: assuming the same metal ion must have the same spin state regardless of ligand field strength.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_022",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "Which complex shows optical isomerism?",
+   "options": [
+    "[Co(en)₃]³⁺",
+    "[Co(NH₃)₄Cl₂]⁺",
+    "cis-[Pt(NH₃)₂Cl₂]",
+    "[Ni(CO)₄]"
+   ],
+   "correctAnswer": "[Co(en)₃]³⁺",
+   "hint": "Optical isomerism needs a non-superimposable mirror image, common with three bidentate ligands in octahedral geometry.",
+   "explanation": "Step 1: [Co(en)₃]³⁺ has three bidentate ethylenediamine ligands arranged like a propeller; it has no plane of symmetry and exists as non-superimposable d and l enantiomers. Step 2: [Co(NH₃)₄Cl₂]⁺ shows cis–trans geometrical isomerism, square planar cis-[Pt(NH₃)₂Cl₂] has a symmetry plane, and tetrahedral [Ni(CO)₄] with identical ligands is achiral. Common mistake: assuming any cis isomer is optically active.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_023",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "Which statement about estimation of elements in organic compounds is correct?",
+   "options": [
+    "Kjeldahl's method works well for nitro and azo compounds",
+    "Carius method is used for estimation of halogens and sulphur",
+    "Duma's method estimates nitrogen as ammonia gas",
+    "Lassaigne's test directly estimates the percentage of nitrogen"
+   ],
+   "correctAnswer": "Carius method is used for estimation of halogens and sulphur",
+   "hint": "Recall which method suits which element and where Kjeldahl's method fails.",
+   "explanation": "Step 1: In the Carius method the compound is heated with fuming HNO₃ in a sealed tube; halogens are precipitated as AgX and sulphur as BaSO₄, so it estimates halogens and sulphur. Step 2: Kjeldahl's method fails for nitro, azo and ring nitrogen because they are not converted to ammonium sulphate; Duma's method liberates N₂ gas, not NH₃; Lassaigne's test is only qualitative. Common mistake: treating Lassaigne's fusion test as a quantitative estimation.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_024",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "The correct order of acidic strength of benzoic acid, p-nitrophenol, phenol and ethanol is:",
+   "options": [
+    "Ethanol > phenol > p-nitrophenol > benzoic acid",
+    "Phenol > benzoic acid > ethanol > p-nitrophenol",
+    "Benzoic acid > p-nitrophenol > phenol > ethanol",
+    "p-Nitrophenol > benzoic acid > phenol > ethanol"
+   ],
+   "correctAnswer": "Benzoic acid > p-nitrophenol > phenol > ethanol",
+   "hint": "Compare conjugate base stability: carboxylate resonance, nitro-group withdrawal, phenoxide resonance, alkoxide localisation.",
+   "explanation": "Step 1: Benzoate is stabilised by resonance over two oxygens (pKa ≈ 4.2), making benzoic acid strongest here. Step 2: p-Nitrophenoxide is further stabilised by the –NO₂ group (pKa ≈ 7.2) versus phenoxide (pKa ≈ 10). Step 3: Ethoxide has localised charge with no resonance (pKa ≈ 16), so ethanol is weakest. Common mistake: ranking phenol above carboxylic acids because both contain an –OH group.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_025",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "The correct order of stability of carbocations is:",
+   "options": [
+    "tert-Butyl cation > isopropyl cation > ethyl cation > vinyl cation",
+    "Vinyl cation > ethyl cation > isopropyl cation > tert-butyl cation",
+    "Ethyl cation > tert-butyl cation > vinyl cation > isopropyl cation",
+    "Isopropyl cation > tert-butyl cation > ethyl cation > vinyl cation"
+   ],
+   "correctAnswer": "tert-Butyl cation > isopropyl cation > ethyl cation > vinyl cation",
+   "hint": "Alkyl groups stabilise a positive centre by inductive donation and hyperconjugation; a vinyl cation has the charge on an sp² carbon.",
+   "explanation": "Step 1: (CH₃)₃C⁺ has nine α-hydrogens for hyperconjugation plus three +I methyl groups, making it most stable. Step 2: Stability falls with fewer alkyl groups: isopropyl (6 α-H) > ethyl (3 α-H). Step 3: The vinyl cation is least stable because the empty orbital is on a more electronegative sp² carbon and cannot be stabilised by hyperconjugation effectively. Common mistake: ignoring hyperconjugation and counting only inductive effects, or treating vinyl like ethyl.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_026",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2026,
+   "question": "An alkene on ozonolysis (O₃, then Zn/H₂O) gives acetone and acetaldehyde as the only products. The alkene is:",
+   "options": [
+    "Pent-2-ene",
+    "3-Methylbut-1-ene",
+    "2-Methylpropene",
+    "2-Methylbut-2-ene"
+   ],
+   "correctAnswer": "2-Methylbut-2-ene",
+   "hint": "Rejoin the two carbonyl carbons with a double bond to reconstruct the alkene.",
+   "explanation": "Step 1: Acetone, (CH₃)₂C=O, comes from a (CH₃)₂C= fragment; acetaldehyde, CH₃CHO, comes from a =CHCH₃ fragment. Step 2: Joining these fragments gives (CH₃)₂C=CHCH₃, which is 2-methylbut-2-ene. Common mistake: choosing 3-methylbut-1-ene, whose ozonolysis would give formaldehyde and 3-methylbutanal fragments instead.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_027",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2026,
+   "question": "Propyne is treated with NaNH₂, then CH₃I, and the product is hydrated with HgSO₄/dilute H₂SO₄. The final product is:",
+   "options": [
+    "Butanal",
+    "Pentan-2-one",
+    "Butan-2-one",
+    "Butan-2-ol"
+   ],
+   "correctAnswer": "Butan-2-one",
+   "hint": "Terminal alkyne C–H is acidic enough for NaNH₂; alkylation extends the chain, and hydration of an internal alkyne gives a ketone.",
+   "explanation": "Step 1: HC≡C–CH₃ with NaNH₂ forms NaC≡C–CH₃; CH₃I methylates it to CH₃–C≡C–CH₃ (but-2-yne). Step 2: Hg²⁺-catalysed hydration of but-2-yne adds water across the triple bond (Markovnikov) and the enol tautomerises to butan-2-one. Common mistake: hydrating before alkylation, or expecting an aldehyde from an internal alkyne.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_028",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "2-Bromobutane reacts (i) with alcoholic KOH on heating and (ii) with aqueous KOH. The major products are respectively:",
+   "options": [
+    "But-1-ene and butan-2-ol",
+    "But-2-ene and butan-2-ol",
+    "But-2-ene and but-1-ene",
+    "Butan-2-ol and but-2-ene"
+   ],
+   "correctAnswer": "But-2-ene and butan-2-ol",
+   "hint": "Alcoholic KOH favours elimination following Saytzeff's rule; aqueous KOH favours nucleophilic substitution.",
+   "explanation": "Step 1: With alcoholic KOH, dehydrohalogenation removes H from the more substituted adjacent carbon (Saytzeff), giving but-2-ene as the major alkene. Step 2: With aqueous KOH, OH⁻ substitutes Br⁻ (SN1/SN2 borderline for a secondary halide) giving butan-2-ol. Common mistake: reversing the roles of alcoholic and aqueous KOH, or applying Hofmann's rule to a simple alkyl halide.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_029",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "Benzaldehyde with concentrated KOH undergoes Cannizzaro reaction, whereas acetaldehyde with dilute NaOH undergoes aldol condensation. The reason is:",
+   "options": [
+    "Benzaldehyde is more acidic than acetaldehyde",
+    "Acetaldehyde has no α-hydrogen",
+    "Benzaldehyde is reduced by dilute NaOH",
+    "Benzaldehyde has no α-hydrogen, so it cannot form an enolate"
+   ],
+   "correctAnswer": "Benzaldehyde has no α-hydrogen, so it cannot form an enolate",
+   "hint": "Aldol condensation requires an enolisable α-hydrogen; without it, aldehydes disproportionate in concentrated alkali.",
+   "explanation": "Step 1: Acetaldehyde, CH₃CHO, has α-hydrogens and forms an enolate in dilute base, giving aldol condensation. Step 2: Benzaldehyde, C₆H₅CHO, has no α-hydrogen, so enolate formation is impossible; with concentrated KOH one molecule is reduced to benzyl alcohol and another oxidised to potassium benzoate (Cannizzaro). Common mistake: attributing the difference to acidity of the aldehydic hydrogen rather than absence of α-hydrogen.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_030",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "Phenol reacts with (i) bromine water and (ii) Br₂ in CS₂ at low temperature. The major products are respectively:",
+   "options": [
+    "p-Bromophenol and 2,4,6-tribromophenol",
+    "o-Bromophenol and p-bromophenol",
+    "2,4,6-Tribromophenol and p-bromophenol",
+    "2,4,6-Tribromophenol in both cases"
+   ],
+   "correctAnswer": "2,4,6-Tribromophenol and p-bromophenol",
+   "hint": "In water phenol ionises to the strongly activating phenoxide; in CS₂ ionisation is suppressed.",
+   "explanation": "Step 1: In bromine water, phenol forms phenoxide ion, strongly activating ortho and para positions, so all three are brominated to give white 2,4,6-tribromophenol. Step 2: In CS₂ (non-polar, low temperature), phenol remains unionised and ring activation is moderated, so mainly monobromination occurs, giving p-bromophenol as major product. Common mistake: assuming the solvent does not affect the extent of bromination.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_031",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2026,
+   "question": "The correct order of basic strength in aqueous solution is:",
+   "options": [
+    "Dimethylamine > methylamine > trimethylamine > aniline",
+    "Aniline > methylamine > dimethylamine > trimethylamine",
+    "Trimethylamine > dimethylamine > methylamine > aniline",
+    "Methylamine > trimethylamine > dimethylamine > aniline"
+   ],
+   "correctAnswer": "Dimethylamine > methylamine > trimethylamine > aniline",
+   "hint": "Balance +I effect, solvation of the conjugate acid and steric hindrance in water; aniline's lone pair is delocalised into the ring.",
+   "explanation": "Step 1: In aqueous solution for methylamines, combined inductive, solvation and steric effects give (CH₃)₂NH > CH₃NH₂ > (CH₃)₃N. Step 2: Aniline is far weaker because its nitrogen lone pair is delocalised into the benzene ring and less available for protonation. Common mistake: using only the +I effect, which wrongly predicts trimethylamine as strongest in water.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_032",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "Which statement about carbohydrates (sucrose, maltose, lactose, cellulose, glucose, fructose) is correct?",
+   "options": [
+    "Sucrose is a reducing sugar because it contains a free aldehyde group",
+    "Maltose and lactose are reducing sugars, but sucrose is non-reducing",
+    "Cellulose has α-1,4-glycosidic linkages like starch",
+    "Glucose and fructose are both aldoses"
+   ],
+   "correctAnswer": "Maltose and lactose are reducing sugars, but sucrose is non-reducing",
+   "hint": "Check whether an anomeric carbon remains free to open to the carbonyl form.",
+   "explanation": "Step 1: In sucrose the anomeric carbons of glucose and fructose are both involved in the glycosidic linkage, so neither ring can open; sucrose is non-reducing. Step 2: Maltose and lactose each retain one free anomeric carbon and are reducing. Cellulose has β-1,4 linkages, and fructose is a ketose, so those statements are wrong. Common mistake: calling sucrose reducing because its hydrolysis products are reducing.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261227_chem_033",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "A salt gives red vapours with K₂Cr₂O₇ and concentrated H₂SO₄ (chromyl chloride test), and the vapours passed into NaOH solution give a yellow solution which with lead acetate gives a yellow precipitate. The anion present is:",
+   "options": [
+    "Br⁻",
+    "I⁻",
+    "Cl⁻",
+    "SO₄²⁻"
+   ],
+   "correctAnswer": "Cl⁻",
+   "hint": "Identify the red vapour compound and the yellow precipitate formed at the end of the test.",
+   "explanation": "Step 1: Chloride with K₂Cr₂O₇/conc. H₂SO₄ forms red chromyl chloride vapours, CrO₂Cl₂. Step 2: In NaOH these give yellow sodium chromate, which with lead acetate precipitates yellow PbCrO₄. Bromide and iodide do not give this test (they are oxidised to Br₂/I₂), and sulphate gives no such vapours. Common mistake: confusing the red-brown vapours of Br₂/NO₂ with chromyl chloride vapours.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-27"
+  }
+ ],
+ "2024": [
+  {
+   "id": "2024_chem_1",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2024,
+   "question": "Consider the following reaction sequence:\nBenzene → A (nitration) → B (reduction with Sn/HCl) → C (diazotization at 0°C) → D (Sandmeyer with CuCN) → E (hydrolysis)\n\nIdentify compound E.",
+   "options": [
+    "Benzaldehyde",
+    "Benzoic acid",
+    "Phenylacetic acid",
+    "Salicylic acid"
+   ],
+   "correctAnswer": "Benzoic acid",
+   "hint": "Sandmeyer with CuCN introduces a CN group. Hydrolysis of CN gives COOH (carboxylic acid).",
+   "explanation": "Step by step:\n1. Benzene + HNO₃/H₂SO₄ → Nitrobenzene (A)\n2. Nitrobenzene + Sn/HCl → Aniline (B) [PhNH₂]\n3. Aniline + NaNO₂/HCl at 0°C → Benzene diazonium chloride (C) [PhN₂⁺Cl⁻]\n4. Diazonium + CuCN (Sandmeyer) → Benzonitrile (D) [PhCN]\n5. Benzonitrile + H₂O/H⁺ (hydrolysis) → Benzoic acid (E) [PhCOOH]\n\nThe CN group hydrolyzes: R−CN + H₂O/H⁺ → R−COOH\nFinal product E = Benzoic acid\nAnswer: B",
+   "syllabus": "jee-main-2026",
+   "source": "legacy-bank"
+  },
+  {
+   "id": "2024_chem_2",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2024,
+   "question": "For the reaction: N₂(g) + 3H₂(g) ⇌ 2NH₃(g)\n\nAt 500 K, Kp = 1.5 × 10⁻⁵ atm⁻². If the initial pressures are P(N₂) = 3 atm and P(H₂) = 9 atm, and the equilibrium pressure of NH₃ is found to be x atm, which of the following correctly relates Kp?",
+   "options": [
+    "Kp = x/[(3)(9)³]",
+    "Kp = x²/[3 × 9³]",
+    "Kp = x²/[(3−x/2)(9−3x/2)³]",
+    "Kp = x²/[(3)(9)³] only when x << initial pressures"
+   ],
+   "correctAnswer": "Kp = x²/[(3−x/2)(9−3x/2)³]",
+   "hint": "For every 2 mol NH₃ formed, 1 mol N₂ and 3 mol H₂ are consumed. Set up ICE table.",
+   "explanation": "N₂ + 3H₂ ⇌ 2NH₃\n\nICE table (in atm):\nN₂: 3 − x/2\nH₂: 9 − 3x/2\nNH₃: x\n\nKp = P(NH₃)²/[P(N₂) × P(H₂)³]\nKp = x²/[(3 − x/2)(9 − 3x/2)³]\n\nThis is the exact expression. An approximation assuming x is negligible would give x²/(3 × 9³) = x²/2187, which is only valid when x is very small; the exact expression above is the correct one.\nAnswer: C",
+   "syllabus": "jee-main-2026",
+   "source": "legacy-bank"
+  },
+  {
+   "id": "2024_chem_3",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2024,
+   "question": "In the electrolysis of acidified water, if 2.24 L of O₂ gas is collected at STP at the anode, what mass of H₂ is liberated at the cathode?\n\n(Molar mass: H₂ = 2 g/mol, O₂ = 32 g/mol; 1 mole of gas at STP = 22.4 L)",
+   "options": [
+    "0.1 g",
+    "0.2 g",
+    "0.8 g",
+    "0.4 g"
+   ],
+   "correctAnswer": "0.4 g",
+   "hint": "Moles of O₂ = 2.24/22.4. From stoichiometry: 2H₂O → 2H₂ + O₂, ratio H₂:O₂ = 2:1.",
+   "explanation": "n(O₂) = 2.24/22.4 = 0.1 mol. Overall electrolysis: 2H₂O → 2H₂ + O₂, so n(H₂) = 2 × 0.1 = 0.2 mol. Mass of H₂ = 0.2 × 2 = 0.4 g. Answer: D",
+   "syllabus": "jee-main-2026",
+   "source": "legacy-bank"
+  },
+  {
+   "id": "2024_chem_5",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2024,
+   "question": "The standard electrode potentials are:\nFe²⁺/Fe: −0.44 V\nFe³⁺/Fe²⁺: +0.77 V\n\nWhat is the standard electrode potential for Fe³⁺/Fe?",
+   "options": [
+    "+0.045 V",
+    "-0.036 V",
+    "+0.036 V",
+    "+0.33 V"
+   ],
+   "correctAnswer": "-0.036 V",
+   "hint": "Use ΔG = −nFE. Add the Gibbs free energies, not the potentials directly.",
+   "explanation": "We cannot simply add E° values. We must use ΔG° = −nFE°\n\nReaction 1: Fe³⁺ + e⁻ → Fe²⁺, E₁° = +0.77 V, n₁ = 1\nΔG₁° = −1 × F × 0.77 = −0.77F\n\nReaction 2: Fe²⁺ + 2e⁻ → Fe, E₂° = −0.44 V, n₂ = 2\nΔG₂° = −2 × F × (−0.44) = +0.88F\n\nTarget: Fe³⁺ + 3e⁻ → Fe, n₃ = 3\nΔG₃° = ΔG₁° + ΔG₂° = −0.77F + 0.88F = +0.11F\n\nE₃° = −ΔG₃°/(n₃F) = −0.11F/(3F) = −0.11/3 ≈ −0.036 V\n\nAnswer: B (−0.036 V)",
+   "syllabus": "jee-main-2026",
+   "source": "legacy-bank"
+  }
+ ],
+ "2023": [
+  {
+   "id": "2023_chem_1",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2023,
+   "question": "Which of the following orders of boiling points of hydrides of Group 16 elements is CORRECT?\n\nH₂O > H₂Te > H₂Se > H₂S",
+   "options": [
+    "H₂Te > H₂Se > H₂S > H₂O",
+    "H₂O > H₂S > H₂Se > H₂Te",
+    "H₂O > H₂Te > H₂Se > H₂S",
+    "H₂O > H₂Se > H₂S > H₂Te"
+   ],
+   "correctAnswer": "H₂O > H₂Te > H₂Se > H₂S",
+   "hint": "H₂O has anomalously high BP due to H-bonding. For H₂S, H₂Se, H₂Te — larger molecule = stronger van der Waals forces.",
+   "explanation": "Boiling Point Analysis for Group 16 Hydrides:\n\n1. H₂O: Has extensive hydrogen bonding (O−H···O). Anomalously HIGH boiling point: 100°C\n\n2. For H₂S, H₂Se, H₂Te (no H-bonding):\n   - Only London dispersion forces + dipole-dipole\n   - Larger molecule → more electrons → stronger London forces\n   - BP order: H₂Te > H₂Se > H₂S\n   - H₂Te: −2°C, H₂Se: −41°C, H₂S: −61°C\n\nOverall order: H₂O > H₂Te > H₂Se > H₂S\nAnswer: C",
+   "syllabus": "jee-main-2026",
+   "source": "legacy-bank"
+  },
+  {
+   "id": "2023_chem_2",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2023,
+   "question": "A compound X has molecular formula C₈H₈. It decolorizes bromine water, and ozonolysis of X gives benzaldehyde and formaldehyde. X is:",
+   "options": [
+    "Ethylbenzene",
+    "Phenylacetylene",
+    "ortho-Xylene",
+    "Styrene"
+   ],
+   "correctAnswer": "Styrene",
+   "hint": "Ozonolysis cleaves C=C; work backwards from the two carbonyl products.",
+   "explanation": "Benzaldehyde (C₆H₅CHO) + formaldehyde (HCHO) from ozonolysis means the double bond was C₆H₅–CH=CH₂, i.e. styrene (C₈H₈), which also decolorizes bromine water. Ethylbenzene and xylene are C₈H₁₀ and do not decolorize bromine water; phenylacetylene is C₈H₆. Answer: D",
+   "syllabus": "jee-main-2026",
+   "source": "legacy-bank"
+  },
+  {
+   "id": "2023_chem_3",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2023,
+   "question": "For a first-order reaction, the time taken for 75% completion is:\n(Given: ln 2 = 0.693)",
+   "options": [
+    "2 × t₁/₂",
+    "1.5 × t₁/₂",
+    "t₁/₂",
+    "4 × t₁/₂"
+   ],
+   "correctAnswer": "2 × t₁/₂",
+   "hint": "After 1 half-life: 50% left. After 2 half-lives: 25% left → 75% complete.",
+   "explanation": "For a first-order reaction:\nAfter 1 half-life (t₁/₂): 50% reacted, 50% remaining\nAfter 2 half-lives (2t₁/₂): 75% reacted, 25% remaining ✓\n\nVerification using formula:\nt = (2.303/k) × log[A₀/(A₀ − x)]\nFor 75% completion: x = 0.75A₀, remaining = 0.25A₀\nt = (2.303/k) × log(1/0.25)\nt = (2.303/k) × log(4)\nt = (2.303/k) × 2log(2)\nt = 2 × (2.303/k) × log(2)\nt = 2 × t₁/₂\n\nAnswer: A (2 × t₁/₂)",
+   "syllabus": "jee-main-2026",
+   "source": "legacy-bank"
+  }
+ ]
 }
