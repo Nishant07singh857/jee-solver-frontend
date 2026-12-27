@@ -621,7 +621,7 @@ export default function DashboardLayout({
         <div className={styles.sidePromo}>
           <p className={styles.sidePromoTitle}>
             <Flame aria-hidden="true" size={19} color="#FDBA74" />
-            {dailyStreak || 0} day streak
+            {dailyStreak || 0} {dailyStreak === 1 ? 'day' : 'days'} streak
           </p>
           <p className={styles.sidePromoText}>
             {dailyGoal && dailyGoal.goal
