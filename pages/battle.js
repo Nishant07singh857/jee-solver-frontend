@@ -290,47 +290,63 @@ const BattlePage = () => {
             <Head>
                 <title>1v1 Quiz Battle | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; background: #020617; color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+                    body { margin: 0; background: var(--app-bg); color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
                     .battle-container { min-height: 100vh; padding: 20px; position: relative; }
                     .bg-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80vw; height: 80vw; background: radial-gradient(circle, rgba(220,38,38,0.1) 0%, rgba(0,0,0,0) 70%); z-index: -1; }
-                    .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: rgba(15,23,42,0.8); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
-                    .btn-back { background: none; border: none; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 48px; padding: 10px; }
+                    .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: rgba(15,23,42,0.8); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid var(--app-border); }
+                    .btn-back { background: none; border: none; color: var(--app-text); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 48px; padding: 10px; }
                     .btn-back:hover { color: white; }
                     
-                    .finding-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 70vh; }
-                    .radar { width: 150px; height: 150px; border-radius: 50%; border: 2px solid #3b82f6; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(59,130,246,0.3); }
-                    .radar::after { content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 70%, rgba(59,130,246,0.5) 100%); animation: scan 2s linear infinite; }
+                    .finding-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; min-height: 70dvh; padding: 24px 0; box-sizing: border-box; }
+                    .radar { width: 150px; height: 150px; border-radius: 50%; border: 2px solid #2563EB; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(37, 99, 235,0.3); }
+                    .radar::after { content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 70%, rgba(37, 99, 235,0.5) 100%); animation: scan 2s linear infinite; }
                     @keyframes scan { 100% { transform: rotate(360deg); } }
                     
-                    .vs-board { display: flex; justify-content: space-between; align-items: center; margin: 40px auto; max-width: 800px; background: rgba(30,41,59,0.5); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+                    .vs-board { display: flex; justify-content: space-between; align-items: center; margin: 40px auto; max-width: 800px; background: rgba(30,41,59,0.5); padding: 20px; border-radius: 20px; border: 1px solid var(--app-border); }
                     .player-card { text-align: center; width: 30%; }
                     .p-avatar { width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; margin-bottom: 10px; }
-                    .p1-av { background: linear-gradient(135deg, #3b82f6, #2563eb); border: 3px solid #60a5fa; box-shadow: 0 0 20px rgba(59,130,246,0.5); }
+                    .p1-av { background: linear-gradient(135deg, #2563EB, #2563eb); border: 3px solid #60a5fa; box-shadow: 0 0 20px rgba(37, 99, 235,0.5); }
                     .p2-av { background: linear-gradient(135deg, #ef4444, #dc2626); border: 3px solid #f87171; box-shadow: 0 0 20px rgba(239,68,68,0.5); }
                     .score { font-size: 2.5rem; font-weight: 900; margin-top: 10px; }
-                    .score.p1 { color: #60a5fa; }
-                    .score.p2 { color: #f87171; }
+                    .score.p1 { color: var(--app-blue-text); }
+                    .score.p2 { color: var(--app-alert); }
                     .vs-text { font-size: 3rem; font-weight: 900; background: linear-gradient(to bottom, #fbbf24, #f59e0b); -webkit-background-clip: text; color: transparent; font-style: italic; }
                     
                     .game-area { max-width: 800px; margin: 0 auto; }
                     .timer-bar { height: 10px; background: #334155; border-radius: 5px; overflow: hidden; margin-bottom: 20px; }
                     .timer-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); transition: width 1s linear; }
                     
-                    .question-card { background: #1e293b; padding: 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
-                    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; color: #94a3b8; font-weight: 600; }
+                    .question-card { background: var(--app-card); padding: 30px; border-radius: 16px; border: 1px solid var(--app-border); margin-bottom: 20px; }
+                    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; color: var(--app-muted); font-weight: 600; }
                     .q-text { font-size: 1.2rem; line-height: 1.6; margin-bottom: 30px; }
                     .options-grid { display: grid; gap: 15px; }
-                    .option-btn { min-height: 56px; background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.25); padding: 15px 20px; border-radius: 12px; color: white; font-size: 1.1rem; cursor: pointer; text-align: left; transition: all 0.2s; }
-                    .option-btn:hover:not(:disabled) { background: rgba(59,130,246,0.2); border-color: #3b82f6; }
-                    .option-btn.selected { background: rgba(59,130,246,0.4); border-color: #3b82f6; }
+                    .option-btn { min-height: 56px; background: rgba(15,23,42,0.6); border: 1px solid var(--app-border); padding: 15px 20px; border-radius: 12px; color: white; font-size: 1.1rem; cursor: pointer; text-align: left; transition: all 0.2s; }
+                    .option-btn:hover:not(:disabled) { background: rgba(37, 99, 235,0.2); border-color: #2563EB; }
+                    .option-btn.selected { background: rgba(37, 99, 235,0.4); border-color: #2563EB; }
                     .option-btn.correct { background: rgba(34,197,94,0.3); border-color: #22c55e; }
                     .option-btn.wrong { background: rgba(239,68,68,0.3); border-color: #ef4444; }
                     
                     .finished-screen { text-align: center; margin-top: 50px; }
                     .winner-text { font-size: clamp(1.8rem, 6vw, 3rem); overflow-wrap: anywhere; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, #fcd34d, #f59e0b); -webkit-background-clip: text; color: transparent; }
-                    .btn-primary { min-height: 52px; background: linear-gradient(to right, #4f46e5, #7c3aed); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
+                    .btn-primary { min-height: 52px; background: linear-gradient(to right, var(--app-blue), var(--app-blue)); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
                     .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(124,58,237,0.3); }
                     .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+                    .btn-primary { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+                    .q-text, .option-btn { overflow-wrap: anywhere; }
+                    .player-card h2 { overflow-wrap: anywhere; }
+                    @media (max-width: 640px) {
+                        .battle-container { padding: 12px; }
+                        .top-nav { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+                        .btn-back { text-align: left; overflow-wrap: anywhere; min-width: 0; }
+                        .vs-board { gap: 8px; padding: 16px 10px; margin: 24px auto; }
+                        .player-card { flex: 1 1 0; width: auto; min-width: 0; }
+                        .p-avatar { width: 64px; height: 64px; font-size: 1.6rem; }
+                        .vs-text { font-size: 2rem; flex-shrink: 0; }
+                        .score { font-size: 2rem; }
+                        .question-card { padding: 20px 16px; }
+                        .q-header { flex-wrap: wrap; gap: 6px 12px; }
+                        .btn-primary { padding: 15px 20px; font-size: 1.05rem; }
+                    }
                 `}</style>
             </Head>
 
@@ -362,15 +378,15 @@ const BattlePage = () => {
                     <div aria-hidden="true" className="radar">
                         <Swords size={40} color="#60a5fa" />
                     </div>
-                    <h2 style={{ marginTop: '30px', color: '#93c5fd' }}>Searching for an opponent…</h2>
-                    <p style={{ color: '#cbd5e1', maxWidth: '520px', textAlign: 'center', lineHeight: 1.7 }}>
+                    <h2 style={{ marginTop: '30px', color: 'var(--app-blue-text)' }}>Searching for an opponent…</h2>
+                    <p style={{ color: 'var(--app-text)', maxWidth: '520px', textAlign: 'center', lineHeight: 1.7 }}>
                         You will be matched with the next real player who joins.
                         There is no bot opponent and no rating system yet, so the
                         wait depends on another student being online — it can take
                         a while at quiet hours.
                         {status === 'waiting' && ` Waiting ${waitingSeconds} second${waitingSeconds === 1 ? '' : 's'} so far; your room refreshes automatically and re-queues if it expires.`}
                     </p>
-                    <p style={{ color: '#94a3b8', maxWidth: '520px', textAlign: 'center' }}>
+                    <p style={{ color: 'var(--app-muted)', maxWidth: '520px', textAlign: 'center' }}>
                         How it works: each question gives you {QUESTION_SECONDS} seconds.
                         Tap an answer once and it locks — it cannot be changed, so read all options first.
                     </p>
@@ -381,8 +397,8 @@ const BattlePage = () => {
             )}
             {(status === 'finding' || status === 'waiting') && error && !battleData && (
                 <div className="finding-screen">
-                    <h2 style={{ color: '#93c5fd' }}>Battle unavailable</h2>
-                    <p style={{ color: '#94a3b8', maxWidth: '480px', textAlign: 'center' }}>
+                    <h2 style={{ color: 'var(--app-blue-text)' }}>Battle unavailable</h2>
+                    <p style={{ color: 'var(--app-muted)', maxWidth: '480px', textAlign: 'center' }}>
                         Matchmaking has not started. Fix the problem above and try again.
                     </p>
                     <button type="button" className="btn-primary" disabled={matchmaking} onClick={() => { matchmakeStartedRef.current = true; matchmake(); }}>
@@ -394,7 +410,7 @@ const BattlePage = () => {
             {status === 'cancelled' && (
                 <div className="finished-screen">
                     <h2 className="winner-text">Battle cancelled</h2>
-                    <p style={{ fontSize: '1.2rem', color: '#cbd5e1' }}>No opponent joined in time. No coins were awarded or deducted.</p>
+                    <p style={{ fontSize: '1.2rem', color: 'var(--app-text)' }}>No opponent joined in time. No coins were awarded or deducted.</p>
                     <button type="button" className="btn-primary" onClick={() => router.push('/dashboard')}>Back to dashboard</button>
                 </div>
             )}
@@ -407,7 +423,7 @@ const BattlePage = () => {
                             <h2 style={{ overflowWrap: 'anywhere', fontSize: '1.1rem' }}>{battleData.player1.name} {user?.uid === battleData.player1.uid && '(You)'}</h2>
                             <div className="score p1" aria-label={`${battleData.player1.name} score ${battleData.player1.score}`}>{battleData.player1.score}</div>
                             {battleData.player1.answered && status === 'playing' && (
-                                <p style={{ color: '#4ade80', fontWeight: 700 }}>
+                                <p style={{ color: 'var(--app-teal)', fontWeight: 700 }}>
                                     <CheckCircle size={18} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Answered
                                 </p>
                             )}
@@ -418,7 +434,7 @@ const BattlePage = () => {
                             <h2 style={{ overflowWrap: 'anywhere', fontSize: '1.1rem' }}>{battleData.player2.name} {user?.uid === battleData.player2.uid && '(You)'}</h2>
                             <div className="score p2" aria-label={`${battleData.player2.name} score ${battleData.player2.score}`}>{battleData.player2.score}</div>
                             {battleData.player2.answered && status === 'playing' && (
-                                <p style={{ color: '#4ade80', fontWeight: 700 }}>
+                                <p style={{ color: 'var(--app-teal)', fontWeight: 700 }}>
                                     <CheckCircle size={18} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Answered
                                 </p>
                             )}
@@ -433,7 +449,7 @@ const BattlePage = () => {
 
                     {status === 'playing' && (
                         <div className="game-area">
-                            <p role="status" style={{ textAlign: 'center', fontWeight: 800, fontSize: timer <= 5 ? '1.4rem' : '1.05rem', color: timer <= 5 ? '#fca5a5' : '#e2e8f0', margin: '0 0 8px' }}>
+                            <p role="status" style={{ textAlign: 'center', fontWeight: 800, fontSize: timer <= 5 ? '1.4rem' : '1.05rem', color: timer <= 5 ? 'var(--app-alert)' : 'var(--app-ink)', margin: '0 0 8px' }}>
                                 {timer} second{timer === 1 ? '' : 's'} left{timer <= 5 && timer > 0 ? ' — answer now or it counts as blank' : ''}
                             </p>
                             <div className="timer-bar" role="timer" aria-label={`${timer} seconds remaining`}>
@@ -448,7 +464,7 @@ const BattlePage = () => {
                                 <h2 ref={questionHeadingRef} tabIndex={-1} className="q-text" style={{ whiteSpace: 'pre-wrap' }}>
                                     {battleData.questions?.[currentIndex]?.question || 'Waiting for the next question…'}
                                 </h2>
-                                <p style={{ color: '#cbd5e1', marginTop: '-16px', marginBottom: '20px' }}>
+                                <p style={{ color: 'var(--app-text)', marginTop: '-16px', marginBottom: '20px' }}>
                                     One tap locks your answer — it cannot be changed.
                                 </p>
 
@@ -480,7 +496,7 @@ const BattlePage = () => {
                                     })}
                                 </div>
                                 {myPlayer?.answered && !bothAnswered && (
-                                    <p role="status" style={{ color: '#cbd5e1', marginTop: '16px' }}>Answer locked. Waiting for your opponent to answer…</p>
+                                    <p role="status" style={{ color: 'var(--app-text)', marginTop: '16px' }}>Answer locked. Waiting for your opponent to answer…</p>
                                 )}
                             </div>
                         </div>
@@ -493,21 +509,21 @@ const BattlePage = () => {
                                 {winnerName ? `${winnerName} wins!` : "It's a tie!"}
                             </h2>
                             {battleData.finishReason === 'forfeit' && (
-                                <p style={{ color: '#cbd5e1' }}>The battle ended because a player left.</p>
+                                <p style={{ color: 'var(--app-text)' }}>The battle ended because a player left.</p>
                             )}
                             {coinsEarned > 0 && (
-                                <p style={{ color: '#fbbf24', fontWeight: 700 }}>Bonus: +{coinsEarned} JEE Coins earned.</p>
+                                <p style={{ color: 'var(--app-amber-text)', fontWeight: 700 }}>Bonus: +{coinsEarned} JEE Coins earned.</p>
                             )}
-                            <p style={{ fontSize: '1.1rem', color: '#cbd5e1' }}>Scores and coins were decided by the server. Review the questions below, then rematch or revise your mistakes.</p>
+                            <p style={{ fontSize: '1.1rem', color: 'var(--app-text)' }}>Scores and coins were decided by the server. Review the questions below, then rematch or revise your mistakes.</p>
                             {Array.isArray(battleData.questions) && battleData.questions.length > 0 && (
                                 <div style={{ maxWidth: 800, margin: '24px auto', textAlign: 'left' }}>
                                     <h3>Questions in this battle</h3>
-                                    <ol style={{ lineHeight: 1.8, color: '#e2e8f0', paddingLeft: '1.4rem' }}>
+                                    <ol style={{ lineHeight: 1.8, color: 'var(--app-ink)', paddingLeft: '1.4rem' }}>
                                         {battleData.questions.map((q, i) => (
                                             <li key={i} style={{ marginBottom: 10, whiteSpace: 'pre-wrap' }}>{q.question}</li>
                                         ))}
                                     </ol>
-                                    <p style={{ color: '#94a3b8' }}>
+                                    <p style={{ color: 'var(--app-muted)' }}>
                                         Correct answers are revealed question by question during the battle.
                                         Wrong ones are saved to your mistake bank for revision.
                                     </p>
@@ -518,11 +534,11 @@ const BattlePage = () => {
                                     {matchmaking ? 'Finding opponent…' : 'Rematch — find a new opponent'}
                                 </button>
                                 <button type="button" onClick={() => router.push('/revision?tab=mistakes')}
-                                    style={{ minHeight: 52, marginTop: 30, padding: '14px 24px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                                    style={{ minHeight: 52, marginTop: 30, padding: '14px 24px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                                     Revise mistakes
                                 </button>
                                 <button type="button" onClick={exitBattle} disabled={exiting}
-                                    style={{ minHeight: 52, marginTop: 30, padding: '14px 24px', borderRadius: 12, border: 'none', background: 'transparent', color: '#a5b4fc', fontWeight: 700, cursor: 'pointer' }}>
+                                    style={{ minHeight: 52, marginTop: 30, padding: '14px 24px', borderRadius: 12, border: 'none', background: 'transparent', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>
                                     {exiting ? 'Leaving…' : 'Back to dashboard'}
                                 </button>
                             </div>

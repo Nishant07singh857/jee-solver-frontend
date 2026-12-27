@@ -1,0 +1,42 @@
+// Ek rang system: dashboard aur andar ke page ek hi research
+// palette par — neela focus, teal progress, amber coins/streak,
+// laal sirf alert. Purana kaala-baingani cosmic rang wapas nahi.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const src = (rel) => readFileSync(join(root, rel), 'utf8');
+
+test('globals: --app-* research token light + dark', () => {
+  const css = src('styles/globals.css');
+  for (const frag of ['--app-bg: #F6F8FC', '--app-navy: #0B2A5B', '--app-blue: #2563EB', '--app-teal: #0F766E', '--app-amber: #F59E0B']) {
+    assert.ok(css.includes(frag), frag);
+  }
+  assert.match(css, /html\[data-premium-theme='dark'\] \{[^}]*--app-bg: #0A1220;[^}]*--app-card: #111C30;/s);
+  // Purane semantic naam ek hi system se
+  assert.ok(css.includes('--color-bg: var(--app-bg)'));
+  assert.ok(css.includes('--color-action-primary: var(--app-blue)'));
+});
+
+test('andar ke page: purana cosmic dark/baingani nahi bacha', () => {
+  const banned = ['#0F172A', '#1E1B4B', '#020617', '#4F46E5', '#7C3AED', '#8B5CF6'];
+  const dirs = ['pages', 'components'];
+  for (const dir of dirs) {
+    for (const name of readdirSync(join(root, dir))) {
+      if (!name.endsWith('.js')) continue;
+      const body = src(join(dir, name)).toUpperCase();
+      for (const hex of banned) {
+        assert.ok(!body.includes(hex), `${dir}/${name} mein ${hex} bacha hai`);
+      }
+    }
+  }
+});
+
+test('mobile safety: badge wrap, input 16px, bottom nav token par', () => {
+  const css = src('styles/globals.css');
+  assert.match(css, /\.badge \{ white-space: normal;/);
+  assert.match(css, /input, select, textarea \{ font-size: 16px !important; \}/);
+});

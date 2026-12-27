@@ -1197,7 +1197,9 @@ button.deltaChip:hover { background: #DCE9FD; }
     .statsGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .statCard { padding: 16px; border-radius: 18px; }
     .statCardValue { font-size: 28px; }
-    .deltaChip { font-size: 11px; padding: 4px 8px; }
+    .deltaChip { font-size: 11px; padding: 4px 8px; min-height: 44px; }
+    .searchInput { font-size: 16px; }
+    .topbar { gap: 10px; }
     .bentoCard { padding: 18px; border-radius: 18px; }
     .dashboardCard { padding: 18px; border-radius: 18px; }
 }
@@ -1209,8 +1211,10 @@ button.deltaChip:hover { background: #DCE9FD; }
 
 @media (max-width: 420px) {
     .statsGrid { grid-template-columns: 1fr 1fr; }
-    .coinPill { padding: 0 12px; }
-    .navBtn { padding: 0 12px; }
+    .topActions { gap: 8px; flex-wrap: wrap; max-width: 100%; }
+    .coinPill { padding: 0 12px; flex: 0 0 auto; white-space: nowrap; }
+    .navBtn { padding: 0 12px; flex: 0 0 auto; white-space: nowrap; }
+    .avatarBtn { flex: 0 0 auto; }
 }
 
 @media (hover: none) {

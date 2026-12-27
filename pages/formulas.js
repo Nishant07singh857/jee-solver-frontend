@@ -8,7 +8,7 @@ const FORMULAS = {
   Physics: [
     {
       topic: 'Kinematics',
-      color: '#3b82f6',
+      color: '#2563EB',
       formulas: [
         { name: 'Velocity (uniform acc.)', formula: 'v = u + at' },
         { name: 'Displacement', formula: 's = ut + ½at²' },
@@ -20,7 +20,7 @@ const FORMULAS = {
     },
     {
       topic: 'Newton\'s Laws & Forces',
-      color: '#8b5cf6',
+      color: 'var(--app-blue)',
       formulas: [
         { name: 'Newton\'s 2nd Law', formula: 'F = ma' },
         { name: 'Friction (kinetic)', formula: 'f = μₖN' },
@@ -52,7 +52,7 @@ const FORMULAS = {
     },
     {
       topic: 'Electrostatics',
-      color: '#ec4899',
+      color: 'var(--app-blue)',
       formulas: [
         { name: 'Coulomb\'s Law', formula: 'F = kq₁q₂/r² (k=9×10⁹)' },
         { name: 'Electric Field', formula: 'E = F/q = kQ/r²' },
@@ -111,7 +111,7 @@ const FORMULAS = {
     },
     {
       topic: 'Gas Laws',
-      color: '#3b82f6',
+      color: '#2563EB',
       formulas: [
         { name: 'Ideal Gas Law', formula: 'PV = nRT  (R = 8.314 J/mol·K)' },
         { name: 'Boyle\'s Law', formula: 'P₁V₁ = P₂V₂  (const T)' },
@@ -135,7 +135,7 @@ const FORMULAS = {
     },
     {
       topic: 'Chemical Equilibrium',
-      color: '#ec4899',
+      color: 'var(--app-blue)',
       formulas: [
         { name: 'Equilibrium Constant', formula: 'Kc = [C]ᶜ[D]ᵈ / [A]ᵃ[B]ᵇ' },
         { name: 'Kp and Kc', formula: 'Kp = Kc(RT)^Δn' },
@@ -145,7 +145,7 @@ const FORMULAS = {
     },
     {
       topic: 'Electrochemistry',
-      color: '#8b5cf6',
+      color: 'var(--app-blue)',
       formulas: [
         { name: 'Nernst Equation', formula: 'E = E° - (RT/nF)lnQ' },
         { name: 'Nernst (25°C)', formula: 'E = E° - (0.0592/n)logQ' },
@@ -179,7 +179,7 @@ const FORMULAS = {
     },
     {
       topic: 'Sequences & Series',
-      color: '#3b82f6',
+      color: '#2563EB',
       formulas: [
         { name: 'AP nth term', formula: 'aₙ = a + (n-1)d' },
         { name: 'AP Sum', formula: 'Sₙ = n/2 [2a + (n-1)d]' },
@@ -206,7 +206,7 @@ const FORMULAS = {
     },
     {
       topic: 'Calculus — Differentiation',
-      color: '#8b5cf6',
+      color: 'var(--app-blue)',
       formulas: [
         { name: 'd/dx(xⁿ)', formula: 'nxⁿ⁻¹' },
         { name: 'd/dx(eˣ)', formula: 'eˣ' },
@@ -220,7 +220,7 @@ const FORMULAS = {
     },
     {
       topic: 'Calculus — Integration',
-      color: '#ec4899',
+      color: 'var(--app-blue)',
       formulas: [
         { name: '∫xⁿ dx', formula: 'xⁿ⁺¹/(n+1) + C' },
         { name: '∫eˣ dx', formula: 'eˣ + C' },
@@ -335,7 +335,7 @@ const FormulasPage = () => {
             />
             {search && (
               <button type="button" aria-label="Clear search" onClick={() => setSearch('')}
-                style={{ minWidth: 44, minHeight: 44, background: 'none', border: 'none', color: '#cbd5e1', cursor: 'pointer', fontSize: '1.1rem' }}>
+                style={{ minWidth: 44, minHeight: 44, background: 'none', border: 'none', color: 'var(--app-text)', cursor: 'pointer', fontSize: '1.1rem' }}>
                 ×
               </button>
             )}
@@ -371,7 +371,7 @@ const FormulasPage = () => {
           ))}
         </div>
 
-        <p id="formula-search-status" role="status" style={{ color: '#cbd5e1', marginBottom: '1rem' }}>
+        <p id="formula-search-status" role="status" style={{ color: 'var(--app-text)', marginBottom: '1rem' }}>
           {query
             ? `Searching all three subjects for “${search.trim()}” — ${resultCount} formula${resultCount === 1 ? '' : 's'} found.`
             : `Showing ${activeSubject} formulas. Search looks across Physics, Chemistry and Maths.`}
@@ -386,7 +386,7 @@ const FormulasPage = () => {
                   className="section-header"
                   onClick={() => toggleTopic(`${section.subject}:${section.topic}`)}
                   aria-expanded={expandedTopics[`${section.subject}:${section.topic}`] !== false}
-                  style={{ color: '#f1f5f9', minHeight: 52 }}
+                  style={{ color: 'var(--app-ink)', minHeight: 52 }}
                 >
                   <span>{query ? `${section.subject} · ${section.topic}` : section.topic}</span>
                   {expandedTopics[`${section.subject}:${section.topic}`] === false ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
@@ -403,7 +403,7 @@ const FormulasPage = () => {
                       </div>
                       <button type="button" onClick={() => copyFormula(f)}
                         aria-label={`Copy ${f.name} formula`}
-                        style={{ minHeight: 44, marginTop: '0.5rem', padding: '8px 14px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#a5b4fc', fontWeight: 700, cursor: 'pointer' }}>
+                        style={{ minHeight: 44, marginTop: '0.5rem', padding: '8px 14px', borderRadius: 10, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>
                         Copy
                       </button>
                     </div>
@@ -418,7 +418,7 @@ const FormulasPage = () => {
               <p>No formulas match &quot;{search}&quot; in any subject.</p>
               <p style={{ marginTop: '0.5rem' }}>Check the spelling, or try a topic name like &quot;optics&quot; or &quot;integration&quot;.</p>
               <button type="button" onClick={() => setSearch('')}
-                style={{ minHeight: 48, marginTop: '1rem', padding: '12px 22px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ minHeight: 48, marginTop: '1rem', padding: '12px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                 Clear search and show {activeSubject}
               </button>
             </div>
@@ -430,8 +430,8 @@ const FormulasPage = () => {
         * { margin: 0; padding: 0; box-sizing: border-box; }
         .page {
           min-height: 100vh;
-          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-          color: #e2e8f0;
+          background: linear-gradient(135deg, var(--app-bg) 0%, var(--app-card) 100%);
+          color: var(--app-ink);
           font-family: 'Inter', sans-serif;
           padding: 1.5rem;
         }
@@ -444,9 +444,9 @@ const FormulasPage = () => {
           flex-wrap: wrap;
         }
         .back-btn {
-          background: rgba(255,255,255,0.07);
-          border: 1px solid rgba(255,255,255,0.12);
-          color: #93c5fd;
+          background: var(--app-card);
+          border: 1px solid var(--app-border);
+          color: var(--app-blue-text);
           padding: 0.6rem 1.2rem;
           border-radius: 10px;
           cursor: pointer;
@@ -456,13 +456,13 @@ const FormulasPage = () => {
           font-size: 0.9rem;
           transition: all 0.2s;
         }
-        .back-btn:hover { background: rgba(59,130,246,0.15); transform: translateX(-3px); }
+        .back-btn:hover { background: rgba(37, 99, 235,0.15); transform: translateX(-3px); }
         .header-center {
           display: flex;
           align-items: center;
           font-size: 1.6rem;
           font-weight: 800;
-          background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+          background: linear-gradient(135deg, #f59e0b, var(--app-blue), var(--app-blue));
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
         }
@@ -470,16 +470,16 @@ const FormulasPage = () => {
           display: flex;
           align-items: center;
           gap: 0.5rem;
-          background: rgba(255,255,255,0.07);
-          border: 1px solid rgba(255,255,255,0.12);
+          background: var(--app-card);
+          border: 1px solid var(--app-border);
           border-radius: 10px;
           padding: 0.6rem 1rem;
-          color: #94a3b8;
+          color: var(--app-muted);
         }
         .search-box input {
           background: none;
           border: none;
-          color: #e2e8f0;
+          color: var(--app-ink);
           font-size: 0.9rem;
           width: 200px;
         }
@@ -490,9 +490,9 @@ const FormulasPage = () => {
           flex-wrap: wrap;
         }
         .tab {
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
-          color: #94a3b8;
+          background: var(--app-card);
+          border: 1px solid var(--app-border);
+          color: var(--app-muted);
           padding: 0.7rem 1.5rem;
           border-radius: 50px;
           cursor: pointer;
@@ -501,20 +501,20 @@ const FormulasPage = () => {
           transition: all 0.3s;
         }
         .tab.active {
-          background: linear-gradient(135deg, #2563eb, #7c3aed); /* white AA */
+          background: linear-gradient(135deg, #2563eb, var(--app-blue)); /* white AA */
           border-color: transparent;
           color: white;
-          box-shadow: 0 4px 15px rgba(59,130,246,0.35);
+          box-shadow: 0 4px 15px rgba(37, 99, 235,0.35);
         }
         .sections { display: flex; flex-direction: column; gap: 1.25rem; }
         .section-card {
-          background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(255,255,255,0.08);
+          background: var(--app-card);
+          border: 1px solid var(--app-border);
           border-radius: 14px;
           overflow: hidden;
           transition: all 0.3s;
         }
-        .section-card:hover { background: rgba(255,255,255,0.06); }
+        .section-card:hover { background: var(--app-card); }
         .section-header {
           width: 100%;
           display: flex;
@@ -538,19 +538,19 @@ const FormulasPage = () => {
           background: rgba(0,0,0,0.2);
           border-radius: 10px;
           padding: 0.9rem 1rem;
-          border: 1px solid rgba(255,255,255,0.06);
+          border: 1px solid var(--app-border);
           transition: transform 0.2s;
         }
         .formula-item:hover { transform: translateY(-2px); }
         .formula-name {
           font-size: 0.85rem;
-          color: #cbd5e1;
+          color: var(--app-text);
           letter-spacing: 0.05em;
           margin-bottom: 0.35rem;
           font-weight: 600;
         }
         .formula-value {
-          color: #f8fafc;
+          color: var(--app-ink);
           font-size: 1rem;
           font-family: 'Courier New', monospace;
           font-weight: 700;
@@ -559,14 +559,19 @@ const FormulasPage = () => {
         .empty {
           text-align: center;
           padding: 4rem;
-          color: #94a3b8;
+          color: var(--app-muted);
           display: flex;
           flex-direction: column;
           align-items: center;
         }
         @media (max-width: 600px) {
           .header { flex-direction: column; align-items: flex-start; }
-          .search-box input { width: 130px; }
+          .search-box { width: 100%; }
+          /* iOS focus par zoom na kare isliye 16px. */
+          .search-box input { flex: 1; min-width: 0; width: auto; font-size: 16px; }
+          .empty { padding: 2rem 1rem; }
+          .formula-grid { padding: 0 1rem 1rem; }
+          .section-header { padding: 1rem; }
         }
       `}</style>
     </>

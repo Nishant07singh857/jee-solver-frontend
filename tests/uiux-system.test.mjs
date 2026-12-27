@@ -201,10 +201,9 @@ test('toast UI: aria-live, icon+shabd, auto-dismiss, _app mount', () => {
   const app = src('pages/_app.js');
   assert.match(app, /import Toast from '\.\.\/components\/Toast'/);
   assert.match(app, /<Toast \/>/);
-  // theme-color --color-bg se match
-  const theme = app.match(/name="theme-color" content="(#[0-9A-Fa-f]{6})"/);
-  assert.ok(theme, 'theme-color hai');
-  assert.equal(theme[1].toUpperCase(), tokenValue('--color-bg').toUpperCase());
+  // theme-color light/dark dono research bg se match
+  assert.ok(app.includes('media="(prefers-color-scheme: light)" content="#F6F8FC"'), 'light theme-color');
+  assert.ok(app.includes('media="(prefers-color-scheme: dark)" content="#0A1220"'), 'dark theme-color');
   assert.match(app, /viewport-fit=cover/);
 });
 

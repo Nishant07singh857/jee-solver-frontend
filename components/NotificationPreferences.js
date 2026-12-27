@@ -62,11 +62,11 @@ const NotificationPreferences = () => {
 
   return (
     <div>
-      <h3 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
-        <BellRing className="text-blue-400" size={24} aria-hidden="true" />
+      <h3 className="text-2xl font-bold text-[var(--app-ink)] mb-2 flex items-center gap-2">
+        <BellRing className="text-[var(--app-blue-text)]" size={24} aria-hidden="true" />
         Notification preferences
       </h3>
-      <p className="text-sm text-gray-300 mb-6">
+      <p className="text-sm text-[var(--app-text)] mb-6">
         In-app notifications (dashboard bell) are active now. Email,
         push and the weekly report are off by default and stay off
         until you turn them on below. Email and
@@ -77,7 +77,7 @@ const NotificationPreferences = () => {
 
       {loadError && (
         <div>
-          <p role="alert" className="text-sm text-red-300 mb-3">{loadError}</p>
+          <p role="alert" className="text-sm text-[var(--app-alert)] mb-3">{loadError}</p>
           <button
             type="button"
             disabled={retrying}
@@ -88,7 +88,7 @@ const NotificationPreferences = () => {
               setLoadError('');
               try { await refresh(); } finally { setRetrying(false); }
             }}
-            className="bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-5 min-h-[44px] rounded-lg disabled:opacity-60"
+            className="bg-blue-700 hover:bg-blue-800 text-[#FFFFFF] font-bold py-2 px-5 min-h-[44px] rounded-lg disabled:opacity-60"
           >
             {retrying ? 'Retrying…' : 'Retry'}
           </button>
@@ -96,7 +96,7 @@ const NotificationPreferences = () => {
       )}
 
       {!prefs && !loadError && (
-        <p role="status" className="text-sm text-gray-300">
+        <p role="status" className="text-sm text-[var(--app-text)]">
           Loading preferences…
         </p>
       )}
@@ -112,13 +112,13 @@ const NotificationPreferences = () => {
                 className="flex items-center justify-between gap-4"
               >
                 <div>
-                  <p className="font-semibold text-white">
+                  <p className="font-semibold text-[var(--app-ink)]">
                     {field.label}{' '}
-                    <span className="text-xs font-semibold text-amber-300 border border-amber-300/40 rounded-full px-2 py-0.5 align-middle">
+                    <span className="text-xs font-semibold text-[var(--app-amber-text)] border border-amber-300/40 rounded-full px-2 py-0.5 align-middle">
                       Delivery coming soon
                     </span>
                   </p>
-                  <p id={`notif-pref-hint-${field.key}`} className="text-sm text-gray-300">{field.hint} Your choice is saved now and applies when delivery starts.</p>
+                  <p id={`notif-pref-hint-${field.key}`} className="text-sm text-[var(--app-text)]">{field.hint} Your choice is saved now and applies when delivery starts.</p>
                 </div>
                 <button
                   type="button"
@@ -135,7 +135,7 @@ const NotificationPreferences = () => {
                       tap area global min-height se takrata nahi. */}
                   <span
                     aria-hidden="true"
-                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-14 h-8 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-white/15'}`}
+                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-14 h-8 rounded-full transition-colors ${on ? 'bg-blue-600' : 'bg-[var(--app-card)]'}`}
                   >
                     <span
                       className="absolute top-1 w-6 h-6 rounded-full bg-white transition-all"
@@ -151,7 +151,7 @@ const NotificationPreferences = () => {
       )}
 
       {message && (
-        <p role={messageIsError ? 'alert' : 'status'} className={`text-sm mt-4 ${messageIsError ? 'text-red-300' : 'text-gray-300'}`}>{message}</p>
+        <p role={messageIsError ? 'alert' : 'status'} className={`text-sm mt-4 ${messageIsError ? 'text-[var(--app-alert)]' : 'text-[var(--app-text)]'}`}>{message}</p>
       )}
     </div>
   );

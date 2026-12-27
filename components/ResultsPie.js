@@ -19,11 +19,12 @@ export default function ResultsPie({ data, colors }) {
     <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={200}>
       <PieChart>
-        {/* C8: naam + ginati + % chart par hi, sirf rang nahi. */}
+        {/* Mobile par lambe label (naam: ginati (%)) kat-te the —
+            chart par sirf %, naam + ginati + % neeche Legend mein hai. */}
         <Pie
           data={data} dataKey="value" nameKey="name" cx="50%" cy="50%"
-          outerRadius={80} innerRadius={60} paddingAngle={8}
-          label={({ name, value }) => `${name}: ${value} (${percentOf(value)}%)`}
+          outerRadius={60} innerRadius={42} paddingAngle={8}
+          label={({ value }) => `${percentOf(value)}%`}
           labelLine={{ stroke: '#cbd5e1' }}
         >
           {data.map((entry, index) => (
@@ -32,7 +33,7 @@ export default function ResultsPie({ data, colors }) {
         </Pie>
         <Legend
           iconType="circle"
-          wrapperStyle={{ paddingTop: '20px', color: '#e2e8f0' }}
+          wrapperStyle={{ paddingTop: '20px', color: 'var(--app-ink)' }}
           formatter={(value, entry) => `${value}: ${entry?.payload?.value ?? ''} (${percentOf(entry?.payload?.value)}%)`}
         />
       </PieChart>

@@ -21,7 +21,7 @@
     position: fixed;
     width: 32px;
     height: 32px;
-    border: 1.5px solid rgba(59,130,246,0.5);
+    border: 1.5px solid rgba(37, 99, 235,0.5);
     border-radius: 50%;
     pointer-events: none;
     z-index: 9998;
@@ -85,6 +85,7 @@
 .nav-logo {
     display: flex;
     align-items: center;
+    min-height: 44px;
     gap: 10px;
     cursor: pointer;
     text-decoration: none;
@@ -136,7 +137,7 @@
     align-items: center;
     min-height: 44px;
     gap: 8px;
-    /* WCAG AA: white on #2563EB = 5.17:1 (var(--blue) #3B82F6 = 3.68 fail) */
+    /* WCAG AA: white on #2563EB = 5.17:1 (var(--blue) #2563EB = 3.68 fail) */
     background: #2563EB;
     color: #fff;
     padding: 0.55rem 1.25rem;
@@ -271,8 +272,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(59,130,246,0.1);
-    border: 1px solid rgba(59,130,246,0.25);
+    background: rgba(37, 99, 235,0.1);
+    border: 1px solid rgba(37, 99, 235,0.25);
     color: #93C5FD;
     padding: 0.4rem 1rem;
     border-radius: var(--r-full);
@@ -291,8 +292,8 @@
 }
 
 @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.7); }
-    50% { box-shadow: 0 0 0 5px rgba(59,130,246,0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235,0.7); }
+    50% { box-shadow: 0 0 0 5px rgba(37, 99, 235,0); }
 }
 
 .hero-title {
@@ -305,7 +306,7 @@
 }
 
 .title-accent {
-    background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 50%, #F9A8D4 100%);
+    background: linear-gradient(135deg, var(--app-blue-text) 0%, var(--app-teal) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -369,6 +370,7 @@
 .btn-ghost {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
     gap: 10px;
     color: var(--text-2);
     text-decoration: none;
@@ -397,7 +399,8 @@
 .hero-stats {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
     padding-top: 0.5rem;
 }
 
@@ -440,7 +443,7 @@
 }
 
 .ring-1 { width: 440px; height: 440px; animation: ringRotate 20s linear infinite; }
-.ring-2 { width: 340px; height: 340px; border-color: rgba(59,130,246,0.1); animation: ringRotate 15s linear infinite reverse; }
+.ring-2 { width: 340px; height: 340px; border-color: rgba(37, 99, 235,0.1); animation: ringRotate 15s linear infinite reverse; }
 .ring-3 { width: 240px; height: 240px; animation: ringRotate 25s linear infinite; }
 
 @keyframes ringRotate {
@@ -622,7 +625,7 @@
     letter-spacing: 0.15em;
     padding: 0.3rem 0.85rem;
     background: var(--blue-soft);
-    border: 1px solid rgba(59,130,246,0.2);
+    border: 1px solid rgba(37, 99, 235,0.2);
     border-radius: var(--r-full);
 }
 
@@ -637,7 +640,7 @@
 
 .section-title em {
     font-style: normal;
-    background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%);
+    background: linear-gradient(135deg, var(--app-blue-text) 0%, var(--app-teal) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -680,7 +683,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(59,130,246,0.03) 0%, transparent 60%);
+    background: linear-gradient(135deg, rgba(37, 99, 235,0.03) 0%, transparent 60%);
     border-radius: inherit;
     pointer-events: none;
 }
@@ -858,7 +861,7 @@
     font-weight: 800;
     color: var(--blue);
     background: var(--blue-soft);
-    border: 1px solid rgba(59,130,246,0.25);
+    border: 1px solid rgba(37, 99, 235,0.25);
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -1094,6 +1097,14 @@
 }
 
 @media (max-width: 640px) {
+    .nav-container, .section-container, .footer-container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    .hero-container { padding: 4rem 20px 3rem; }
+    .hero-stats { gap: 0.75rem 1.25rem; }
+    .stat-divider { display: none; }
+    .scroll-hint { display: none; }
     .hero-visual-wrap { width: 280px; height: 280px; }
     .ring-1 { width: 280px; height: 280px; }
     .ring-2 { width: 210px; height: 210px; }

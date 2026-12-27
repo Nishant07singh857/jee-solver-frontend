@@ -78,7 +78,7 @@ const LeaderboardPage = () => {
                 {rank === 1 ? <Crown size={24} color="#fbbf24" />
                     : rank === 2 ? <Medal size={24} color="#c0c0c0" />
                     : rank === 3 ? <Medal size={24} color="#cd7f32" /> : null}
-                <span style={{ color: '#94a3b8', fontWeight: 700, fontSize: '1rem' }}>#{rank}</span>
+                <span style={{ color: 'var(--app-muted)', fontWeight: 700, fontSize: '1rem' }}>#{rank}</span>
             </span>
         </span>
     );
@@ -88,35 +88,46 @@ const LeaderboardPage = () => {
             <Head>
                 <title>Leaderboard | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; background: #020617; color: white; font-family: 'Inter', sans-serif; }
+                    body { margin: 0; background: var(--app-bg); color: white; font-family: 'Inter', sans-serif; }
                     .lb-container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
                     .lb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
-                    .btn-back { background: none; border: none; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1rem; min-height: 44px; padding: 8px; }
+                    .btn-back { background: none; border: none; color: var(--app-text); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1rem; min-height: 44px; padding: 8px; }
                     .btn-back:hover { color: white; }
                     .lb-title { text-align: center; }
                     .lb-title h1 { font-size: 2.5rem; font-weight: 900; margin: 0; background: linear-gradient(to right, #fbbf24, #f59e0b); -webkit-background-clip: text; color: transparent; }
-                    .lb-title p { color: #94a3b8; margin-top: 5px; }
+                    .lb-title p { color: var(--app-muted); margin-top: 5px; }
                     .lb-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
                     .lb-row { background: rgba(30,41,59,0.6); border-radius: 12px; }
                     .lb-row td { padding: 16px 20px; }
                     .lb-row td:first-child { border-radius: 12px 0 0 12px; width: 60px; text-align: center; }
                     .lb-row td:last-child { border-radius: 0 12px 12px 0; text-align: right; }
-                    .lb-row.me { background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.4); }
+                    .lb-row.me { background: rgba(37, 99, 235,0.2); border: 1px solid rgba(37, 99, 235,0.4); }
                     .lb-row:hover { background: rgba(30,41,59,0.9); }
                     .player-info { display: flex; align-items: center; gap: 12px; }
                     .player-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; }
                     .coins-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f59e0b, #fbbf24); padding: 6px 14px; border-radius: 20px; color: #78350f; font-weight: 900; font-size: 0.95rem; }
                     .streak-badge { display: inline-flex; align-items: center; gap: 4px; color: #fb923c; font-weight: 700; font-size: 0.9rem; margin-left: 10px; }
-                    .loading-box { text-align: center; padding: 80px 20px; color: #94a3b8; font-size: 1.2rem; }
-                    @media (max-width: 480px) {
+                    .loading-box { text-align: center; padding: 80px 20px; color: var(--app-muted); font-size: 1.2rem; }
+                    .streak-under { display: none; }
+                    @media (max-width: 560px) {
                         .lb-container { padding: 20px 12px; }
-                        .lb-header { gap: 8px; }
-                        .lb-header > div:last-child { display: none; }
+                        /* Pehle .lb-header > div:last-child tha jo kabhi match
+                           hi nahi hota tha (aakhri child Refresh button hai).
+                           Ab title poori chaudi line mein upar, buttons neeche. */
+                        .lb-header { flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+                        .lb-title { order: -1; flex: 1 1 100%; min-width: 0; }
                         .lb-title h1 { font-size: 1.6rem; }
-                        .lb-row td { padding: 12px 8px; }
+                        .lb-row td { padding: 12px 6px; }
+                        .lb-row td:first-child { width: 44px; }
                         .player-info { gap: 8px; }
+                        .player-avatar { flex-shrink: 0; }
                         .player-info > div:last-child { min-width: 0; overflow-wrap: anywhere; }
-                        .streak-badge { margin-left: 0; }
+                        /* Streak column mobile par naam ke neeche — warna
+                           coins column screen se bahar scroll mein chala
+                           jaata tha. */
+                        .lb-table th:nth-child(3), .lb-table td:nth-child(3) { display: none; }
+                        .streak-under { display: inline-flex; margin-left: 0; margin-top: 2px; }
+                        .coins-badge { white-space: nowrap; padding: 6px 10px; font-size: 0.85rem; }
                     }
                 `}</style>
             </Head>
@@ -141,19 +152,19 @@ const LeaderboardPage = () => {
                         <p>Loading leaderboard…</p>
                         <div aria-hidden="true" style={{ display: 'grid', gap: 8, maxWidth: 640, margin: '20px auto' }}>
                             {[0, 1, 2, 3, 4].map((i) => (
-                                <div key={i} className="skeleton" style={{ height: 64, borderRadius: 12, background: 'rgba(255,255,255,0.08)' }} />
+                                <div key={i} className="skeleton" style={{ height: 64, borderRadius: 12, background: 'var(--app-card)' }} />
                             ))}
                         </div>
                     </div>
                 ) : loadError ? (
                     <div className="loading-box" role="alert">
                         <p>{loadError}</p>
-                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={loading} aria-busy={loading} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
+                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={loading} aria-busy={loading} style={{ padding: '12px 24px', minHeight: 44, borderRadius: 12, border: '1px solid var(--app-border)', background: 'var(--app-card)', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
                     </div>
                 ) : leaderboard.length === 0 ? (
                     <div className="loading-box">
                         <p>No players yet. Complete a practice quiz and you could be the first name here.</p>
-                        <button type="button" onClick={() => router.push('/practice')} style={{ padding: '12px 24px', minHeight: 48, borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                        <button type="button" onClick={() => router.push('/practice')} style={{ padding: '12px 24px', minHeight: 48, borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                             Start practice
                         </button>
                     </div>
@@ -178,11 +189,16 @@ const LeaderboardPage = () => {
                                             </div>
                                             <div>
                                                 <div style={{ fontWeight: 700 }}>
-                                                    {player.name || 'Student'} {isCurrentPlayer(player, currentUid) && <span style={{ color: '#60a5fa', fontSize: '0.8rem' }}>(You)</span>}
+                                                    {player.name || 'Student'} {isCurrentPlayer(player, currentUid) && <span style={{ color: 'var(--app-blue-text)', fontSize: '0.8rem' }}>(You)</span>}
                                                 </div>
-                                                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                                                <div style={{ fontSize: '0.8rem', color: 'var(--app-muted)' }}>
                                                     {player.battleWins || 0} wins
                                                 </div>
+                                                {player.streak > 0 && (
+                                                    <span className="streak-badge streak-under">
+                                                        <Flame size={16} aria-hidden="true" /> {player.streak} day{player.streak === 1 ? '' : 's'} streak
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
                                     </td>
@@ -206,11 +222,11 @@ const LeaderboardPage = () => {
                 {!loading && !loadError && leaderboard.length > 0 && (() => {
                     const standing = leaderboardStanding(leaderboard, currentUid, 25);
                     return (
-                    <p role="status" style={{ textAlign: 'center', color: '#cbd5e1', marginTop: 24 }}>
+                    <p role="status" style={{ textAlign: 'center', color: 'var(--app-text)', marginTop: 24 }}>
                         {standing.inList
                             ? `You are #${standing.rank} on this leaderboard. Your own progress matters more than coins — `
                             : `${standing.message} Your own progress matters more than coins — `}
-                        <button type="button" className="btn-back" style={{ display: 'inline-flex', minHeight: 44, color: '#a5b4fc' }} onClick={() => router.push('/progress')}>
+                        <button type="button" className="btn-back" style={{ display: 'inline-flex', minHeight: 44, color: 'var(--app-blue-text)' }} onClick={() => router.push('/progress')}>
                             see your progress
                         </button>
                     </p>

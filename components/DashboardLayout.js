@@ -17,18 +17,18 @@ const VoiceMentor = dynamic(() => import('./VoiceMentor'), { ssr: false });
 const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false });
 
 const CARDS = [
-  { path: 'photo-ai', group: 'solve-doubts', icon: Camera, tone: 'cardBlue', title: 'Photo AI Hub', badge: '3-in-1 ✨', badgeColor: '#4F46E5', description: 'Solve doubts, find mistakes in your attempt & get NCERT-style AI solutions — all in one place.', cta: 'Open Hub →' },
+  { path: 'photo-ai', group: 'solve-doubts', icon: Camera, tone: 'cardBlue', title: 'Photo AI Hub', badge: '3-in-1 ✨', badgeColor: '#2563EB', description: 'Solve doubts, find mistakes in your attempt & get NCERT-style AI solutions — all in one place.', cta: 'Open Hub →' },
   { path: 'solve', group: 'solve-doubts', icon: ScanLine, tone: 'cardBlue', title: 'Photo Doubt Solver', description: 'Upload a photo of a question and get a step-by-step AI solution. This is the same solver as the first tab inside Photo AI Hub — use whichever you reach first.', cta: 'Solve a doubt →' },
-  { path: 'examiner', group: 'solve-doubts', icon: ClipboardCheck, tone: 'cardPurple', title: 'AI Examiner', description: 'Upload your handwritten attempt and find exactly where you went wrong. Also available as a tab inside Photo AI Hub.', cta: 'Check my attempt →' },
+  { path: 'examiner', group: 'solve-doubts', icon: ClipboardCheck, tone: 'cardBlue', title: 'AI Examiner', description: 'Upload your handwritten attempt and find exactly where you went wrong. Also available as a tab inside Photo AI Hub.', cta: 'Check my attempt →' },
   { path: 'practice', group: 'practice-test', icon: BookOpen, tone: 'cardGreen', title: 'Start Practice', description: 'Practice Physics, Chemistry & Maths with AI-generated questions.', cta: 'Practice now →' },
   { path: 'questions', group: 'practice-test', icon: Library, tone: 'cardCyan', title: 'Question Generator & Bank', description: 'Generate AI questions on any topic, or browse the built-in question bank.', cta: 'Open questions →' },
-  { path: 'mock-test', group: 'practice-test', icon: Target, tone: 'cardRed', title: 'NTA Mock Test', badge: 'Server-scored', badgeColor: '#DC2626', description: 'NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.', cta: 'Start Mock Test →' },
+  { path: 'mock-test', group: 'practice-test', icon: Target, tone: 'cardBlue', title: 'NTA Mock Test', badge: 'Server-scored', badgeColor: '#0B2A5B', description: 'NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.', cta: 'Start Mock Test →' },
   { path: 'progress', group: 'revise-review', icon: ChartColumn, tone: 'cardYellow', title: 'View Progress', description: 'Track your real quiz performance with heatmaps and analytics.', cta: 'View stats →' },
-  { path: 'assessment', group: 'practice-test', icon: Brain, tone: 'cardPurple', title: 'Diagnostic Assessment', badge: 'Server-scored', badgeColor: '#6D28D9', description: '29-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.', cta: 'Start assessment →' },
-  { path: 'ncert-mock', group: 'practice-test', icon: GraduationCap, tone: 'cardGreen', title: 'NCERT Mock Test', badge: 'AI ✨', badgeColor: '#047857', description: 'Generate chapter-wise MCQs for NCERT topics with AI.', cta: 'Generate Test →' },
-  { path: 'revision-shorts', group: 'revise-review', icon: Layers, tone: 'cardPink', title: 'Revision Shorts', badge: 'NEW 🔥', badgeColor: '#BE185D', description: 'Swipe through AI flashcards for quick revision.', cta: 'Start Swiping →' },
-  { path: 'revision?tab=mistakes', group: 'revise-review', icon: Sparkles, tone: 'cardRed', title: 'Mistake Bank 🧠', description: 'Revise your wrong answers using spaced repetition. Auto-scheduled 3, 7 & 14 days later.', cta: 'Revise now →' },
-  { path: 'battle', group: 'practice-test', icon: Swords, tone: 'cardPurple', title: '1v1 Battle', description: 'Quiz battles against other students. Questions come from our built-in bank.', cta: 'Find Match →' },
+  { path: 'assessment', group: 'practice-test', icon: Brain, tone: 'cardBlue', title: 'Diagnostic Assessment', badge: 'Server-scored', badgeColor: '#0B2A5B', description: '29-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.', cta: 'Start assessment →' },
+  { path: 'ncert-mock', group: 'practice-test', icon: GraduationCap, tone: 'cardGreen', title: 'NCERT Mock Test', badge: 'AI ✨', badgeColor: '#0F766E', description: 'Generate chapter-wise MCQs for NCERT topics with AI.', cta: 'Generate Test →' },
+  { path: 'revision-shorts', group: 'revise-review', icon: Layers, tone: 'cardGreen', title: 'Revision Shorts', badge: 'NEW 🔥', badgeColor: '#0F766E', description: 'Swipe through AI flashcards for quick revision.', cta: 'Start Swiping →' },
+  { path: 'revision?tab=mistakes', group: 'revise-review', icon: Sparkles, tone: 'cardBlue', title: 'Mistake Bank 🧠', description: 'Revise your wrong answers using spaced repetition. Auto-scheduled 3, 7 & 14 days later.', cta: 'Revise now →' },
+  { path: 'battle', group: 'practice-test', icon: Swords, tone: 'cardBlue', title: '1v1 Battle', description: 'Quiz battles against other students. Questions come from our built-in bank.', cta: 'Find Match →' },
   { path: 'wellness', group: 'rewards-wellbeing', icon: Wind, tone: 'cardCyan', title: 'Wellness Mode', description: 'Use focus timers and breathing guides to manage stress and study effectively.', cta: 'Relax now →' },
   { path: 'formulas', group: 'revise-review', icon: SquareRadical, tone: 'cardYellow', title: 'Formula Library', description: 'Quick-reference cheat sheets for all Physics, Chemistry & Maths formulas. Search instantly.', cta: 'View formulas →' },
   { path: 'store', group: 'rewards-wellbeing', icon: Store, tone: 'cardYellow', title: 'Rewards Store', badge: 'COINS 🪙', badgeColor: '#B45309', description: 'Spend your hard-earned JEE Coins on avatars and unlockable features.', cta: 'Visit Store →' },
@@ -52,7 +52,7 @@ const CARD_GROUPS = [
   { id: 'admin', title: 'Admin', description: 'Only visible with admin access.' },
 ];
 
-const ADMIN_CARD = { path: 'admin', group: 'admin', icon: ShieldCheck, tone: 'cardPurple', title: 'Admin Panel', badge: 'ADMIN', badgeColor: '#6D28D9', description: 'Review pending questions, see platform counts and the user list.', cta: 'Open admin panel →' };
+const ADMIN_CARD = { path: 'admin', group: 'admin', icon: ShieldCheck, tone: 'cardBlue', title: 'Admin Panel', badge: 'ADMIN', badgeColor: '#0B2A5B', description: 'Review pending questions, see platform counts and the user list.', cta: 'Open admin panel →' };
 
 // Persistent navigation ke 5 main section — desktop par safed
 // sidebar (.app-nav), tablet par pill patti, mobile par bottom
@@ -69,8 +69,8 @@ const NAV_ITEMS = [
 // Sidebar WORKSPACE: asal feature shortcuts, pastel tile ke saath.
 const WORKSPACE_ITEMS = [
   { path: 'photo-ai', icon: Camera, label: 'Photo AI Hub', tile: { background: '#E3ECFE', color: '#2563EB' } },
-  { path: 'mock-test', icon: Target, label: 'NTA Mock Test', tile: { background: '#FDE8E8', color: '#DC2626' } },
-  { path: 'revision-shorts', icon: Layers, label: 'Revision Shorts', tile: { background: '#FDE7F1', color: '#DB2777' } },
+  { path: 'mock-test', icon: Target, label: 'NTA Mock Test', tile: { background: '#E3ECFE', color: '#1D4ED8' } },
+  { path: 'revision-shorts', icon: Layers, label: 'Revision Shorts', tile: { background: '#CCFBF1', color: '#0F766E' } },
   { path: 'store', icon: Store, label: 'Rewards Store', tile: { background: '#FEF3C7', color: '#B45309' } },
 ];
 

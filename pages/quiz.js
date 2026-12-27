@@ -4,7 +4,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ChevronRight, ChevronLeft, Clock, Lightbulb, Sparkles, Bookmark, Home, ArrowLeft, MessageCircle, X, Send, PenTool, Trash2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false, loading: () => <p role="status" style={{ color: '#cbd5e1', padding: 16 }}>Loading rough pad…</p> });
+const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false, loading: () => <p role="status" style={{ color: 'var(--app-text)', padding: 16 }}>Loading rough pad…</p> });
 import { apiPost } from '../lib/apiAuth';
 import { toast } from '../lib/toast';
 import { sanitizeHtml } from '../lib/sanitize';
@@ -758,16 +758,16 @@ const QuizPage = () => {
                 <div className="loading-spinner">
                     <p>Loading quiz questions…</p>
                     <div aria-hidden="true" style={{ display: 'grid', gap: 12, width: 'min(640px, 92vw)' }}>
-                        <div className="skeleton" style={{ height: 90, borderRadius: 16, background: 'rgba(255,255,255,0.08)' }} />
-                        <div className="skeleton" style={{ height: 56, borderRadius: 12, background: 'rgba(255,255,255,0.08)' }} />
-                        <div className="skeleton" style={{ height: 56, borderRadius: 12, background: 'rgba(255,255,255,0.08)' }} />
+                        <div className="skeleton" style={{ height: 90, borderRadius: 16, background: 'var(--app-card)' }} />
+                        <div className="skeleton" style={{ height: 56, borderRadius: 12, background: 'var(--app-card)' }} />
+                        <div className="skeleton" style={{ height: 56, borderRadius: 12, background: 'var(--app-card)' }} />
                     </div>
                 </div>
                 <style jsx>{`
                     .quiz-container {
                         min-height: 100vh;
-                        background-color: #0f172a;
-                        color: #e2e8f0;
+                        background-color: var(--app-bg);
+                        color: var(--app-ink);
                         display: flex;
                         justify-content: center;
                         align-items: center;
@@ -783,9 +783,9 @@ const QuizPage = () => {
                     .spinner {
                         width: 50px;
                         height: 50px;
-                        border: 5px solid rgba(255, 255, 255, 0.1);
+                        border: 5px solid var(--app-border);
                         border-radius: 50%;
-                        border-top-color: #3b82f6;
+                        border-top-color: #2563EB;
                         animation: spin 1s ease-in-out infinite;
                     }
                     
@@ -815,18 +815,24 @@ const QuizPage = () => {
                 <style jsx>{`
                     .quiz-container {
                         min-height: 100vh;
-                        background-color: #0f172a;
-                        color: #e2e8f0;
+                        background-color: var(--app-bg);
+                        color: var(--app-ink);
                         display: flex;
                         justify-content: center;
                         align-items: center;
                     }
                     
+                    .quiz-container { padding: 16px; box-sizing: border-box; }
+
                     .error-message {
                         display: flex;
                         flex-direction: column;
                         align-items: center;
                         gap: 1rem;
+                        max-width: 480px;
+                        padding: 24px 16px;
+                        text-align: center;
+                        overflow-wrap: anywhere;
                     }
                     
                     .error-message button {
@@ -854,17 +860,25 @@ const QuizPage = () => {
                     <p>There is no quiz to attempt on this page yet. Start one from Practice — it takes a few seconds to set up.</p>
                     <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
                         <button type="button" onClick={() => router.push('/practice')} style={{ minHeight: 48, padding: '12px 24px', borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Go to practice</button>
-                        <button type="button" onClick={() => router.push('/dashboard')} style={{ minHeight: 48, padding: '12px 24px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#e2e8f0', fontWeight: 700, cursor: 'pointer' }}>Dashboard</button>
+                        <button type="button" onClick={() => router.push('/dashboard')} style={{ minHeight: 48, padding: '12px 24px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>Dashboard</button>
                     </div>
                 </div>
                 <style jsx>{`
                     .quiz-container {
                         min-height: 100vh;
-                        background-color: #0f172a;
-                        color: #e2e8f0;
+                        background-color: var(--app-bg);
+                        color: var(--app-ink);
                         display: flex;
                         justify-content: center;
                         align-items: center;
+                        padding: 16px;
+                        box-sizing: border-box;
+                    }
+                    .error-message {
+                        max-width: 480px;
+                        padding: 24px 16px;
+                        text-align: center;
+                        overflow-wrap: anywhere;
                     }
                 `}</style>
             </main>
@@ -898,9 +912,9 @@ const QuizPage = () => {
                 <div className="header-right">
                     <button type="button" className="revision-button" aria-expanded={showRoughPad} onClick={() => { setShowRoughPad(!showRoughPad); if (!showRoughPad) setTimeout(() => roughHeadingRef.current?.focus(), 50); }} aria-label="Rough pad for working" style={{ minWidth: 44, minHeight: 44 }}>
                         <PenTool size={20} aria-hidden="true" />
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Rough</span>
+                        <span className="header-label" style={{ fontSize: '0.85rem', fontWeight: 600 }}>Rough</span>
                     </button>
-                    <div className="timer" role="timer" aria-label={`${formatTime(timeLeft)} remaining`} style={timeLeft <= 60 && !submitResult ? { color: '#fca5a5', fontWeight: 800 } : timeLeft <= 300 && !submitResult ? { color: '#fbbf24', fontWeight: 700 } : undefined}>
+                    <div className="timer" role="timer" aria-label={`${formatTime(timeLeft)} remaining`} style={timeLeft <= 60 && !submitResult ? { color: 'var(--app-alert)', fontWeight: 800 } : timeLeft <= 300 && !submitResult ? { color: 'var(--app-amber-text)', fontWeight: 700 } : undefined}>
                         <Clock size={20} aria-hidden="true" />
                         <span>{formatTime(timeLeft)}</span>
                     </div>
@@ -914,7 +928,7 @@ const QuizPage = () => {
                     </button>
                     <button type="button" className="dashboard-button" onClick={() => requestLeave('Dashboard', goToDashboard)} aria-label="Leave quiz and go to dashboard" style={{ minWidth: 44, minHeight: 44 }}>
                         <Home size={20} aria-hidden="true" />
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Home</span>
+                        <span className="header-label" style={{ fontSize: '0.85rem', fontWeight: 600 }}>Home</span>
                     </button>
                 </div>
             </div>
@@ -923,17 +937,17 @@ const QuizPage = () => {
                 <div role="alertdialog" aria-labelledby="quiz-leave-title" aria-describedby="quiz-leave-desc"
                     style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.45)', borderRadius: 12, padding: '14px 16px', marginBottom: '1rem' }}>
                     <p id="quiz-leave-title" style={{ margin: '0 0 6px', fontWeight: 800 }}>Leave this quiz?</p>
-                    <p id="quiz-leave-desc" style={{ margin: '0 0 12px', color: '#e2e8f0' }}>
+                    <p id="quiz-leave-desc" style={{ margin: '0 0 12px', color: 'var(--app-ink)' }}>
                         Your answers so far are saved on this device, so you can come back and resume.
                         The timer keeps running while you are away.
                     </p>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                         <button type="button" autoFocus onClick={() => setLeavingTo(null)}
-                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: 'none', background: '#4f46e5', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                             Stay in quiz
                         </button>
                         <button type="button" onClick={() => { const go = leavingTo.go; setLeavingTo(null); go(); }}
-                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#f1f5f9', fontWeight: 700, cursor: 'pointer' }}>
+                            style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                             Leave to {leavingTo.label}
                         </button>
                     </div>
@@ -944,12 +958,12 @@ const QuizPage = () => {
             {showRoughPad && (
                 <div role="dialog" aria-modal="false" aria-label="Digital rough pad" style={{
                     position: 'fixed', top: '80px', right: '12px', width: 'min(400px, calc(100vw - 24px))', height: 'min(500px, calc(100vh - 96px))',
-                    backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '12px',
+                    backgroundColor: 'var(--app-card)', border: '1px solid #334155', borderRadius: '12px',
                     zIndex: 9999, display: 'flex', flexDirection: 'column', overflow: 'hidden',
                     boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)'
                 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 15px', borderBottom: '1px solid #334155', backgroundColor: '#0f172a' }}>
-                        <h3 ref={roughHeadingRef} tabIndex={-1} style={{ margin: 0, color: '#e2e8f0', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><PenTool size={16} aria-hidden="true"/> Rough pad</h3>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 15px', borderBottom: '1px solid #334155', backgroundColor: 'var(--app-bg)' }}>
+                        <h3 ref={roughHeadingRef} tabIndex={-1} style={{ margin: 0, color: 'var(--app-ink)', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><PenTool size={16} aria-hidden="true"/> Rough pad</h3>
                         <div style={{ display: 'flex', gap: '10px' }}>
                             <button type="button" className="icon-tap-target" aria-label="Clear rough pad" onClick={() => {
                                 setRoughCleared({
@@ -959,15 +973,15 @@ const QuizPage = () => {
                                 roughPadRef.current?.clear();
                                 setRoughNotes('');
                                 toast('Rough pad cleared. Use Undo in the pad to bring it back.', 'success');
-                            }} style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', minWidth: 44, minHeight: 44 }}><Trash2 size={18} aria-hidden="true" /></button>
-                            <button type="button" className="icon-tap-target" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', minWidth: 44, minHeight: 44 }}><X size={18} aria-hidden="true" /></button>
+                            }} style={{ background: 'none', border: 'none', color: 'var(--app-alert)', cursor: 'pointer', minWidth: 44, minHeight: 44 }}><Trash2 size={18} aria-hidden="true" /></button>
+                            <button type="button" className="icon-tap-target" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: 'var(--app-muted)', cursor: 'pointer', minWidth: 44, minHeight: 44 }}><X size={18} aria-hidden="true" /></button>
                         </div>
                     </div>
-                    <div role="tablist" aria-label="Rough work mode" style={{ display: 'flex', gap: 8, padding: '10px 15px 0' }}>
+                    <div role="tablist" aria-label="Rough work mode" className="rough-tabs" style={{ display: 'flex', gap: 8, padding: '10px 15px 0' }}>
                         {[['draw', 'Draw'], ['type', 'Type notes']].map(([mode, label]) => (
                             <button key={mode} type="button" role="tab" aria-selected={roughMode === mode}
                                 onClick={() => setRoughMode(mode)}
-                                style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.3)', background: roughMode === mode ? '#4f46e5' : 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid var(--app-border)', background: roughMode === mode ? 'var(--app-blue)' : 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                                 {label}
                             </button>
                         ))}
@@ -979,7 +993,7 @@ const QuizPage = () => {
                                 setRoughNotes(roughCleared.notes || '');
                                 setRoughCleared(null);
                                 toast('Rough work restored.', 'success');
-                            }} style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#a5b4fc', fontWeight: 700, cursor: 'pointer' }}>
+                            }} style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>
                                 Undo clear
                             </button>
                         )}
@@ -990,15 +1004,15 @@ const QuizPage = () => {
                         </div>
                     ) : (
                         <div style={{ flex: 1, padding: 15, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            <label htmlFor="quiz-rough-notes" style={{ color: '#e2e8f0', fontWeight: 600 }}>Typed rough notes</label>
+                            <label htmlFor="quiz-rough-notes" style={{ color: 'var(--app-ink)', fontWeight: 600 }}>Typed rough notes</label>
                             <textarea
                                 id="quiz-rough-notes" value={roughNotes}
                                 onChange={(e) => setRoughNotes(e.target.value)}
                                 rows={10} placeholder="Write your working here, step by step…"
                                 aria-describedby="quiz-rough-notes-help"
-                                style={{ flex: 1, borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: '#020617', color: '#f8fafc', padding: 12, fontSize: '1rem', lineHeight: 1.6 }}
+                                style={{ flex: 1, borderRadius: 12, border: '1px solid var(--app-border)', background: 'var(--app-bg)', color: 'var(--app-ink)', padding: 12, fontSize: '1rem', lineHeight: 1.6 }}
                             />
-                            <p id="quiz-rough-notes-help" style={{ margin: 0, color: '#94a3b8', fontSize: '0.85rem' }}>
+                            <p id="quiz-rough-notes-help" style={{ margin: 0, color: 'var(--app-muted)', fontSize: '0.85rem' }}>
                                 Notes stay while you move between questions in this quiz.
                             </p>
                         </div>
@@ -1017,7 +1031,7 @@ const QuizPage = () => {
             </div>
 
             {!quizData.sessionId && (
-                <p role="note" style={{ color: '#fcd34d', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 12, padding: '12px 16px', marginBottom: '1.5rem' }}>
+                <p role="note" style={{ color: 'var(--app-amber-text)', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 12, padding: '12px 16px', marginBottom: '1.5rem' }}>
                     Offline practice: you can attempt and review this quiz, but your
                     dashboard progress (weakness &amp; revision) is only updated for
                     online, server-scored quizzes — this attempt will not be counted there.
@@ -1041,10 +1055,10 @@ const QuizPage = () => {
                 </div>
 
                 {bookmarkNote && (
-                    <p role="alert" style={{ color: '#fcd34d', fontSize: '0.9rem' }}>{bookmarkNote}</p>
+                    <p role="alert" style={{ color: 'var(--app-amber-text)', fontSize: '0.9rem' }}>{bookmarkNote}</p>
                 )}
                 <h2 ref={questionHeadingRef} tabIndex={-1} className="question-text" style={{ whiteSpace: 'pre-wrap' }}>{currentQuestion.question}</h2>
-                <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 10px' }}>
+                <p style={{ color: 'var(--app-muted)', fontSize: '0.85rem', margin: '0 0 10px' }}>
                     Choose one answer. You can change it before submitting. Keyboard: press A, B, C or D.
                 </p>
 
@@ -1093,7 +1107,7 @@ const QuizPage = () => {
                 </div>
 
                 {!currentQuestion.hint && quizData.sessionId && !submitResult && (
-                    <p style={{ color: '#94a3b8', fontSize: '0.88rem', textAlign: 'center', margin: '1rem 0' }}>
+                    <p style={{ color: 'var(--app-muted)', fontSize: '0.88rem', textAlign: 'center', margin: '1rem 0' }}>
                         Hints are not included in server-scored quizzes (the answer key stays on the server). Stuck? Use Ask AI below.
                     </p>
                 )}
@@ -1131,10 +1145,10 @@ const QuizPage = () => {
                         );
                     })()}
                     {mistakeNote && (
-                        <p role="alert" style={{ color: '#fcd34d', fontSize: '0.9rem' }}>{mistakeNote}</p>
+                        <p role="alert" style={{ color: 'var(--app-amber-text)', fontSize: '0.9rem' }}>{mistakeNote}</p>
                     )}
                     {historyNote && (
-                        <p role="status" style={{ color: '#94a3b8', fontSize: '0.9rem' }}>{historyNote}</p>
+                        <p role="status" style={{ color: 'var(--app-muted)', fontSize: '0.9rem' }}>{historyNote}</p>
                     )}
                     {(historySaveState === 'failed' || historySaveState === 'saving') && (
                         <p>
@@ -1147,7 +1161,7 @@ const QuizPage = () => {
                         </p>
                     )}
                     {submitError && (
-                        <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>
+                        <p role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>
                             {submitError}
                         </p>
                     )}
@@ -1220,7 +1234,7 @@ const QuizPage = () => {
                         {chatMessages.length === 0 && (
                             <div className="chat-empty">
                                 <p>Ask me anything about this question.</p>
-                                <p style={{ fontSize: '0.85rem', marginTop: '0.4rem', color: '#94a3b8' }}>For example: &quot;Why is option B wrong?&quot; or &quot;Explain the concept used here&quot;</p>
+                                <p style={{ fontSize: '0.85rem', marginTop: '0.4rem', color: 'var(--app-muted)' }}>For example: &quot;Why is option B wrong?&quot; or &quot;Explain the concept used here&quot;</p>
                             </div>
                         )}
                         {chatMessages.map((msg, i) => (
@@ -1261,7 +1275,7 @@ const QuizPage = () => {
                             <Send size={16} />
                         </button>
                     </div>
-                    <p id="quiz-chat-help" style={{ margin: '6px 12px 10px', color: '#94a3b8', fontSize: '0.8rem' }}>
+                    <p id="quiz-chat-help" style={{ margin: '6px 12px 10px', color: 'var(--app-muted)', fontSize: '0.8rem' }}>
                         Up to 1000 characters. The tutor explains — it does not submit your answer.
                     </p>
                 </div>
@@ -1269,16 +1283,16 @@ const QuizPage = () => {
 
             <style jsx>{`
                 :root {
-                    --primary-bg: #0f172a;
+                    --primary-bg: var(--app-bg);
                     --card-bg: rgba(255, 255, 255, 0.05);
                     --border-color: rgba(255, 255, 255, 0.1);
                     --primary-text: #e2e8f0;
                     --secondary-text: #94a3b8;
-                    --accent-blue: #3b82f6;
+                    --accent-blue: #2563EB;
                     --accent-green: #22c55e;
                     --accent-red: #ef4444;
                     --accent-yellow: #eab308;
-                    --accent-purple: #a855f7;
+                    --accent-purple: var(--app-blue);
                 }
 
                 .quiz-container {
@@ -1357,7 +1371,7 @@ const QuizPage = () => {
                 .quiz-title {
                     font-size: 1.5rem;
                     font-weight: 700;
-                    background: linear-gradient(to right, #3b82f6, #8b5cf6);
+                    background: linear-gradient(to right, #2563EB, var(--app-blue));
                     -webkit-background-clip: text;
                     -webkit-text-fill-color: transparent;
                     margin: 0;
@@ -1368,11 +1382,11 @@ const QuizPage = () => {
                     align-items: center;
                     gap: 0.5rem;
                     padding: 0.75rem 1.5rem;
-                    background: rgba(59, 130, 246, 0.1);
+                    background: rgba(37, 99, 235, 0.1);
                     border-radius: 12px;
                     font-size: 1.1rem;
                     font-weight: 600;
-                    color: #93c5fd;
+                    color: var(--app-blue-text);
                 }
 
                 .progress-container {
@@ -1392,7 +1406,7 @@ const QuizPage = () => {
 
                 .progress-fill {
                     height: 100%;
-                    background: linear-gradient(to right, #3b82f6, #8b5cf6);
+                    background: linear-gradient(to right, #2563EB, var(--app-blue));
                     border-radius: 4px;
                     transition: width 0.5s ease;
                 }
@@ -1415,7 +1429,7 @@ const QuizPage = () => {
                     left: 0;
                     width: 100%;
                     height: 4px;
-                    background: linear-gradient(to right, #3b82f6, #8b5cf6);
+                    background: linear-gradient(to right, #2563EB, var(--app-blue));
                     opacity: 0.7;
                 }
 
@@ -1510,11 +1524,40 @@ const QuizPage = () => {
                     .quiz-header {
                         padding: 0.75rem;
                     }
+
+                    .header-left {
+                        flex-wrap: wrap;
+                        gap: 0.5rem;
+                        min-width: 0;
+                    }
+
+                    .header-right {
+                        flex-wrap: wrap;
+                        gap: 0.5rem;
+                        justify-content: flex-start;
+                    }
+
+                    .header-label { display: none; }
+
+                    .timer {
+                        padding: 0.5rem 0.75rem;
+                        font-size: 1rem;
+                        gap: 0.35rem;
+                    }
+
+                    .quiz-title { overflow-wrap: anywhere; min-width: 0; }
                 }
+
+                .question-text, .option-btn, .explanation-content,
+                .hint-content, .chat-bubble {
+                    overflow-wrap: anywhere;
+                }
+
+                .rough-tabs { flex-wrap: wrap; }
 
                 .option-btn {
                     padding: 1.25rem;
-                    border: 2px solid rgba(255, 255, 255, 0.1);
+                    border: 2px solid var(--app-border);
                     border-radius: 12px;
                     background: rgba(30, 41, 59, 0.5);
                     color: var(--primary-text);
@@ -1526,11 +1569,11 @@ const QuizPage = () => {
 
                 .option-btn:hover {
                     border-color: var(--accent-blue);
-                    background: rgba(59, 130, 246, 0.1);
+                    background: rgba(37, 99, 235, 0.1);
                     transform: translateY(-2px);
                 }
 
-                .option-btn.selected { background: rgba(59,130,246,0.18); border-color: #60a5fa; }
+                .option-btn.selected { background: rgba(37, 99, 235,0.18); border-color: var(--app-blue-text); }
                 .option-btn.correct {
                     border-color: var(--accent-green);
                     background: rgba(34, 197, 94, 0.1);
@@ -1567,13 +1610,13 @@ const QuizPage = () => {
                 }
 
                 .hint-btn:hover {
-                    background: rgba(168, 85, 247, 0.1);
+                    background: rgba(37, 99, 235, 0.1);
                 }
 
                 .hint-content {
                     margin-top: 1rem;
                     padding: 1.25rem;
-                    background: rgba(168, 85, 247, 0.1);
+                    background: rgba(37, 99, 235, 0.1);
                     border-radius: 12px;
                     border-left: 4px solid var(--accent-purple);
                     font-size: 0.95rem;
@@ -1689,7 +1732,7 @@ const QuizPage = () => {
                     position: fixed;
                     bottom: 2rem;
                     right: 2rem;
-                    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+                    background: linear-gradient(135deg, var(--app-blue), #2563EB);
                     border: none;
                     border-radius: 50px;
                     color: white;
@@ -1700,11 +1743,11 @@ const QuizPage = () => {
                     gap: 0.5rem;
                     font-size: 0.9rem;
                     font-weight: 600;
-                    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+                    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
                     z-index: 100;
                     transition: all 0.3s;
                 }
-                .chat-fab:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(139,92,246,0.5); }
+                .chat-fab:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(37, 99, 235,0.5); }
                 .chat-fab-label { font-size: 0.85rem; }
 
                 .chat-panel {
@@ -1713,8 +1756,8 @@ const QuizPage = () => {
                     right: 2rem;
                     width: 340px;
                     max-height: 480px;
-                    background: #1e293b;
-                    border: 1px solid rgba(139,92,246,0.35);
+                    background: var(--app-card);
+                    border: 1px solid rgba(37, 99, 235,0.35);
                     border-radius: 18px;
                     display: flex;
                     flex-direction: column;
@@ -1727,7 +1770,7 @@ const QuizPage = () => {
                     align-items: center;
                     gap: 0.5rem;
                     padding: 0.85rem 1rem;
-                    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+                    background: linear-gradient(135deg, var(--app-blue), #2563EB);
                     color: white;
                     font-weight: 700;
                     font-size: 0.95rem;
@@ -1752,7 +1795,7 @@ const QuizPage = () => {
                 }
                 .chat-empty {
                     text-align: center;
-                    color: #94a3b8;
+                    color: var(--app-muted);
                     padding: 1rem;
                     font-size: 0.9rem;
                 }
@@ -1764,7 +1807,7 @@ const QuizPage = () => {
                 .chat-msg.user { flex-direction: row-reverse; }
                 .chat-avatar { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
                 .chat-bubble {
-                    background: rgba(255,255,255,0.08);
+                    background: var(--app-card);
                     border-radius: 12px;
                     padding: 0.6rem 0.85rem;
                     font-size: 0.88rem;
@@ -1773,18 +1816,18 @@ const QuizPage = () => {
                     word-break: break-word;
                 }
                 .chat-msg.user .chat-bubble {
-                    background: rgba(59,130,246,0.25);
-                    border: 1px solid rgba(59,130,246,0.3);
+                    background: rgba(37, 99, 235,0.25);
+                    border: 1px solid rgba(37, 99, 235,0.3);
                     color: #bfdbfe;
                 }
                 .chat-msg.ai .chat-bubble {
-                    background: rgba(139,92,246,0.15);
-                    border: 1px solid rgba(139,92,246,0.25);
+                    background: rgba(37, 99, 235,0.15);
+                    border: 1px solid rgba(37, 99, 235,0.25);
                 }
                 .chat-typing { display: flex; gap: 4px; align-items: center; padding: 0.6rem 1rem; }
                 .chat-typing span {
                     width: 7px; height: 7px;
-                    background: #8b5cf6;
+                    background: var(--app-blue);
                     border-radius: 50%;
                     animation: chatBounce 1s infinite;
                 }
@@ -1802,16 +1845,16 @@ const QuizPage = () => {
                 }
                 .chat-input {
                     flex: 1;
-                    background: rgba(255,255,255,0.07);
-                    border: 1px solid rgba(255,255,255,0.12);
+                    background: var(--app-card);
+                    border: 1px solid var(--app-border);
                     border-radius: 10px;
                     padding: 0.55rem 0.85rem;
-                    color: #e2e8f0;
+                    color: var(--app-ink);
                     font-size: 0.88rem;
                     outline: none;
                 }
                 .chat-send {
-                    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+                    background: linear-gradient(135deg, var(--app-blue), #2563EB);
                     border: none;
                     border-radius: 10px;
                     color: white;
@@ -1825,6 +1868,7 @@ const QuizPage = () => {
                 @media (max-width: 480px) {
                     .chat-panel { width: calc(100vw - 2rem); right: 1rem; bottom: 5rem; }
                     .chat-fab { right: 1rem; bottom: 1rem; }
+                    .chat-input { font-size: 16px; min-width: 0; }
                 }
             `}</style>
         </main>

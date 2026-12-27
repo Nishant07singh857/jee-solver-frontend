@@ -51,7 +51,7 @@ const ProgressPage = () => {
         performanceLabel: "N/A"
     });
     const [subjectPerformance, setSubjectPerformance] = useState([
-        { name: 'Physics', accuracy: 0, color: '#3b82f6' },
+        { name: 'Physics', accuracy: 0, color: '#2563EB' },
         { name: 'Chemistry', accuracy: 0, color: '#22c55e' },
         { name: 'Maths', accuracy: 0, color: '#f97316' },
     ]);
@@ -238,7 +238,7 @@ const ProgressPage = () => {
                     name: 'Physics', 
                     accuracy: subjectStats.Physics.total > 0 ? 
                         Math.round((subjectStats.Physics.correct / subjectStats.Physics.total) * 100) : 0,
-                    color: '#3b82f6' 
+                    color: '#2563EB' 
                 },
                 { 
                     name: 'Chemistry', 
@@ -255,7 +255,7 @@ const ProgressPage = () => {
                 ...(subjectStats.General.total > 0 ? [{
                     name: 'General',
                     accuracy: Math.round((subjectStats.General.correct / subjectStats.General.total) * 100),
-                    color: '#94a3b8'
+                    color: 'var(--app-muted)'
                 }] : []),
             ];
             
@@ -481,13 +481,13 @@ const ProgressPage = () => {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Your progress | JEE Solver</title>
                 </Head>
                 <div className="text-center w-full max-w-md" role="status">
                     <p>Loading your progress…</p>
-                    <div aria-hidden="true" className="skeleton mt-4" style={{ height: 200, borderRadius: 20, background: 'rgba(255,255,255,0.08)' }} />
+                    <div aria-hidden="true" className="skeleton mt-4" style={{ height: 200, borderRadius: 20, background: 'var(--app-card)' }} />
                 </div>
             </main>
         );
@@ -495,7 +495,7 @@ const ProgressPage = () => {
 
     if (loadError) {
         return (
-            <main className="min-h-screen bg-slate-900 text-gray-200 font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Your progress | JEE Solver</title>
                 </Head>
@@ -524,8 +524,8 @@ const ProgressPage = () => {
                     
                     body { 
                         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
-                        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); 
-                        color: #e2e8f0; 
+                        background: linear-gradient(135deg, var(--app-bg) 0%, var(--app-card) 100%); 
+                        color: var(--app-ink); 
                         overflow-x: hidden; 
                         min-height: 100vh;
                         -webkit-font-smoothing: antialiased;
@@ -579,7 +579,7 @@ const ProgressPage = () => {
                         border: 1px solid rgba(96, 165, 250, 0.2);
                         border-radius: 0.75rem;
                         padding: 0.75rem;
-                        color: #60a5fa;
+                        color: var(--app-blue-text);
                         z-index: 50;
                     }
                     
@@ -595,7 +595,7 @@ const ProgressPage = () => {
                         left: 0;
                         right: 0;
                         bottom: 0;
-                        background: rgba(15, 23, 42, 0.95);
+                        background: var(--app-card);
                         backdrop-filter: blur(10px);
                         z-index: 40;
                         display: flex;
@@ -613,7 +613,7 @@ const ProgressPage = () => {
                         display: flex; 
                         align-items: center; 
                         gap: 0.5rem; 
-                        color: #60a5fa; 
+                        color: var(--app-blue-text); 
                         background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%); 
                         padding: 0.75rem 1.25rem; 
                         border-radius: 1rem; 
@@ -632,14 +632,15 @@ const ProgressPage = () => {
                     }
                     
                     .back-button:hover { 
-                        color: #93c5fd; 
+                        color: var(--app-blue-text); 
                         border-color: rgba(96, 165, 250, 0.4); 
                         transform: translateX(-5px); 
-                        box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3); 
+                        box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3); 
                     }
                     
-                    .title { 
-                        font-size: 1.75rem; 
+                    .title {
+                        font-size: 1.375rem;
+                        min-width: 0;
                         font-weight: 900; 
                         text-align: center; 
                         background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%); 
@@ -684,7 +685,7 @@ const ProgressPage = () => {
                     
                     .stat-card { 
                         background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%); 
-                        border: 1px solid rgba(255, 255, 255, 0.1); 
+                        border: 1px solid var(--app-border); 
                         border-radius: 1.25rem; 
                         padding: 1.25rem; 
                         display: flex; 
@@ -749,7 +750,7 @@ const ProgressPage = () => {
                     }
                     
                     .stat-label { 
-                        color: #94a3b8; 
+                        color: var(--app-muted); 
                         font-size: 0.8rem; 
                         margin-bottom: 0.5rem; 
                         font-weight: 500; 
@@ -776,7 +777,7 @@ const ProgressPage = () => {
                     
                     .stat-subvalue { 
                         font-size: 0.8rem; 
-                        color: #94a3b8; 
+                        color: var(--app-muted); 
                         margin-top: 0.25rem; 
                     }
                     
@@ -810,7 +811,7 @@ const ProgressPage = () => {
                     
                     .chart-container { 
                         background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%); 
-                        border: 1px solid rgba(255, 255, 255, 0.1); 
+                        border: 1px solid var(--app-border); 
                         border-radius: 1.25rem; 
                         padding: 1.25rem; 
                         backdrop-filter: blur(10px); 
@@ -844,7 +845,7 @@ const ProgressPage = () => {
                     
                     .heatmap-container { 
                         background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%); 
-                        border: 1px solid rgba(255, 255, 255, 0.1); 
+                        border: 1px solid var(--app-border); 
                         border-radius: 1.25rem; 
                         padding: 1.25rem; 
                         backdrop-filter: blur(10px); 
@@ -883,7 +884,7 @@ const ProgressPage = () => {
                     .subject-title { 
                         font-size: 1.1rem; 
                         font-weight: 600; 
-                        color: #93c5fd; 
+                        color: var(--app-blue-text); 
                         margin-bottom: 1rem; 
                         display: flex; 
                         align-items: center; 
@@ -1024,27 +1025,24 @@ const ProgressPage = () => {
                         background-size: 24px 24px; 
                     }
                     
-                    .trend-chart { 
-                        height: 250px; 
-                        margin-top: 1rem; 
-                    }
-                    
-                    @media (min-width: 640px) {
-                        .trend-chart {
-                            height: 300px;
-                        }
+                    /* Chart container (ProgressCharts ResponsiveContainer
+                       height=300) ke barabar — pehle mobile par 250 tha,
+                       chart 50px neeche wale card par overlap karta tha. */
+                    .trend-chart {
+                        height: 300px;
+                        margin-top: 1rem;
                     }
                     
                     .custom-tooltip { 
                         background: rgba(30, 41, 59, 0.95); 
-                        border: 1px solid rgba(255, 255, 255, 0.1); 
+                        border: 1px solid var(--app-border); 
                         border-radius: 0.5rem; 
                         padding: 0.75rem; 
                         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); 
                     }
                     
                     .tooltip-label { 
-                        color: #94a3b8; 
+                        color: var(--app-muted); 
                         font-size: 0.875rem; 
                         margin-bottom: 0.25rem; 
                     }
@@ -1065,7 +1063,7 @@ const ProgressPage = () => {
                     
                     .no-data-message { 
                         text-align: center; 
-                        color: #94a3b8; 
+                        color: var(--app-muted); 
                         font-style: italic; 
                         padding: 2rem; 
                         grid-column: 1 / -1; 
@@ -1073,6 +1071,18 @@ const ProgressPage = () => {
                     
                     /* Improved mobile responsiveness */
                     @media (max-width: 639px) {
+                        .header-spacer {
+                            display: none;
+                        }
+
+                        .header {
+                            gap: 0.5rem;
+                        }
+
+                        .title {
+                            padding: 0 0.25rem;
+                        }
+
                         .stats-grid {
                             gap: 1rem;
                         }
@@ -1180,9 +1190,9 @@ const ProgressPage = () => {
                         </button>
 
                         <h1 className="title">Your progress</h1>
-                        <span aria-hidden="true" style={{ minWidth: 44 }} />
+                        <span aria-hidden="true" className="header-spacer" style={{ minWidth: 44 }} />
                     </div>
-                    <p style={{ color: '#cbd5e1', lineHeight: 1.7, margin: '0 0 24px' }}>
+                    <p style={{ color: 'var(--app-text)', lineHeight: 1.7, margin: '0 0 24px' }}>
                         Based on your most recent 200 saved quizzes. The weekly chart covers the last 7 days.
                     </p>
                     
@@ -1190,7 +1200,7 @@ const ProgressPage = () => {
                     <div className="stats-grid">
                         <div className="stat-card">
                             <div className="stat-header">
-                                <div className="stat-icon text-blue-400">
+                                <div className="stat-icon text-[var(--app-blue-text)]">
                                     <Target size={20} className="sm:w-6 sm:h-6" />
                                 </div>
                                 <div className="stat-badge">{overallStats.totalQuestions > 0 ? 'Last 200 quizzes' : 'No quizzes yet'}</div>
@@ -1204,7 +1214,7 @@ const ProgressPage = () => {
                         
                         <div className="stat-card">
                             <div className="stat-header">
-                                <div className="stat-icon text-green-400">
+                                <div className="stat-icon text-[var(--app-teal)]">
                                     <CheckCircle size={20} className="sm:w-6 sm:h-6" />
                                 </div>
                                 <div className="stat-badge">{overallStats.correctAnswers > 0 ? `${overallStats.accuracy}%` : '0%'}</div>
@@ -1218,7 +1228,7 @@ const ProgressPage = () => {
                         
                         <div className="stat-card">
                             <div className="stat-header">
-                                <div className="stat-icon text-yellow-400">
+                                <div className="stat-icon text-[var(--app-amber-text)]">
                                     <Award size={20} className="sm:w-6 sm:h-6" />
                                 </div>
                                 <div className="stat-badge">{overallStats.streak > 0 ? 'Active' : 'Not started'}</div>
@@ -1288,7 +1298,7 @@ const ProgressPage = () => {
                     {/* Topic Performance Heatmap */}
                     <section className="heatmap-container progress-section">
                         <h2 className="heatmap-title">
-                            <Zap className="text-yellow-400 w-5 h-5 sm:w-7 sm:h-7" />
+                            <Zap className="text-[var(--app-amber-text)] w-5 h-5 sm:w-7 sm:h-7" />
                             Topic performance
                         </h2>
                         {Object.values(topicHeatmapData).some(subject => 
