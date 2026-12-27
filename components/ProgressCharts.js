@@ -42,7 +42,7 @@ export function SubjectPerformanceChart({ data }) {
     <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--app-border)" />
         <XAxis dataKey="name" stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} />
         <YAxis stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} domain={[0, 100]} unit="%" />
         <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} />
@@ -67,17 +67,17 @@ export function WeeklyProgressChart({ data }) {
     <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={300}>
       <AreaChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--app-border)" />
         <XAxis dataKey="day" stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} />
         <YAxis stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} domain={[0, 100]} unit="%" />
         <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'rgba(255, 255, 255, 0.2)', strokeWidth: 1 }} />
-        <Area type="monotone" dataKey="accuracy" stroke="#a5b4fc" fill="url(#colorAccuracy)" fillOpacity={0.3} strokeWidth={3}>
+        <Area type="monotone" dataKey="accuracy" stroke="var(--app-blue-text)" fill="url(#colorAccuracy)" fillOpacity={0.3} strokeWidth={3}>
           <LabelList dataKey="accuracy" position="top" formatter={(v) => `${v}%`} fill="var(--app-text)" fontSize={12} />
         </Area>
         <defs>
           <linearGradient id="colorAccuracy" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#8884d8" stopOpacity={0.8} />
-            <stop offset="95%" stopColor="#8884d8" stopOpacity={0} />
+            <stop offset="5%" stopColor="var(--app-blue-text)" stopOpacity={0.8} />
+            <stop offset="95%" stopColor="var(--app-blue-text)" stopOpacity={0} />
           </linearGradient>
         </defs>
       </AreaChart>

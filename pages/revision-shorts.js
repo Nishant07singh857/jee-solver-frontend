@@ -120,7 +120,7 @@ export default function RevisionShorts() {
             <span aria-hidden="true" style={{ fontSize: '18px' }}>🃏</span>
             <span style={{ color: 'var(--app-alert)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em' }}>RAPID REVISION</span>
           </div>
-          <h1 style={{ fontSize: '2.5rem', fontWeight: 900, background: 'linear-gradient(135deg, var(--app-navy), var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>Revision shorts</h1>
+          <h1 style={{ fontSize: '2.5rem', fontWeight: 900, background: 'linear-gradient(135deg, var(--app-ink), var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>Revision shorts</h1>
           <p style={{ color: 'var(--app-text)', fontSize: '1rem', maxWidth: '440px' }}>
             Flip each card, then mark <strong>Remembered</strong> or <strong>Forgot</strong>.
             Forgot cards can be retried at the end. These marks stay in this session only —
@@ -147,7 +147,7 @@ export default function RevisionShorts() {
               </select>
             </div>
             {error && <p role="alert" style={{ color: 'var(--app-alert)', margin: '0 0 16px', lineHeight: 1.6 }}>{error}</p>}
-            <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ width: '100%', minHeight: 52, padding: '16px', background: 'linear-gradient(135deg, var(--app-blue), #be123c)', border: 'none', borderRadius: '16px', color: '#fff', fontSize: '1.1rem', fontWeight: 800, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1 }}>
+            <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ width: '100%', minHeight: 52, padding: '16px', background: 'linear-gradient(135deg, var(--app-blue), #be123c)', border: 'none', borderRadius: '16px', color: '#fff', fontSize: '1.1rem', fontWeight: 800, cursor: loading ? 'wait' : 'pointer', opacity: 1 }}>
               {loading ? 'Creating flashcards…' : 'Create 5 flashcards'}
             </button>
             <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', textAlign: 'center', margin: '12px 0 0' }}>Usually takes a few seconds.</p>
@@ -167,8 +167,8 @@ export default function RevisionShorts() {
             Card {currentIndex + 1} of {flashcards.length} · Remembered {outcomes.filter((o) => o === 'remembered').length} · Forgot {outcomes.filter((o) => o === 'forgot').length}
           </p>
           <div role="progressbar" aria-label="Flashcard progress" aria-valuemin={0} aria-valuemax={flashcards.length} aria-valuenow={currentIndex}
-            style={{ width: '90%', maxWidth: 520, height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden', marginTop: 10 }}>
-            <div style={{ height: '100%', width: `${flashcards.length ? currentIndex / flashcards.length * 100 : 0}%`, background: '#f472b6' }} />
+            style={{ width: '90%', maxWidth: 520, height: 8, borderRadius: 999, background: 'var(--app-card-2)', overflow: 'hidden', marginTop: 10 }}>
+            <div style={{ height: '100%', width: `${flashcards.length ? currentIndex / flashcards.length * 100 : 0}%`, background: 'var(--app-blue)' }} />
           </div>
           <div style={{ position: 'relative', width: '90%', maxWidth: '520px', height: '60vh', minHeight: '420px', maxHeight: '620px', perspective: '1200px', marginTop: '20px' }}>
               <div
@@ -261,7 +261,7 @@ export default function RevisionShorts() {
                   Retry {outcomes.filter((o) => o === 'forgot').length} forgot card{outcomes.filter((o) => o === 'forgot').length === 1 ? '' : 's'}
                 </button>
               )}
-              <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ minHeight: 52, padding: '14px 30px', background: 'var(--app-card)', border: '1px solid var(--app-border-strong)', borderRadius: '16px', color: 'var(--app-ink)', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1 }}>{loading ? 'Creating…' : 'New deck, same topic'}</button>
+              <button type="button" onClick={generateCards} disabled={loading} aria-busy={loading} style={{ minHeight: 52, padding: '14px 30px', background: 'var(--app-card)', border: '1px solid var(--app-border-strong)', borderRadius: '16px', color: 'var(--app-ink)', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', opacity: 1 }}>{loading ? 'Creating…' : 'New deck, same topic'}</button>
               <button type="button" onClick={() => { setFlashcards([]); setOutcomes([]); setCurrentIndex(0); }} style={{ minHeight: 52, padding: '14px 30px', background: 'transparent', border: 'none', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>Choose another topic</button>
             </div>
           </div>

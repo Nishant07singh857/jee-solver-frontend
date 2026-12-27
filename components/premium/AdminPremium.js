@@ -131,7 +131,7 @@ export function RoleDonut({ users }) {
           <circle
             className={styles.donutTrack}
             cx="84" cy="84" r={radius} fill="none"
-            stroke="#edf2fa" strokeWidth="20"
+            stroke="var(--app-card-2)" strokeWidth="20"
           />
           {arcs.filter((a) => a.count > 0).map((arc) => (
             <circle

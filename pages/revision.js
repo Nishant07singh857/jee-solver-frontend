@@ -237,7 +237,7 @@ const RevisionPage = () => {
                         questions: data.totalAttempts,
                         correct: data.correctAttempts,
                         topics: data.topics,
-                        color: accuracy < 40 ? '#ef4444' : accuracy < 60 ? '#f59e0b' : '#10b981',
+                        color: accuracy < 40 ? 'var(--app-alert)' : accuracy < 60 ? 'var(--app-amber-text)' : 'var(--app-teal)',
                         accuracyLabel: `${Math.round(accuracy)}% accuracy`
                     };
                 }).filter(s => s.questions > 0);
@@ -673,7 +673,7 @@ const RevisionPage = () => {
                         ) : mistakes.length === 0 ? (
                             <div className="empty-state">
                                 <div className="empty-icon">
-                                    <Trophy size={64} style={{ color: '#10b981' }} />
+                                    <Trophy size={64} style={{ color: 'var(--app-teal)' }} />
                                 </div>
                                 <h2>No mistakes waiting</h2>
                                 <p>You have no pending wrong answers to review. New mistakes from quizzes will appear here with a review schedule.</p>
@@ -686,7 +686,7 @@ const RevisionPage = () => {
                             <div className="mistakes-layout">
                                 <div className="section-header">
                                     <div className="header-left">
-                                        <Flame size={20} className="icon" style={{ color: '#ef4444' }} />
+                                        <Flame size={20} className="icon" style={{ color: 'var(--app-alert)' }} />
                                         <h2>Spaced repetition review</h2>
                                     </div>
                                     <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', marginLeft: '2rem' }}>
@@ -1254,7 +1254,7 @@ const RevisionPage = () => {
                 }
 
                 .gradient-text {
-                    background: linear-gradient(135deg, #60a5fa, var(--app-blue), #ec489a);
+                    background: linear-gradient(135deg, var(--app-blue-text), var(--app-teal));
                     -webkit-background-clip: text;
                     background-clip: text;
                     color: transparent;
@@ -1344,22 +1344,23 @@ const RevisionPage = () => {
                 .tab-btn.active {
                     background: linear-gradient(135deg, #2563EB, var(--app-blue));
                     border-color: transparent;
-                    color: var(--app-ink);
+                    color: #FFFFFF;
                 }
 
                 .badge {
                     position: absolute;
                     top: -8px;
                     right: -8px;
-                    background: #ef4444;
-                    color: var(--app-ink);
+                    background: #DC2626;
+                    color: #FFFFFF;
                     font-size: 0.75rem;
                     padding: 0.15rem 0.4rem;
                     border-radius: 50px;
                 }
 
                 .badge.warning {
-                    background: #f59e0b;
+                    background: var(--app-amber-soft);
+                    color: var(--app-amber-text);
                 }
 
                 /* Flashcards Layout */
@@ -1406,7 +1407,7 @@ const RevisionPage = () => {
                     display: flex;
                     align-items: center;
                     gap: 0.5rem;
-                    background: rgba(0, 0, 0, 0.3);
+                    background: var(--app-card-2);
                     padding: 0.4rem 0.8rem;
                     border-radius: 8px;
                 }
@@ -1425,14 +1426,14 @@ const RevisionPage = () => {
                     align-items: center;
                     margin-bottom: 1.5rem;
                     padding: 0.75rem 1rem;
-                    background: rgba(0, 0, 0, 0.3);
+                    background: var(--app-card-2);
                     border-radius: 12px;
                 }
 
                 .card-counter .count {
                     font-size: 1.5rem;
                     font-weight: 800;
-                    color: #2563EB;
+                    color: var(--app-blue-text);
                 }
 
                 .progress-badge {
@@ -1564,7 +1565,7 @@ const RevisionPage = () => {
                 }
 
                 .mastered-btn:hover {
-                    background: rgba(16, 185, 129, 0.3);
+                    background: var(--app-teal-soft);
                 }
 
                 .remove-btn {
@@ -1574,7 +1575,7 @@ const RevisionPage = () => {
                 }
 
                 .remove-btn:hover {
-                    background: rgba(239, 68, 68, 0.3);
+                    background: var(--app-alert-soft);
                 }
 
                 .flashcard-controls {
@@ -1587,7 +1588,7 @@ const RevisionPage = () => {
                     border: none;
                     padding: 0.75rem 2rem;
                     border-radius: 12px;
-                    color: var(--app-ink);
+                    color: #FFFFFF;
                     font-weight: 600;
                     cursor: pointer;
                     display: flex;
@@ -1676,7 +1677,7 @@ const RevisionPage = () => {
 
                 .catalog-content {
                     padding: 1rem;
-                    background: rgba(0, 0, 0, 0.2);
+                    background: var(--app-card-2);
                 }
 
                 .question-item {
@@ -1715,7 +1716,7 @@ const RevisionPage = () => {
 
                 .question-meta .answer {
                     font-size: 0.75rem;
-                    color: #10b981;
+                    color: var(--app-teal);
                 }
 
                 .remove-icon {
@@ -1769,7 +1770,7 @@ const RevisionPage = () => {
                     border: none;
                     padding: 0.75rem 1.5rem;
                     border-radius: 12px;
-                    color: var(--app-ink);
+                    color: #FFFFFF;
                     font-weight: 600;
                     cursor: pointer;
                     display: inline-flex;
@@ -1828,7 +1829,7 @@ const RevisionPage = () => {
 
                 .subject-item {
                     padding: 1rem;
-                    background: rgba(0, 0, 0, 0.2);
+                    background: var(--app-card-2);
                     border-radius: 12px;
                 }
 
@@ -1947,7 +1948,7 @@ const RevisionPage = () => {
                 .improvement-score {
                     margin-left: auto;
                     font-size: 0.75rem;
-                    color: #10b981;
+                    color: var(--app-teal);
                 }
 
                 .mastery-score {
@@ -2225,7 +2226,7 @@ const RevisionPage = () => {
 
                 .mark-reviewed-btn {
                     background: var(--accent-blue, #2563EB);
-                    color: var(--app-ink);
+                    color: #FFFFFF;
                     border: none;
                     padding: 0.6rem 1.2rem;
                     border-radius: 8px;

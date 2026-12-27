@@ -413,7 +413,7 @@ const PracticePage = () => {
                         font-size: 2.25rem;
                         font-weight: 900;
                         text-align: center;
-                        background-image: linear-gradient(to right, #60a5fa, #a78bfa);
+                        background-image: linear-gradient(to right, var(--app-blue-text), var(--app-teal));
                         -webkit-background-clip: text;
                         -webkit-text-fill-color: transparent;
                         background-clip: text;
@@ -455,7 +455,7 @@ const PracticePage = () => {
                     }
                     
                     .subject-card {
-                        background: linear-gradient(to bottom right, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1));
+                        background: linear-gradient(to bottom right, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.04));
                         border: 1px solid var(--app-border);
                         border-radius: 1rem;
                         padding: 2rem;
@@ -474,7 +474,7 @@ const PracticePage = () => {
                         display: inline-block;
                         padding: 1rem;
                         border-radius: 1rem;
-                        background-color: rgba(0, 0, 0, 0.2);
+                        background-color: var(--app-card);
                         margin-bottom: 1rem;
                     }
                     
@@ -622,7 +622,7 @@ const PracticePage = () => {
                         bottom: 1.5rem;
                         left: 50%;
                         transform: translateX(-50%);
-                        background-color: rgba(127, 29, 29, 0.8);
+                        background-color: var(--app-alert-soft);
                         border: 1px solid rgba(248, 113, 113, 0.3);
                         color: var(--app-alert);
                         padding: 0.75rem 1.5rem;
@@ -766,8 +766,8 @@ const PracticePage = () => {
                         </p>
                         <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3}
                             aria-valuenow={step === 1 ? 1 : step === 2 ? 2 : 3}
-                            style={{ height: 8, maxWidth: 420, margin: '0 auto', borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
-                            <div style={{ height: '100%', width: `${(step === 1 ? 1 : step === 2 ? 2 : 3) / 3 * 100}%`, background: '#818cf8' }} />
+                            style={{ height: 8, maxWidth: 420, margin: '0 auto', borderRadius: 999, background: 'var(--app-card-2)', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${(step === 1 ? 1 : step === 2 ? 2 : 3) / 3 * 100}%`, background: 'var(--app-blue)' }} />
                         </div>
                     </nav>
 
@@ -805,12 +805,12 @@ const PracticePage = () => {
                                         disabled={loading}
                                         className="subject-card"
                                         style={{
-                                            backgroundColor: subject.name === 'Physics' ? 'rgba(37, 99, 235, 0.2)' : 
-                                                              subject.name === 'Chemistry' ? 'rgba(34, 197, 94, 0.2)' : 
-                                                              'rgba(249, 115, 22, 0.2)',
-                                            backgroundImage: subject.name === 'Physics' ? 'linear-gradient(to bottom right, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1))' : 
-                                                              subject.name === 'Chemistry' ? 'linear-gradient(to bottom right, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.1))' : 
-                                                              'linear-gradient(to bottom right, rgba(249, 115, 22, 0.2), rgba(245, 158, 11, 0.1))'
+                                            backgroundColor: subject.name === 'Physics' ? 'rgba(37, 99, 235, 0.08)' : 
+                                                              subject.name === 'Chemistry' ? 'rgba(34, 197, 94, 0.08)' : 
+                                                              'rgba(249, 115, 22, 0.08)',
+                                            backgroundImage: subject.name === 'Physics' ? 'linear-gradient(to bottom right, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.04))' : 
+                                                              subject.name === 'Chemistry' ? 'linear-gradient(to bottom right, rgba(34, 197, 94, 0.08), rgba(16, 185, 129, 0.04))' : 
+                                                              'linear-gradient(to bottom right, rgba(249, 115, 22, 0.08), rgba(245, 158, 11, 0.04))'
                                         }}
                                     >
                                         <div className={`subject-icon ${subject.color}`}>

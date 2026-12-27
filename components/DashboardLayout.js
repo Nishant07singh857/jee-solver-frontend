@@ -292,7 +292,7 @@ function ProgressDonut({ dailyGoal, accuracy, handleCardClick }) {
             : `Overall accuracy ${percent} percent from your recent quizzes.`}
         >
           <svg className={styles.donutSvg} width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
-            <circle className={styles.donutTrack} cx="74" cy="74" r={radius} fill="none" stroke="#E3ECFE" strokeWidth="15" />
+            <circle className={styles.donutTrack} cx="74" cy="74" r={radius} fill="none" stroke="var(--app-card-2)" strokeWidth="15" />
             <circle
               cx="74" cy="74" r={radius} fill="none"
               stroke="url(#donutGradient)" strokeWidth="15" strokeLinecap="round"
@@ -302,7 +302,7 @@ function ProgressDonut({ dailyGoal, accuracy, handleCardClick }) {
             <defs>
               <linearGradient id="donutGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop className={styles.donutStopA} offset="0%" stopColor="#3B82F6" />
-                <stop className={styles.donutStopB} offset="100%" stopColor="#0B2A5B" />
+                <stop className={styles.donutStopB} offset="100%" stopColor="var(--app-blue-text)" />
               </linearGradient>
             </defs>
           </svg>
@@ -320,7 +320,7 @@ function ProgressDonut({ dailyGoal, accuracy, handleCardClick }) {
                 <span className={styles.legendValue}>{dailyGoal.done} questions</span>
               </div>
               <div className={styles.legendRow}>
-                <span className={styles.legendDot} style={{ background: '#E3ECFE' }} aria-hidden="true" />
+                <span className={styles.legendDot} style={{ background: 'var(--app-card-2)', border: '1px solid var(--app-border-strong)' }} aria-hidden="true" />
                 Remaining
                 <span className={styles.legendValue}>{dailyGoal.remaining} questions</span>
               </div>

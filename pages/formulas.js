@@ -41,7 +41,7 @@ const FORMULAS = {
     },
     {
       topic: 'Gravitation',
-      color: '#10b981',
+      color: 'var(--app-teal)',
       formulas: [
         { name: 'Gravitational Force', formula: 'F = Gm₁m₂ / r²' },
         { name: 'Escape Velocity', formula: 'vₑ = √(2GM/R)' },
@@ -192,7 +192,7 @@ const FORMULAS = {
     },
     {
       topic: 'Trigonometry',
-      color: '#10b981',
+      color: 'var(--app-teal)',
       formulas: [
         { name: 'sin²θ + cos²θ', formula: '= 1' },
         { name: '1 + tan²θ', formula: '= sec²θ' },
@@ -462,7 +462,7 @@ const FormulasPage = () => {
           align-items: center;
           font-size: 1.6rem;
           font-weight: 800;
-          background: linear-gradient(135deg, #f59e0b, var(--app-blue), var(--app-blue));
+          background: linear-gradient(135deg, var(--app-amber-text), var(--app-blue-text), var(--app-blue-text));
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
         }

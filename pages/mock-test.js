@@ -373,10 +373,10 @@ const MockTestPage = () => {
                     .legend-item { display: flex; align-items: center; gap: 5px; }
                     .badge { width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 4px; color: white; font-weight: bold; }
                     .b-not_visited { background: #e2e8f0; color: #333; }
-                    .b-not_answered { background: #b91c1c; border-radius: 50% 50% 0 0; }
-                    .b-answered { background: #15803d; border-radius: 50% 50% 0 0; clip-path: polygon(50% 0%, 100% 50%, 100% 100%, 0 100%, 0 50%); }
-                    .b-review { background: #7e22ce; border-radius: 50%; }
-                    .b-answered_review { background: #7e22ce; border-radius: 50%; position: relative; }
+                    .b-not_answered { background: #b91c1c; color: #fff; border-radius: 50% 50% 0 0; }
+                    .b-answered { background: #15803d; color: #fff; border-radius: 50% 50% 0 0; clip-path: polygon(50% 0%, 100% 50%, 100% 100%, 0 100%, 0 50%); }
+                    .b-review { background: #7e22ce; color: #fff; border-radius: 50%; }
+                    .b-answered_review { background: #7e22ce; color: #fff; border-radius: 50%; position: relative; }
                     .b-answered_review::after { content: '✓'; position: absolute; bottom: -5px; right: -5px; background: #15803d; border-radius: 50%; width: 16px; height: 15px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
                     .palette-section { padding: 15px; overflow-y: auto; flex: 1; }
                     .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }

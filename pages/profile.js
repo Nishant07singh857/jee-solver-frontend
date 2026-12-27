@@ -333,7 +333,7 @@ const ProfilePage = () => {
             <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8">
                 <div className="max-w-4xl mx-auto">
                     <header className="profile-header flex flex-wrap items-center justify-between gap-3 mb-10">
-                         <button type="button" onClick={handleBackClick} className="flex items-center gap-2 text-[var(--app-blue-text)] hover:text-blue-200 transition-colors" style={{ minHeight: 44 }}>
+                         <button type="button" onClick={handleBackClick} className="flex items-center gap-2 text-[var(--app-blue-text)] hover:text-[var(--app-ink)] transition-colors" style={{ minHeight: 44 }}>
                             <ArrowLeft size={18} />
                             Back to dashboard
                         </button>

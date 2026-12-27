@@ -304,13 +304,13 @@ const BattlePage = () => {
                     
                     .vs-board { display: flex; justify-content: space-between; align-items: center; margin: 40px auto; max-width: 800px; background: var(--app-card); padding: 20px; border-radius: 20px; border: 1px solid var(--app-border); }
                     .player-card { text-align: center; width: 30%; }
-                    .p-avatar { width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; margin-bottom: 10px; }
+                    .p-avatar { color: #FFFFFF; width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; margin-bottom: 10px; }
                     .p1-av { background: linear-gradient(135deg, #2563EB, #2563eb); border: 3px solid #60a5fa; box-shadow: 0 0 20px rgba(37, 99, 235,0.5); }
-                    .p2-av { background: linear-gradient(135deg, #ef4444, #dc2626); border: 3px solid #f87171; box-shadow: 0 0 20px rgba(239,68,68,0.5); }
+                    .p2-av { background: linear-gradient(135deg, #b91c1c, #991b1b); border: 3px solid #f87171; box-shadow: 0 0 20px rgba(239,68,68,0.5); }
                     .score { font-size: 2.5rem; font-weight: 900; margin-top: 10px; }
                     .score.p1 { color: var(--app-blue-text); }
                     .score.p2 { color: var(--app-alert); }
-                    .vs-text { font-size: 3rem; font-weight: 900; background: linear-gradient(to bottom, #92400e, #b45309); -webkit-background-clip: text; color: transparent; font-style: italic; }
+                    .vs-text { font-size: 3rem; font-weight: 900; background: linear-gradient(to bottom, var(--app-amber-text), var(--app-amber-text)); -webkit-background-clip: text; color: transparent; font-style: italic; }
                     
                     .game-area { max-width: 800px; margin: 0 auto; }
                     .timer-bar { height: 10px; background: #334155; border-radius: 5px; overflow: hidden; margin-bottom: 20px; }
@@ -327,10 +327,10 @@ const BattlePage = () => {
                     .option-btn.wrong { background: rgba(239,68,68,0.3); border-color: #ef4444; }
                     
                     .finished-screen { text-align: center; margin-top: 50px; }
-                    .winner-text { font-size: clamp(1.8rem, 6vw, 3rem); overflow-wrap: anywhere; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, #92400e, #b45309); -webkit-background-clip: text; color: transparent; }
+                    .winner-text { font-size: clamp(1.8rem, 6vw, 3rem); overflow-wrap: anywhere; font-weight: 900; margin: 20px 0; background: linear-gradient(to right, var(--app-amber-text), var(--app-amber-text)); -webkit-background-clip: text; color: transparent; }
                     .btn-primary { min-height: 52px; background: linear-gradient(to right, var(--app-blue), var(--app-blue)); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 30px; }
                     .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(124,58,237,0.3); }
-                    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+                    .btn-primary:disabled { opacity: 1; cursor: wait; }
                     .btn-primary { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
                     .q-text, .option-btn { overflow-wrap: anywhere; }
                     .player-card h2 { overflow-wrap: anywhere; }
@@ -362,7 +362,7 @@ const BattlePage = () => {
                             : 'Back to dashboard'}
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Swords size={24} color="#f87171" aria-hidden="true" />
+                    <Swords size={24} color="var(--app-alert)" aria-hidden="true" />
                     <h1 style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '1px', margin: 0 }}>1v1 battle</h1>
                 </div>
             </nav>
@@ -376,7 +376,7 @@ const BattlePage = () => {
             {(status === 'finding' || status === 'waiting') && (!error || battleData) && (
                 <div className="finding-screen" role="status" aria-live="polite">
                     <div aria-hidden="true" className="radar">
-                        <Swords size={40} color="#60a5fa" />
+                        <Swords size={40} color="var(--app-blue-text)" />
                     </div>
                     <h2 style={{ marginTop: '30px', color: 'var(--app-blue-text)' }}>Searching for an opponent…</h2>
                     <p style={{ color: 'var(--app-text)', maxWidth: '520px', textAlign: 'center', lineHeight: 1.7 }}>
@@ -504,7 +504,7 @@ const BattlePage = () => {
 
                     {status === 'finished' && (
                         <div className="finished-screen">
-                            <Zap size={60} color="#f59e0b" aria-hidden="true" />
+                            <Zap size={60} color="var(--app-amber-text)" aria-hidden="true" />
                             <h2 className="winner-text">
                                 {winnerName ? `${winnerName} wins!` : "It's a tie!"}
                             </h2>

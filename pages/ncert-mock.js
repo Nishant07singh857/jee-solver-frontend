@@ -194,7 +194,7 @@ export default function NCERTMockTest() {
             <span aria-hidden="true" style={{ fontSize: '20px' }}>📚</span>
             <span style={{ color: 'var(--app-blue-text)', fontSize: '14px', fontWeight: 600, letterSpacing: '0.1em' }}>NCERT chapter practice</span>
           </div>
-          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, background: 'linear-gradient(135deg, var(--app-navy), var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>
+          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, background: 'linear-gradient(135deg, var(--app-ink), var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>
             Custom chapter practice test
           </h1>
           <p style={{ color: 'var(--app-muted)', fontSize: '1.1rem' }}>Generate exam-pattern AI practice questions for NCERT chapters. If textbook grounding is active, the generated test says so; otherwise it is labelled AI Generated.</p>
@@ -202,15 +202,15 @@ export default function NCERTMockTest() {
 
         {/* Score Card */}
         {submitted && (
-          <div style={{ background: 'linear-gradient(135deg, var(--app-card), rgba(30,27,75,0.9))', border: '1px solid rgba(37, 99, 235,0.4)', borderRadius: '20px', padding: '30px', marginBottom: '30px', textAlign: 'center', backdropFilter: 'blur(12px)' }} className="ncert-card">
+          <div style={{ background: 'linear-gradient(135deg, var(--app-card), var(--app-card-2))', border: '1px solid rgba(37, 99, 235,0.4)', borderRadius: '20px', padding: '30px', marginBottom: '30px', textAlign: 'center', backdropFilter: 'blur(12px)' }} className="ncert-card">
             <div role="status" aria-live="polite">
               <div style={{ fontSize: '2.4rem', fontWeight: 900, color: 'var(--app-ink)', marginBottom: '10px' }}>{score} of {quiz.questions.length} correct</div>
               <div style={{ fontSize: '1.1rem', color: 'var(--app-text)', marginTop: '8px' }}>{percent}% on {quiz.subject} · {quiz.chapter}</div>
               <p style={{ color: 'var(--app-text)', lineHeight: 1.7, maxWidth: 560, margin: '12px auto 0' }}>{summary}</p>
             </div>
             <div role="progressbar" aria-label="Score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}
-              style={{ height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '10px', marginTop: '20px', overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${percent}%`, background: 'linear-gradient(90deg, #818cf8, var(--app-blue))', borderRadius: '10px' }} />
+              style={{ height: '8px', background: 'var(--app-card-2)', borderRadius: '10px', marginTop: '20px', overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: `${percent}%`, background: 'linear-gradient(90deg, var(--app-blue-text), var(--app-blue))', borderRadius: '10px' }} />
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
               <Link href="/revision?tab=mistakes" style={{ minHeight: 52, padding: '14px 26px', background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', borderRadius: '12px', color: '#fff', fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
@@ -251,7 +251,7 @@ export default function NCERTMockTest() {
               </div>
             </div>
             {error && <div role="alert" style={{ marginTop: '16px', color: 'var(--app-alert)', fontSize: '0.9rem', background: 'rgba(239,68,68,0.1)', padding: '10px 16px', borderRadius: '10px', border: '1px solid rgba(239,68,68,0.3)' }}>{error}</div>}
-            <button type="button" onClick={generateTest} disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '16px', background: loading ? 'rgba(37, 99, 235,0.3)' : 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', transition: 'all 0.3s', letterSpacing: '0.02em' }}>
+            <button type="button" onClick={generateTest} disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '16px', background: loading ? 'var(--app-blue-hover)' : 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', transition: 'all 0.3s', letterSpacing: '0.02em' }}>
               {loading ? 'Generating your test — usually under a minute…' : `Generate ${numQ} chapter questions`}
             </button>
             {loading && (
@@ -279,8 +279,8 @@ export default function NCERTMockTest() {
                 {Object.keys(answers).length < quiz.questions.length ? ` · ${quiz.questions.length - Object.keys(answers).length} left` : ' · ready to submit'}
               </span>
               <div role="progressbar" aria-label="Answered progress" aria-valuemin={0} aria-valuemax={quiz.questions.length} aria-valuenow={Object.keys(answers).length}
-                style={{ flex: '1 1 160px', height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${quiz.questions.length ? Object.keys(answers).length / quiz.questions.length * 100 : 0}%`, background: '#4ade80' }} />
+                style={{ flex: '1 1 160px', height: 8, borderRadius: 999, background: 'var(--app-card-2)', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${quiz.questions.length ? Object.keys(answers).length / quiz.questions.length * 100 : 0}%`, background: 'var(--app-teal)' }} />
               </div>
             </div>
 

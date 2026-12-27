@@ -798,8 +798,8 @@ const LoginPage = () => {
         }
         
         .toggle-btn:not(.active):hover {
-          color: white;
-          background: var(--app-card);
+          color: var(--app-ink);
+          background: var(--app-blue-soft);
         }
         
         .form-group {
@@ -832,7 +832,7 @@ const LoginPage = () => {
           background: var(--app-card);
           border: 1px solid var(--app-border);
           border-radius: 12px;
-          color: white;
+          color: var(--app-ink);
           font-size: 1rem;
           transition: all 0.3s ease;
         }
@@ -933,10 +933,10 @@ const LoginPage = () => {
         .success-message {
           margin-top: 20px;
           padding: 12px;
-          background: rgba(16, 185, 129, 0.2);
+          background: var(--app-teal-soft);
           border: 1px solid rgba(16, 185, 129, 0.3);
           border-radius: 8px;
-          color: #a7f3d0;
+          color: var(--app-teal);
           font-size: 0.9rem;
           display: flex;
           align-items: center;

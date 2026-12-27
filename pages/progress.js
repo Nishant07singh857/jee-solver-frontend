@@ -476,7 +476,7 @@ const ProgressPage = () => {
         if (score >= 80) return 'from-green-400 to-emerald-500';
         if (score >= 70) return 'from-amber-400 to-yellow-500';
         if (score >= 60) return 'from-orange-400 to-amber-500';
-        return 'from-rose-400 to-red-500';
+        return 'from-rose-400 to-red-400';
     };
 
     if (loading) {
@@ -643,7 +643,7 @@ const ProgressPage = () => {
                         min-width: 0;
                         font-weight: 900; 
                         text-align: center; 
-                        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%); 
+                        background: linear-gradient(135deg, var(--app-blue-text) 0%, var(--app-teal) 100%); 
                         -webkit-background-clip: text; 
                         -webkit-text-fill-color: transparent; 
                         background-clip: text; 
@@ -934,7 +934,7 @@ const ProgressPage = () => {
                         padding: 0.875rem 0.4rem; 
                         border-radius: 0.875rem; 
                         text-align: center; 
-                        color: var(--app-ink); 
+                        color: #0F1E3D; 
                         font-weight: 600; 
                         transition: all 0.3s ease; 
                         background: linear-gradient(135deg, var(--tw-gradient-stops)); 
@@ -962,7 +962,6 @@ const ProgressPage = () => {
                     .topic-name { 
                         font-size: 0.75rem; 
                         margin-bottom: 0.4rem; 
-                        opacity: 0.9; 
                         line-height: 1.2;
                         overflow: hidden;
                         text-overflow: ellipsis;
@@ -1242,7 +1241,7 @@ const ProgressPage = () => {
                         
                         <div className="stat-card">
                             <div className="stat-header">
-                                <div className="stat-icon text-purple-400">
+                                <div className="stat-icon text-[var(--app-blue-text)]">
                                     <Star size={20} className="sm:w-6 sm:h-6" />
                                 </div>
                                 <div className="stat-badge">Accuracy based</div>
@@ -1278,7 +1277,7 @@ const ProgressPage = () => {
                         {/* Right Column: Weekly Progress */}
                         <section className="chart-container progress-section">
                             <h2 className="chart-title">
-                                <Calendar className="text-cyan-400 w-5 h-5 sm:w-7 sm:h-7" />
+                                <Calendar className="text-[var(--app-teal)] w-5 h-5 sm:w-7 sm:h-7" />
                                 Last 7 days
                             </h2>
                             {weeklyProgress.some(day => day.questions > 0) ? (

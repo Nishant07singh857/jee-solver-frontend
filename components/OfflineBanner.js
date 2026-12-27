@@ -27,11 +27,11 @@ export default function OfflineBanner() {
     >
       You are offline. Server features will not work until your connection returns.
       Still available:{' '}
-      <Link href="/offline-quiz" className="tap-target" style={{ color: 'var(--app-alert)', textDecoration: 'underline' }}>
+      <Link href="/offline-quiz" className="tap-target" style={{ color: '#FEE2E2', textDecoration: 'underline' }}>
         offline questions
       </Link>{' '}
       and{' '}
-      <Link href="/formulas" className="tap-target" style={{ color: 'var(--app-alert)', textDecoration: 'underline' }}>
+      <Link href="/formulas" className="tap-target" style={{ color: '#FEE2E2', textDecoration: 'underline' }}>
         the formula library
       </Link>
       .

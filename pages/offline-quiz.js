@@ -455,7 +455,7 @@ const OfflineQuizPage = () => {
 
                 {/* Explanation */}
                 {answered && showExplanation && q.explanation && (
-                    <div style={{ background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem' }}>
+                    <div style={{ background: 'var(--app-amber-soft)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '12px', padding: '1.25rem', marginBottom: '1.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
                             <BookOpen size={18} style={{ color: 'var(--app-amber-text)' }} />
                             <strong style={{ color: 'var(--app-amber-text)', fontSize: '1rem' }}>Explanation</strong>
@@ -502,7 +502,7 @@ const S = {
     centered: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' },
     header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', padding: '1rem 1.5rem', background: 'var(--app-card)', borderRadius: '14px', marginBottom: '2rem', border: '1px solid var(--app-border)', backdropFilter: 'blur(10px)' },
     quizHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', padding: '1rem 1.5rem', background: 'var(--app-card)', borderRadius: '14px', marginBottom: '1.5rem', border: '1px solid var(--app-border)', backdropFilter: 'blur(10px)' },
-    pageTitle: { margin: 0, fontSize: '1.4rem', fontWeight: 700, background: 'linear-gradient(to right,var(--app-navy),var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' },
+    pageTitle: { margin: 0, fontSize: '1.4rem', fontWeight: 700, background: 'linear-gradient(to right,var(--app-ink),var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' },
     backBtn: { display: 'flex', alignItems: 'center', gap: '6px', minHeight: 44, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-blue-text)', borderRadius: '8px', padding: '8px 14px', cursor: 'pointer', fontSize: '0.9rem' },
     homeBtn: { display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-text)', borderRadius: '8px', padding: '8px', cursor: 'pointer' },
     offlineBadge: { fontSize: '0.75rem', background: 'rgba(34,197,94,0.12)', color: 'var(--app-teal)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '20px', padding: '2px 10px', fontWeight: 700 },
@@ -517,7 +517,7 @@ const S = {
     cardCount: { fontSize: '0.9rem', color: 'var(--app-teal)', fontWeight: 600 },
     cardMeta: { fontSize: '0.8rem', color: 'var(--app-muted)', marginTop: '0.2rem' },
     progressWrap: { display: 'flex', alignItems: 'center', gap: '1rem', maxWidth: '750px', margin: '0 auto 1.5rem' },
-    progressBar: { flex: 1, height: '8px', background: 'var(--app-card)', borderRadius: '4px', overflow: 'hidden' },
+    progressBar: { flex: 1, height: '8px', background: 'var(--app-card-2)', borderRadius: '4px', overflow: 'hidden' },
     progressFill: { height: '100%', background: 'linear-gradient(to right,var(--app-blue),var(--app-blue))', borderRadius: '4px', transition: 'width 0.5s ease' },
     card: { maxWidth: '750px', margin: '0 auto', background: 'var(--app-card)', borderRadius: '20px', padding: '2rem', border: '1px solid var(--app-border)', backdropFilter: 'blur(10px)' },
     qNum: { background: 'linear-gradient(to right,var(--app-blue),var(--app-blue))', borderRadius: '8px', padding: '4px 12px', fontSize: '0.85rem', fontWeight: 700, color: 'white' },

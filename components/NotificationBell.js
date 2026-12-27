@@ -146,7 +146,7 @@ const NotificationBell = () => {
                   background: 'none', border: 'none', color: 'var(--app-blue-text)',
                   fontWeight: 700, fontSize: '0.82rem', padding: '0 6px',
                   cursor: markingAllRead ? 'wait' : 'pointer',
-                  opacity: markingAllRead ? 0.6 : 1,
+                  opacity: 1,
                 }}
               >
                 {markingAllRead ? 'Marking…' : 'Mark all read'}
@@ -182,7 +182,7 @@ const NotificationBell = () => {
                   background: '#2563eb', color: '#fff', border: 'none',
                   borderRadius: '8px', padding: '6px 14px',
                   fontWeight: 700, cursor: retrying ? 'wait' : 'pointer',
-                  opacity: retrying ? 0.6 : 1,
+                  opacity: 1,
                 }}
               >
                 {retrying ? 'Retrying…' : 'Retry'}
@@ -249,7 +249,7 @@ const NotificationBell = () => {
                 border: '1px solid var(--app-border)',
                 borderRadius: '10px', padding: '9px 10px', marginTop: '6px',
                 fontWeight: 700, cursor: loadingMore ? 'wait' : 'pointer',
-                opacity: loadingMore ? 0.6 : 1,
+                opacity: 1,
               }}
             >
               {loadingMore ? 'Loading older…' : 'Load older notifications'}

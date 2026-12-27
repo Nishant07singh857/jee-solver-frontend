@@ -348,10 +348,10 @@ export default function Home() {
                         <Link href="/" className={`${styles['nav-logo']}`} aria-label="JEE Solver home">
                             <div className={`${styles['logo-icon']}`}>
                                 <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle cx="14" cy="14" r="3" fill="white"/>
-                                    <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none"/>
-                                    <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none" transform="rotate(60 14 14)"/>
-                                    <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none" transform="rotate(120 14 14)"/>
+                                    <circle cx="14" cy="14" r="3" fill="currentColor"/>
+                                    <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+                                    <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(60 14 14)"/>
+                                    <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(120 14 14)"/>
                                 </svg>
                             </div>
                             <span className={`${styles['logo-text']}`}>JEE Solver</span>
@@ -660,10 +660,10 @@ export default function Home() {
                                 <div className={`${styles['nav-logo']}`} style={{marginBottom: '1rem'}}>
                                     <div className={`${styles['logo-icon']}`}>
                                         <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <circle cx="14" cy="14" r="3" fill="white"/>
-                                            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none"/>
-                                            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none" transform="rotate(60 14 14)"/>
-                                            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="white" strokeWidth="1.5" fill="none" transform="rotate(120 14 14)"/>
+                                            <circle cx="14" cy="14" r="3" fill="currentColor"/>
+                                            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+                                            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(60 14 14)"/>
+                                            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(120 14 14)"/>
                                         </svg>
                                     </div>
                                     <span className={`${styles['logo-text']}`}>JEE Solver</span>

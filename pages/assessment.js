@@ -278,8 +278,8 @@ export default function AssessmentPage() {
                 </button>
               </div>
               <div role="progressbar" aria-label="Answered progress" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered}
-                style={{ height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden', marginTop: 10 }}>
-                <div style={{ height: '100%', width: `${questions.length ? answered / questions.length * 100 : 0}%`, background: '#4ade80' }} />
+                style={{ height: 8, borderRadius: 999, background: 'var(--app-card-2)', overflow: 'hidden', marginTop: 10 }}>
+                <div style={{ height: '100%', width: `${questions.length ? answered / questions.length * 100 : 0}%`, background: 'var(--app-teal)' }} />
               </div>
               <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', margin: '8px 0 0' }}>
                 You can leave questions blank. Answers save on this device as you go.
