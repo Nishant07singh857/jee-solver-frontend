@@ -24,7 +24,7 @@ export default function ResultsPie({ data, colors }) {
         <Pie
           data={data} dataKey="value" nameKey="name" cx="50%" cy="50%"
           outerRadius={60} innerRadius={42} paddingAngle={8}
-          label={({ value }) => `${percentOf(value)}%`}
+          label={({ x, y, value }) => (<text x={x} y={y} fill="var(--app-ink)" fontSize={13} fontWeight={700} textAnchor="middle">{`${percentOf(value)}%`}</text>)}
           labelLine={{ stroke: 'var(--app-border-strong)' }}
         >
           {data.map((entry, index) => (
@@ -34,7 +34,7 @@ export default function ResultsPie({ data, colors }) {
         <Legend
           iconType="circle"
           wrapperStyle={{ paddingTop: '20px', color: 'var(--app-ink)' }}
-          formatter={(value, entry) => `${value}: ${entry?.payload?.value ?? ''} (${percentOf(entry?.payload?.value)}%)`}
+          formatter={(value, entry) => (<span style={{ color: 'var(--app-ink)' }}>{`${value}: ${entry?.payload?.value ?? ''} (${percentOf(entry?.payload?.value)}%)`}</span>)}
         />
       </PieChart>
     </ResponsiveContainer>

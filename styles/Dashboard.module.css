@@ -236,7 +236,7 @@
     box-shadow: 0 -8px 24px -16px rgba(11, 42, 91, 0.3);
 }
 
-.shell :global(.app-bottom-nav-link) { color: #64748B; font-weight: 600; }
+.shell :global(.app-bottom-nav-link) { color: #52637A; font-weight: 600; }
 
 .shell :global(.app-bottom-nav-link[aria-current="page"]) {
     color: var(--blue);
@@ -295,7 +295,7 @@
     background: #F6F8FC;
     font-size: 12px;
     font-weight: 700;
-    color: #64748B;
+    color: #52637A;
     font-family: inherit;
 }
 
@@ -1284,7 +1284,7 @@ button.deltaChip:hover { background: #DCE9FD; }
     border: 1px solid #E6EBF4;
     box-shadow: 0 24px 48px -20px rgba(11, 42, 91, 0.45);
 }
-.modalText { color: #64748B; line-height: 1.6; }
+.modalText { color: #52637A; line-height: 1.6; }
 .modalGhost {
     min-height: 48px;
     padding: 12px 18px;
@@ -1347,7 +1347,7 @@ button.deltaChip:hover { background: #DCE9FD; }
     box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.8);
 }
 :global(html[data-premium-theme='dark']) .sidePromo {
-    background: linear-gradient(150deg, #1D4ED8 0%, #123B7A 58%, #0B2A5B 100%);
+    background: linear-gradient(150deg, #17478F 0%, #123B7A 58%, #0B2A5B 100%);
 }
 :global(html[data-premium-theme='dark']) .sidePromoBtn { background: #EAF0FA; }
 :global(html[data-premium-theme='dark']) .pillNavWrap :global(.app-nav) { background: #111C30; }
@@ -1418,7 +1418,7 @@ button.deltaChip:hover { background: #DCE9FD; }
     background: #111C30;
 }
 :global(html[data-premium-theme='dark']) .statNavy {
-    background: linear-gradient(145deg, #1D4ED8 0%, #123B7A 55%, #0B2A5B 100%);
+    background: linear-gradient(145deg, #17478F 0%, #123B7A 55%, #0B2A5B 100%);
     box-shadow: 0 20px 38px -16px rgba(37, 99, 235, 0.55);
 }
 :global(html[data-premium-theme='dark']) .statCardValue,
@@ -1492,7 +1492,7 @@ button.deltaChip:hover { background: #DCE9FD; }
 
 /* Tracker */
 :global(html[data-premium-theme='dark']) .trackerCard {
-    background: linear-gradient(150deg, #1D4ED8 0%, #123B7A 58%, #0B2A5B 100%);
+    background: linear-gradient(150deg, #17478F 0%, #123B7A 58%, #0B2A5B 100%);
     box-shadow: 0 20px 38px -16px rgba(37, 99, 235, 0.55);
 }
 :global(html[data-premium-theme='dark']) .roundBtnPrimary { background: #EAF0FA; }

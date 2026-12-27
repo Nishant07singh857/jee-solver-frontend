@@ -124,7 +124,7 @@
   box-shadow: 0 16px 32px -14px rgba(11, 42, 91, 0.55);
 }
 .promoTitle { font-weight: 800; font-size: 0.98rem; margin: 0 0 6px; letter-spacing: -0.01em; }
-.promoText { margin: 0 0 14px; color: rgba(219, 234, 254, 0.92); font-size: 0.84rem; line-height: 1.55; }
+.promoText { margin: 0 0 14px; color: #FFFFFF; font-size: 0.84rem; line-height: 1.55; }
 .promoBtn {
   display: inline-flex;
   align-items: center;
@@ -400,7 +400,7 @@
   color: #fff;
   border: none;
   background:
-    radial-gradient(130% 150% at 100% 0%, rgba(96, 165, 250, 0.6) 0%, rgba(96, 165, 250, 0) 55%),
+    radial-gradient(130% 150% at 100% 0%, rgba(96, 165, 250, 0.35) 0%, rgba(96, 165, 250, 0) 55%),
     linear-gradient(145deg, var(--navy) 0%, var(--navy-2) 52%, var(--blue) 135%);
   box-shadow: 0 20px 38px -16px rgba(11, 42, 91, 0.6);
 }
@@ -425,13 +425,13 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: #e7f6ee;
-  color: #15803d;
+  color: #166534;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
-.statHero .deltaChip { background: rgba(255, 255, 255, 0.18); color: #dbeafe; }
+.statHero .deltaChip { background: rgba(11, 42, 91, 0.55); color: #FFFFFF; }
 .statValue {
   font-size: clamp(2rem, 3.6vw, 2.6rem);
   font-weight: 800;
@@ -442,7 +442,7 @@
 }
 .statHero .statValue { color: #fff; }
 .statLabel { margin-top: 6px; color: var(--muted); font-weight: 600; font-size: 0.92rem; }
-.statHero .statLabel { color: rgba(219, 234, 254, 0.92); }
+.statHero .statLabel { color: #FFFFFF; }
 
 /* ---------- Chart cards row ---------- */
 .chartGrid {
@@ -582,7 +582,7 @@
 }
 .chipBlue { background: var(--blue-soft); color: var(--blue-dark); }
 .chipSky { background: #e0f2fe; color: #0369a1; }
-.chipGreen { background: #e7f6ee; color: #15803d; }
+.chipGreen { background: #e7f6ee; color: #166534; }
 .chipAmber { background: #fef3c7; color: #92400e; }
 .chipGrey { background: #eef2f7; color: var(--muted); }
 .metaText { color: var(--faint); font-size: 0.83rem; font-weight: 600; }
@@ -601,7 +601,7 @@
 }
 .optionKey { font-weight: 800; color: var(--faint); flex: 0 0 auto; }
 .optionCorrect { background: #e9f9f0; color: #14532d; font-weight: 700; }
-.optionCorrect .optionKey { color: #15803d; }
+.optionCorrect .optionKey { color: #166534; }
 .explanation { color: var(--muted); line-height: 1.65; font-size: 0.93rem; margin: 0 0 4px; }
 .actionRow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 

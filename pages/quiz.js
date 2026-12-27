@@ -1155,7 +1155,7 @@ const QuizPage = () => {
                             <button type="button" onClick={retryHistorySave}
                                 disabled={historySaveState === 'saving'}
                                 aria-busy={historySaveState === 'saving'}
-                                style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontWeight: 700, cursor: historySaveState === 'saving' ? 'wait' : 'pointer', opacity: historySaveState === 'saving' ? 0.6 : 1 }}>
+                                style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 18px', fontWeight: 700, cursor: historySaveState === 'saving' ? 'wait' : 'pointer', opacity: 1 }}>
                                 {historySaveState === 'saving' ? 'Saving…' : 'Retry saving to history'}
                             </button>
                         </p>
@@ -1292,7 +1292,7 @@ const QuizPage = () => {
                     --accent-green: var(--app-teal);
                     --accent-red: var(--app-alert);
                     --accent-yellow: var(--app-amber-text);
-                    --accent-purple: var(--app-blue);
+                    --accent-purple: var(--app-blue-text);
                 }
 
                 .quiz-container {
@@ -1351,7 +1351,7 @@ const QuizPage = () => {
                     position: absolute;
                     top: -5px;
                     right: -5px;
-                    background: var(--accent-yellow);
+                    background: var(--app-amber);
                     color: #000;
                     border-radius: 50%;
                     width: 18px;
@@ -1371,7 +1371,7 @@ const QuizPage = () => {
                 .quiz-title {
                     font-size: 1.5rem;
                     font-weight: 700;
-                    background: linear-gradient(to right, #2563EB, var(--app-blue));
+                    background: linear-gradient(to right, var(--app-blue-text), var(--app-teal));
                     -webkit-background-clip: text;
                     -webkit-text-fill-color: transparent;
                     margin: 0;
@@ -1406,7 +1406,7 @@ const QuizPage = () => {
 
                 .progress-fill {
                     height: 100%;
-                    background: linear-gradient(to right, #2563EB, var(--app-blue));
+                    background: linear-gradient(to right, var(--app-blue-text), var(--app-teal));
                     border-radius: 4px;
                     transition: width 0.5s ease;
                 }
@@ -1429,7 +1429,7 @@ const QuizPage = () => {
                     left: 0;
                     width: 100%;
                     height: 4px;
-                    background: linear-gradient(to right, #2563EB, var(--app-blue));
+                    background: linear-gradient(to right, var(--app-blue-text), var(--app-teal));
                     opacity: 0.7;
                 }
 
@@ -1642,7 +1642,7 @@ const QuizPage = () => {
                 }
 
                 .explanation-content {
-                    background: rgba(0, 0, 0, 0.2);
+                    background: var(--app-card-2);
                     padding: 1.25rem;
                     border-radius: 12px;
                     line-height: 1.6;
@@ -1687,7 +1687,7 @@ const QuizPage = () => {
                 }
 
                 .prev-btn:disabled {
-                    opacity: 0.5;
+                    color: var(--app-muted);
                     cursor: not-allowed;
                 }
 

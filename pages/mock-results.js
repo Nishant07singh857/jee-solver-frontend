@@ -129,7 +129,7 @@ const MockResultsPage = () => {
                 <style>{`
                     body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
                     .results-container { padding: 40px 20px; max-width: 1000px; margin: 0 auto; text-align: center; }
-                    .header h1 { font-size: 2.5rem; background: linear-gradient(to right, var(--app-navy), var(--app-blue-text)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+                    .header h1 { font-size: 2.5rem; background: linear-gradient(to right, var(--app-ink), var(--app-blue-text)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
                     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; margin-top: 40px; }
                     .card { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 16px; padding: 30px; }
                     .score-text { font-size: 4rem; font-weight: 900; margin: 10px 0; color: var(--app-blue-text); }
@@ -157,7 +157,7 @@ const MockResultsPage = () => {
 
             <div className="grid">
                 <div className="card">
-                    <Target size={40} color="#60a5fa" aria-hidden="true" style={{ margin: '0 auto' }} />
+                    <Target size={40} color="var(--app-blue-text)" aria-hidden="true" style={{ margin: '0 auto' }} />
                     <h2>Total score</h2>
                     <div className="score-text">{results.score} <span style={{ fontSize: '1.5rem', color: 'var(--app-muted)' }}>/ {results.maxScore}</span></div>
                     {coinsAwarded > 0 && (

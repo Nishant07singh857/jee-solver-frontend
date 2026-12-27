@@ -319,7 +319,7 @@ const ResultsPage = () => {
                             <button
                                 type="button"
                                 onClick={handleDashboard}
-                                className="bg-[var(--app-muted)] hover:bg-[var(--app-card-2)] text-[#FFFFFF] font-bold py-3 px-6 rounded-lg transition-all"
+                                className="bg-[var(--app-card)] hover:bg-[var(--app-card-2)] text-[var(--app-ink)] border border-[var(--app-border)] font-bold py-3 px-6 rounded-lg transition-all"
                             >
                                 Back to dashboard
                             </button>
@@ -350,13 +350,13 @@ const ResultsPage = () => {
                             </button>
                             <Link
                                 href="/progress"
-                                className="tap-target justify-center bg-[var(--app-muted)] hover:bg-[var(--app-card-2)] text-[#FFFFFF] font-bold py-3 px-6 rounded-lg transition-all"
+                                className="tap-target justify-center bg-[var(--app-card)] hover:bg-[var(--app-card-2)] text-[var(--app-ink)] border border-[var(--app-border)] font-bold py-3 px-6 rounded-lg transition-all"
                             >
                                 View progress
                             </Link>
                             <button type="button"
                                 onClick={handleDashboard}
-                                className="bg-[var(--app-muted)] hover:bg-[var(--app-card-2)] text-[#FFFFFF] font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
+                                className="bg-[var(--app-card)] hover:bg-[var(--app-card-2)] text-[var(--app-ink)] border border-[var(--app-border)] font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2"
                             >
                                 <Home size={18} /> Back to dashboard
                             </button>
@@ -375,7 +375,7 @@ const ResultsPage = () => {
                 </Head>
                 <div className="text-center max-w-md mx-auto">
                     <div className="bg-[var(--app-card)] border border-[var(--app-border)] rounded-2xl p-8">
-                        <XCircle size={48} className="text-red-500 mx-auto mb-4" />
+                        <XCircle size={48} className="text-[var(--app-alert)] mx-auto mb-4" />
                         <h1 className="text-2xl font-bold text-[var(--app-ink)] mb-2">Could not load your results</h1>
                         <p className="text-[var(--app-text)] mb-6">{error || "Your results could not load. Try again in a moment."}</p>
                         <div className="flex flex-col gap-3">
@@ -387,13 +387,13 @@ const ResultsPage = () => {
                             </button>
                             <Link
                                 href="/progress"
-                                className="tap-target justify-center bg-[var(--app-muted)] hover:bg-[var(--app-card-2)] text-[#FFFFFF] font-bold py-3 px-6 rounded-lg transition-all"
+                                className="tap-target justify-center bg-[var(--app-card)] hover:bg-[var(--app-card-2)] text-[var(--app-ink)] border border-[var(--app-border)] font-bold py-3 px-6 rounded-lg transition-all"
                             >
                                 View progress
                             </Link>
                             <button type="button" 
                                 onClick={handleDashboard}
-                                className="bg-[var(--app-muted)] hover:bg-[var(--app-card-2)] text-[#FFFFFF] font-bold py-3 px-6 rounded-lg transition-all"
+                                className="bg-[var(--app-card)] hover:bg-[var(--app-card-2)] text-[var(--app-ink)] border border-[var(--app-border)] font-bold py-3 px-6 rounded-lg transition-all"
                             >
                                 Back to dashboard
                             </button>
@@ -468,7 +468,7 @@ const ResultsPage = () => {
                             <ArrowLeft size={18} />
                             Back to dashboard
                         </button>
-                        <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-300 text-center">
+                        <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[var(--app-blue-text)] to-[var(--app-teal)] text-center">
                             {heading}
                         </h1>
                         <div className="w-24 hidden sm:block" aria-hidden="true"></div>
@@ -484,7 +484,7 @@ const ResultsPage = () => {
                             
                             <div className="relative">
                                 <svg className="w-40 h-40 transform -rotate-90">
-                                    <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-slate-700" />
+                                    <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-[var(--app-card-2)]" />
                                     <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="8" fill="transparent" 
                                         strokeDasharray={440} 
                                         strokeDashoffset={440 - (440 * scorePercentage) / 100}

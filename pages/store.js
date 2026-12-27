@@ -20,7 +20,7 @@ import { toast } from '../lib/toast';
 const ITEM_VISUALS = {
   avatar_ninja: { icon: '🥷', color: 'var(--app-blue)' },
   avatar_einstein: { icon: '👨‍🔬', color: '#2563EB' },
-  premium_rag: { icon: '🔍', color: '#10b981' },
+  premium_rag: { icon: '🔍', color: 'var(--app-teal)' },
   hard_mock: { icon: '☠️', color: '#ef4444' },
 };
 
@@ -32,7 +32,7 @@ const PageLayout = ({ children, coins, coinsStatus }) => (
         <span style={{ color: 'var(--app-ink)', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
       </Link>
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'linear-gradient(135deg, #f59e0b, #fbbf24)', padding: '6px 14px', borderRadius: '30px', boxShadow: '0 4px 15px rgba(245,158,11,0.3)', fontWeight: '900', color: '#78350f' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'linear-gradient(135deg, #f59e0b, #fbbf24)', padding: '6px 14px', borderRadius: '30px', boxShadow: '0 4px 15px rgba(245,158,11,0.3)', fontWeight: '900', color: '#451A03' }}>
           <span aria-hidden="true" style={{ fontSize: '1.1rem' }}>🪙</span>
           <span>{coinBalanceLabel(coins, coinsStatus)}</span>
         </div>
@@ -176,7 +176,7 @@ export default function Store() {
             const canAfford = jeeCoins !== null && jeeCoins >= item.price;
 
             return (
-              <div key={item.item_id} style={{ background: 'var(--app-card)', border: `1px solid ${visual.color}40`, borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', opacity: comingSoon && !item.unlocked ? 0.75 : 1 }}>
+              <div key={item.item_id} style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '24px', padding: '30px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', backdropFilter: 'blur(12px)', opacity: 1 }}>
                 <div aria-hidden="true" style={{ fontSize: '4rem', marginBottom: '16px', filter: item.unlocked ? 'none' : 'grayscale(0.5)' }}>{visual.icon}</div>
                 <h2 style={{ color: 'var(--app-ink)', fontSize: '1.2rem', fontWeight: 800, margin: '0 0 8px' }}>{item.name}</h2>
                 <p style={{ color: 'var(--app-muted)', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px', flex: 1 }}>{item.description}</p>

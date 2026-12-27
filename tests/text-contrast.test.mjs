@@ -54,3 +54,40 @@ test('conditional white text only on filled background', () => {
   assert.ok(read('pages/quiz.js').includes("color: roughMode === mode ? '#fff' : 'var(--app-ink)'"));
   assert.ok(read('pages/mock-results.js').includes("color: reviewFilter === value ? '#fff' : 'var(--app-ink)'"));
 });
+
+test('gayab text wale pattern dobara nahi aayenge', () => {
+  // Login: typed text safed card par safed nahi
+  const login = read('pages/login.js');
+  assert.ok(login.includes('color: var(--app-ink);'));
+  assert.ok(!login.includes('color: #a7f3d0'));
+  // Gradient heading: halka/navy stop nahi, token stop hai
+  for (const p of ['pages/practice.js', 'pages/progress.js', 'pages/revision.js', 'components/PhotoUploadSolver.js']) {
+    assert.ok(!read(p).includes('#60a5fa'), `${p} pale gradient stop`);
+  }
+  for (const p of ['pages/ncert-mock.js', 'pages/photo-ai.js', 'pages/mock-results.js', 'pages/revision-shorts.js', 'pages/offline-quiz.js']) {
+    assert.ok(!read(p).includes('var(--app-navy)'), `${p} navy gradient stop dark mein gayab`);
+  }
+  assert.ok(!read('pages/results.js').includes('from-blue-300'));
+  assert.ok(!read('pages/results.js').includes('bg-[var(--app-muted)]'));
+  // Neela button par ink text nahi, safed hai
+  const revision = read('pages/revision.js');
+  assert.ok(!revision.includes('background: #ef4444;\n                    color: var(--app-ink)'));
+  assert.ok(revision.includes('background: var(--app-amber-soft)'));
+  // Kaala overlay panel light card ko grey nahi karega
+  for (const p of ['pages/revision.js', 'pages/quiz.js', 'components/PhotoUploadSolver.js']) {
+    assert.ok(!read(p).includes('background: rgba(0, 0, 0, 0.2)'), `${p} black overlay`);
+    assert.ok(!read(p).includes('background: rgba(0, 0, 0, 0.3)'), `${p} black overlay`);
+  }
+  // Mock palette number safed, error toast alert-soft par
+  assert.ok(read('pages/mock-test.js').includes('.b-not_answered { background: #b91c1c; color: #fff;'));
+  assert.ok(read('pages/practice.js').includes('background-color: var(--app-alert-soft)'));
+  // Logo light mein gayab nahi: currentColor + ink
+  assert.ok(!read('pages/index.js').includes('fill="white"'));
+  assert.ok(read('styles/landing.module.css').includes('color: var(--text-1);'));
+  // Loading text halke tint par safed nahi
+  assert.ok(!read('pages/photo-ai.js').includes("loading ? 'rgba(37, 99, 235,0.3)'"));
+  assert.ok(!read('pages/ncert-mock.js').includes("loading ? 'rgba(37, 99, 235,0.3)'"));
+  // Border/skeleton pehchan layak contrast
+  assert.ok(ratio('#7C8DA6', '#FFFFFF') >= 3, 'light border-strong');
+  assert.ok(ratio('#6E8FBE', '#111C30') >= 3, 'dark border-strong');
+});

@@ -467,7 +467,8 @@ button:not(:disabled):active, [role="button"]:active {
 .btn-danger:disabled, .btn-success:disabled, .btn-warning:disabled,
 .btn-ghost:disabled,
 .btn[aria-disabled="true"], .btn-primary[aria-disabled="true"] {
-  opacity: 0.72;
+  opacity: 1;
+  filter: saturate(0.55);
   cursor: not-allowed;
   transform: none;
 }
@@ -812,7 +813,7 @@ button:not(:disabled):active, [role="button"]:active {
   --app-text: #334155;
   --app-muted: #52637A;
   --app-border: #E2EAF4;
-  --app-border-strong: #B9C9DE;
+  --app-border-strong: #7C8DA6;
   --app-navy: #0B2A5B;
   --app-blue: #2563EB;
   --app-blue-hover: #1D4ED8;
@@ -825,7 +826,7 @@ button:not(:disabled):active, [role="button"]:active {
   --app-amber-soft: #FEF3C7;
   --app-alert: #B91C1C;
   --app-alert-soft: #FEE2E2;
-  --app-skeleton: #E2EAF4;
+  --app-skeleton: #CBD8EA;
   --app-shadow: 0 1px 2px rgba(11, 42, 91, 0.04), 0 10px 30px -12px rgba(11, 42, 91, 0.12);
 }
 html[data-premium-theme='dark'] {
@@ -837,7 +838,7 @@ html[data-premium-theme='dark'] {
   --app-text: #C9D6EA;
   --app-muted: #A8B8D0;
   --app-border: #223350;
-  --app-border-strong: #3A5480;
+  --app-border-strong: #6E8FBE;
   --app-navy: #0B2A5B;
   --app-blue: #2563EB;
   --app-blue-hover: #1D4ED8;
@@ -850,7 +851,7 @@ html[data-premium-theme='dark'] {
   --app-amber-soft: #3A2A08;
   --app-alert: #F87171;
   --app-alert-soft: #3A1414;
-  --app-skeleton: #1B2A44;
+  --app-skeleton: #24365A;
   --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
 }
 /* Purane semantic + legacy naam ab ek hi system se */

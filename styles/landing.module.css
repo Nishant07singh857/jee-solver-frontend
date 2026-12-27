@@ -93,6 +93,7 @@
 }
 
 .logo-icon {
+    color: var(--text-1);
     width: 32px;
     height: 32px;
     display: flex;

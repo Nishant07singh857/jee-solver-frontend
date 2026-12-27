@@ -282,10 +282,10 @@ const VoiceMentor = () => {
                             width: '80px',
                             height: '80px',
                             borderRadius: '50%',
-                            background: isSpeaking ? 'radial-gradient(circle at 30% 30%, #d8b4fe, var(--app-blue), #7e22ce)' : 
-                                       isListening ? 'radial-gradient(circle at 30% 30%, #93c5fd, #2563EB, #1d4ed8)' : 
-                                       isProcessing ? 'radial-gradient(circle at 30% 30%, #fcd34d, #f59e0b, #b45309)' : 
-                                                      'radial-gradient(circle at 30% 30%, #cbd5e1, #94a3b8, #334155)',
+                            background: isSpeaking ? 'radial-gradient(circle at 30% 30%, #7e22ce, var(--app-blue), #581c87)' : 
+                                       isListening ? 'radial-gradient(circle at 30% 30%, #2563EB, #1d4ed8, #1e3a8a)' : 
+                                       isProcessing ? 'radial-gradient(circle at 30% 30%, #b45309, #92400e, #78350f)' : 
+                                                      'radial-gradient(circle at 30% 30%, #64748b, #475569, #1e293b)',
                             display: 'flex',
                             justifyContent: 'center',
                             alignItems: 'center',

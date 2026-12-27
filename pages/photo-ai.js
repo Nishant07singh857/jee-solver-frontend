@@ -38,7 +38,7 @@ const UploadZone = ({ preview, onFile, onReset, dragOver, setDragOver, onInvalid
         onDrop={handleDrop}
         onClick={() => !preview && fileInputRef.current?.click()}
         style={{
-          border: `2px dashed ${dragOver ? '#a78bfa' : preview ? 'rgba(167,139,250,0.4)' : 'rgba(255,255,255,0.12)'}`,
+          border: `2px dashed ${dragOver ? 'var(--app-blue-text)' : preview ? 'var(--app-blue-text)' : 'var(--app-border-strong)'}`,
           borderRadius: '20px', padding: preview ? '20px' : '48px 20px',
           textAlign: 'center', cursor: preview ? 'default' : 'pointer',
           background: dragOver ? 'rgba(167,139,250,0.05)' : 'rgba(255,255,255,0.02)',
@@ -147,7 +147,7 @@ const DoubtSolverTab = ({ file, setFile, preview, setPreview }) => {
         </p>
       )}
       {preview && !result && (
-        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(37, 99, 235,0.3)' : 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'var(--app-blue-hover)' : 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is reading your image — usually under a minute…' : 'Solve my doubt'}
         </button>
       )}
@@ -206,7 +206,7 @@ const NCERTSolverTab = ({ file, setFile, preview, setPreview }) => {
         </p>
       )}
       {preview && !result && (
-        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(245,158,11,0.2)' : 'linear-gradient(135deg, #b45309, #92400e)' /* white AA */, border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={solve} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? '#92400e' : 'linear-gradient(135deg, #b45309, #92400e)' /* white AA */, border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is solving your question — usually under a minute…' : 'Find NCERT-style solution'}
         </button>
       )}
@@ -280,7 +280,7 @@ const MistakeFinderTab = ({ file, setFile, preview, setPreview }) => {
         </p>
       )}
       {preview && !result && (
-        <button type="button" onClick={findMistake} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? 'rgba(239,68,68,0.2)' : 'linear-gradient(135deg, #b91c1c, #991b1b)' /* white AA */, border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={findMistake} disabled={loading} style={{ width: '100%', padding: '16px', background: loading ? '#991b1b' : 'linear-gradient(135deg, #b91c1c, #991b1b)' /* white AA */, border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {loading && <Spinner />}{loading ? 'AI is checking your work — usually under a minute…' : 'Find my mistake'}
         </button>
       )}
@@ -374,7 +374,7 @@ export default function PhotoAIHub() {
             <span aria-hidden="true" style={{ fontSize: '18px' }}>📸</span>
             <span style={{ color: 'var(--app-blue-text)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.12em' }}>Photo AI hub</span>
           </div>
-          <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 900, background: 'linear-gradient(135deg, var(--app-navy) 30%, var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 12px' }}>
+          <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 900, background: 'linear-gradient(135deg, var(--app-ink) 30%, var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 12px' }}>
             All-in-one photo solver
           </h1>
           <p style={{ color: 'var(--app-muted)', fontSize: '1.05rem', maxWidth: '520px', margin: '0 auto' }}>
