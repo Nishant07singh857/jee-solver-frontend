@@ -2,8 +2,8 @@ import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import { useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { ArrowLeft } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import PageHeader from '../components/PageHeader';
 // Tabs lazy hain: browse ka bank JSON generate tab par nahi utarta.
 // Load hote waqt blank panel nahi — skeleton + status (QQ5/G5).
 const TabLoading = () => (
@@ -45,7 +45,7 @@ const QuestionsPage = () => {
 
   if (!isAuthReady(authState)) {
     return (
-      <main role="status" className="min-h-screen py-8 text-center" style={{ background: 'linear-gradient(135deg,var(--app-bg) 0%,var(--app-bg) 100%)', color: 'var(--app-ink)' }}>
+      <main role="status" className="min-h-screen py-8 text-center" style={{ background: 'var(--app-bg)', color: 'var(--app-ink)' }}>
         <Head>
           <title>Questions | JEE Solver</title>
         </Head>
@@ -62,19 +62,13 @@ const QuestionsPage = () => {
       </Head>
       
       {/* QQ1: baaki app jaisa dark system — light gray page nahi. */}
-      <main className="questions-dark min-h-screen py-8" style={{ background: 'linear-gradient(135deg,var(--app-bg) 0%,var(--app-bg) 100%)', color: 'var(--app-ink)' }}>
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex flex-wrap items-center gap-3 mb-8">
-            <button
-              type="button"
-              onClick={() => router.push('/dashboard')}
-              className="flex items-center gap-2 transition-colors px-4 py-2 rounded-lg"
-              style={{ color: 'var(--app-blue-text)', background: 'var(--app-card)', border: '1px solid var(--app-border)', minHeight: 44 }}
-            >
-              <ArrowLeft size={18} /> Back to Dashboard
-            </button>
-            <h1 className="text-2xl sm:text-3xl font-bold flex-1 text-center sm:pr-24" style={{ color: 'var(--app-ink)' }}>Questions</h1>
-          </div>
+      <main className="questions-dark min-h-screen py-8" style={{ background: 'var(--app-bg)', color: 'var(--app-ink)' }}>
+        <div className="page-container">
+          <PageHeader
+            title="Questions"
+            subtitle="Generate questions with AI, add your own, or browse the question bank."
+            onBack={() => router.push('/dashboard')}
+          />
           
           {/* Tabs */}
           <div className="flex flex-wrap border-b mb-6" style={{ borderColor: 'var(--app-border)' }} role="tablist" aria-label="Question bank sections">

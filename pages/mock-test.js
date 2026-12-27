@@ -42,6 +42,10 @@ const MockTestPage = () => {
     const [currentIdx, setCurrentIdx] = useState(0);
     const [timeLeft, setTimeLeft] = useState(180 * 60);
     const [answers, setAnswers] = useState({}); // idx -> selected option index
+    // Har sawal par asal samay (seconds, screen par dikhte hue) —
+    // mock analysis mein galti ki wajah ke andaze ke liye server
+    // ko jaata hai. Scoring se iska koi lena-dena nahi.
+    const [timeSpent, setTimeSpent] = useState({}); // idx -> seconds
     const [status, setStatus] = useState({});
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState('');
@@ -77,6 +81,7 @@ const MockTestPage = () => {
         setAttemptId(saved.attemptId);
         setQuestions(saved.questions);
         setAnswers(saved.answers || {});
+        setTimeSpent(saved.timeSpent || {});
         setStatus(saved.status || {});
         setCurrentIdx(clampIndex(saved.currentIdx || 0, saved.questions.length));
         setExpiresAtMs(saved.expiresAtMs || null);
@@ -94,8 +99,9 @@ const MockTestPage = () => {
         if (phase !== 'test' || !attemptId || questions.length === 0) return;
         saveAttempt(window.localStorage, MOCK_ATTEMPT_KEY, {
             attemptId, questions, answers, status, currentIdx, expiresAtMs,
+            timeSpent,
         }, getCurrentUid());
-    }, [phase, attemptId, questions, answers, status, currentIdx, expiresAtMs]);
+    }, [phase, attemptId, questions, answers, status, currentIdx, expiresAtMs, timeSpent]);
 
     // Test ke beech tab band/refresh par chetaavni.
     useEffect(() => {
@@ -114,6 +120,7 @@ const MockTestPage = () => {
         setAttemptId(null);
         setQuestions([]);
         setAnswers({});
+        setTimeSpent({});
         setStatus({});
         setCurrentIdx(0);
         setConfirmingSubmit(false);
@@ -144,6 +151,7 @@ const MockTestPage = () => {
             });
             setStatus(initialStatus);
             setAnswers({});
+            setTimeSpent({});
             setCurrentIdx(0);
             submittedRef.current = false;
             setPhase('test');
@@ -166,6 +174,12 @@ const MockTestPage = () => {
         const payloadAnswers = questions.map((q, i) => ({
             questionId: q.id,
             selectedIndex: answers[i] !== undefined ? answers[i] : null,
+            // Samay sirf tab bhejo jab asal mein naapa gaya ho —
+            // purane resumed attempt mein na ho toh server andaza
+            // nahi lagayega, nakli 0 nahi jaayega.
+            ...(typeof timeSpent[i] === 'number'
+                ? { timeSpentSeconds: Math.min(10800, Math.round(timeSpent[i])) }
+                : {}),
         }));
         try {
             const res = await apiPost(`${API_BASE_URL}/users/mock/submit`, {
@@ -185,7 +199,24 @@ const MockTestPage = () => {
             setSubmitting(false);
             const msg = apiErrorMessage(err, 'Your mock test could not be submitted. Your answers are still here — check your connection and press Submit again.'); setSubmitError(msg); toast(msg, 'error');
         }
-    }, [attemptId, questions, answers, router]);
+    }, [attemptId, questions, answers, timeSpent, router]);
+
+    // Per-question samay: jo sawal screen par hai usi ka clock
+    // chalta hai; tab chhupa ho toh nahi (woh samay sawal par
+    // nahi laga). Har second state badalta hai — saved attempt
+    // bhi usi rhythm par taaza hota hai, refresh par samay bachta hai.
+    useEffect(() => {
+        if (phase !== 'test') return undefined;
+        const tick = () => {
+            if (document.visibilityState !== 'visible') return;
+            setTimeSpent((prev) => ({
+                ...prev,
+                [currentIdx]: (prev[currentIdx] || 0) + 1,
+            }));
+        };
+        const timer = setInterval(tick, 1000);
+        return () => clearInterval(timer);
+    }, [phase, currentIdx]);
 
     // Timer submitTest ke badalte identity par reset na ho, isliye ref.
     useEffect(() => {

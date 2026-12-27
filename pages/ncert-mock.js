@@ -9,37 +9,19 @@ import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { apiErrorMessage } from '../lib/backendError';
 import { toast } from '../lib/toast';
+import PageHeader from '../components/PageHeader';
 
 const PageLayout = ({ children }) => (
-  <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--app-bg) 0%, var(--app-bg) 50%, var(--app-bg) 100%)', fontFamily: "'Inter', sans-serif" }}>
-    <nav className="ncert-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100, background: 'var(--app-card)' }}>
-      <Link href="/dashboard" className="ncert-logo" aria-label="JEE Solver dashboard" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', minWidth: 44, minHeight: 44 }}>
-        <span aria-hidden="true" style={{ fontSize: '1.5rem' }}>🧠</span>
-        <span className="ncert-logo-text" style={{ color: 'var(--app-ink)', fontWeight: 800, fontSize: '1.1rem' }}>JEE Solver</span>
-      </Link>
-      <div className="ncert-nav-links" style={{ display: 'flex', gap: '12px' }}>
-        <Link href="/photo-ai?tab=ncert" className="tap-target" style={{ color: 'var(--app-amber-text)', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)' }}>Photo solver</Link>
-        <Link href="/dashboard" className="tap-target" style={{ color: 'var(--app-muted)', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600, padding: '6px 14px', borderRadius: '20px', background: 'var(--app-card)', border: '1px solid var(--app-border)' }}>← Dashboard</Link>
-      </div>
-    </nav>
+  <div style={{ minHeight: '100vh', background: 'var(--app-bg)', fontFamily: "'Inter', sans-serif" }}>
     <main>{children}</main>
     <style jsx global>{`
       .ncert-card p, .ncert-card button, .ncert-card span {
         overflow-wrap: anywhere;
       }
       @media (max-width: 640px) {
-        .ncert-nav {
-          flex-wrap: nowrap !important;
-          padding: 10px 12px !important;
-          gap: 8px !important;
-        }
-        .ncert-logo { min-width: 44px; min-height: 44px; justify-content: center; flex-shrink: 0; }
-        .ncert-logo-text { display: none; }
-        .ncert-nav-links { gap: 8px !important; flex-shrink: 0; }
-        .ncert-nav-links a { padding: 6px 10px !important; white-space: nowrap; }
-        .ncert-wrap { padding: 20px 14px !important; }
+        .ncert-wrap { padding: 20px 14px 40px !important; }
         .ncert-card { padding: 18px 16px !important; }
-        .ncert-progress { top: 73px !important; }
+        .ncert-progress { top: 12px !important; }
       }
     `}</style>
   </div>
@@ -189,7 +171,7 @@ export default function NCERTMockTest() {
 
     if (!submitted && !checked[qIdx]) {
       return selected
-        ? { background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', color: '#fff', border: '2px solid #818cf8' }
+        ? { background: 'var(--app-blue)', color: '#fff', border: '2px solid #818cf8' }
         : { background: 'var(--app-card)', color: 'var(--app-text)', border: '1px solid var(--app-border)' };
     }
     if (correct) return { background: 'var(--app-teal-soft)', color: 'var(--app-ink)', border: '3px solid #15803d', fontWeight: 700 };
@@ -225,36 +207,32 @@ export default function NCERTMockTest() {
         <meta name="description" content="Generate NCERT chapter-wise JEE practice tests using AI" />
       </Head>
 
-      <div className="ncert-wrap" style={{ minHeight: '100vh', padding: '30px 20px', maxWidth: '900px', margin: '0 auto' }}>
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', background: 'rgba(37, 99, 235,0.15)', border: '1px solid rgba(37, 99, 235,0.4)', borderRadius: '50px', padding: '8px 20px', marginBottom: '20px' }}>
-            <span aria-hidden="true" style={{ fontSize: '20px' }}>📚</span>
-            <span style={{ color: 'var(--app-blue-text)', fontSize: '14px', fontWeight: 600, letterSpacing: '0.1em' }}>NCERT chapter practice</span>
-          </div>
-          <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, background: 'linear-gradient(135deg, var(--app-ink), var(--app-blue-text))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: '0 0 10px' }}>
-            Custom chapter practice test
-          </h1>
-          <p style={{ color: 'var(--app-muted)', fontSize: '1.1rem' }}>Generate exam-pattern AI practice questions for NCERT chapters. If textbook grounding is active, the generated test says so; otherwise it is labelled AI Generated.</p>
-        </div>
+      <div className="ncert-wrap" style={{ padding: '24px 20px 48px', maxWidth: 'var(--app-container-narrow)', margin: '0 auto' }}>
+        <PageHeader
+          title="Custom chapter practice test"
+          subtitle="Generate exam-pattern AI practice questions for NCERT chapters. If textbook grounding is active, the generated test says so; otherwise it is labelled AI Generated."
+          actions={(
+            <Link href="/photo-ai?tab=ncert" className="back-pill" style={{ color: 'var(--app-amber-text)' }}>Photo solver</Link>
+          )}
+        />
 
         {/* Score Card */}
         {submitted && (
-          <div style={{ background: 'linear-gradient(135deg, var(--app-card), var(--app-card-2))', border: '1px solid rgba(37, 99, 235,0.4)', borderRadius: '20px', padding: '30px', marginBottom: '30px', textAlign: 'center', backdropFilter: 'blur(12px)' }} className="ncert-card">
+          <div style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: '28px', marginBottom: '24px', textAlign: 'center' }} className="ncert-card">
             <div role="status" aria-live="polite">
-              <div style={{ fontSize: '2.4rem', fontWeight: 900, color: 'var(--app-ink)', marginBottom: '10px' }}>{score} of {quiz.questions.length} correct</div>
+              <div style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--app-ink)', marginBottom: '10px' }}>{score} of {quiz.questions.length} correct</div>
               <div style={{ fontSize: '1.1rem', color: 'var(--app-text)', marginTop: '8px' }}>{percent}% on {quiz.subject} · {quiz.chapter}</div>
               <p style={{ color: 'var(--app-text)', lineHeight: 1.7, maxWidth: 560, margin: '12px auto 0' }}>{summary}</p>
             </div>
             <div role="progressbar" aria-label="Score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}
               style={{ height: '8px', background: 'var(--app-card-2)', borderRadius: '10px', marginTop: '20px', overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${percent}%`, background: 'linear-gradient(90deg, var(--app-blue-text), var(--app-blue))', borderRadius: '10px' }} />
+              <div style={{ height: '100%', width: `${percent}%`, background: 'var(--app-blue)', borderRadius: '10px' }} />
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
-              <Link href="/revision?tab=mistakes" style={{ minHeight: 52, padding: '14px 26px', background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', borderRadius: '12px', color: '#fff', fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+              <Link href="/revision?tab=mistakes" style={{ minHeight: 48, padding: '12px 26px', background: 'var(--app-blue)', borderRadius: '999px', color: '#fff', fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
                 Revise my mistakes
               </Link>
-              <button type="button" onClick={() => { setQuiz(null); setSubmitted(false); setSubmitResult(null); setAnswers({}); }} style={{ minHeight: 52, padding: '14px 26px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '12px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer', fontSize: '1rem' }}>
+              <button type="button" onClick={() => { setQuiz(null); setSubmitted(false); setSubmitResult(null); setAnswers({}); }} style={{ minHeight: 48, padding: '12px 26px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '999px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer', fontSize: '1rem' }}>
                 Generate a new test
               </button>
             </div>
@@ -263,7 +241,7 @@ export default function NCERTMockTest() {
 
         {/* Config Panel */}
         {!quiz && (
-          <div style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '20px', padding: '30px', marginBottom: '30px', backdropFilter: 'blur(12px)' }} className="ncert-card">
+          <div style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: '28px', marginBottom: '24px' }} className="ncert-card">
             <h2 style={{ color: 'var(--app-ink)', fontWeight: 700, marginBottom: '24px', fontSize: '1.3rem' }}>Configure your test</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
               <div>
@@ -289,12 +267,12 @@ export default function NCERTMockTest() {
               </div>
             </div>
             {error && <div role="alert" style={{ marginTop: '16px', color: 'var(--app-alert)', fontSize: '0.9rem', background: 'rgba(239,68,68,0.1)', padding: '10px 16px', borderRadius: '10px', border: '1px solid rgba(239,68,68,0.3)' }}>{error}</div>}
-            <button type="button" onClick={generateTest} disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '16px', background: loading ? 'var(--app-blue-hover)' : 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', transition: 'all 0.3s', letterSpacing: '0.02em' }}>
+            <button type="button" onClick={generateTest} disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '16px', background: loading ? 'var(--app-blue-hover)' : 'var(--app-blue)', border: 'none', borderRadius: '999px', minHeight: 48, color: '#fff', fontSize: '1.05rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', transition: 'all 0.3s', letterSpacing: '0.02em' }}>
               {loading ? 'Generating your test — usually under a minute…' : `Generate ${numQ} chapter questions`}
             </button>
             {loading && (
               <button type="button" onClick={() => { generationRef.current += 1; setLoading(false); toast('Generation cancelled. Change the settings or try again.', 'success'); }}
-                style={{ marginTop: '12px', width: '100%', minHeight: 52, padding: '14px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
+                style={{ marginTop: '12px', width: '100%', minHeight: 52, padding: '14px', background: 'transparent', border: '1px solid var(--app-border)', borderRadius: '999px', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                 Cancel generation
               </button>
             )}
@@ -311,7 +289,7 @@ export default function NCERTMockTest() {
               <span style={{ color: 'var(--app-muted)', fontSize: '0.9rem' }}>{quiz.subject} › {quiz.chapter} · {quiz.questions.length} questions</span>
             </div>
 
-            <div role="status" className="ncert-progress" style={{ position: 'sticky', top: 76, zIndex: 50, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', padding: '12px 16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div role="status" className="ncert-progress" style={{ position: 'sticky', top: 12, zIndex: 50, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: '12px 16px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <span style={{ color: 'var(--app-ink)', fontWeight: 700 }}>
                 {Object.keys(answers).length} of {quiz.questions.length} answered
                 {Object.keys(answers).length < quiz.questions.length ? ` · ${quiz.questions.length - Object.keys(answers).length} left` : ' · ready to submit'}
@@ -323,9 +301,9 @@ export default function NCERTMockTest() {
             </div>
 
             {quiz.questions.map((q, qIdx) => (
-              <div key={qIdx} id={`ncert-q-${qIdx}`} className="ncert-card" style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '16px', padding: '24px', marginBottom: '20px', backdropFilter: 'blur(12px)', scrollMarginTop: 150 }}>
+              <div key={qIdx} id={`ncert-q-${qIdx}`} className="ncert-card" style={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: '24px', marginBottom: '20px', scrollMarginTop: 110 }}>
                 <div style={{ display: 'flex', gap: '14px', marginBottom: '20px' }}>
-                  <span style={{ background: 'linear-gradient(135deg, var(--app-blue), var(--app-blue))', color: '#fff', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.9rem', flexShrink: 0 }}>Q{qIdx + 1}</span>
+                  <span style={{ background: 'var(--app-blue)', color: '#fff', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.9rem', flexShrink: 0 }}>Q{qIdx + 1}</span>
                   <p style={{ color: 'var(--app-ink)', fontSize: '1rem', lineHeight: 1.7, margin: 0 }}>{q.question}</p>
                 </div>
                 <div role="radiogroup" aria-label={`Options for question ${qIdx + 1}`} style={{ display: 'grid', gap: '10px' }}>
@@ -369,8 +347,8 @@ export default function NCERTMockTest() {
             ))}
 
             {error && <div role="alert" style={{ marginBottom: '16px', color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '12px', padding: '12px 16px' }}>{error}</div>}
-            <div style={{ position: 'sticky', bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 60, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 16, padding: 10, boxShadow: '0 12px 32px rgba(15,23,42,0.22)', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" onClick={goNextQuestion} style={{ flex: '1 1 180px', minHeight: 56, padding: '14px 18px', background: '#1d4ed8', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.05rem', fontWeight: 800, cursor: 'pointer' }}>
+            <div style={{ position: 'sticky', bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 60, background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 20, padding: 10, boxShadow: 'var(--app-shadow)', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" onClick={goNextQuestion} style={{ flex: '1 1 180px', minHeight: 56, padding: '14px 18px', background: '#1d4ed8', border: 'none', borderRadius: '999px', color: '#fff', fontSize: '1.05rem', fontWeight: 800, cursor: 'pointer' }}>
               Next question →
             </button>
             <button type="button" onClick={() => {
@@ -378,7 +356,7 @@ export default function NCERTMockTest() {
               if (unanswered > 0 && !confirmingSubmit) { setConfirmingSubmit(true); return; }
               setConfirmingSubmit(false);
               submitTest();
-            }} disabled={submitting} style={{ flex: '1 1 220px', minHeight: 56, padding: '16px', background: 'linear-gradient(135deg, #15803d, #166534)', border: 'none', borderRadius: '14px', color: '#fff', fontSize: '1.1rem', fontWeight: 700, cursor: 'pointer', transition: 'all 0.3s' }}>
+            }} disabled={submitting} style={{ flex: '1 1 220px', minHeight: 56, padding: '16px', background: '#15803D', border: 'none', borderRadius: '999px', minHeight: 48, color: '#fff', fontSize: '1.05rem', fontWeight: 700, cursor: 'pointer', transition: 'all 0.3s' }}>
               {submitting ? 'Submitting…' : confirmingSubmit ? `Submit now? ${quiz.questions.length - Object.keys(answers).length} unanswered will score 0 — tap again to confirm` : `Submit and see results (${Object.keys(answers).length}/${quiz.questions.length} answered)`}
             </button>
             </div>
@@ -396,7 +374,7 @@ export default function NCERTMockTest() {
                   ? `${String.fromCharCode(65 + r.correctIndex)}. ${q.options[r.correctIndex]}`
                   : 'Not available');
               return (
-              <div key={q.id || qIdx} className="ncert-card" style={{ background: 'var(--app-card)', border: `1px solid ${r?.isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: '16px', padding: '24px', marginBottom: '16px', backdropFilter: 'blur(12px)' }}>
+              <div key={q.id || qIdx} className="ncert-card" style={{ background: 'var(--app-card)', border: `1px solid ${r?.isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: '24px', marginBottom: '16px' }}>
                 <p style={{ color: 'var(--app-ink)', fontWeight: 600, marginBottom: '12px' }}>Q{qIdx + 1}. {q.question}</p>
                 <p style={{ color: r?.isCorrect ? 'var(--app-teal)' : 'var(--app-alert)', fontWeight: 700, marginBottom: '12px' }}>
                   {r?.isCorrect ? '✓ You got this right.'

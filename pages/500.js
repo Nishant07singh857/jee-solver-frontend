@@ -9,7 +9,7 @@ export default function ServerError() {
     <main style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <Head><title>Something went wrong | JEE Solver</title></Head>
       <div style={{ maxWidth: 520, textAlign: 'center' }} role="alert">
-        <p style={{ fontSize: '3rem', fontWeight: 900, margin: 0 }}>500</p>
+        <p style={{ fontSize: '3rem', fontWeight: 800, margin: 0 }}>500</p>
         <h1 style={{ fontSize: '1.6rem', margin: '8px 0 12px' }}>Something went wrong on our side</h1>
         <p style={{ color: 'var(--app-text)', lineHeight: 1.7 }}>This is our fault, not yours. Try again in a moment — your saved progress is not affected. If it keeps happening, share the reference below with support.</p>
         {reference && (

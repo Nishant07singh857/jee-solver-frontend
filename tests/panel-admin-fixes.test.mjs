@@ -263,9 +263,11 @@ test('quiz: history retry button asal hai, mistake duplicate guard hai', () => {
   assert.ok(page.includes('mistakeNote'));
 });
 
-test('orphan panel: dashboard cards mein solve/examiner/questions/results', () => {
+test('orphan panel: dashboard cards mein photo-ai/questions/results', () => {
   const layout = src('components/DashboardLayout.js');
-  for (const path of ["path: 'solve'", "path: 'examiner'", "path: 'questions'", "path: 'results'"]) {
+  // solve/examiner card Hub ki dohar the — gaya; tool Hub ke
+  // tab mein aur route par dono jagah zinda hain.
+  for (const path of ["path: 'photo-ai'", "path: 'questions'", "path: 'results'"]) {
     assert.ok(layout.includes(path), path);
   }
 });

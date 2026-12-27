@@ -2,14 +2,15 @@ import React, { useState, useRef, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { 
-  Camera, Upload, Loader, AlertTriangle, Sparkles, ArrowLeft, 
+  Camera, Upload, Loader, AlertTriangle, Sparkles, 
   CheckCircle, Zap, ChevronRight,
-  Cpu, Brain, Lightbulb, FileImage, Trash2, RefreshCw, Copy, X 
+  Cpu, Lightbulb, FileImage, Trash2, RefreshCw, Copy, X 
 } from 'lucide-react';
 import { gsap } from 'gsap';
 import { authFetch } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
+import PageHeader from './PageHeader';
 import {
     validatePhotoFile, validatePhotoDimensions, PHOTO_ACCEPT, responseErrorMessage,
 } from '../lib/photoValidation';
@@ -291,36 +292,13 @@ const PhotoUploadSolver = ({
             </Head>
 
             <div className="photo-solver">
-                {/* Animated Background */}
-                <div className="bg-gradient" aria-hidden="true">
-                    <div className="gradient-orb orb-1"></div>
-                    <div className="gradient-orb orb-2"></div>
-                    <div className="gradient-orb orb-3"></div>
-                    <div className="noise"></div>
-                    <div className="grid-pattern"></div>
-                </div>
-
                 <main className="content-wrapper">
-                    {/* Header */}
-                    <div ref={headerRef} className="header-section">
-                        <button type="button" onClick={handleBackClick} className="back-button">
-                            <ArrowLeft size={18} />
-                            <span>Back to dashboard</span>
-                        </button>
-                        
-                        <div className="hero-badge">
-                            <Brain size={16} />
-                            <span>AI-powered solver</span>
-                        </div>
-                        
-                        <h1 className="hero-title">
-                            {headingLead}{' '}
-                            <span className="gradient-text">{headingAccent}</span>
-                        </h1>
-                        
-                        <p className="hero-description">
-                            {subheading}
-                        </p>
+                    <div ref={headerRef}>
+                        <PageHeader
+                            title={`${headingLead} ${headingAccent}`}
+                            subtitle={subheading}
+                            onBack={handleBackClick}
+                        />
                     </div>
 
                     <div className="main-grid">
@@ -547,145 +525,15 @@ const PhotoUploadSolver = ({
                 }
 
                 /* Background Effects */
-                .bg-gradient {
-                    position: fixed;
-                    inset: 0;
-                    z-index: 0;
-                    overflow: hidden;
-                }
-
-                .gradient-orb {
-                    position: absolute;
-                    border-radius: 50%;
-                    filter: blur(80px);
-                    opacity: 0.3;
-                    animation: float 15s ease-in-out infinite;
-                }
-
-                .orb-1 {
-                    width: 500px;
-                    height: 500px;
-                    background: #2563EB;
-                    top: -200px;
-                    right: -200px;
-                    animation-delay: 0s;
-                }
-
-                .orb-2 {
-                    width: 400px;
-                    height: 400px;
-                    background: var(--app-blue);
-                    bottom: -150px;
-                    left: -150px;
-                    animation-delay: -5s;
-                }
-
-                .orb-3 {
-                    width: 300px;
-                    height: 300px;
-                    background: #06b6d4;
-                    top: 50%;
-                    left: 50%;
-                    transform: translate(-50%, -50%);
-                    animation-delay: -10s;
-                }
-
-                .noise {
-                    position: absolute;
-                    inset: 0;
-                    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-                    background-size: 256px;
-                    opacity: 0.02;
-                    pointer-events: none;
-                }
-
-                .grid-pattern {
-                    position: absolute;
-                    inset: 0;
-                    background-image: 
-                        linear-gradient(rgba(37, 99, 235, 0.03) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(37, 99, 235, 0.03) 1px, transparent 1px);
-                    background-size: 60px 60px;
-                }
-
-                @keyframes float {
-                    0%, 100% { transform: translate(0, 0) scale(1); }
-                    33% { transform: translate(30px, -30px) scale(1.1); }
-                    66% { transform: translate(-20px, 20px) scale(0.9); }
-                }
-
                 .content-wrapper {
                     position: relative;
                     z-index: 2;
-                    max-width: 1400px;
+                    max-width: var(--app-container-wide);
                     margin: 0 auto;
                     padding: 2rem;
                 }
 
                 /* Header Section */
-                .header-section {
-                    text-align: center;
-                    margin-bottom: 4rem;
-                }
-
-                .back-button {
-                    min-height: 44px;
-                    position: absolute;
-                    left: 2rem;
-                    top: 2rem;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    background: var(--app-card);
-                    border: 1px solid var(--app-border);
-                    padding: 0.6rem 1.2rem;
-                    border-radius: 50px;
-                    color: var(--app-muted);
-                    cursor: pointer;
-                    transition: all 0.3s ease;
-                    font-size: 0.9rem;
-                }
-
-                .back-button:hover {
-                    background: rgba(37, 99, 235, 0.2);
-                    border-color: rgba(37, 99, 235, 0.3);
-                    color: var(--app-blue-text);
-                    transform: translateX(-4px);
-                }
-
-                .hero-badge {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.2));
-                    border: 1px solid rgba(37, 99, 235, 0.3);
-                    padding: 0.5rem 1rem;
-                    border-radius: 50px;
-                    margin-bottom: 1.5rem;
-                    font-size: 0.85rem;
-                    color: var(--app-blue-text);
-                }
-
-                .hero-title {
-                    font-size: 3.5rem;
-                    font-weight: 800;
-                    margin-bottom: 1rem;
-                    color: var(--app-ink);
-                }
-
-                .gradient-text {
-                    background: linear-gradient(135deg, var(--app-blue-text), var(--app-teal));
-                    -webkit-background-clip: text;
-                    background-clip: text;
-                    color: transparent;
-                }
-
-                .hero-description {
-                    font-size: 1.1rem;
-                    color: var(--app-muted);
-                    max-width: 600px;
-                    margin: 0 auto;
-                }
 
                 /* Main Grid */
                 .main-grid {
@@ -699,18 +547,8 @@ const PhotoUploadSolver = ({
                         grid-template-columns: 1fr;
                     }
                     
-                    .hero-title {
-                        font-size: 2.5rem;
-                    }
-                    
                     .content-wrapper {
                         padding: 1rem;
-                    }
-                    
-                    .back-button {
-                        position: static;
-                        margin-bottom: 1rem;
-                        display: inline-flex;
                     }
                 }
 
@@ -723,11 +561,12 @@ const PhotoUploadSolver = ({
 
                 .upload-card {
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
-                    border-radius: 24px;
+                    border-radius: 20px;
                     padding: 1.5rem;
                     transition: all 0.3s ease;
+                                    box-shadow: var(--app-shadow);
                 }
 
                 .card-header {
@@ -737,7 +576,7 @@ const PhotoUploadSolver = ({
                 .card-icon {
                     width: 40px;
                     height: 40px;
-                    background: linear-gradient(135deg, #2563EB, #2563eb);
+                    background: var(--app-blue-soft); color: var(--app-blue-text);
                     border-radius: 12px;
                     display: flex;
                     align-items: center;
@@ -747,7 +586,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .card-icon.purple {
-                    background: linear-gradient(135deg, var(--app-blue), var(--app-blue));
+                    background: var(--app-blue-soft); color: var(--app-blue-text);
                 }
 
                 .card-header h2 {
@@ -837,8 +676,9 @@ const PhotoUploadSolver = ({
                 .error-retry { background: #b91c1c; border: none; color: #fff; }
                 .error-dismiss { background: transparent; border: 1px solid rgba(254,202,202,0.6); color: var(--app-alert); }
                 @media (prefers-reduced-motion: reduce) {
-                    .gradient-orb, .preview-section, .solution-card { animation: none; }
-                    .upload-area, .back-button, .upload-button, .solve-button, .feedback-button { transition: none; }
+                    .preview-section, .solution-card { animation: none;                     box-shadow: var(--app-shadow);
+                }
+                    .upload-area, .upload-button, .solve-button, .feedback-button { transition: none; }
                     .upload-button:hover, .solve-button:hover:not(:disabled), .feedback-button:hover { transform: none; }
                 }
 
@@ -872,7 +712,7 @@ const PhotoUploadSolver = ({
                 }
 
                 .upload-button {
-                    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+                    background: var(--app-blue);
                     color: #FFFFFF;
                     border: none;
                     min-height: 44px;
@@ -893,13 +733,14 @@ const PhotoUploadSolver = ({
                 }
                 .upload-button:hover {
                     transform: translateY(-2px);
-                    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+                    box-shadow: var(--app-shadow);
                 }
 
                 /* Preview Section */
                 .preview-section {
                     margin-top: 1.5rem;
                     animation: slideUp 0.5s ease;
+                                    box-shadow: var(--app-shadow);
                 }
 
                 @keyframes slideUp {
@@ -987,7 +828,7 @@ const PhotoUploadSolver = ({
 
                 .solve-button {
                     width: 100%;
-                    background: linear-gradient(135deg, #047857, #065f46);
+                    background: #047857;
                     border: none;
                     padding: 1rem;
                     border-radius: 12px;
@@ -1006,7 +847,7 @@ const PhotoUploadSolver = ({
 
                 .solve-button:hover:not(:disabled) {
                     transform: translateY(-2px);
-                    box-shadow: 0 8px 30px rgba(16, 185, 129, 0.3);
+                    box-shadow: var(--app-shadow);
                 }
 
                 .solve-button:disabled {
@@ -1028,10 +869,11 @@ const PhotoUploadSolver = ({
                 /* Tips Card */
                 .tips-card {
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
-                    border-radius: 24px;
+                    border-radius: 20px;
                     padding: 1.5rem;
+                                    box-shadow: var(--app-shadow);
                 }
 
                 .tips-list {
@@ -1092,15 +934,15 @@ const PhotoUploadSolver = ({
 
                 .solution-card {
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
-                    border-radius: 24px;
+                    border-radius: 20px;
                     overflow: hidden;
                     animation: slideUp 0.5s ease;
                 }
 
                 .solution-header {
-                    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(37, 99, 235, 0.2));
+                    background: var(--app-amber-soft);
                     padding: 1.5rem;
                     display: flex;
                     gap: 1rem;
@@ -1110,7 +952,7 @@ const PhotoUploadSolver = ({
                 .solution-icon {
                     width: 48px;
                     height: 48px;
-                    background: linear-gradient(135deg, #b45309, var(--app-blue));
+                    background: var(--app-blue);
                     border-radius: 12px;
                     display: flex;
                     align-items: center;
@@ -1180,9 +1022,9 @@ const PhotoUploadSolver = ({
                 /* Solution Placeholder */
                 .solution-placeholder {
                     background: var(--app-card);
-                    backdrop-filter: blur(20px);
+                    
                     border: 1px solid var(--app-border);
-                    border-radius: 24px;
+                    border-radius: 20px;
                     padding: 3rem;
                     text-align: center;
                 }

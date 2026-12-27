@@ -137,10 +137,17 @@ test('tap targets: global classes + hamburger + footer/nav CSS', () => {
   assert.match(landing, /\.hamburger \{[^}]*min-width: 44px/);
   assert.match(landing, /\.footer-col a \{[^}]*min-height: 44px/);
   assert.match(landing, /\.nav-link \{[^}]*min-height: 44px/);
+  // Inner page ab shared PageHeader/back-pill use karte hain
+  // (globals mein 44px); baaki jagah tap-target class hai.
+  assert.match(globals, /\.back-pill \{[^}]*min-height: 44px/);
   for (const rel of ['pages/ncert-mock.js', 'pages/photo-ai.js',
     'pages/revision-shorts.js', 'pages/store.js', 'pages/assessment.js',
     'pages/mock-test.js', 'components/OfflineBanner.js']) {
-    assert.ok(src(rel).includes('tap-target'), rel);
+    const s = src(rel);
+    assert.ok(
+      s.includes('tap-target') || s.includes('back-pill') || s.includes('PageHeader'),
+      rel
+    );
   }
   // ncert-mock self-link gaya.
   assert.ok(!src('pages/ncert-mock.js').includes('href="/ncert-mock"'));
@@ -148,9 +155,14 @@ test('tap targets: global classes + hamburger + footer/nav CSS', () => {
 
 test('orphan pages ke inbound links + results producer', () => {
   const layout = src('components/DashboardLayout.js');
-  for (const path of ['solve', 'examiner', 'questions']) {
+  // Photo tool ka ek entry Photo AI Hub hai; solve/examiner
+  // uske tab hain aur unke route bhi zinda hain (card dohra tha).
+  for (const path of ['photo-ai', 'questions']) {
     assert.ok(layout.includes(`path: '${path}'`), path);
   }
+  const hub = src('pages/photo-ai.js');
+  assert.ok(hub.includes('Photo solver'));
+  assert.ok(hub.includes('/examiner/check-attempt'));
   assert.match(src('pages/quiz.js'), /router\.push\('\/results'\)/);
   assert.match(src('pages/results.js'), /href="\/progress"/);
   assert.match(src('pages/mock-results.js'), /href="\/progress"/);

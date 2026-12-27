@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useSyncExternalStore, useCallback }
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { ArrowLeft, Atom, FlaskConical, Sigma, PlayCircle, FileText, Target, Loader, BookOpen, Award, Calendar, Database, WifiOff } from 'lucide-react';
+import { Atom, FlaskConical, Sigma, PlayCircle, FileText, Target, Loader, BookOpen, Award, Calendar, Database, WifiOff } from 'lucide-react';
 import { apiGet, apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { cachedFetch } from '../lib/clientCache';
@@ -18,6 +18,7 @@ import {
 import { getCurrentUid } from '../lib/sessionCleanup';
 import { apiErrorMessage } from '../lib/backendError';
 import { toast } from '../lib/toast';
+import PageHeader from '../components/PageHeader';
 
 // Import your JSON question data
 import physicsQuestions from '../data/physicsQuestions.json';
@@ -42,7 +43,7 @@ const PRACTICE_MODES = [
     { name: 'Full Mock Test', mode: 'full', description: 'A 30-question test simulating a full exam section.', icon: <FileText size={24} /> },
     { name: 'PYQ-Style Practice', mode: 'pyq', description: 'AI-generated questions in the style of past JEE papers, by year. These are not the actual exam papers.', icon: <BookOpen size={24} /> },
     { name: 'Coaching-Style Papers', mode: 'coaching', description: 'AI-generated practice in the style of coaching test papers. Not actual papers from any institute.', icon: <Award size={24} /> },
-    { name: 'Built-in Question Bank', mode: 'json', description: 'Our built-in bank: 29 questions (13 Physics, 8 Chemistry, 8 Maths) with explanations — instant load, no AI. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
+    { name: 'Built-in Question Bank', mode: 'json', description: 'Our built-in bank: 162 questions (60 Physics, 60 Chemistry, 42 Maths — 3 for every JEE Main syllabus chapter) with explanations — instant load, no AI. Online, your progress is recorded; offline practice is not.', icon: <Database size={24} /> },
     { name: 'Offline Questions', mode: 'offline', description: 'Bundled questions with full explanations — works offline once the app has loaded. No AI.', icon: <WifiOff size={24} /> },
 ];
 
@@ -52,14 +53,6 @@ const COACHING_INSTITUTES = ['FIITJEE', 'Allen', 'Resonance', 'Vibrant Academy',
 
 // Use environment variable for backend URL with fallback
 
-// Predefined particle positions to avoid hydration mismatch
-const PREDEFINED_PARTICLES = Array.from({ length: 30 }, (_, i) => ({
-  top: `${(i * 13 + 7) % 100}%`,
-  left: `${(i * 17 + 23) % 100}%`,
-  opacity: (i % 10) * 0.03 + 0.1,
-  width: `${(i % 8) + 2}px`,
-  height: `${(i % 7) + 2}px`,
-}));
 
 const PracticePage = () => {
     const authState = useAuthGuard();
@@ -99,67 +92,6 @@ const PracticePage = () => {
     const isClient = useSyncExternalStore(() => () => {}, () => true, () => false);
     const [navigationStack, setNavigationStack] = useState([]);
     const router = useRouter();
-    const particlesRef = useRef([]);
-    const lightsRef = useRef([]);
-
-    useEffect(() => {
-        if (!isClient || !isAuthReady(authState)) return undefined;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
-        const initAnimations = () => {
-            lightsRef.current.forEach((light, index) => {
-                if (light) {
-                    gsap.to(light, {
-                        x: Math.random() * 100 - 50,
-                        y: Math.random() * 100 - 50,
-                        duration: 20 + Math.random() * 10,
-                        repeat: -1,
-                        yoyo: true,
-                        ease: "sine.inOut",
-                        delay: index * 2
-                    });
-                }
-            });
-
-            particlesRef.current.forEach((particle, index) => {
-                if (particle) {
-                    const timeline = gsap.timeline({ repeat: -1 });
-                    
-                    timeline.to(particle, {
-                        x: `+=${Math.random() * 100 - 50}`,
-                        y: `+=${Math.random() * 60 - 30}`,
-                        rotation: Math.random() * 20 - 10,
-                        duration: 30 + Math.random() * 20,
-                        ease: "sine.inOut",
-                    }).to(particle, {
-                        x: `+=${Math.random() * 80 - 40}`,
-                        y: `+=${Math.random() * 40 - 20}`,
-                        rotation: Math.random() * 15 - 7.5,
-                        duration: 25 + Math.random() * 15,
-                        ease: "sine.inOut",
-                    });
-                    
-                    gsap.to(particle, {
-                        opacity: Math.random() * 0.3 + 0.2,
-                        duration: 5 + Math.random() * 10,
-                        repeat: -1,
-                        yoyo: true,
-                        ease: "sine.inOut",
-                        delay: index * 0.5
-                    });
-                }
-            });
-        };
-
-        const timer = setTimeout(initAnimations, 100);
-        const animatedEls = [...lightsRef.current, ...particlesRef.current];
-        return () => {
-            clearTimeout(timer);
-            animatedEls.forEach((el) => {
-                if (el) gsap.killTweensOf(el);
-            });
-        };
-    }, [isClient, authState]);
 
     useEffect(() => {
         if (!isClient || !isAuthReady(authState)) return undefined;
@@ -298,8 +230,13 @@ const PracticePage = () => {
         }
 
         const startLocal = async () => {
+            // Ek sitting = zyada se zyada 25 sawal (server bank-quiz
+            // jaisa hi cap); bade set se random sample.
+            const sitting = localQuestions.length > 25
+                ? [...localQuestions].sort(() => Math.random() - 0.5).slice(0, 25)
+                : localQuestions;
             const quizData = buildLocalBankQuizData({
-                subject, year, questions: localQuestions,
+                subject, year, questions: sitting,
             });
             sessionStorage.setItem('currentQuiz', JSON.stringify({ ...quizData, ownerUid: getCurrentUid() }));
             // Navigation pura hone tak overlay rakho: pehle overlay
@@ -462,62 +399,21 @@ const PracticePage = () => {
                         z-index: 10;
                     }
                     
-                    .header {
-                        display: flex;
-                        align-items: center;
-                        justify-content: space-between;
-                        margin-bottom: 2.5rem;
-                    }
-                    
-                    .back-button {
-                        display: flex;
-                        align-items: center;
-                        gap: 0.5rem;
-                        color: var(--app-blue-text);
-                        background-color: rgba(255, 255, 255, 0.05);
-                        padding: 0.5rem 1rem;
-                        border-radius: 0.5rem;
-                        border: 1px solid var(--app-border);
-                        transition: all 0.3s ease;
-                        cursor: pointer;
-                    }
-                    
-                    .back-button:hover {
-                        color: var(--app-blue-text);
-                        border-color: rgba(96, 165, 250, 0.3);
-                    }
-                    
-                    .title {
-                        font-size: 2.25rem;
-                        font-weight: 900;
-                        text-align: center;
-                        background-image: linear-gradient(to right, var(--app-blue-text), var(--app-teal));
-                        -webkit-background-clip: text;
-                        -webkit-text-fill-color: transparent;
-                        background-clip: text;
-                    }
-                    
                     @media (min-width: 640px) {
-                        .title {
-                            font-size: 2.5rem;
-                        }
-                    }
-                    
-                    .placeholder {
-                        width: 4rem;
                     }
                     
                     .step-description {
-                        text-align: center;
-                        color: var(--app-muted);
-                        margin-bottom: 2rem;
-                        font-size: 1.125rem;
+                        color: var(--app-ink);
+                        margin-bottom: 0.5rem;
+                        font-size: 1.25rem;
+                        font-weight: 700;
+                        letter-spacing: -0.01em;
                     }
                     
                     .sub-step-description {
-                        text-align: center;
                         color: var(--app-muted);
-                        margin-bottom: 2rem;
+                        margin-bottom: 1.5rem;
+                        line-height: 1.6;
                     }
                     
                     .subjects-grid {
@@ -533,25 +429,25 @@ const PracticePage = () => {
                     }
                     
                     .subject-card {
-                        background: linear-gradient(to bottom right, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.04));
+                        background: var(--app-card);
                         border: 1px solid var(--app-border);
-                        border-radius: 1rem;
+                        border-radius: 20px;
                         padding: 2rem;
                         text-align: center;
                         cursor: pointer;
                         transition: all 0.5s ease;
-                        backdrop-filter: blur(10px);
+                        
                     }
                     
                     .subject-card:hover {
                         transform: scale(1.02);
-                        box-shadow: 0 0 20px rgba(96, 165, 250, 0.1);
+                        box-shadow: var(--app-shadow);
                     }
                     
                     .subject-icon {
                         display: inline-block;
                         padding: 1rem;
-                        border-radius: 1rem;
+                        border-radius: 20px;
                         background-color: var(--app-card);
                         margin-bottom: 1rem;
                     }
@@ -578,22 +474,22 @@ const PracticePage = () => {
                     
                     .mode-card {
                         width: 100%;
-                        background: linear-gradient(to right, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+                        background: var(--app-card);
                         border: 1px solid var(--app-border);
-                        border-radius: 1rem;
+                        border-radius: 20px;
                         padding: 1.5rem;
                         display: flex;
                         align-items: center;
                         gap: 1.5rem;
                         cursor: pointer;
                         transition: all 0.5s ease;
-                        backdrop-filter: blur(10px);
+                        
                     }
                     
                     .mode-card:hover {
                         transform: scale(1.01);
                         border-color: rgba(96, 165, 250, 0.3);
-                        box-shadow: 0 0 20px rgba(96, 165, 250, 0.05);
+                        box-shadow: var(--app-shadow);
                     }
                     
                     .mode-icon {
@@ -633,14 +529,14 @@ const PracticePage = () => {
                     }
                     
                     .topic-button, .year-button, .institute-button, .json-year-button {
-                        background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.03));
+                        background: var(--app-card-2);
                         border: 1px solid var(--app-border);
                         border-radius: 0.5rem;
                         padding: 1.25rem;
                         text-align: center;
                         cursor: pointer;
                         transition: all 0.3s ease;
-                        backdrop-filter: blur(10px);
+                        
                     }
                     
                     .topic-button:hover, .year-button:hover, .institute-button:hover, .json-year-button:hover {
@@ -662,7 +558,7 @@ const PracticePage = () => {
                         right: 0;
                         bottom: 0;
                         background-color: rgba(0, 0, 0, 0.7);
-                        backdrop-filter: blur(10px);
+                        
                         display: flex;
                         align-items: center;
                         justify-content: center;
@@ -674,8 +570,8 @@ const PracticePage = () => {
                         padding: 2rem;
                         background-color: var(--app-card);
                         border: 1px solid var(--app-border);
-                        border-radius: 1rem;
-                        box-shadow: 0 0 30px rgba(96, 165, 250, 0.1);
+                        border-radius: 20px;
+                        box-shadow: var(--app-shadow);
                     }
                     
                     .spinner {
@@ -705,40 +601,9 @@ const PracticePage = () => {
                         color: var(--app-alert);
                         padding: 0.75rem 1.5rem;
                         border-radius: 0.75rem;
-                        backdrop-filter: blur(10px);
+                        
                         animation: fadeIn 0.5s ease-out forwards;
                         z-index: 100;
-                    }
-                    
-                    .ambient-light {
-                        position: absolute;
-                        border-radius: 50%;
-                        filter: blur(60px);
-                        opacity: 0.15;
-                        z-index: 0;
-                    }
-                    
-                    .particle {
-                        position: absolute;
-                        width: 6px;
-                        height: 6px;
-                        background-color: var(--app-card-2);
-                        border-radius: 50%;
-                        z-index: 0;
-                    }
-                    
-                    .background-grid {
-                        position: fixed;
-                        top: 0;
-                        left: 0;
-                        right: 0;
-                        bottom: 0;
-                        z-index: 0;
-                        opacity: 0.03;
-                        background-image: 
-                            linear-gradient(to right, rgba(128, 128, 128, 0.1) 1px, transparent 1px),
-                            linear-gradient(to bottom, rgba(128, 128, 128, 0.1) 1px, transparent 1px);
-                        background-size: 24px 24px;
                     }
                     
                     .year-icon, .institute-icon, .json-year-icon {
@@ -771,23 +636,6 @@ const PracticePage = () => {
                         overflow-wrap: anywhere;
                     }
                     @media (max-width: 640px) {
-                        .header {
-                            flex-wrap: wrap;
-                            gap: 0.75rem;
-                            margin-bottom: 1.75rem;
-                        }
-                        .placeholder { display: none; }
-                        .title {
-                            font-size: clamp(1.6rem, 7vw, 2.25rem);
-                            flex: 1 1 auto;
-                            min-width: 0;
-                            overflow-wrap: anywhere;
-                        }
-                        .back-button {
-                            padding: 0.5rem 0.75rem;
-                            gap: 0.35rem;
-                            max-width: 100%;
-                        }
                         .back-label {
                             font-size: 0.85rem;
                             text-align: left;
@@ -810,41 +658,21 @@ const PracticePage = () => {
             </Head>
             
             <div className="app-container">
-                <div ref={el => lightsRef.current[0] = el} aria-hidden="true" className="ambient-light -top-20 -left-20 w-80 h-80 bg-blue-500"></div>
-                <div ref={el => lightsRef.current[1] = el} aria-hidden="true" className="ambient-light -bottom-20 -right-20 w-80 h-80 bg-purple-500"></div>
-                <div ref={el => lightsRef.current[2] = el} aria-hidden="true" className="ambient-light top-1/2 right-1/4 w-60 h-60 bg-cyan-500"></div>
-                
-                {PREDEFINED_PARTICLES.map((particle, i) => (
-                    <div 
-                        key={i}
-                        ref={el => particlesRef.current[i] = el}
-                        aria-hidden="true" className="particle"
-                        style={{
-                            top: particle.top,
-                            left: particle.left,
-                            opacity: particle.opacity,
-                            width: particle.width,
-                            height: particle.height,
-                        }}
-                    ></div>
-                ))}
-                
                 <main className="max-width-container">
-                    <div className="header">
-                         <button type="button" onClick={goBack} className="back-button" style={{ minHeight: 44 }}>
-                            <ArrowLeft size={18} aria-hidden="true" /> <span className="back-label">{navigationStack.length > 0 ? 'Back to previous step' : 'Back to dashboard'}</span>
-                        </button>
-                        <h1 className="title">Start practice</h1>
-                        <div className="placeholder"></div>
-                    </div>
+                    <PageHeader
+                        title="Start practice"
+                        subtitle="Choose a subject, then how you want to practise."
+                        onBack={goBack}
+                        backLabel={navigationStack.length > 0 ? '← Back to previous step' : '← Dashboard'}
+                    />
 
-                    <nav aria-label="Practice setup progress" style={{ textAlign: 'center', marginBottom: 20 }}>
+                    <nav aria-label="Practice setup progress" style={{ marginBottom: 24 }}>
                         <p role="status" style={{ color: 'var(--app-text)', fontWeight: 600, margin: '0 0 8px' }}>
                             Step {step === 1 ? '1 of 3: choose a subject' : step === 2 ? '2 of 3: choose how to practise' : '3 of 3: pick the details, then your quiz starts'}
                         </p>
                         <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3}
                             aria-valuenow={step === 1 ? 1 : step === 2 ? 2 : 3}
-                            style={{ height: 8, maxWidth: 420, margin: '0 auto', borderRadius: 999, background: 'var(--app-card-2)', overflow: 'hidden' }}>
+                            style={{ height: 8, maxWidth: 420, borderRadius: 999, background: 'var(--app-card-2)', overflow: 'hidden' }}>
                             <div style={{ height: '100%', width: `${(step === 1 ? 1 : step === 2 ? 2 : 3) / 3 * 100}%`, background: 'var(--app-blue)' }} />
                         </div>
                     </nav>
@@ -886,9 +714,6 @@ const PracticePage = () => {
                                             backgroundColor: subject.name === 'Physics' ? 'rgba(37, 99, 235, 0.08)' : 
                                                               subject.name === 'Chemistry' ? 'rgba(34, 197, 94, 0.08)' : 
                                                               'rgba(249, 115, 22, 0.08)',
-                                            backgroundImage: subject.name === 'Physics' ? 'linear-gradient(to bottom right, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.04))' : 
-                                                              subject.name === 'Chemistry' ? 'linear-gradient(to bottom right, rgba(34, 197, 94, 0.08), rgba(16, 185, 129, 0.04))' : 
-                                                              'linear-gradient(to bottom right, rgba(249, 115, 22, 0.08), rgba(245, 158, 11, 0.04))'
                                         }}
                                     >
                                         <div className={`subject-icon ${subject.color}`}>
@@ -916,7 +741,7 @@ const PracticePage = () => {
                                         className="mode-card"
                                         style={mode.mode === 'offline' ? {
                                             borderColor: 'rgba(34, 197, 94, 0.35)',
-                                            background: 'linear-gradient(to right, rgba(34,197,94,0.08), rgba(16,185,129,0.04))',
+                                            background: 'var(--app-teal-soft)',
                                         } : {}}
                                     >
                                         <div className="mode-icon" style={mode.mode === 'offline' ? { color: 'var(--app-teal)', backgroundColor: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.25)' } : {}}>
@@ -1038,7 +863,7 @@ const PracticePage = () => {
                         return (
                             <div className="step-container">
                                 <h2 className="step-description">{selectedSubject.name} — built-in question bank</h2>
-                                <p className="sub-step-description">IIT JEE Advanced-level questions with complete step-by-step solutions. No AI wait time!</p>
+                                <p className="sub-step-description">JEE Main syllabus questions with complete step-by-step solutions. Each sitting serves up to 25 questions. No AI wait time!</p>
                                 {availableYears.length === 0 ? (
                                     <div role="status" style={{ textAlign: 'center', color: 'var(--app-muted)', padding: '2rem' }}>
                                         <p>No built-in questions for {selectedSubject.name} yet.</p>
@@ -1060,7 +885,7 @@ const PracticePage = () => {
                                         className="json-year-button"
                                             >
                                                 <Database size={24} className="json-year-icon" aria-hidden="true" />
-                                                <span className="json-year-name" style={{ display: 'block' }}>JEE {year}</span>
+                                                <span className="json-year-name" style={{ display: 'block' }}>{year} set</span>
                                                 <p style={{ fontSize: '0.75rem', color: 'var(--app-muted)', margin: 0 }}>
                                                     {bank[String(year)]?.length || 0} questions
                                                 </p>
@@ -1095,7 +920,6 @@ const PracticePage = () => {
                     
                 </main>
 
-                <div className="background-grid" aria-hidden="true"></div>
             </div>
         </>
     );

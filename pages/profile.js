@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { User, Calendar, Target, Edit, LogOut, ArrowLeft } from 'lucide-react';
+import { User, Calendar, Target, Edit, LogOut } from 'lucide-react';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import {
     signOut, updateProfile, sendEmailVerification,
@@ -18,6 +18,7 @@ import { clearClientSessionData } from '../lib/sessionCleanup';
 import { logoutWithBackend } from '../lib/logout';
 import { apiErrorMessage } from '../lib/backendError';
 import { toast } from '../lib/toast';
+import PageHeader from '../components/PageHeader';
 
 // P1: pehle ye page har user ko ek hi hardcoded nakli profile
 // dikhata tha aur save/logout/back sirf alert() the.
@@ -332,18 +333,17 @@ const ProfilePage = () => {
 
             <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8">
                 <div className="max-w-4xl mx-auto">
-                    <header className="profile-header flex flex-wrap items-center justify-between gap-3 mb-10">
-                         <button type="button" onClick={handleBackClick} className="flex items-center gap-2 text-[var(--app-blue-text)] hover:text-[var(--app-ink)] transition-colors" style={{ minHeight: 44 }}>
-                            <ArrowLeft size={18} />
-                            Back to dashboard
-                        </button>
-                        <h1 className="text-3xl sm:text-4xl font-black text-[var(--app-ink)] text-center min-w-0">My profile</h1>
-                        <div className="hidden sm:block w-32" aria-hidden="true"></div>
-                    </header>
+                    <div className="profile-header">
+                        <PageHeader
+                            title="My profile"
+                            subtitle="Your account, daily goal and sign-in settings."
+                            onBack={handleBackClick}
+                        />
+                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div className="profile-card md:col-span-1 bg-[var(--app-card)] border border-[var(--app-border)] rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-center text-center">
-                            <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4">
+                        <div className="profile-card app-card md:col-span-1 p-5 sm:p-8 flex flex-col items-center justify-center text-center">
+                            <div className="w-32 h-32 rounded-full bg-[var(--app-blue-soft)] flex items-center justify-center mb-4">
                                 {selectedAvatarOption?.icon ? (
                                     <span aria-hidden="true" style={{ fontSize: '4rem' }}>{selectedAvatarOption.icon}</span>
                                 ) : (
@@ -363,7 +363,7 @@ const ProfilePage = () => {
                                                 key={option.name}
                                                 type="button"
                                                 onClick={() => handleLockedAvatar(option)}
-                                                className="w-full py-3 px-3 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] text-[var(--app-text)] font-semibold"
+                                                className="w-full min-h-[48px] py-3 px-4 rounded-full bg-[var(--app-card)] border border-[var(--app-border)] text-[var(--app-text)] font-semibold"
                                                 style={{ minHeight: 48 }}
                                                 aria-label={`${option.name} is locked. See how many coins it needs and how to unlock it.`}
                                             >
@@ -378,7 +378,7 @@ const ProfilePage = () => {
                                                 aria-busy={avatarBusy}
                                                 onClick={() => handleSelectAvatar(option.id)}
                                                 style={{ minHeight: 48 }}
-                                                className={`w-full py-3 px-3 rounded-lg font-semibold border ${selected ? 'bg-blue-600 text-[#FFFFFF] border-blue-400' : 'bg-[var(--app-card)] text-[var(--app-ink)] border-[var(--app-border)]'}`}
+                                                className={`w-full py-3 px-3 rounded-full font-semibold border ${selected ? 'bg-blue-600 text-[#FFFFFF] border-blue-400' : 'bg-[var(--app-card)] text-[var(--app-ink)] border-[var(--app-border)]'}`}
                                             >
                                                 {option.icon ? <span aria-hidden="true">{option.icon} </span> : ''}{option.name}{selected ? ' (selected)' : ''}
                                             </button>
@@ -405,7 +405,7 @@ const ProfilePage = () => {
                             </div>
                         </div>
 
-                        <div className="profile-card md:col-span-2 bg-[var(--app-card)] border border-[var(--app-border)] rounded-2xl p-5 sm:p-8">
+                        <div className="profile-card app-card md:col-span-2 p-5 sm:p-8">
                             <h3 className="text-2xl font-bold text-[var(--app-ink)] mb-6">Account details</h3>
                             <div className="space-y-6">
                                 <div className="flex items-center gap-4">
@@ -491,7 +491,7 @@ const ProfilePage = () => {
                                         className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] flex-1"
                                         style={{ minHeight: 48 }}
                                     />
-                                    <button type="button" onClick={handleSaveName} disabled={nameBusy} aria-busy={nameBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg" style={{ minHeight: 48 }}>
+                                    <button type="button" onClick={handleSaveName} disabled={nameBusy} aria-busy={nameBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-full" style={{ minHeight: 48 }}>
                                         {nameBusy ? 'Saving…' : 'Save name'}
                                     </button>
                                 </div>
@@ -516,7 +516,7 @@ const ProfilePage = () => {
                                                 <label htmlFor="confirm-password" className="text-sm text-[var(--app-text)]">Confirm new password</label>
                                                 <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); }} className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] block w-full mt-1" style={{ minHeight: 48 }} />
                                             </div>
-                                            <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg sm:w-auto" style={{ minHeight: 48 }}>
+                                            <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-full sm:w-auto" style={{ minHeight: 48 }}>
                                                 {passwordBusy ? 'Changing…' : 'Change password'}
                                             </button>
                                         </div>
@@ -535,15 +535,15 @@ const ProfilePage = () => {
                             <div className="mt-10 pt-6 border-t border-[var(--app-border)] flex flex-col sm:flex-row gap-4">
                                 {isEditing ? (
                                      <>
-                                     <button type="button" onClick={handleUpdateProfile} disabled={saving} className="w-full sm:w-auto bg-green-700 hover:bg-green-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                     <button type="button" onClick={handleUpdateProfile} disabled={saving} className="w-full sm:w-auto bg-green-700 hover:bg-green-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 transition-all">
                                         {saving ? 'Saving…' : 'Save daily goal'}
                                     </button>
-                                     <button type="button" onClick={() => { setDailyGoal(savedDailyGoal); setIsEditing(false); setMessage(''); }} disabled={saving} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                     <button type="button" onClick={() => { setDailyGoal(savedDailyGoal); setIsEditing(false); setMessage(''); }} disabled={saving} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 transition-all">
                                         Cancel
                                     </button>
                                      </>
                                 ) : (
-                                    <button type="button" disabled={!goalLoaded} onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    <button type="button" disabled={!goalLoaded} onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 transition-all">
                                         <Edit size={18} aria-hidden="true" /> Edit daily goal
                                     </button>
                                 )}
@@ -553,22 +553,22 @@ const ProfilePage = () => {
                                         <span role="status" className="text-sm text-[var(--app-ink)] self-center">
                                             Log out? Your progress stays saved.
                                         </span>
-                                        <button type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy} className="w-full sm:w-auto bg-red-700 disabled:opacity-60 hover:bg-red-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
+                                        <button type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy} className="w-full sm:w-auto bg-red-700 disabled:opacity-60 hover:bg-red-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
                                             <LogOut size={18} aria-hidden="true" /> {logoutBusy ? 'Logging out…' : 'Yes, log out'}
                                         </button>
-                                        <button type="button" onClick={() => setConfirmingLogout(false)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-lg" style={{ minHeight: 48 }}>
+                                        <button type="button" onClick={() => setConfirmingLogout(false)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-full" style={{ minHeight: 48 }}>
                                             Stay signed in
                                         </button>
                                     </>
                                 ) : (
-                                    <button type="button" onClick={() => setConfirmingLogout(true)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] border border-red-400/50 disabled:opacity-60 hover:bg-[var(--app-card)] text-[var(--app-alert)] font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
+                                    <button type="button" onClick={() => setConfirmingLogout(true)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] border border-red-400/50 disabled:opacity-60 hover:bg-[var(--app-card)] text-[var(--app-alert)] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
                                         <LogOut size={18} aria-hidden="true" /> Log out
                                     </button>
                                 )}
                             </div>
                         </div>
 
-                        <div className="profile-card md:col-span-3 bg-[var(--app-card)] border border-[var(--app-border)] rounded-2xl p-5 sm:p-8">
+                        <div className="profile-card app-card md:col-span-3 p-5 sm:p-8">
                             <NotificationPreferences />
                         </div>
                     </div>

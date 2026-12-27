@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList,
-  AreaChart, Area, CartesianGrid,
+  CartesianGrid,
 } from 'recharts';
 
 // P3 final integration: recharts (~120 kB gz) progress page ke
@@ -61,26 +61,29 @@ export function SubjectPerformanceChart({ data }) {
 }
 
 export function WeeklyProgressChart({ data }) {
+  // Dashboard wala hisaab: har din complete hue quizzes ki ginti
+  // (lib/weeklyActivity), accuracy% nahi — ek naam, ek number.
   return (
     <>
-    <SrTable caption="Weekly progress" rows={data.map((d) => ({ label: d.day, value: `${d.accuracy}% accuracy, ${d.questions} questions` }))} />
+    <SrTable caption="Quizzes completed in the last 7 days" rows={data.map((d) => ({ label: d.day, value: `${d.count} quiz${d.count === 1 ? '' : 'zes'} completed` }))} />
     <div aria-hidden="true">
     <ResponsiveContainer width="100%" height={300}>
-      <AreaChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+      <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--app-border)" />
         <XAxis dataKey="day" stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} />
-        <YAxis stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} domain={[0, 100]} unit="%" />
-        <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'rgba(255, 255, 255, 0.2)', strokeWidth: 1 }} />
-        <Area type="monotone" dataKey="accuracy" stroke="var(--app-blue-text)" fill="url(#colorAccuracy)" fillOpacity={0.3} strokeWidth={3}>
-          <LabelList dataKey="accuracy" position="top" formatter={(v) => `${v}%`} fill="var(--app-text)" fontSize={12} />
-        </Area>
-        <defs>
-          <linearGradient id="colorAccuracy" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="var(--app-blue-text)" stopOpacity={0.8} />
-            <stop offset="95%" stopColor="var(--app-blue-text)" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-      </AreaChart>
+        <YAxis stroke="var(--app-border-strong)" tick={{ fill: 'var(--app-muted)', fontSize: 12 }} allowDecimals={false} domain={[0, 'dataMax']} />
+        <Tooltip
+          cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }}
+          formatter={(value) => [`${value} quiz${value === 1 ? '' : 'zes'}`, 'Completed']}
+          contentStyle={{ background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 8, color: 'var(--app-ink)' }}
+        />
+        <Bar dataKey="count" radius={[10, 10, 0, 0]}>
+          <LabelList dataKey="count" position="top" fill="var(--app-text)" fontSize={12} />
+          {data.map((entry, index) => (
+            <Cell key={`cell-${index}`} fill={entry.isToday ? '#2563EB' : 'var(--app-teal)'} />
+          ))}
+        </Bar>
+      </BarChart>
     </ResponsiveContainer>
     </div>
     </>

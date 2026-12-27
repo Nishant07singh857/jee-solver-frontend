@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
@@ -14,9 +14,9 @@ import { dailyGoalProgress, localDateKey } from '../lib/uiLogic';
 import { toast } from '../lib/toast';
 import { isTopicAggregateDoc } from '../lib/userProgress';
 import { resolveCoinBalance } from '../lib/coins';
+import { cachedFetch } from '../lib/clientCache';
 
 const DashboardPage = () => {
-    const canvasRef = useRef(null);
     const router = useRouter();
     const [userData, setUserData] = useState(null);
     const [stats, setStats] = useState({
@@ -31,6 +31,12 @@ const DashboardPage = () => {
     const [serverCoins, setServerCoins] = useState(null);
     const userRef = useRef(null);
     const [weaknesses, setWeaknesses] = useState([]);
+    // Study plan ke liye: attempt hue topic (userProgress
+    // aggregates) aur syllabus ke chapter (topics API).
+    // Dono na milein toh remainingChapters null rehta hai —
+    // plan imaandaar empty state dikhata hai, nakli chapter nahi.
+    const [attemptedTopics, setAttemptedTopics] = useState(null);
+    const [syllabusChapters, setSyllabusChapters] = useState(null);
     const [todayQuestions, setTodayQuestions] = useState(0);
     const [isAdmin, setIsAdmin] = useState(false);
     const [logoutBusy, setLogoutBusy] = useState(false);
@@ -56,8 +62,12 @@ const DashboardPage = () => {
             const progressQuery = query(collection(db, 'userProgress'), where('userId', '==', currentUser.uid), limit(500));
             const progressSnap = await getDocs(progressQuery);
             const weakTopics = [];
+            const attempted = [];
             progressSnap.forEach(doc => {
                 const data = doc.data();
+                if (isTopicAggregateDoc(doc.id, data, currentUser.uid) && data.topic) {
+                    attempted.push(`${data.subject || ''}|${data.topic}`);
+                }
                 if (isTopicAggregateDoc(doc.id, data, currentUser.uid) && data.totalAttempts >= 2) {
                     const accuracy = data.correctAttempts / data.totalAttempts;
                     if (accuracy <= 0.5) { // If accuracy is 50% or below, flag as weakness
@@ -73,6 +83,7 @@ const DashboardPage = () => {
             // Sort by most attempts with lowest accuracy
             weakTopics.sort((a, b) => a.accuracy - b.accuracy || b.attempts - a.attempts);
             setWeaknesses(weakTopics.slice(0, 3)); // Top 3 critical weaknesses
+            setAttemptedTopics(attempted);
 
         } catch (error) {
             console.error('Error fetching user data:', error);
@@ -266,6 +277,47 @@ const DashboardPage = () => {
         }
     };
 
+    // Syllabus chapter ek baar: wahi topics API + cache jo
+    // practice page use karta hai. Koi subject fail ho toh
+    // poori list unknown (null) — aadhi list se "bache chapter"
+    // ka jhootha hisaab nahi banta.
+    useEffect(() => {
+        let cancelled = false;
+        const subjects = ['Physics', 'Chemistry', 'Maths'];
+        Promise.allSettled(subjects.map((subject) => cachedFetch(
+            `topics:${subject}`,
+            300000,
+            async () => {
+                const response = await apiGet(`${API_BASE_URL}/questions/topics?subject=${subject}`);
+                return response.data;
+            },
+        ))).then((results) => {
+            if (cancelled) return;
+            if (results.some((result) => result.status !== 'fulfilled'
+                || !Array.isArray(result.value?.topics))) return;
+            setSyllabusChapters(results.flatMap((result, index) => result.value.topics
+                .filter((topic) => typeof topic === 'string' && topic.trim())
+                .map((topic) => ({ subject: subjects[index], topic }))));
+        }).catch(() => { /* plan bina chapter ke chalega */ });
+        return () => { cancelled = true; };
+    }, []);
+
+    const remainingChapters = useMemo(() => {
+        if (!syllabusChapters || !attemptedTopics) return null;
+        const normalize = (subject, topic) => {
+            const name = String(subject || '').trim().toLowerCase();
+            const canonical = name === 'mathematics' ? 'maths' : name;
+            return `${canonical}|${String(topic || '').trim().toLowerCase()}`;
+        };
+        const attempted = new Set(attemptedTopics.map((entry) => {
+            const [subject, ...rest] = entry.split('|');
+            return normalize(subject, rest.join('|'));
+        }));
+        return syllabusChapters.filter(
+            (chapter) => !attempted.has(normalize(chapter.subject, chapter.topic)),
+        );
+    }, [syllabusChapters, attemptedTopics]);
+
     if (loading) {
         return (
             <main className={styles.loadingContainer} role="status" aria-label="Loading your dashboard">
@@ -293,14 +345,15 @@ const DashboardPage = () => {
         <Head>
             <title>Dashboard | JEE Solver</title>
         </Head>
-        <DashboardLayout 
-            canvasRef={canvasRef}
+        <DashboardLayout
             error={error}
             setError={setError}
             stats={{ ...stats, jeeCoins: resolveCoinBalance(serverCoins, userData) ?? 0 }}
             quizDates={quizDates}
             dailyStreak={dailyStreak}
             weaknesses={weaknesses}
+            remainingChapters={remainingChapters}
+            studentName={userData?.displayName || null}
             dailyGoal={dailyGoalProgress(todayQuestions, userData?.dailyGoal)}
             handleCardClick={handleCardClick}
             onRetry={async () => {

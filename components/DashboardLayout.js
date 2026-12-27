@@ -7,8 +7,8 @@ import {
   Brain, User, LogOut, CheckCircle2, Target, Search,
   Camera, BookOpen, ChartColumn, GraduationCap, Layers, Sparkles,
   Swords, Wind, SquareRadical, Store, Trophy, Flame,
-  ScanLine, ClipboardCheck, Library, History, ShieldCheck, Home,
-  Coins, Play, Pause, Square, Check, TrendingUp, Timer,
+  Library, History, ShieldCheck, Home,
+  Coins, Play, Pause, Square, Timer, ListChecks, ArrowRight,
 } from 'lucide-react';
 import { localDateKey } from '../lib/uiLogic';
 import ThemeToggle from './ThemeToggle';
@@ -16,48 +16,43 @@ import ThemeToggle from './ThemeToggle';
 const VoiceMentor = dynamic(() => import('./VoiceMentor'), { ssr: false });
 const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false });
 
+// Ek feature, ek entry. Photo doubt ke teen tool Photo AI Hub
+// ke andar hain — /solve aur /examiner route zinda hain, par
+// dashboard par unke alag card nahi (woh Hub ki hi dohar thi).
 const CARDS = [
-  { path: 'photo-ai', group: 'solve-doubts', icon: Camera, tone: 'cardBlue', title: 'Photo AI Hub', badge: '3-in-1 ✨', badgeColor: '#2563EB', description: 'Solve doubts, find mistakes in your attempt & get NCERT-style AI solutions — all in one place.', cta: 'Open Hub →' },
-  { path: 'solve', group: 'solve-doubts', icon: ScanLine, tone: 'cardBlue', title: 'Photo Doubt Solver', description: 'Upload a photo of a question and get a step-by-step AI solution. This is the same solver as the first tab inside Photo AI Hub — use whichever you reach first.', cta: 'Solve a doubt →' },
-  { path: 'examiner', group: 'solve-doubts', icon: ClipboardCheck, tone: 'cardBlue', title: 'AI Examiner', description: 'Upload your handwritten attempt and find exactly where you went wrong. Also available as a tab inside Photo AI Hub.', cta: 'Check my attempt →' },
-  { path: 'practice', group: 'practice-test', icon: BookOpen, tone: 'cardGreen', title: 'Start Practice', description: 'Practice Physics, Chemistry & Maths with AI-generated questions.', cta: 'Practice now →' },
-  { path: 'questions', group: 'practice-test', icon: Library, tone: 'cardCyan', title: 'Question Generator & Bank', description: 'Generate AI questions on any topic, or browse the built-in question bank.', cta: 'Open questions →' },
-  { path: 'mock-test', group: 'practice-test', icon: Target, tone: 'cardBlue', title: 'NTA Mock Test', badge: 'Server-scored', badgeColor: '#0B2A5B', description: 'NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.', cta: 'Start Mock Test →' },
-  { path: 'progress', group: 'revise-review', icon: ChartColumn, tone: 'cardYellow', title: 'View Progress', description: 'Track your real quiz performance with weekly activity and analytics.', cta: 'View stats →' },
-  { path: 'assessment', group: 'practice-test', icon: Brain, tone: 'cardBlue', title: 'Diagnostic Assessment', badge: 'Server-scored', badgeColor: '#0B2A5B', description: '29-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.', cta: 'Start assessment →' },
-  { path: 'ncert-mock', group: 'practice-test', icon: GraduationCap, tone: 'cardGreen', title: 'NCERT Mock Test', badge: 'AI ✨', badgeColor: '#0F766E', description: 'Generate chapter-wise MCQs for NCERT topics with AI.', cta: 'Generate Test →' },
-  { path: 'revision-shorts', group: 'revise-review', icon: Layers, tone: 'cardGreen', title: 'Revision Shorts', badge: 'NEW 🔥', badgeColor: '#0F766E', description: 'Swipe through AI flashcards for quick revision.', cta: 'Start Swiping →' },
-  { path: 'revision?tab=mistakes', group: 'revise-review', icon: Sparkles, tone: 'cardBlue', title: 'Mistake Bank 🧠', description: 'Revise your wrong answers using spaced repetition. Auto-scheduled 3, 7 & 14 days later.', cta: 'Revise now →' },
-  { path: 'battle', group: 'practice-test', icon: Swords, tone: 'cardBlue', title: '1v1 Battle', description: 'Quiz battles against other students. Questions come from our built-in bank.', cta: 'Find Match →' },
-  { path: 'wellness', group: 'rewards-wellbeing', icon: Wind, tone: 'cardCyan', title: 'Wellness Mode', description: 'Use focus timers and breathing guides to manage stress and study effectively.', cta: 'Relax now →' },
-  { path: 'formulas', group: 'revise-review', icon: SquareRadical, tone: 'cardYellow', title: 'Formula Library', description: 'Quick-reference cheat sheets for all Physics, Chemistry & Maths formulas. Search instantly.', cta: 'View formulas →' },
-  { path: 'store', group: 'rewards-wellbeing', icon: Store, tone: 'cardYellow', title: 'Rewards Store', badge: 'COINS 🪙', badgeColor: '#B45309', description: 'Spend your hard-earned JEE Coins on avatars and unlockable features.', cta: 'Visit Store →' },
-  { path: 'leaderboard', group: 'rewards-wellbeing', icon: Trophy, tone: 'cardYellow', title: '🏆 Leaderboard', description: 'See top JEE warriors ranked by JEE Coins. Win battles and climb to the top!', cta: 'View rankings →' },
-  // Panel F3 orphan fix: /results tak pehle koi UI link nahi tha
-  // (/solve, /examiner, /questions ke card upar pehle se hain).
-  { path: 'results', group: 'revise-review', icon: History, tone: 'cardCyan', title: 'Quiz Results', description: 'See your latest quiz result with explanations, or open a past attempt from your history.', cta: 'View results →' },
+  { path: 'photo-ai', group: 'solve-doubts', icon: Camera, title: 'Photo AI Hub', badge: '3-in-1', badgeColor: '#0B2A5B', description: 'Solve a photo doubt, check your handwritten attempt, or get an NCERT-style solution.', cta: 'Open Hub' },
+  { path: 'practice', group: 'practice-test', icon: BookOpen, title: 'Start Practice', description: 'Practice Physics, Chemistry and Maths with AI-generated questions.', cta: 'Practice now' },
+  { path: 'questions', group: 'practice-test', icon: Library, title: 'Question Generator & Bank', description: 'Generate AI questions on any topic, or browse the built-in question bank.', cta: 'Open questions' },
+  { path: 'mock-test', group: 'practice-test', icon: Target, title: 'NTA Mock Test', badge: 'Server-scored', badgeColor: '#0B2A5B', description: 'NTA-style mock test with server-side scoring. The question bank is still growing — not a full 75-question paper yet.', cta: 'Start Mock Test' },
+  { path: 'assessment', group: 'practice-test', icon: Brain, title: 'Diagnostic Assessment', badge: 'Server-scored', badgeColor: '#0B2A5B', description: '30-question diagnostic across Physics, Chemistry and Maths with a subject-wise breakdown. No coins, no rank prediction.', cta: 'Start assessment' },
+  { path: 'ncert-mock', group: 'practice-test', icon: GraduationCap, title: 'NCERT Mock Test', badge: 'AI', badgeColor: '#0F766E', description: 'Generate chapter-wise MCQs for NCERT topics with AI.', cta: 'Generate test' },
+  { path: 'battle', group: 'practice-test', icon: Swords, title: '1v1 Battle', description: 'Quiz battles against other students. Questions come from our built-in bank.', cta: 'Find match' },
+  { path: 'progress', group: 'revise-review', icon: ChartColumn, title: 'View Progress', description: 'Track your real quiz performance with weekly activity and analytics.', cta: 'View stats' },
+  { path: 'revision-shorts', group: 'revise-review', icon: Layers, title: 'Revision Shorts', badge: 'New', badgeColor: '#0F766E', description: 'Swipe through AI flashcards for quick revision.', cta: 'Start swiping' },
+  { path: 'revision?tab=mistakes', group: 'revise-review', icon: Sparkles, title: 'Mistake Bank', description: 'Revise your wrong answers using spaced repetition, scheduled 3, 7 and 14 days later.', cta: 'Revise now' },
+  { path: 'formulas', group: 'revise-review', icon: SquareRadical, title: 'Formula Library', description: 'Quick-reference cheat sheets for Physics, Chemistry and Maths formulas.', cta: 'View formulas' },
+  { path: 'results', group: 'revise-review', icon: History, title: 'Quiz Results', description: 'See your latest quiz result with explanations, or open a past attempt.', cta: 'View results' },
+  { path: 'store', group: 'rewards-wellbeing', icon: Store, title: 'Rewards Store', badge: 'Coins', badgeColor: '#92400E', description: 'Spend your JEE Coins on avatars and unlockable features.', cta: 'Visit store' },
+  { path: 'leaderboard', group: 'rewards-wellbeing', icon: Trophy, title: 'Leaderboard', description: 'See how your JEE Coins rank against other students.', cta: 'View rankings' },
+  { path: 'wellness', group: 'rewards-wellbeing', icon: Wind, title: 'Wellness Mode', description: 'Focus timers and breathing guides to manage stress while you study.', cta: 'Open wellness' },
 ];
 
 // Admin card sirf tab judta hai jab backend overview call se
 // admin access confirm ho jaaye (pages/dashboard.js probe karta
 // hai) — normal user ko link dikha kar 403 nahi khilaya jaata.
-// D1/G10: 17 cards ek bheed nahi — 4 samooh, har samooh ka
-// saaf kaam. Order yahi hai jis kram mein student sochta hai:
-// doubt suljhao -> practice/test -> revise/review -> rewards.
 const CARD_GROUPS = [
-  { id: 'solve-doubts', title: 'Solve doubts', description: 'Photo AI Hub has all three tools in one place. The direct cards below open the same tools on their own page.' },
+  { id: 'solve-doubts', title: 'Solve doubts', description: 'All three photo tools in one hub.' },
   { id: 'practice-test', title: 'Practice and test', description: 'Daily practice, question generation, mocks and battles.' },
   { id: 'revise-review', title: 'Revise and review', description: 'Flashcards, your mistake bank, formulas and past results.' },
   { id: 'rewards-wellbeing', title: 'Rewards and wellbeing', description: 'Coins, rankings and a calmer study break.' },
   { id: 'admin', title: 'Admin', description: 'Only visible with admin access.' },
 ];
 
-const ADMIN_CARD = { path: 'admin', group: 'admin', icon: ShieldCheck, tone: 'cardBlue', title: 'Admin Panel', badge: 'ADMIN', badgeColor: '#0B2A5B', description: 'Review pending questions, see platform counts and the user list.', cta: 'Open admin panel →' };
+const ADMIN_CARD = { path: 'admin', group: 'admin', icon: ShieldCheck, title: 'Admin Panel', badge: 'Admin', badgeColor: '#0B2A5B', description: 'Review pending questions, see platform counts and the user list.', cta: 'Open admin panel' };
 
-// Persistent navigation ke 5 main section — desktop par safed
-// sidebar (.app-nav), tablet par pill patti, mobile par bottom
-// nav (.app-bottom-nav). Active section par aria-current="page"
-// + navy bhara hua (sirf rang nahi).
+// Persistent navigation ke 5 main section — desktop par sidebar,
+// tablet par pill patti, mobile par bottom nav. Sidebar par
+// iske alawa koi shortcut nahi: feature ka ek hi entry card hai.
 const NAV_ITEMS = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
   { href: '/practice', icon: BookOpen, label: 'Practice' },
@@ -66,27 +61,12 @@ const NAV_ITEMS = [
   { href: '/profile', icon: User, label: 'Profile' },
 ];
 
-// Sidebar WORKSPACE: asal feature shortcuts, pastel tile ke saath.
-const WORKSPACE_ITEMS = [
-  { path: 'photo-ai', icon: Camera, label: 'Photo AI Hub', tile: { background: '#E3ECFE', color: '#2563EB' } },
-  { path: 'mock-test', icon: Target, label: 'NTA Mock Test', tile: { background: '#E3ECFE', color: '#1D4ED8' } },
-  { path: 'revision-shorts', icon: Layers, label: 'Revision Shorts', tile: { background: '#CCFBF1', color: '#0F766E' } },
-  { path: 'store', icon: Store, label: 'Rewards Store', tile: { background: '#FEF3C7', color: '#B45309' } },
-];
-
-const SUBJECT_CHIP = {
-  Physics: 'chipBlue',
-  Chemistry: 'chipGreen',
-  Maths: 'chipPurple',
-  Mathematics: 'chipPurple',
-};
-
 function prefersReducedMotion() {
   return typeof window !== 'undefined'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// Bada bold number count-up ke saath; reduced-motion par seedha asal value.
+// Bada number count-up ke saath; reduced-motion par seedha asal value.
 function CountUp({ value, suffix = '' }) {
   const target = Number(value) || 0;
   const [shown, setShown] = useState(0);
@@ -96,8 +76,7 @@ function CountUp({ value, suffix = '' }) {
     const from = fromRef.current;
     let raf = 0;
     const start = performance.now();
-    // Reduced-motion (ya value wahi) par ek hi frame mein asal value.
-    const duration = prefersReducedMotion() || from === target ? 0 : 900;
+    const duration = prefersReducedMotion() || from === target ? 0 : 700;
     const tick = (now) => {
       const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -119,13 +98,17 @@ function parsePercent(text) {
   return Math.max(0, Math.min(100, Math.round(Number(match[1]))));
 }
 
-// Pichhle 7 din ki asal quiz activity (quizDates se); khaali din 0 hi dikhta hai.
-function lastSevenDays(quizDates) {
+// Asal quiz activity (quizDates se); khaali din 0 hi dikhta hai.
+function quizCountsByDay(quizDates) {
   const counts = {};
   (quizDates || []).forEach((value) => {
     const key = localDateKey(value);
     if (key) counts[key] = (counts[key] || 0) + 1;
   });
+  return counts;
+}
+
+function lastSevenDays(counts) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -142,145 +125,294 @@ function lastSevenDays(quizDates) {
   });
 }
 
-function StudyOverview({ quizDates }) {
-  const days = lastSevenDays(quizDates);
-  const total = days.reduce((sum, day) => sum + day.count, 0);
-  const max = Math.max(1, ...days.map((day) => day.count));
+function lastFourWeeks(counts) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Array.from({ length: 4 }, (_, weekIndex) => {
+    const days = Array.from({ length: 7 }, (_, dayIndex) => {
+      const date = new Date(today);
+      date.setDate(today.getDate() - ((3 - weekIndex) * 7 + (6 - dayIndex)));
+      const key = localDateKey(date);
+      return { key, count: counts[key] || 0 };
+    });
+    return {
+      label: weekIndex === 3 ? 'This week' : `${3 - weekIndex} week${3 - weekIndex === 1 ? '' : 's'} ago`,
+      days,
+      total: days.reduce((sum, day) => sum + day.count, 0),
+      activeDays: days.filter((day) => day.count > 0).length,
+    };
+  });
+}
+
+// Activity ka EK card: 7-din aur 4-hafte ek hi jagah, toggle se.
+// Pehle ye do alag chart card the jo ek hi data do baar dikhate the.
+function StudyActivity({ quizDates }) {
+  const [view, setView] = useState('days');
+  const counts = quizCountsByDay(quizDates);
+  const days = lastSevenDays(counts);
+  const weeks = lastFourWeeks(counts);
+  const weekTotal = days.reduce((sum, day) => sum + day.count, 0);
+  const monthTotal = weeks.reduce((sum, week) => sum + week.total, 0);
+  const activeDays = weeks.reduce((sum, week) => sum + week.activeDays, 0);
+  const bestDay = Math.max(0, ...weeks.flatMap((week) => week.days.map((day) => day.count)));
+  const maxDay = Math.max(1, ...days.map((day) => day.count));
+  const maxWeek = Math.max(1, ...weeks.map((week) => week.total));
+
   return (
-    <section className={`${styles.bentoCard} ${styles.span7} ${styles.rise}`} style={{ animationDelay: '0.18s' }} aria-labelledby="study-overview-title">
+    <section className={`${styles.bentoCard} ${styles.span7} ${styles.rise}`} style={{ animationDelay: '0.16s' }} aria-labelledby="study-activity-title">
       <div className={styles.cardHead}>
-        <h2 id="study-overview-title" className={styles.cardHeadTitle}>
-          <ChartColumn aria-hidden="true" size={20} color="#2563EB" /> Study overview
+        <h2 id="study-activity-title" className={styles.cardHeadTitle}>
+          <ChartColumn aria-hidden="true" size={19} /> Study activity
         </h2>
-        <span className={styles.headChip}>{total} quiz{total === 1 ? '' : 'zes'} · last 7 days</span>
+        <div className={styles.segmented} role="group" aria-label="Activity range">
+          <button
+            type="button"
+            className={`${styles.segmentedBtn} ${view === 'days' ? styles.segmentedBtnActive : ''}`}
+            aria-pressed={view === 'days'}
+            onClick={() => setView('days')}
+          >
+            Last 7 days
+          </button>
+          <button
+            type="button"
+            className={`${styles.segmentedBtn} ${view === 'weeks' ? styles.segmentedBtnActive : ''}`}
+            aria-pressed={view === 'weeks'}
+            onClick={() => setView('weeks')}
+          >
+            Last 4 weeks
+          </button>
+        </div>
       </div>
-      <div
-        className={styles.chartArea}
-        role="img"
-        aria-label={`Quizzes completed in the last 7 days: ${days.map((day) => `${day.label} ${day.count}`).join(', ')}.`}
-      >
-        {days.map((day, index) => (
-          <div key={day.key} className={styles.barCol}>
-            <span className={`${styles.barValue} ${day.count === 0 ? styles.barValueZero : ''}`}>{day.count}</span>
-            <div className={styles.barTrack}>
-              <div
-                className={`${styles.bar} ${day.isToday ? styles.barToday : day.count > 0 ? styles.barActive : ''}`}
-                style={{
-                  height: day.count === 0 ? '10px' : `${Math.max(16, (day.count / max) * 100)}%`,
-                  animationDelay: `${0.25 + index * 0.07}s`,
-                }}
-              />
-            </div>
+
+      {view === 'days' ? (
+        <>
+          <div
+            className={styles.chartArea}
+            role="img"
+            aria-label={`Quizzes completed in the last 7 days: ${days.map((day) => `${day.label} ${day.count}`).join(', ')}.`}
+          >
+            {days.map((day, index) => (
+              <div key={day.key} className={styles.barCol}>
+                <span className={`${styles.barValue} ${day.count === 0 ? styles.barValueZero : ''}`}>{day.count}</span>
+                <div className={styles.barTrack}>
+                  <div
+                    className={`${styles.bar} ${day.isToday ? styles.barToday : day.count > 0 ? styles.barActive : ''}`}
+                    style={{
+                      height: day.count === 0 ? '8px' : `${Math.max(14, (day.count / maxDay) * 100)}%`,
+                      animationDelay: `${0.2 + index * 0.05}s`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <div className={styles.chartDays} aria-hidden="true">
-        {days.map((day) => (
-          <span key={day.key} className={`${styles.chartDay} ${day.isToday ? styles.chartDayToday : ''}`}>{day.label}</span>
-        ))}
-      </div>
-      <p className={styles.chartNote}>
-        {total > 0
-          ? 'Each pill is the number of quizzes you actually completed that day.'
-          : 'No quizzes in the last 7 days yet — finish one practice quiz and today’s pill will rise.'}
-      </p>
+          <div className={styles.chartDays} aria-hidden="true">
+            {days.map((day) => (
+              <span key={day.key} className={`${styles.chartDay} ${day.isToday ? styles.chartDayToday : ''}`}>{day.label}</span>
+            ))}
+          </div>
+          <p className={styles.chartNote}>
+            {weekTotal > 0
+              ? `${weekTotal} quiz${weekTotal === 1 ? '' : 'zes'} in the last 7 days. Each bar is the number you actually completed that day.`
+              : 'No quizzes in the last 7 days yet — finish one practice quiz and today’s bar will rise.'}
+          </p>
+        </>
+      ) : (
+        <>
+          <div
+            className={styles.weekList}
+            role="img"
+            aria-label={`Quiz activity for the last 4 weeks: ${weeks.map((week) => `${week.label} ${week.total} quizzes on ${week.activeDays} active days`).join(', ')}.`}
+          >
+            {weeks.map((week, index) => (
+              <div key={week.label} className={styles.weekRow}>
+                <span className={styles.weekLabel}>{week.label}</span>
+                <div className={styles.weekTrack}>
+                  <div
+                    className={`${styles.weekFill} ${index === 3 ? styles.weekFillNow : ''}`}
+                    style={{ width: week.total === 0 ? '6px' : `${Math.max(8, (week.total / maxWeek) * 100)}%`, animationDelay: `${0.1 + index * 0.06}s` }}
+                  />
+                </div>
+                <span className={styles.weekCount}>{week.total}</span>
+              </div>
+            ))}
+          </div>
+          <div className={styles.weekStats}>
+            <span><strong>{activeDays}</strong> active days</span>
+            <span><strong>{bestDay}</strong> best day</span>
+            <span><strong>{monthTotal}</strong> quizzes in 4 weeks</span>
+          </div>
+          <p className={styles.chartNote}>
+            {monthTotal > 0
+              ? 'Your weekly rhythm from completed quizzes.'
+              : 'No quizzes in the last 4 weeks yet — finish one and this week will light up.'}
+          </p>
+        </>
+      )}
     </section>
   );
 }
 
-function TodaysTasks({ dailyGoal, weaknesses, handleCardClick }) {
-  const tasks = [];
-  if (dailyGoal && dailyGoal.goal) {
-    tasks.push({
-      id: 'daily-goal',
-      title: `Solve ${dailyGoal.goal} questions today`,
-      meta: dailyGoal.reached
-        ? `${dailyGoal.done}/${dailyGoal.goal} done — goal reached`
-        : `${dailyGoal.done}/${dailyGoal.goal} done · ${dailyGoal.remaining} to go`,
-      chip: 'Daily goal',
-      chipClass: 'chipBlue',
-      done: Boolean(dailyGoal.reached),
-      action: 'practice',
+// Roz ka personal study plan — asal data se banta hai:
+// 1) weak area sabse pehle (backlog ki prathmikta),
+// 2) phir woh chapter jo abhi tak attempt nahi hue,
+//    teeno subject baari-baari taaki ek hi subject na bhare.
+// Daily goal plan ka aakaar tay karta hai (har kadam 10-sawal
+// ki topic practice hai); goal ke number sirf donut card par
+// dikhte hain, yahan dohre nahi. Streak ka number stat card
+// par hai; yahan sirf uske hisaab ki ek saaf line.
+function buildStudyPlan({ weaknesses, remainingChapters, dailyGoal }) {
+  const items = (weaknesses || []).slice(0, 3).map((item) => ({
+    id: `weak-${item.subject}-${item.topic}`,
+    kind: 'Weak area',
+    kindClass: 'kindWeak',
+    title: `Practise ${item.topic}`,
+    meta: `${item.subject} · ${item.accuracy}% accuracy in ${item.attempts} attempts · 10 questions`,
+    subject: item.subject,
+    action: `practice?subject=${encodeURIComponent(item.subject || '')}`,
+  }));
+
+  if (Array.isArray(remainingChapters)) {
+    const bySubject = new Map();
+    remainingChapters.forEach((chapter) => {
+      if (!bySubject.has(chapter.subject)) bySubject.set(chapter.subject, []);
+      bySubject.get(chapter.subject).push(chapter);
     });
+    const queues = [...bySubject.values()];
+    let added = true;
+    while (items.length < 5 && added) {
+      added = false;
+      queues.forEach((queue) => {
+        if (items.length < 5 && queue.length > 0) {
+          const chapter = queue.shift();
+          items.push({
+            id: `new-${chapter.subject}-${chapter.topic}`,
+            kind: 'New chapter',
+            kindClass: 'kindNew',
+            title: `Start ${chapter.topic}`,
+            meta: `${chapter.subject} · Not attempted yet · 10 questions`,
+            subject: chapter.subject,
+            action: `practice?subject=${encodeURIComponent(chapter.subject || '')}`,
+          });
+          added = true;
+        }
+      });
+    }
   }
-  (weaknesses || []).forEach((item) => {
-    tasks.push({
-      id: `weak-${item.subject}-${item.topic}`,
-      title: `Revise ${item.topic}`,
-      meta: `${item.accuracy}% accuracy · ${item.attempts} attempts`,
-      chip: item.subject || 'Focus area',
-      chipClass: SUBJECT_CHIP[item.subject] || 'chipOrange',
-      done: false,
-      action: 'revision?tab=mistakes',
-    });
-  });
+
+  // Goal bacha hai toh plan utne kadam ka jitne aaj ke bache
+  // sawalon mein samaayein; goal poora ho toh sirf 2 halke kadam.
+  let limit = 5;
+  if (dailyGoal && dailyGoal.goal) {
+    limit = dailyGoal.reached
+      ? 2
+      : Math.max(1, Math.min(5, Math.round(dailyGoal.remaining / 10)));
+  }
+  return items.slice(0, limit);
+}
+
+function StudyPlan({ weaknesses, remainingChapters, dailyGoal, dailyStreak, hasActivity, handleCardClick }) {
+  const items = hasActivity
+    ? buildStudyPlan({ weaknesses, remainingChapters, dailyGoal })
+    : [];
+  const allAttempted = Array.isArray(remainingChapters) && remainingChapters.length === 0;
+
+  const streakLine = dailyStreak > 0
+    ? 'Finish the first step to keep your streak going.'
+    : 'Finish the first step to start a new streak.';
 
   return (
-    <section className={`${styles.bentoCard} ${styles.span5} ${styles.rise}`} style={{ animationDelay: '0.24s' }} aria-labelledby="todays-tasks-title">
+    <section className={`${styles.bentoCard} ${styles.span7} ${styles.rise}`} style={{ animationDelay: '0.1s' }} aria-labelledby="study-plan-title">
       <div className={styles.cardHead}>
-        <h2 id="todays-tasks-title" className={styles.cardHeadTitle}>
-          <CheckCircle2 aria-hidden="true" size={20} color="#2563EB" /> Today’s tasks
+        <h2 id="study-plan-title" className={styles.cardHeadTitle}>
+          <ListChecks aria-hidden="true" size={19} /> Today’s study plan
         </h2>
-        {tasks.length > 0 && (
-          <span className={styles.headChip}>{tasks.filter((task) => task.done).length}/{tasks.length} done</span>
+        {items.length > 0 && (
+          <span className={styles.headChip}>{items.length} step{items.length === 1 ? '' : 's'}</span>
         )}
       </div>
-      {tasks.length > 0 ? (
-        <ul className={styles.taskList}>
-          {tasks.map((task) => (
-            <li key={task.id}>
-              <button
-                type="button"
-                className={styles.taskRow}
-                onClick={() => handleCardClick(task.action)}
-                aria-label={`${task.title}. ${task.meta}. Open.`}
-              >
-                <span className={`${styles.taskCheck} ${task.done ? styles.taskCheckDone : ''}`} aria-hidden="true">
-                  {task.done && <Check size={15} strokeWidth={3.5} />}
-                </span>
-                <span className={styles.taskMain}>
-                  <span className={`${styles.taskTitle} ${task.done ? styles.taskTitleDone : ''}`}>{task.title}</span>
-                  <span className={styles.taskMeta}>{task.meta}</span>
-                </span>
-                <span className={`${styles.pastelChip} ${styles[task.chipClass]}`}>{task.chip}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+
+      {items.length > 0 ? (
+        <>
+          <p className={styles.planSub}>
+            Built from your weak areas first, then chapters you have not attempted yet. {streakLine}
+          </p>
+          <ol className={styles.planList}>
+            {items.map((item, index) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className={styles.planRow}
+                  onClick={() => handleCardClick(item.action)}
+                  aria-label={`Step ${index + 1}: ${item.title}. ${item.meta}. Open practice.`}
+                >
+                  <span className={styles.planIndex} aria-hidden="true">{index + 1}</span>
+                  <span className={styles.taskMain}>
+                    <span className={styles.taskTitle}>{item.title}</span>
+                    <span className={styles.taskMeta}>{item.meta}</span>
+                  </span>
+                  <span className={`${styles.pastelChip} ${styles[item.kindClass]}`}>{item.kind}</span>
+                  <ArrowRight aria-hidden="true" size={17} className={styles.planArrow} />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
       ) : (
         <div className={styles.emptyState}>
-          <p>
-            No tasks yet. Set a daily question goal in your profile, or complete a few
-            quizzes — your real focus areas will appear here.
-          </p>
-          <div className={styles.emptyActions}>
-            <button type="button" className={styles.navyBtn} onClick={() => handleCardClick('practice')}>
-              Start practice
-            </button>
-            <button type="button" className={styles.ghostBtn} onClick={() => handleCardClick('profile')}>
-              Set daily goal
-            </button>
-          </div>
+          {hasActivity && allAttempted ? (
+            <>
+              <p>
+                You have attempted every chapter and no weak areas are flagged right now.
+                Keep your edge with a mock test, or revise your mistake bank.
+              </p>
+              <div className={styles.emptyActions}>
+                <button type="button" className={styles.navyBtn} onClick={() => handleCardClick('mock-test')}>
+                  Take a mock test
+                </button>
+                <button type="button" className={styles.ghostBtn} onClick={() => handleCardClick('revision?tab=mistakes')}>
+                  Open mistake bank
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>
+                We do not have enough of your data yet to build a personal plan.
+                Take the diagnostic assessment first — your weak areas and remaining
+                chapters will shape tomorrow’s plan.
+              </p>
+              <div className={styles.emptyActions}>
+                <button type="button" className={styles.navyBtn} onClick={() => handleCardClick('assessment')}>
+                  Take the diagnostic assessment
+                </button>
+                <button type="button" className={styles.ghostBtn} onClick={() => handleCardClick('practice')}>
+                  Start a practice quiz
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </section>
   );
 }
 
-function ProgressDonut({ dailyGoal, accuracy, handleCardClick }) {
+// Daily goal ki EK jagah yahi donut hai. Accuracy sirf stat
+// card mein hai — donut use dohraata nahi, goal na ho toh
+// imaandaar khaali ring + goal set karne ka kadam.
+function DailyGoalDonut({ dailyGoal, handleCardClick }) {
   const hasGoal = Boolean(dailyGoal && dailyGoal.goal);
-  const percent = hasGoal
-    ? Math.max(0, Math.min(100, dailyGoal.percent || 0))
-    : parsePercent(accuracy);
+  const percent = hasGoal ? Math.max(0, Math.min(100, dailyGoal.percent || 0)) : 0;
   const radius = 62;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - percent / 100);
 
   return (
-    <section className={`${styles.bentoCard} ${styles.span4} ${styles.rise}`} style={{ animationDelay: '0.3s' }} aria-labelledby="progress-donut-title">
+    <section className={`${styles.bentoCard} ${styles.span5} ${styles.rise}`} style={{ animationDelay: '0.13s' }} aria-labelledby="daily-goal-title">
       <div className={styles.cardHead}>
-        <h2 id="progress-donut-title" className={styles.cardHeadTitle}>
-          <Target aria-hidden="true" size={20} color="#2563EB" /> {hasGoal ? 'Daily goal progress' : 'Your accuracy'}
+        <h2 id="daily-goal-title" className={styles.cardHeadTitle}>
+          <Target aria-hidden="true" size={19} /> Daily goal
         </h2>
       </div>
       <div className={styles.donutWrap}>
@@ -289,56 +421,49 @@ function ProgressDonut({ dailyGoal, accuracy, handleCardClick }) {
           role="img"
           aria-label={hasGoal
             ? `Daily goal ${percent}% complete. ${dailyGoal.done} of ${dailyGoal.goal} questions done.`
-            : `Overall accuracy ${percent} percent from your recent quizzes.`}
+            : 'No daily goal set yet.'}
         >
           <svg className={styles.donutSvg} width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
-            <circle className={styles.donutTrack} cx="74" cy="74" r={radius} fill="none" stroke="var(--app-card-2)" strokeWidth="15" />
-            <circle
-              cx="74" cy="74" r={radius} fill="none"
-              stroke="url(#donutGradient)" strokeWidth="15" strokeLinecap="round"
-              strokeDasharray={circumference} strokeDashoffset={offset}
-              style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.22, 0.61, 0.36, 1)' }}
-            />
-            <defs>
-              <linearGradient id="donutGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop className={styles.donutStopA} offset="0%" stopColor="#3B82F6" />
-                <stop className={styles.donutStopB} offset="100%" stopColor="var(--app-blue-text)" />
-              </linearGradient>
-            </defs>
+            <circle className={styles.donutTrack} cx="74" cy="74" r={radius} fill="none" strokeWidth="14" />
+            {hasGoal && (
+              <circle
+                className={styles.donutArc}
+                cx="74" cy="74" r={radius} fill="none"
+                strokeWidth="14" strokeLinecap="round"
+                strokeDasharray={circumference} strokeDashoffset={offset}
+              />
+            )}
           </svg>
           <div className={styles.donutCenter} aria-hidden="true">
-            <span className={styles.donutValue}><CountUp value={percent} suffix="%" /></span>
-            <span className={styles.donutLabel}>{hasGoal ? 'of today’s goal' : 'overall accuracy'}</span>
+            <span className={styles.donutValue}>
+              {hasGoal ? <CountUp value={percent} suffix="%" /> : '—'}
+            </span>
+            <span className={styles.donutLabel}>{hasGoal ? 'of today’s goal' : 'no goal set'}</span>
           </div>
         </div>
         <div className={styles.legend}>
           {hasGoal ? (
             <>
               <div className={styles.legendRow}>
-                <span className={styles.legendDot} style={{ background: '#2563EB' }} aria-hidden="true" />
+                <span className={`${styles.legendDot} ${styles.legendDotDone}`} aria-hidden="true" />
                 Done
                 <span className={styles.legendValue}>{dailyGoal.done} questions</span>
               </div>
               <div className={styles.legendRow}>
-                <span className={styles.legendDot} style={{ background: 'var(--app-card-2)', border: '1px solid var(--app-border-strong)' }} aria-hidden="true" />
+                <span className={`${styles.legendDot} ${styles.legendDotLeft}`} aria-hidden="true" />
                 Remaining
                 <span className={styles.legendValue}>{dailyGoal.remaining} questions</span>
               </div>
               <p className={styles.legendNote}>
                 {dailyGoal.reached
-                  ? 'Goal reached for today. Well done!'
+                  ? 'Goal reached for today. Well done.'
                   : 'Counted from the quizzes you complete today.'}
               </p>
             </>
           ) : (
             <>
-              <div className={styles.legendRow}>
-                <span className={styles.legendDot} style={{ background: '#2563EB' }} aria-hidden="true" />
-                Accuracy
-                <span className={styles.legendValue}>{percent}%</span>
-              </div>
               <p className={styles.legendNote}>
-                From your recent quizzes. Set a daily goal and this ring will track today instead.
+                Set a daily question goal and this ring will track today’s progress.
               </p>
               <button type="button" className={styles.ghostBtn} onClick={() => handleCardClick('profile')}>
                 Set daily goal
@@ -390,12 +515,12 @@ function StudyTracker() {
   const stateLabel = running ? 'Focusing now' : elapsed > 0 ? 'Paused' : 'Ready when you are';
 
   return (
-    <section className={`${styles.bentoCard} ${styles.trackerCard} ${styles.span4} ${styles.rise}`} style={{ animationDelay: '0.36s' }} aria-labelledby="study-tracker-title">
+    <section className={`${styles.bentoCard} ${styles.span5} ${styles.rise}`} style={{ animationDelay: '0.19s' }} aria-labelledby="study-tracker-title">
       <div className={styles.cardHead}>
         <h2 id="study-tracker-title" className={styles.cardHeadTitle}>
-          <Timer aria-hidden="true" size={20} color="#93C5FD" /> Study time tracker
+          <Timer aria-hidden="true" size={19} /> Study time tracker
         </h2>
-        <span className={styles.trackerChip}>Session timer</span>
+        <span className={styles.headChip}>Session timer</span>
       </div>
       <p className={styles.trackerTime} role="timer" aria-label={`Session timer ${hh} hours ${mm} minutes ${ss} seconds`}>
         {hh}:{mm}:{ss}
@@ -406,11 +531,11 @@ function StudyTracker() {
       <div className={styles.trackerControls}>
         {running ? (
           <button type="button" className={`${styles.roundBtn} ${styles.roundBtnPrimary}`} onClick={pause} aria-label="Pause session timer">
-            <Pause aria-hidden="true" size={24} fill="currentColor" />
+            <Pause aria-hidden="true" size={22} fill="currentColor" />
           </button>
         ) : (
           <button type="button" className={`${styles.roundBtn} ${styles.roundBtnPrimary}`} onClick={start} aria-label={elapsed > 0 ? 'Resume session timer' : 'Start session timer'}>
-            <Play aria-hidden="true" size={24} fill="currentColor" />
+            <Play aria-hidden="true" size={22} fill="currentColor" />
           </button>
         )}
         <button
@@ -420,7 +545,7 @@ function StudyTracker() {
           disabled={elapsed === 0 && !running}
           aria-label="Stop and reset session timer"
         >
-          <Square aria-hidden="true" size={20} fill="currentColor" />
+          <Square aria-hidden="true" size={18} fill="currentColor" />
         </button>
         <span className={styles.trackerState} role="status">
           {running && <span className={styles.pulseDot} aria-hidden="true" />}
@@ -431,77 +556,7 @@ function StudyTracker() {
   );
 }
 
-// Quiz activity: GitHub-jaisi heatmap ki jagah premium weekly
-// rhythm card — pichhle 4 hafte, asal quizDates se, nakli nahi.
-function WeeklyActivity({ quizDates }) {
-  const counts = {};
-  (quizDates || []).forEach((value) => {
-    const key = localDateKey(value);
-    if (key) counts[key] = (counts[key] || 0) + 1;
-  });
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const weeks = Array.from({ length: 4 }, (_, weekIndex) => {
-    const days = Array.from({ length: 7 }, (_, dayIndex) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() - ((3 - weekIndex) * 7 + (6 - dayIndex)));
-      const key = localDateKey(date);
-      return { key, count: counts[key] || 0 };
-    });
-    return {
-      label: weekIndex === 3 ? 'This week' : `${3 - weekIndex} week${3 - weekIndex === 1 ? '' : 's'} ago`,
-      days,
-      total: days.reduce((sum, day) => sum + day.count, 0),
-      activeDays: days.filter((day) => day.count > 0).length,
-    };
-  });
-  const total = weeks.reduce((sum, week) => sum + week.total, 0);
-  const activeDays = weeks.reduce((sum, week) => sum + week.activeDays, 0);
-  const maxWeek = Math.max(1, ...weeks.map((week) => week.total));
-  const bestDay = Math.max(0, ...weeks.flatMap((week) => week.days.map((day) => day.count)));
-
-  return (
-    <section className={`${styles.bentoCard} ${styles.span4} ${styles.rise}`} style={{ animationDelay: '0.42s' }} aria-labelledby="quiz-activity-title">
-      <div className={styles.cardHead}>
-        <h2 id="quiz-activity-title" className={styles.cardHeadTitle}>
-          <Flame aria-hidden="true" size={20} color="#F59E0B" /> Quiz activity
-        </h2>
-        <span className={styles.headChip}>{total} in 4 weeks</span>
-      </div>
-      <div
-        className={styles.weekList}
-        role="img"
-        aria-label={`Quiz activity for the last 4 weeks: ${weeks.map((week) => `${week.label} ${week.total} quizzes on ${week.activeDays} active days`).join(', ')}.`}
-      >
-        {weeks.map((week, index) => (
-          <div key={week.label} className={styles.weekRow}>
-            <span className={styles.weekLabel}>{week.label}</span>
-            <div className={styles.weekTrack}>
-              <div
-                className={`${styles.weekFill} ${index === 3 ? styles.weekFillNow : ''}`}
-                style={{ width: week.total === 0 ? '6px' : `${Math.max(10, (week.total / maxWeek) * 100)}%`, animationDelay: `${0.45 + index * 0.08}s` }}
-              />
-            </div>
-            <span className={styles.weekCount}>{week.total}</span>
-          </div>
-        ))}
-      </div>
-      <div className={styles.weekStats}>
-        <span><strong>{activeDays}</strong> active days</span>
-        <span><strong>{bestDay}</strong> best day</span>
-        <span><strong>{total}</strong> quizzes</span>
-      </div>
-      <p className={styles.chartNote}>
-        {total > 0
-          ? 'Your real weekly rhythm from completed quizzes — keep this week on top.'
-          : 'No quizzes in the last 4 weeks yet — finish one and this week will light up.'}
-      </p>
-    </section>
-  );
-}
-
 export default function DashboardLayout({
-  canvasRef,
   error,
   setError,
   stats = {},
@@ -513,6 +568,8 @@ export default function DashboardLayout({
   dailyStreak = 0,
   weaknesses = [],
   dailyGoal = null,
+  remainingChapters = null,
+  studentName = null,
   onRetry = null,
 }) {
   const [retrying, setRetrying] = useState(false);
@@ -527,7 +584,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = (router && router.pathname) || '/dashboard';
 
-  // Cmd/Ctrl+K search par le jaata hai (reel wala pill search, asal kaam ke saath).
+  // Cmd/Ctrl+K search par le jaata hai.
   useEffect(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -544,17 +601,18 @@ export default function DashboardLayout({
     ? allCards.filter((card) => `${card.title} ${card.description}`.toLowerCase().includes(normalizedQuery))
     : allCards;
 
+  // Har metric ek hi jagah: coins yahan (topbar pill gaya),
+  // streak yahan (sidebar promo gaya), accuracy yahan (donut
+  // ab sirf daily goal ka hai).
   const statCards = [
     {
-      icon: Coins, tone: 'statIconGold', navy: true, title: 'JEE Coins',
+      icon: Coins, tone: 'statIconGold', title: 'JEE Coins',
       value: stats.jeeCoins || 0, suffix: '',
-      chip: 'Rewards Store →', chipAction: 'store',
-      sub: 'Earn more with quizzes & battles',
+      sub: 'Spend them in the Rewards Store',
     },
     {
       icon: Flame, tone: 'statIconOrange', title: 'Day streak',
       value: dailyStreak || 0, suffix: '',
-      chip: 'Server-recorded', chipClass: 'deltaChipOrange',
       sub: dailyStreak === 1 ? '1 day of studying in a row' : `${dailyStreak || 0} days of studying in a row`,
     },
     {
@@ -583,11 +641,17 @@ export default function DashboardLayout({
     </Link>
   ));
 
+  const todayLabel = new Intl.DateTimeFormat('en-IN', {
+    weekday: 'long', day: 'numeric', month: 'long',
+  }).format(new Date());
+  const firstName = typeof studentName === 'string' && studentName.trim()
+    ? studentName.trim().split(/\s+/)[0]
+    : null;
+
   return (
     <div className={styles.shell}>
-      <canvas aria-hidden="true" id="animation-canvas" ref={canvasRef} className={styles.canvas} />
-
-      {/* Safed sidebar — logo, MENU, WORKSPACE, neeche navy promo */}
+      {/* Sidebar: logo + main navigation. Koi shortcut/promo
+          nahi — feature aur streak/goal ki ek hi jagah hai. */}
       <aside className={styles.sidebar}>
         <Link
           href="/dashboard"
@@ -604,35 +668,6 @@ export default function DashboardLayout({
         <nav className="app-nav" aria-label="Main sections">
           {navLinks}
         </nav>
-
-        <p className={styles.sideLabel}>WORKSPACE</p>
-        <div>
-          {WORKSPACE_ITEMS.map(({ path, icon: Icon, label, tile }) => (
-            <button key={path} type="button" className={styles.sideLink} onClick={() => handleCardClick(path)}>
-              <span className={styles.sideDot} style={tile}>
-                <Icon size={16} aria-hidden="true" />
-              </span>
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.sidePromo}>
-          <p className={styles.sidePromoTitle}>
-            <Flame aria-hidden="true" size={19} color="#FDBA74" />
-            {dailyStreak || 0} {dailyStreak === 1 ? 'day' : 'days'} streak
-          </p>
-          <p className={styles.sidePromoText}>
-            {dailyGoal && dailyGoal.goal
-              ? dailyGoal.reached
-                ? 'Today’s goal is complete. Keep the streak alive tomorrow.'
-                : `${dailyGoal.remaining} more question${dailyGoal.remaining === 1 ? '' : 's'} to finish today’s goal.`
-              : 'One quiz a day keeps your streak alive. Start with today’s practice.'}
-          </p>
-          <button type="button" className={styles.sidePromoBtn} onClick={() => handleCardClick('practice')}>
-            Practice now
-          </button>
-        </div>
       </aside>
 
       <div className={styles.container}>
@@ -650,7 +685,8 @@ export default function DashboardLayout({
           </div>
         )}
 
-        {/* Top bar — pill search (CmdK), coins, bell, avatar, logout */}
+        {/* Top bar — search, theme, bell, profile, logout.
+            Coins pill nahi: coins stat card mein ek baar. */}
         <div className={`${styles.topbar} ${styles.rise}`}>
           <label className={styles.searchPill}>
             <Search aria-hidden="true" size={18} />
@@ -670,10 +706,6 @@ export default function DashboardLayout({
             <kbd className={styles.searchKbd} aria-hidden="true">⌘K</kbd>
           </label>
           <div className={styles.topActions}>
-            <span className={styles.coinPill} aria-label={`${stats.jeeCoins || 0} JEE Coins`}>
-              <span aria-hidden="true">🪙</span>
-              <span aria-hidden="true">{(stats.jeeCoins || 0).toLocaleString('en-IN')}</span>
-            </span>
             <ThemeToggle className={styles.themeToggle} />
             <NotificationBell />
             <button
@@ -683,15 +715,17 @@ export default function DashboardLayout({
               aria-label="Open your profile"
             >
               <span className={styles.avatarCircle}>
-                <User aria-hidden="true" size={20} />
+                <User aria-hidden="true" size={19} />
               </span>
-              <span className={styles.avatarText} aria-hidden="true">
-                <span className={styles.avatarName}>Student</span>
-                <span className={styles.avatarRole}>JEE Aspirant</span>
-              </span>
+              {firstName && (
+                <span className={styles.avatarText} aria-hidden="true">
+                  <span className={styles.avatarName}>{firstName}</span>
+                  <span className={styles.avatarRole}>JEE Aspirant</span>
+                </span>
+              )}
             </button>
             <button type="button" className={`${styles.navBtn} ${styles.navBtnLogout}`} onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy}>
-              <LogOut aria-hidden="true" size={17} /> {logoutBusy ? 'Logging out…' : 'Log out'}
+              <LogOut aria-hidden="true" size={16} /> {logoutBusy ? 'Logging out…' : 'Log out'}
             </button>
           </div>
         </div>
@@ -703,37 +737,25 @@ export default function DashboardLayout({
           </nav>
         </div>
 
-        <header className={`${styles.header} ${styles.rise}`} style={{ animationDelay: '0.05s' }}>
-          <div>
-            <h1 className={styles.headerTitle}>Your Dashboard</h1>
-            <p className={styles.subtitle}>Welcome back. Let’s conquer your goals for today.</p>
-          </div>
-          <div className={styles.headerActions}>
-            <button type="button" className={styles.ghostBtn} onClick={() => handleCardClick('progress')}>
-              <TrendingUp aria-hidden="true" size={17} /> View progress
-            </button>
-            <button type="button" className={styles.navyBtn} onClick={() => handleCardClick('practice')}>
-              Start practice
-            </button>
-          </div>
+        {/* Header par koi button nahi — practice/progress ke
+            entry unke card aur nav mein pehle se hain. */}
+        <header className={`${styles.header} ${styles.rise}`} style={{ animationDelay: '0.04s' }}>
+          <h1 className={styles.headerTitle}>Dashboard</h1>
+          <p className={styles.subtitle}>{todayLabel} · Here is where you stand today.</p>
         </header>
 
         <section className={styles.statsSection} aria-labelledby="dashboard-stats-title">
           <h2 id="dashboard-stats-title" className={styles.statsTitle}>Your stats (recent quizzes)</h2>
           <div className={styles.statsGrid}>
-            {statCards.map(({ icon: Icon, tone, navy, title, value, suffix, chip, chipClass, chipAction, sub }, index) => (
+            {statCards.map(({ icon: Icon, tone, title, value, suffix, chip, chipClass, sub }, index) => (
               <div
                 key={title}
-                className={`${styles.statCard} ${navy ? styles.statNavy : ''} ${styles.rise}`}
-                style={{ animationDelay: `${0.08 + index * 0.06}s` }}
+                className={`${styles.statCard} ${styles.rise}`}
+                style={{ animationDelay: `${0.06 + index * 0.04}s` }}
               >
                 <div className={styles.statTop}>
-                  <span className={`${styles.statIcon} ${styles[tone]}`}><Icon aria-hidden="true" size={22} /></span>
-                  {chipAction ? (
-                    <button type="button" className={styles.deltaChip} onClick={() => handleCardClick(chipAction)}>
-                      {chip}
-                    </button>
-                  ) : (
+                  <span className={`${styles.statIcon} ${styles[tone]}`}><Icon aria-hidden="true" size={21} /></span>
+                  {chip && (
                     <span className={`${styles.deltaChip} ${chipClass ? styles[chipClass] : ''}`}>{chip}</span>
                   )}
                 </div>
@@ -746,11 +768,17 @@ export default function DashboardLayout({
         </section>
 
         <div className={styles.bentoGrid}>
-          <StudyOverview quizDates={quizDates} />
-          <TodaysTasks dailyGoal={dailyGoal} weaknesses={weaknesses} handleCardClick={handleCardClick} />
-          <ProgressDonut dailyGoal={dailyGoal} accuracy={stats.accuracy ?? '0%'} handleCardClick={handleCardClick} />
+          <StudyPlan
+            weaknesses={weaknesses}
+            remainingChapters={remainingChapters}
+            dailyGoal={dailyGoal}
+            dailyStreak={dailyStreak}
+            hasActivity={(stats.problemsSolved ?? 0) > 0 || weaknesses.length > 0}
+            handleCardClick={handleCardClick}
+          />
+          <DailyGoalDonut dailyGoal={dailyGoal} handleCardClick={handleCardClick} />
+          <StudyActivity quizDates={quizDates} />
           <StudyTracker />
-          <WeeklyActivity quizDates={quizDates} />
         </div>
 
         {normalizedQuery && visibleCards.length === 0 ? (
@@ -769,22 +797,23 @@ export default function DashboardLayout({
                   <p className={styles.groupDesc}>{group.description}</p>
                 </div>
                 <div className={styles.dashboardGrid}>
-                  {groupCards.map(({ path, icon: Icon, tone, title, badge, badgeColor, description, cta }, index) => (
+                  {groupCards.map(({ path, icon: Icon, title, badge, badgeColor, description, cta }) => (
                     <button
                       type="button"
                       key={path}
-                      aria-label={`${title}. ${cta.replace(' →', '')}`}
-                      className={`${styles.dashboardCard} ${styles[tone] || ''} ${styles.rise}`}
-                      style={{ animationDelay: `${Math.min(index, 8) * 0.05}s` }}
+                      aria-label={`${title}. ${cta}`}
+                      className={styles.dashboardCard}
                       onClick={() => handleCardClick(path)}
                     >
-                      <span className={styles.cardIcon}><Icon aria-hidden="true" size={25} /></span>
+                      <span className={styles.cardIcon}><Icon aria-hidden="true" size={23} /></span>
                       <span className={styles.cardTitle} style={{ display: 'block' }}>
                         {title}
                         {badge && <span className="badge" style={{ background: badgeColor, color: 'var(--white)', marginLeft: 8, verticalAlign: 'middle' }}>{badge}</span>}
                       </span>
                       <span className={styles.cardDescription} style={{ display: 'block' }}>{description}</span>
-                      <span className={styles.cardCta} style={{ display: 'block' }}>{cta}</span>
+                      <span className={styles.cardCta} style={{ display: 'block' }}>
+                        {cta} <ArrowRight aria-hidden="true" size={15} className={styles.ctaArrow} />
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -796,12 +825,10 @@ export default function DashboardLayout({
         <footer className={styles.footer}>
           <p>© {new Date().getFullYear()} NISHANT SINGH RAGHUVANSHI</p>
         </footer>
-        {/* Mobile bottom nav ke neeche content na chhupe */}
         <div className="app-bottom-nav-spacer" aria-hidden="true" />
       </div>
 
-      {/* Mobile bottom navigation — 5 main section, safe-area
-          padding globals.css mein hai. */}
+      {/* Mobile bottom navigation — 5 main section. */}
       <nav className="app-bottom-nav" aria-label="Main sections">
         {NAV_ITEMS.map(({ href, icon: Icon, label }) => (
           <Link
@@ -819,11 +846,6 @@ export default function DashboardLayout({
         <VoiceMentor />
       </div>
       <style jsx global>{`
-        /* Mobile: VoiceMentor FAB (bottom:30px) bottom nav
-           (56px + safe-area) ke upar tairta tha aur nav ke
-           dahine hisse ko dhakta tha. Dashboard par use nav
-           ke upar uthao aur content spacer bhi badhao taaki
-           aakhri card/footer FAB ke neeche na chhupe. */
         @media (max-width: 768px) {
           .dashboard-voice-mentor > div {
             bottom: calc(72px + env(safe-area-inset-bottom)) !important;
