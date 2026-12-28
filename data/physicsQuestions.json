@@ -23,16 +23,16 @@
    "subject": "Physics",
    "topic": "Units and Measurements",
    "year": 2026,
-   "question": "A screw gauge has pitch 1 mm and 100 divisions on its circular scale. Its least count is:",
+   "question": "A screw gauge has pitch 1 mm and 100 circular divisions. With the jaws closed the zero of the circular scale is 3 divisions below the reference line. A wire gives main scale reading 2 mm and circular reading 45. The diameter of the wire is:",
    "options": [
-    "0.1 mm",
-    "0.001 mm",
-    "0.01 mm",
-    "1 mm"
+    "2.42 mm",
+    "2.45 mm",
+    "2.48 mm",
+    "2.52 mm"
    ],
-   "correctAnswer": "0.01 mm",
-   "hint": "Least count = pitch / number of circular divisions.",
-   "explanation": "Least count = 1 mm / 100 = 0.01 mm.",
+   "correctAnswer": "2.42 mm",
+   "hint": "Zero below the reference line means a positive zero error; subtract it from the observed reading.",
+   "explanation": "Step 1: Least count = 1 mm/100 = 0.01 mm. Step 2: With jaws closed the circular zero is 3 divisions below the reference line, so the zero error is positive: +3 x 0.01 = +0.03 mm. Step 3: Observed reading = 2 + 45 x 0.01 = 2.45 mm. Corrected diameter = 2.45 - 0.03 = 2.42 mm. Common mistake: treating a zero below the line as a negative error and adding the correction instead of subtracting it.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -599,16 +599,16 @@
    "subject": "Physics",
    "topic": "Electromagnetic Waves",
    "year": 2026,
-   "question": "Which of the following has the shortest wavelength?",
+   "question": "The frequencies of X-rays, ultraviolet rays and microwaves are f1, f2 and f3 respectively. The correct order is:",
    "options": [
-    "Microwaves",
-    "Infrared rays",
-    "X-rays",
-    "Radio waves"
+    "f1 > f2 > f3",
+    "f3 > f2 > f1",
+    "f2 > f1 > f3",
+    "f1 > f3 > f2"
    ],
-   "correctAnswer": "X-rays",
-   "hint": "Recall the order of the electromagnetic spectrum.",
-   "explanation": "Wavelength decreases in the order radio > microwave > infrared > visible > ultraviolet > X-ray > gamma. Among the options, X-rays are shortest.",
+   "correctAnswer": "f1 > f2 > f3",
+   "hint": "Recall the spectrum order from high to low frequency.",
+   "explanation": "In the electromagnetic spectrum frequency decreases from gamma/X-rays through ultraviolet and visible to microwaves, so f(X-ray) > f(UV) > f(microwave).",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -725,16 +725,16 @@
    "subject": "Physics",
    "topic": "Atoms and Nuclei",
    "year": 2026,
-   "question": "In Bohr's model, the energy of the electron in the nth orbit of hydrogen is Eₙ = −13.6/n² eV. The energy needed to ionise hydrogen from the ground state is:",
+   "question": "In Bohr's model the energy of the electron in the nth orbit of hydrogen is Eₙ = −13.6/n² eV. The energy required to excite the electron from the ground state to n = 3 is:",
    "options": [
-    "3.4 eV",
+    "12.09 eV",
+    "10.2 eV",
     "13.6 eV",
-    "−13.6 eV",
     "1.51 eV"
    ],
-   "correctAnswer": "13.6 eV",
-   "hint": "Ionisation takes the electron from n = 1 to n = ∞ (E = 0).",
-   "explanation": "E₁ = −13.6 eV and E∞ = 0, so energy required = 0 − (−13.6) = 13.6 eV.",
+   "correctAnswer": "12.09 eV",
+   "hint": "Excitation energy is the difference of the two level energies.",
+   "explanation": "ΔE = E3 − E1 = −13.6/9 − (−13.6) = 13.6 × 8/9 ≈ 12.09 eV.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -797,16 +797,16 @@
    "subject": "Physics",
    "topic": "Electronic Devices",
    "year": 2026,
-   "question": "A logic gate gives output 1 only when both inputs are 1. The gate is:",
+   "question": "A NAND gate output is fed as both inputs to a second NAND gate. For inputs A = 1, B = 1, the final output is:",
    "options": [
-    "OR",
-    "AND",
-    "NAND",
-    "NOR"
+    "0",
+    "1",
+    "Equal to A",
+    "Equal to B"
    ],
-   "correctAnswer": "AND",
-   "hint": "Recall truth tables.",
-   "explanation": "AND gate output is 1 only for input combination (1,1).",
+   "correctAnswer": "1",
+   "hint": "Work gate by gate: first find the intermediate NAND output.",
+   "explanation": "NAND with both inputs 1 gives 0. Feeding 0 as both inputs to the second NAND gives NOT(0 AND 0) = 1.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -815,16 +815,16 @@
    "subject": "Physics",
    "topic": "Electronic Devices",
    "year": 2026,
-   "question": "Silicon doped with a pentavalent impurity such as phosphorus becomes:",
+   "question": "Silicon is doped with phosphorus and, separately, with boron. The majority charge carriers in the two samples are respectively:",
    "options": [
-    "p-type semiconductor",
-    "Intrinsic semiconductor",
-    "n-type semiconductor",
-    "Insulator"
+    "Holes and electrons",
+    "Electrons and holes",
+    "Electrons in both",
+    "Holes in both"
    ],
-   "correctAnswer": "n-type semiconductor",
-   "hint": "Pentavalent dopant donates an extra electron.",
-   "explanation": "Each phosphorus atom contributes one extra (free) electron, so electrons are majority carriers: n-type.",
+   "correctAnswer": "Electrons and holes",
+   "hint": "Pentavalent dopant gives n-type; trivalent gives p-type.",
+   "explanation": "Phosphorus is pentavalent, so it donates electrons: n-type, majority carriers are electrons. Boron is trivalent, so it creates holes: p-type, majority carriers are holes.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -1493,6 +1493,546 @@
    "explanation": "Least count = 0.5 mm / 50 = 0.01 mm. Observed reading = 2 mm + 25 × 0.01 mm = 2.25 mm. Corrected reading = observed − zero error = 2.25 − (−0.03) = 2.28 mm. Common mistake: adding the zero error with its sign instead of subtracting it, which gives 2.22 mm; a negative zero error means the instrument reads low, so the true value is higher.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261228_phy_001",
+   "subject": "Physics",
+   "topic": "Units and Measurements",
+   "year": 2026,
+   "question": "In an experiment to determine g using a simple pendulum, g = 4π²L/T². The maximum percentage error in measuring the length L is 1% and in measuring the period T is 1.5%. The maximum percentage error in the value of g obtained is:",
+   "options": [
+    "2.5%",
+    "4%",
+    "2%",
+    "5%"
+   ],
+   "correctAnswer": "4%",
+   "hint": "For a product/quotient, add percentage errors weighted by the powers of each quantity.",
+   "explanation": "g ∝ L¹T⁻², so Δg/g = ΔL/L + 2(ΔT/T). Substituting: 1% + 2(1.5%) = 4%. Common mistake: adding 1% + 1.5% = 2.5% and forgetting that T is squared.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_002",
+   "subject": "Physics",
+   "topic": "Kinematics",
+   "year": 2026,
+   "question": "A particle moves along the x-axis with position x = t³ − 6t² + 9t (x in metres, t in seconds). The magnitude of its acceleration at the instants when it is momentarily at rest is:",
+   "options": [
+    "6 m/s²",
+    "0 m/s²",
+    "12 m/s²",
+    "3 m/s²"
+   ],
+   "correctAnswer": "6 m/s²",
+   "hint": "Differentiate once for velocity and again for acceleration; first find when v = 0.",
+   "explanation": "v = dx/dt = 3t² − 12t + 9 = 3(t−1)(t−3), so the particle is at rest at t = 1 s and t = 3 s. a = dv/dt = 6t − 12 gives a = −6 m/s² at t = 1 s and a = +6 m/s² at t = 3 s; the magnitude is 6 m/s² at both instants. Common mistake: assuming acceleration must be zero whenever velocity is zero.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_003",
+   "subject": "Physics",
+   "topic": "Laws of Motion",
+   "year": 2026,
+   "question": "A block of mass 6 kg rests on a smooth incline of angle 30° and is connected by a light string over a frictionless pulley to a hanging mass of 4 kg. Taking g = 10 m/s², the tension in the string while the system moves is:",
+   "options": [
+    "40 N",
+    "30 N",
+    "24 N",
+    "36 N"
+   ],
+   "correctAnswer": "36 N",
+   "hint": "Compare the component of the block's weight along the incline with the hanging weight to get the acceleration, then apply Newton's second law to the hanging mass.",
+   "explanation": "Along the incline the block's weight component is 6×10×sin30° = 30 N, while the hanging weight is 40 N, so the hanging mass descends with a = (40−30)/(6+4) = 1 m/s². For the hanging mass, 40 − T = 4a = 4, giving T = 36 N. Common mistake: taking the tension equal to the hanging weight, 40 N, as if the system were in equilibrium.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_004",
+   "subject": "Physics",
+   "topic": "Work, Energy and Power",
+   "year": 2026,
+   "question": "A block of mass 2 kg is dropped from rest from a height of 0.15 m above the top of a vertical spring of force constant 200 N/m. Taking g = 10 m/s², the maximum compression of the spring is:",
+   "options": [
+    "0.10 m",
+    "0.30 m",
+    "0.17 m",
+    "0.45 m"
+   ],
+   "correctAnswer": "0.30 m",
+   "hint": "At maximum compression the block is momentarily at rest; gravity does work over the fall plus the compression.",
+   "explanation": "Energy conservation from release to maximum compression x: mg(0.15 + x) = ½kx², i.e. 20(0.15+x) = 100x², or 100x² − 20x − 3 = 0. Solving, x = [20 + √(400+1200)]/200 = 60/200 = 0.30 m (positive root). Common mistake: using only mg(0.15) = ½kx² and ignoring the extra fall through the compression distance.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_005",
+   "subject": "Physics",
+   "topic": "Rotational Motion",
+   "year": 2026,
+   "question": "A uniform solid cylinder of mass M and radius R rests on a rough horizontal surface. A horizontal force F is applied at its centre, and the cylinder rolls without slipping. The friction force acting on the cylinder is:",
+   "options": [
+    "F/2, opposite to F",
+    "2F/3, opposite to F",
+    "F/3, opposite to F",
+    "zero, because it rolls without slipping"
+   ],
+   "correctAnswer": "F/3, opposite to F",
+   "hint": "Write Newton's second law for the centre of mass and the torque equation about the centre, with a = Rα.",
+   "explanation": "Let friction f act opposite to F. Then F − f = Ma and torque about the centre gives fR = Iα = (½MR²)(a/R), so f = ½Ma. Hence F = Ma + ½Ma, a = 2F/(3M) and f = F/3, directed opposite to F (it provides the torque for rolling). Common mistake: assuming friction is zero in rolling without slipping, when here it is what spins the cylinder up.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_006",
+   "subject": "Physics",
+   "topic": "Gravitation",
+   "year": 2026,
+   "question": "Two identical stars, each of mass m, move in circular orbits about their common centre of mass under mutual gravitation. The separation between the stars is 2r. The period of revolution of each star is:",
+   "options": [
+    "2π√(r³/Gm)",
+    "4π√(r³/Gm)",
+    "2π√(2r³/Gm)",
+    "π√(r³/Gm)"
+   ],
+   "correctAnswer": "4π√(r³/Gm)",
+   "hint": "Each star orbits at radius r, but the gravitational force depends on the full separation 2r.",
+   "explanation": "Each star moves in a circle of radius r, attracted by the other at distance 2r: Gm²/(2r)² = mω²r, so ω² = Gm/(4r³) and ω = ½√(Gm/r³). The period T = 2π/ω = 4π√(r³/Gm). Common mistake: using r instead of 2r in Newton's gravitation law, which underestimates the period by a factor of 2.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_007",
+   "subject": "Physics",
+   "topic": "Gravitation",
+   "year": 2026,
+   "question": "A body is projected vertically upward from Earth's surface (radius R) with speed equal to half the escape speed. Neglecting air resistance, the maximum height reached above the surface is:",
+   "options": [
+    "R/4",
+    "R/3",
+    "R/2",
+    "R"
+   ],
+   "correctAnswer": "R/3",
+   "hint": "Use conservation of mechanical energy with gravitational potential energy −GMm/r, and v_escape² = 2GM/R.",
+   "explanation": "Initial energy = ½m(v_e/2)² − GMm/R. With v_e² = 2GM/R, the kinetic energy is GMm/(4R), so total energy = −3GMm/(4R). At maximum height h the body is momentarily at rest: −GMm/(R+h) = −3GMm/(4R), giving R+h = 4R/3 and h = R/3. Common mistake: using mgh with constant g, which gives h = R/4 and ignores that g weakens with height.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_008",
+   "subject": "Physics",
+   "topic": "Properties of Solids and Liquids",
+   "year": 2026,
+   "question": "Two small spheres fall through a viscous liquid of density 1 g/cm³. Sphere A has radius r and density 8 g/cm³; sphere B has radius 2r and density 3 g/cm³. The ratio of their terminal velocities, v_A : v_B, is:",
+   "options": [
+    "7 : 2",
+    "8 : 7",
+    "7 : 8",
+    "7 : 32"
+   ],
+   "correctAnswer": "7 : 8",
+   "hint": "Stokes' law gives terminal velocity proportional to r² times the density difference between sphere and liquid.",
+   "explanation": "v_t ∝ r²(ρ_sphere − ρ_liquid). For A: r²(8−1) = 7r². For B: (2r)²(3−1) = 8r². Hence v_A : v_B = 7 : 8. Common mistake: forgetting to subtract the liquid density (buoyancy), which would give 8 : 12 = 2 : 3.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_009",
+   "subject": "Physics",
+   "topic": "Properties of Solids and Liquids",
+   "year": 2026,
+   "question": "An air bubble rises from a depth of 20 m in a lake to the surface, where the atmospheric pressure is 1.0×10⁵ Pa. Taking ρg = 1.0×10⁵ Pa per 10 m of water and assuming the temperature stays constant, the radius of the bubble at the surface compared with its radius at depth becomes:",
+   "options": [
+    "3 times",
+    "√3 times",
+    "1.5 times",
+    "∛3 times"
+   ],
+   "correctAnswer": "∛3 times",
+   "hint": "Apply Boyle's law to get the volume ratio, then convert volume ratio to radius ratio.",
+   "explanation": "Pressure at 20 m depth = 1.0×10⁵ + 2.0×10⁵ = 3.0×10⁵ Pa = 3 atm. At constant temperature PV = constant, so the volume triples on reaching the surface. Since V ∝ r³, the radius grows by ∛3 ≈ 1.44 times. Common mistake: applying the volume ratio of 3 directly to the radius.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_010",
+   "subject": "Physics",
+   "topic": "Thermodynamics",
+   "year": 2026,
+   "question": "An ideal gas is taken through a cyclic process A→B→C→A on a p–V diagram, where A = (0.01 m³, 1×10⁵ Pa), B = (0.01 m³, 4×10⁵ Pa) and C = (0.03 m³, 4×10⁵ Pa), and C→A is a straight line. The net work done by the gas in one cycle is:",
+   "options": [
+    "6000 J",
+    "0 J",
+    "3000 J",
+    "−3000 J"
+   ],
+   "correctAnswer": "3000 J",
+   "hint": "Net work in a cycle equals the enclosed area on the p–V diagram, with sign from the sense of traversal.",
+   "explanation": "The cycle encloses a right triangle of base ΔV = 0.02 m³ and height Δp = 3×10⁵ Pa, area = ½ × 0.02 × 3×10⁵ = 3000 J. The traversal A→B→C→A is clockwise, so the net work done by the gas is +3000 J. Common mistake: computing the rectangle area (6000 J) instead of the triangle actually enclosed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_011",
+   "subject": "Physics",
+   "topic": "Kinetic Theory of Gases",
+   "year": 2026,
+   "question": "A vessel contains 2 mol of helium and 1 mol of oxygen (diatomic, vibrational modes neglected) at 300 K. Taking R = 8.3 J/mol·K, the total internal energy of the mixture is approximately:",
+   "options": [
+    "7.5 kJ",
+    "11.2 kJ",
+    "18.7 kJ",
+    "13.7 kJ"
+   ],
+   "correctAnswer": "13.7 kJ",
+   "hint": "Internal energy is (f/2)nRT for each gas; helium has f = 3 and oxygen has f = 5.",
+   "explanation": "U = (3/2)(2)RT + (5/2)(1)RT = (3 + 2.5)RT = 5.5RT = 5.5 × 8.3 × 300 ≈ 13695 J ≈ 13.7 kJ. Common mistake: using Cp instead of Cv, i.e. (f+2)/2, which inflates the energy.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_012",
+   "subject": "Physics",
+   "topic": "Kinetic Theory of Gases",
+   "year": 2026,
+   "question": "The rms speed of oxygen molecules at a certain temperature is 483 m/s. At the same temperature, the most probable speed of the molecules is approximately:",
+   "options": [
+    "394 m/s",
+    "483 m/s",
+    "445 m/s",
+    "591 m/s"
+   ],
+   "correctAnswer": "394 m/s",
+   "hint": "Recall the three characteristic speeds: v_mp = √(2RT/M) and v_rms = √(3RT/M).",
+   "explanation": "v_mp/v_rms = √(2/3) ≈ 0.816, so v_mp ≈ 0.816 × 483 ≈ 394 m/s. Common mistake: using the mean-speed ratio √(8/3π) ≈ 0.92, which gives about 445 m/s — that is the mean speed, not the most probable speed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_013",
+   "subject": "Physics",
+   "topic": "Oscillations and Waves",
+   "year": 2026,
+   "question": "A simple pendulum has period T in a stationary lift. The lift now accelerates upward with acceleration g/2. The new period of the pendulum is:",
+   "options": [
+    "T√(3/2)",
+    "T/√2",
+    "T√(2/3)",
+    "2T/3"
+   ],
+   "correctAnswer": "T√(2/3)",
+   "hint": "In the accelerating lift, replace g by the effective gravity g + a.",
+   "explanation": "Effective gravity g_eff = g + g/2 = 3g/2. Since T ∝ 1/√g_eff, T' = T√(g/g_eff) = T√(2/3). Common mistake: using g − a as for a downward-accelerating lift, which would give T√2.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_014",
+   "subject": "Physics",
+   "topic": "Electrostatics",
+   "year": 2026,
+   "question": "A uniformly charged ring of radius R carries total charge Q. On its axis, the electric field magnitude is maximum at a distance x from the centre, where x equals:",
+   "options": [
+    "R/√2",
+    "R",
+    "R/2",
+    "√2 R"
+   ],
+   "correctAnswer": "R/√2",
+   "hint": "Write E(x) on the axis and maximise it by setting dE/dx = 0.",
+   "explanation": "E = kQx/(x²+R²)^(3/2). Setting dE/dx = 0 gives (x²+R²) − 3x² = 0, i.e. R² = 2x², so x = R/√2. The field is zero at the centre, rises to this maximum, then falls off. Common mistake: assuming the field is maximum at the centre or at x = R without differentiating.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_015",
+   "subject": "Physics",
+   "topic": "Current Electricity",
+   "year": 2026,
+   "question": "In a potentiometer experiment, the balance length for a cell is 240 cm. When the cell is shunted by a resistance of 10 Ω, the balance length becomes 200 cm. The internal resistance of the cell is:",
+   "options": [
+    "2 Ω",
+    "0.5 Ω",
+    "12 Ω",
+    "8 Ω"
+   ],
+   "correctAnswer": "2 Ω",
+   "hint": "The balance length is proportional to the terminal potential difference; with the shunt, V = E·R/(R+r).",
+   "explanation": "l₁/l₂ = E/V = (R+r)/R, so 240/200 = (10+r)/10, giving 1.2 = 1 + r/10 and r = 2 Ω. Common mistake: inverting the ratio of lengths, which leads to a negative or oversized internal resistance.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_016",
+   "subject": "Physics",
+   "topic": "Magnetic Effects of Current and Magnetism",
+   "year": 2026,
+   "question": "A charged particle enters a uniform magnetic field with velocity making an angle of 60° with the field direction. The ratio of the pitch of its helical path to the radius of the helix is:",
+   "options": [
+    "π/√3",
+    "2π√3",
+    "π√3",
+    "2π/√3"
+   ],
+   "correctAnswer": "2π/√3",
+   "hint": "Resolve the velocity parallel and perpendicular to B; the parallel component sets the pitch, the perpendicular component sets the radius.",
+   "explanation": "Radius r = mv sin60°/(qB). Pitch p = v cos60° × T, where T = 2πm/(qB), so p = 2πmv cos60°/(qB). Hence p/r = 2π cot60° = 2π/√3. Common mistake: using tan60° instead of cot60°, i.e. swapping the parallel and perpendicular components.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_017",
+   "subject": "Physics",
+   "topic": "Electromagnetic Induction and Alternating Currents",
+   "year": 2026,
+   "question": "A series LCR circuit with R = 10 Ω, L = 0.1 H and C = 10 μF is connected to a 20 V (rms) AC source and driven at resonance. The rms voltage across the inductor at resonance is:",
+   "options": [
+    "20 V",
+    "200 V",
+    "2 V",
+    "100 V"
+   ],
+   "correctAnswer": "200 V",
+   "hint": "At resonance the current is V/R; the inductor voltage is I·ωL, and the Q-factor gives the magnification.",
+   "explanation": "At resonance ω₀ = 1/√(LC) and Q = (1/R)√(L/C) = (1/10)√(0.1/10⁻⁵) = (1/10)(100) = 10. The current is 20/10 = 2 A and V_L = Q × V_source = 10 × 20 = 200 V (equal and opposite to V_C, so Kirchhoff's law still holds). Common mistake: assuming no component voltage can exceed the source voltage.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_018",
+   "subject": "Physics",
+   "topic": "Electromagnetic Waves",
+   "year": 2026,
+   "question": "Sunlight of intensity 1400 W/m² falls normally on a perfectly reflecting surface of area 2 m². Taking c = 3×10⁸ m/s, the force exerted on the surface by radiation pressure is approximately:",
+   "options": [
+    "9.3×10⁻⁶ N",
+    "2.8×10⁻⁵ N",
+    "1.9×10⁻⁵ N",
+    "4.7×10⁻⁶ N"
+   ],
+   "correctAnswer": "1.9×10⁻⁵ N",
+   "hint": "Radiation pressure on a perfect reflector is 2I/c; multiply by area for force.",
+   "explanation": "Pressure = 2I/c = 2×1400/(3×10⁸) ≈ 9.3×10⁻⁶ N/m². Force = pressure × area = 9.3×10⁻⁶ × 2 ≈ 1.9×10⁻⁵ N. Common mistake: using I/c, the value for a perfectly absorbing surface, which halves the answer.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_019",
+   "subject": "Physics",
+   "topic": "Electromagnetic Waves",
+   "year": 2026,
+   "question": "A plane electromagnetic wave in vacuum is given by E = 90 sin(2π×10⁶ x − ωt) V/m, with E along the y-direction and propagation along +x. The amplitude of the magnetic field and its direction are:",
+   "options": [
+    "3×10⁻⁷ T, along +z",
+    "3×10⁻⁷ T, along −z",
+    "2.7×10¹⁰ T, along +z",
+    "90 T, along +z"
+   ],
+   "correctAnswer": "3×10⁻⁷ T, along +z",
+   "hint": "B₀ = E₀/c, and E × B must point along the direction of propagation.",
+   "explanation": "B₀ = E₀/c = 90/(3×10⁸) = 3×10⁻⁷ T. Propagation is along +x and E is along +y, so B must be along +z because ŷ × ẑ = x̂. Common mistake: multiplying by c instead of dividing, or placing B along −z which would reverse the propagation direction.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_020",
+   "subject": "Physics",
+   "topic": "Optics",
+   "year": 2026,
+   "question": "A prism of refracting angle 60° is made of glass of refractive index √2. The angle of minimum deviation for a ray passing through the prism is:",
+   "options": [
+    "60°",
+    "30°",
+    "45°",
+    "15°"
+   ],
+   "correctAnswer": "30°",
+   "hint": "At minimum deviation, μ = sin((A+δ_m)/2)/sin(A/2).",
+   "explanation": "√2 = sin((60°+δ_m)/2)/sin30° = 2 sin((60°+δ_m)/2), so sin((60°+δ_m)/2) = 1/√2, giving (60°+δ_m)/2 = 45° and δ_m = 30°. Common mistake: taking (60°+δ_m)/2 = 135° from the same sine value, which is geometrically impossible here.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_021",
+   "subject": "Physics",
+   "topic": "Dual Nature of Matter and Radiation",
+   "year": 2026,
+   "question": "A proton and an alpha particle have the same kinetic energy. The ratio of the de Broglie wavelength of the alpha particle to that of the proton is (m_alpha ≈ 4 m_proton):",
+   "options": [
+    "1/4",
+    "2",
+    "1/2",
+    "1"
+   ],
+   "correctAnswer": "1/2",
+   "hint": "At fixed kinetic energy, λ = h/√(2mK), so λ depends on mass, not charge.",
+   "explanation": "λ ∝ 1/√m at the same K, so λ_alpha/λ_proton = √(m_proton/m_alpha) = √(1/4) = 1/2. Common mistake: bringing in the alpha particle's double charge, which matters for acceleration through a potential, not for equal kinetic energies.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_022",
+   "subject": "Physics",
+   "topic": "Atoms and Nuclei",
+   "year": 2026,
+   "question": "For hydrogen, the ratio of the longest wavelength of the Balmer series to the shortest wavelength of the Lyman series is:",
+   "options": [
+    "5/36",
+    "9/5",
+    "4",
+    "36/5"
+   ],
+   "correctAnswer": "36/5",
+   "hint": "Longest Balmer wavelength is the 3→2 transition; shortest Lyman wavelength is ∞→1. Use the Rydberg formula for both.",
+   "explanation": "1/λ_Balmer,max = R(1/2² − 1/3²) = R(5/36), so λ = 36/(5R). 1/λ_Lyman,min = R(1/1² − 0) = R, so λ = 1/R. The ratio is 36/5 = 7.2. Common mistake: taking the longest Lyman wavelength (2→1) instead of the series limit (∞→1).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_023",
+   "subject": "Physics",
+   "topic": "Electronic Devices",
+   "year": 2026,
+   "question": "A silicon diode (forward voltage drop 0.7 V) is connected in series with a 430 Ω resistor across a 5 V supply, forward biased. The current through the diode is approximately:",
+   "options": [
+    "11.6 mA",
+    "1.6 mA",
+    "10 mA",
+    "0 mA"
+   ],
+   "correctAnswer": "10 mA",
+   "hint": "Subtract the diode's forward drop from the supply before applying Ohm's law to the resistor.",
+   "explanation": "Voltage across the resistor = 5 − 0.7 = 4.3 V, so I = 4.3/430 = 0.01 A = 10 mA. Common mistake: ignoring the 0.7 V silicon drop, which gives 5/430 ≈ 11.6 mA.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_024",
+   "subject": "Physics",
+   "topic": "Electronic Devices",
+   "year": 2026,
+   "question": "A 6 V Zener diode regulates a load of 600 Ω. The input is 12 V through a series resistor of 200 Ω. The current through the Zener diode is:",
+   "options": [
+    "30 mA",
+    "10 mA",
+    "40 mA",
+    "20 mA"
+   ],
+   "correctAnswer": "20 mA",
+   "hint": "Find the total current through the series resistor and subtract the load current.",
+   "explanation": "Voltage across the series resistor = 12 − 6 = 6 V, so total current = 6/200 = 30 mA. Load current = 6/600 = 10 mA. Hence Zener current = 30 − 10 = 20 mA. Common mistake: reporting the total series current (30 mA) as the Zener current.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_025",
+   "subject": "Physics",
+   "topic": "Experimental Skills",
+   "year": 2026,
+   "question": "In a resonance tube experiment with a tuning fork of frequency 512 Hz, the first resonance occurs at an air-column length of 20 cm and the second at 62 cm. The speed of sound in air is approximately:",
+   "options": [
+    "430 m/s",
+    "205 m/s",
+    "215 m/s",
+    "860 m/s"
+   ],
+   "correctAnswer": "430 m/s",
+   "hint": "The distance between successive resonances is half a wavelength.",
+   "explanation": "λ/2 = 62 − 20 = 42 cm, so λ = 84 cm = 0.84 m. Speed v = fλ = 512 × 0.84 ≈ 430 m/s. Common mistake: taking the first resonance length (20 cm) as λ/2 without end correction, giving a much lower speed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_026",
+   "subject": "Physics",
+   "topic": "Experimental Skills",
+   "year": 2026,
+   "question": "In a simple pendulum experiment, a graph of T² (in s²) against length L (in m) is a straight line through the origin with slope 4.0 s²/m. Taking π² ≈ 9.87, the value of g obtained is approximately:",
+   "options": [
+    "2.5 m/s²",
+    "9.9 m/s²",
+    "39.5 m/s²",
+    "4.0 m/s²"
+   ],
+   "correctAnswer": "9.9 m/s²",
+   "hint": "T² = (4π²/g)L, so the slope of the T²–L graph is 4π²/g.",
+   "explanation": "Slope = 4π²/g = 4.0, so g = 4π²/4.0 = π² ≈ 9.9 m/s². Common mistake: reading the slope itself as g, or inverting the relation to get g = slope/(4π²).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_027",
+   "subject": "Physics",
+   "topic": "Kinematics",
+   "year": 2026,
+   "question": "A river 80 m wide flows at 5 m/s. A swimmer who can swim at 4 m/s in still water wants to cross with minimum possible drift. The minimum drift is:",
+   "options": [
+    "100 m",
+    "64 m",
+    "80 m",
+    "60 m"
+   ],
+   "correctAnswer": "60 m",
+   "hint": "Since the swimmer is slower than the current, zero drift is impossible; head partly upstream so the drift is minimised.",
+   "explanation": "For minimum drift with v_s < v_r, sinθ = v_s/v_r where θ is measured from the line across the river toward upstream; the minimum drift = W√(v_r² − v_s²)/v_s = 80×√(25−16)/4 = 80×3/4 = 60 m. Common mistake: assuming the swimmer can cancel the current completely and reach the point directly opposite.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_028",
+   "subject": "Physics",
+   "topic": "Electrostatics",
+   "year": 2026,
+   "question": "Two capacitors of 2 μF and 4 μF are connected in series across a 12 V battery. The potential difference across the 4 μF capacitor is:",
+   "options": [
+    "8 V",
+    "4 V",
+    "6 V",
+    "12 V"
+   ],
+   "correctAnswer": "4 V",
+   "hint": "In series the charge on each capacitor is the same; find it from the equivalent capacitance first.",
+   "explanation": "C_eq = (2×4)/(2+4) = 4/3 μF, so the charge on each capacitor Q = C_eq × 12 = 16 μC. Voltage across the 4 μF capacitor = Q/C = 16/4 = 4 V (the 2 μF capacitor takes the remaining 8 V). Common mistake: dividing the voltage in direct proportion to capacitance instead of inverse proportion.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_029",
+   "subject": "Physics",
+   "topic": "Current Electricity",
+   "year": 2026,
+   "question": "Two bulbs rated 60 W and 100 W at the same voltage are connected in series across that rated voltage. The ratio of the power dissipated in the 60 W bulb to that in the 100 W bulb is:",
+   "options": [
+    "3/5",
+    "1",
+    "5/3",
+    "25/9"
+   ],
+   "correctAnswer": "5/3",
+   "hint": "First find each bulb's resistance from its rating; in series the same current flows, so P = I²R.",
+   "explanation": "R = V²/P_rated, so R₆₀/R₁₀₀ = 100/60 = 5/3. In series the current is common, so P₆₀/P₁₀₀ = R₆₀/R₁₀₀ = 5/3; the 60 W bulb glows brighter. Common mistake: assuming the 100 W bulb always dissipates more, which holds only in parallel at rated voltage.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_phy_030",
+   "subject": "Physics",
+   "topic": "Optics",
+   "year": 2026,
+   "question": "A coin at the bottom of a vessel is covered by a layer of water (μ = 4/3) 8 cm thick, above which floats a layer of oil (μ = 1.5) 6 cm thick. Viewed from directly above, the apparent depth of the coin is:",
+   "options": [
+    "10 cm",
+    "14 cm",
+    "11 cm",
+    "9 cm"
+   ],
+   "correctAnswer": "10 cm",
+   "hint": "Apparent depth contributions from each layer add: apparent depth = Σ (real thickness/μ).",
+   "explanation": "Apparent depth = 8/(4/3) + 6/1.5 = 6 + 4 = 10 cm, compared with the real depth of 14 cm. Common mistake: using a single average refractive index for the combined 14 cm instead of treating each layer separately.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
   }
  ],
  "2024": [
@@ -1510,7 +2050,7 @@
    ],
    "correctAnswer": "F = mg(sinθ + μcosθ) / (cosθ − μsinθ)",
    "hint": "Resolve all forces along and perpendicular to the incline. Normal force is affected by horizontal F.",
-   "explanation": "Resolving along the incline: F·cosθ = mg·sinθ + μN.\nPerpendicular to the incline: N = mg·cosθ + F·sinθ.\nSubstituting N: F(cosθ − μsinθ) = mg(sinθ + μcosθ), so F = mg(sinθ + μcosθ)/(cosθ − μsinθ). Answer: A",
+   "explanation": "Resolving along the incline: F·cosθ = mg·sinθ + μN.\nPerpendicular to the incline: N = mg·cosθ + F·sinθ.\nSubstituting N: F(cosθ − μsinθ) = mg(sinθ + μcosθ), so F = mg(sinθ + μcosθ)/(cosθ − μsinθ).",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1528,7 +2068,7 @@
    ],
    "correctAnswer": "20 rad/s",
    "hint": "α = τ/I, then ω = αt from rest.",
-   "explanation": "α = τ/I = 10/2 = 5 rad/s². From rest, ω = αt = 5 × 4 = 20 rad/s. Answer: B",
+   "explanation": "α = τ/I = 10/2 = 5 rad/s². From rest, ω = αt = 5 × 4 = 20 rad/s.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1546,7 +2086,7 @@
    ],
    "correctAnswer": "t = 6 μm",
    "hint": "Path difference introduced by slab = (n−1)t. This must equal 5λ for 5-fringe shift.",
-   "explanation": "Extra optical path from the slab = (n − 1)t. For the central fringe to shift by 5 fringes: (n − 1)t = 5λ, so t = 5λ/(n − 1) = 5 × 600 nm / 0.5 = 6000 nm = 6 μm. Answer: C",
+   "explanation": "Extra optical path from the slab = (n − 1)t. For the central fringe to shift by 5 fringes: (n − 1)t = 5λ, so t = 5λ/(n − 1) = 5 × 600 nm / 0.5 = 6000 nm = 6 μm.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1564,7 +2104,7 @@
    ],
    "correctAnswer": "Q = 4/3 μC",
    "hint": "After contact, they reach the same potential. Total charge distributes in ratio of their radii.",
-   "explanation": "Total charge: Q_total = Q₁ + Q₂ = 8 − 4 = 4 μC\n\nAfter contact, both spheres are at the same potential:\nV₁ = V₂ → kQ₁'/r₁ = kQ₂'/r₂\nQ₁'/Q₂' = r₁/r₂ = 4/8 = 1/2\n\nSo: Q₁' = Q_total × r₁/(r₁ + r₂)\nQ₁' = 4 × 4/(4 + 8)\nQ₁' = 4 × 4/12\nQ₁' = 4/3 μC\n\nCharge on smaller sphere = 4/3 μC ≈ 1.33 μC\nAnswer: A",
+   "explanation": "Total charge: Q_total = Q₁ + Q₂ = 8 − 4 = 4 μC\n\nAfter contact, both spheres are at the same potential:\nV₁ = V₂ → kQ₁'/r₁ = kQ₂'/r₂\nQ₁'/Q₂' = r₁/r₂ = 4/8 = 1/2\n\nSo: Q₁' = Q_total × r₁/(r₁ + r₂)\nQ₁' = 4 × 4/(4 + 8)\nQ₁' = 4 × 4/12\nQ₁' = 4/3 μC\n\nCharge on smaller sphere = 4/3 μC ≈ 1.33 μC",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   }
@@ -1584,7 +2124,7 @@
    ],
    "correctAnswer": "θ = cos⁻¹(2/3)",
    "hint": "The particle leaves when normal force N = 0. Apply energy conservation and Newton's 2nd law along the radial direction.",
-   "explanation": "Using energy conservation from top to angle θ:\nmgR(1 − cosθ) = ½mv²\nv² = 2gR(1 − cosθ) ... (1)\n\nAt angle θ, radial equation (centripetal):\nmg·cosθ − N = mv²/R\n\nParticle leaves when N = 0:\nmg·cosθ = mv²/R\nv² = gR·cosθ ... (2)\n\nFrom (1) and (2):\n2gR(1 − cosθ) = gR·cosθ\n2 − 2cosθ = cosθ\n2 = 3cosθ\ncosθ = 2/3\nθ = cos⁻¹(2/3) ≈ 48.19°\n\nAnswer: B",
+   "explanation": "Using energy conservation from top to angle θ:\nmgR(1 − cosθ) = ½mv²\nv² = 2gR(1 − cosθ) ... (1)\n\nAt angle θ, radial equation (centripetal):\nmg·cosθ − N = mv²/R\n\nParticle leaves when N = 0:\nmg·cosθ = mv²/R\nv² = gR·cosθ ... (2)\n\nFrom (1) and (2):\n2gR(1 − cosθ) = gR·cosθ\n2 − 2cosθ = cosθ\n2 = 3cosθ\ncosθ = 2/3\nθ = cos⁻¹(2/3) ≈ 48.19°",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1602,7 +2142,7 @@
    ],
    "correctAnswer": "F = 2.67 × 10⁻⁵ N (attractive)",
    "hint": "Force per unit length between parallel wires = μ₀I₁I₂/2πr. Near side attracts, far side repels. Net force is toward the wire.",
-   "explanation": "Force on near side (d = 0.05 m):\nF₁ = μ₀I₁I₂b/2πd = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.05)\n= (4π×10⁻⁷ × 10)/(2π × 0.05) = 4×10⁻⁵ N (attractive, same current direction)\n\nForce on far side (d + a = 0.15 m):\nF₂ = μ₀I₁I₂b/2π(d+a) = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.15)\n= 4×10⁻⁵/3 ≈ 1.33×10⁻⁵ N (repulsive)\n\nNet Force = F₁ − F₂ = 4×10⁻⁵ − 1.33×10⁻⁵ = 2.67×10⁻⁵ N (attractive)\nAnswer: C",
+   "explanation": "Force on near side (d = 0.05 m):\nF₁ = μ₀I₁I₂b/2πd = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.05)\n= (4π×10⁻⁷ × 10)/(2π × 0.05) = 4×10⁻⁵ N (attractive, same current direction)\n\nForce on far side (d + a = 0.15 m):\nF₂ = μ₀I₁I₂b/2π(d+a) = (4π×10⁻⁷ × 10 × 5 × 0.2)/(2π × 0.15)\n= 4×10⁻⁵/3 ≈ 1.33×10⁻⁵ N (repulsive)\n\nNet Force = F₁ − F₂ = 4×10⁻⁵ − 1.33×10⁻⁵ = 2.67×10⁻⁵ N (attractive)",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1620,7 +2160,7 @@
    ],
    "correctAnswer": "Increases by factor √2",
    "hint": "KE = eV₀ = ½mv². Radius r = mv/eB. Express r in terms of V₀.",
-   "explanation": "From energy conservation:\neV₀ = ½mv²\nv = √(2eV₀/m)\n\nRadius of circular motion:\nr = mv/(eB) = m√(2eV₀/m)/(eB)\nr = √(2mV₀/e)/B = (1/B)√(2mV₀/e)\n\nSo r ∝ √V₀\n\nWhen V₀ → 2V₀:\nr_new/r_old = √(2V₀/V₀) = √2\n\nThe radius increases by a factor of √2.\nAnswer: A",
+   "explanation": "From energy conservation:\neV₀ = ½mv²\nv = √(2eV₀/m)\n\nRadius of circular motion:\nr = mv/(eB) = m√(2eV₀/m)/(eB)\nr = √(2mV₀/e)/B = (1/B)√(2mV₀/e)\n\nSo r ∝ √V₀\n\nWhen V₀ → 2V₀:\nr_new/r_old = √(2V₀/V₀) = √2\n\nThe radius increases by a factor of √2.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1658,7 +2198,7 @@
    ],
    "correctAnswer": "v_solid/v_hollow = √(4/3)",
    "hint": "Use energy conservation: mgh = ½mv² + ½Iω², with v = Rω for rolling without slipping.",
-   "explanation": "For rolling without slipping: v = Rω\n\nSolid cylinder (I = MR²/2):\nMgh = ½Mv² + ½(MR²/2)(v/R)²\nMgh = ½Mv² + ¼Mv²\nMgh = (3/4)Mv²\nv_solid = √(4gh/3)\n\nHollow cylinder (I = MR²):\nMgh = ½Mv² + ½(MR²)(v/R)²\nMgh = ½Mv² + ½Mv²\nMgh = Mv²\nv_hollow = √(gh)\n\nRatio: v_solid/v_hollow = √(4gh/3)/√(gh) = √(4/3)\n\nAnswer: C",
+   "explanation": "For rolling without slipping: v = Rω\n\nSolid cylinder (I = MR²/2):\nMgh = ½Mv² + ½(MR²/2)(v/R)²\nMgh = ½Mv² + ¼Mv²\nMgh = (3/4)Mv²\nv_solid = √(4gh/3)\n\nHollow cylinder (I = MR²):\nMgh = ½Mv² + ½(MR²)(v/R)²\nMgh = ½Mv² + ½Mv²\nMgh = Mv²\nv_hollow = √(gh)\n\nRatio: v_solid/v_hollow = √(4gh/3)/√(gh) = √(4/3)",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1676,7 +2216,7 @@
    ],
    "correctAnswer": "KE_max = 2.2 eV, V₀ = 2.2 V",
    "hint": "E_photon = hc/λ. KE_max = E_photon − φ. Stopping potential = KE_max/e in volts.",
-   "explanation": "Photon energy:\nE = hc/λ = (6.626×10⁻³⁴ × 3×10⁸)/(200×10⁻⁹)\n= 1.9878×10⁻²⁵/2×10⁻⁷\n= 9.939×10⁻¹⁹ J\n= 9.939×10⁻¹⁹/(1.6×10⁻¹⁹) eV\n≈ 6.2 eV\n\nMaximum KE:\nKE_max = E − φ = 6.2 − 4.0 = 2.2 eV\n\nStopping potential:\neV₀ = KE_max\nV₀ = 2.2 V\n\nAnswer: D",
+   "explanation": "Photon energy:\nE = hc/λ = (6.626×10⁻³⁴ × 3×10⁸)/(200×10⁻⁹)\n= 1.9878×10⁻²⁵/2×10⁻⁷\n= 9.939×10⁻¹⁹ J\n= 9.939×10⁻¹⁹/(1.6×10⁻¹⁹) eV\n≈ 6.2 eV\n\nMaximum KE:\nKE_max = E − φ = 6.2 − 4.0 = 2.2 eV\n\nStopping potential:\neV₀ = KE_max\nV₀ = 2.2 V",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1694,7 +2234,7 @@
    ],
    "correctAnswer": "ω = 1000 rad/s, I_max = 1.0 A",
    "hint": "ω = 1/√(LC). Maximum current when all energy is in inductor: ½LI² = ½CV²",
-   "explanation": "Angular frequency:\nω = 1/√(LC) = 1/√(100×10⁻³ × 10×10⁻⁶)\n= 1/√(10⁻⁶)\n= 1/10⁻³\n= 1000 rad/s\n\nMaximum current (energy conservation):\nInitial energy in capacitor = ½CV²\n= ½ × 10×10⁻⁶ × (100)² = ½ × 10⁻⁵ × 10⁴ = 0.05 J\n\nAt max current, ½LI_max² = 0.05 J:\nI_max² = 2 × 0.05/(100×10⁻³) = 0.1/0.1 = 1\nI_max = 1.0 A\n\nAnswer: A",
+   "explanation": "Angular frequency:\nω = 1/√(LC) = 1/√(100×10⁻³ × 10×10⁻⁶)\n= 1/√(10⁻⁶)\n= 1/10⁻³\n= 1000 rad/s\n\nMaximum current (energy conservation):\nInitial energy in capacitor = ½CV²\n= ½ × 10×10⁻⁶ × (100)² = ½ × 10⁻⁵ × 10⁴ = 0.05 J\n\nAt max current, ½LI_max² = 0.05 J:\nI_max² = 2 × 0.05/(100×10⁻³) = 0.1/0.1 = 1\nI_max = 1.0 A",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   }
