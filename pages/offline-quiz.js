@@ -57,7 +57,7 @@ const OFFLINE_MOBILE_CSS = `
 const OfflineQuizPage = () => {
     const router = useRouter();
     const [step, setStep] = useState('select'); // select | select_sets | quiz | result
-    // Sirf bundled local bank (262 sawal, teeno subject). Pehle ye page
+    // Sirf bundled local bank (362 sawal, teeno subject). Pehle ye page
     // Firestore `questions` collection padhta tha, lekin rules use
     // server-only rakhte hain (answer key wahan hai) — production mein
     // woh fetch hamesha permission-denied hota tha. Ab koi jhootha
@@ -495,7 +495,7 @@ const OfflineQuizPage = () => {
 
             <style>{`
                 @keyframes spin { to { transform: rotate(360deg); } }
-                body { margin: 0; background: var(--app-bg); font-family: 'Inter', sans-serif; }
+                body { margin: 0; background: var(--app-bg-image), var(--app-bg); font-family: 'Inter', sans-serif; }
                 * { box-sizing: border-box; }
             ` + OFFLINE_MOBILE_CSS}</style>
         </main>
@@ -504,7 +504,7 @@ const OfflineQuizPage = () => {
 
 // ── Styles ────────────────────────────────────────────────────────────────
 const S = {
-    page: { minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-ink)', padding: '1rem' },
+    page: { minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)', padding: '1rem' },
     centered: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' },
     quizHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', maxWidth: '750px', margin: '0 auto 1.5rem', padding: '0.75rem 1rem', background: 'var(--app-card)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', border: '1px solid var(--app-border)' },
     backBtn: { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: 44, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-text)', borderRadius: '999px', padding: '8px 16px', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600 },

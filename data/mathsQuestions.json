@@ -59,16 +59,16 @@
    "subject": "Maths",
    "topic": "Complex Numbers and Quadratic Equations",
    "year": 2026,
-   "question": "If z = 3 + 4i, then |z| is:",
+   "question": "If z1 = 3 + 4i and z2 = 1 − i, then |z1/z2| is:",
    "options": [
-    "7",
-    "25",
+    "5/√2",
     "5",
-    "1"
+    "√2/5",
+    "25/2"
    ],
-   "correctAnswer": "5",
-   "hint": "|a + bi| = √(a² + b²).",
-   "explanation": "|z| = √(9 + 16) = √25 = 5.",
+   "correctAnswer": "5/√2",
+   "hint": "Use |z1/z2| = |z1|/|z2|.",
+   "explanation": "|z1| = 5 and |z2| = √2. Modulus of a quotient is the quotient of moduli: |z1/z2| = 5/√2.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -149,16 +149,16 @@
    "subject": "Maths",
    "topic": "Permutations and Combinations",
    "year": 2026,
-   "question": "The value of C(6, 2) is:",
+   "question": "A committee of 3 is to be chosen from 8 boys and 5 girls so that it contains at least 2 girls. The number of ways is:",
    "options": [
-    "30",
-    "36",
-    "12",
-    "15"
+    "80",
+    "90",
+    "100",
+    "110"
    ],
-   "correctAnswer": "15",
-   "hint": "C(n, r) = n!/(r!(n−r)!).",
-   "explanation": "C(6,2) = (6×5)/(2×1) = 15.",
+   "correctAnswer": "90",
+   "hint": "Split into cases by number of girls: exactly 2, or all 3.",
+   "explanation": "Cases: 2 girls + 1 boy: C(5,2)×C(8,1) = 10×8 = 80. 3 girls: C(5,3) = 10. Total = 80 + 10 = 90.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -185,16 +185,16 @@
    "subject": "Maths",
    "topic": "Binomial Theorem and Its Simple Applications",
    "year": 2026,
-   "question": "The number of terms in the expansion of (x + y)¹⁰ is:",
+   "question": "The coefficient of x⁷ in the expansion of (x + 2)¹⁰ is:",
    "options": [
-    "10",
-    "11",
-    "9",
-    "20"
+    "960",
+    "15360",
+    "120",
+    "7680"
    ],
-   "correctAnswer": "11",
-   "hint": "(a + b)ⁿ has n + 1 terms.",
-   "explanation": "n = 10, so terms = 11.",
+   "correctAnswer": "960",
+   "hint": "Use the general term and match the power of x.",
+   "explanation": "General term: C(10,r) x^(10−r) 2^r. For x⁷, r = 3: C(10,3)×2³ = 120×8 = 960.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -383,16 +383,16 @@
    "subject": "Maths",
    "topic": "Co-ordinate Geometry",
    "year": 2026,
-   "question": "The distance between points (1, 2) and (4, 6) is:",
+   "question": "Point P lies on the x-axis and is equidistant from A(1, 2) and B(4, 6). The coordinates of P are:",
    "options": [
-    "5",
-    "7",
-    "√7",
-    "25"
+    "(11/2, 0)",
+    "(5, 0)",
+    "(3, 0)",
+    "(7/2, 0)"
    ],
-   "correctAnswer": "5",
-   "hint": "Distance = √[(x₂−x₁)² + (y₂−y₁)²].",
-   "explanation": "√[(4−1)² + (6−2)²] = √(9 + 16) = 5.",
+   "correctAnswer": "(11/2, 0)",
+   "hint": "Set PA² = PB² with P = (x, 0) and solve.",
+   "explanation": "Let P = (x, 0). PA² = PB² gives (x−1)² + 4 = (x−4)² + 36, so 6x = 33 and x = 11/2.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -401,16 +401,16 @@
    "subject": "Maths",
    "topic": "Co-ordinate Geometry",
    "year": 2026,
-   "question": "The slope of the line joining (2, 3) and (6, 11) is:",
+   "question": "The equation of the line through (2, 3) perpendicular to the line joining (2, 3) and (6, 11) is:",
    "options": [
-    "1/2",
-    "2",
-    "4",
-    "8"
+    "x + 2y = 8",
+    "2x + y = 7",
+    "x − 2y = −4",
+    "2x − y = 1"
    ],
-   "correctAnswer": "2",
-   "hint": "Slope = (y₂ − y₁)/(x₂ − x₁).",
-   "explanation": "Slope = (11 − 3)/(6 − 2) = 8/4 = 2.",
+   "correctAnswer": "x + 2y = 8",
+   "hint": "Perpendicular slopes multiply to −1.",
+   "explanation": "Slope of the join = (11−3)/(6−2) = 2, so perpendicular slope is −1/2. Line: y − 3 = −(1/2)(x − 2), i.e. x + 2y = 8.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -599,16 +599,16 @@
    "subject": "Maths",
    "topic": "Trigonometry",
    "year": 2026,
-   "question": "The value of cos 120° is:",
+   "question": "If cos θ = −1/2 and θ lies in the third quadrant, the value of tan θ is:",
    "options": [
-    "−1/2",
-    "1/2",
-    "√3/2",
-    "−√3/2"
+    "−√3",
+    "√3",
+    "−1/√3",
+    "1/√3"
    ],
-   "correctAnswer": "−1/2",
-   "hint": "cos(180° − θ) = −cos θ.",
-   "explanation": "cos 120° = cos(180° − 60°) = −cos 60° = −1/2.",
+   "correctAnswer": "√3",
+   "hint": "Find the reference angle, then apply the quadrant sign of tan.",
+   "explanation": "cos θ = −1/2 gives reference angle 60°. In the third quadrant tan is positive, so tan θ = tan 60° = √3.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -1205,6 +1205,726 @@
    "explanation": "tan⁻¹(2)+tan⁻¹(3) has tangent (2+3)/(1-2·3)=-1. Each of tan⁻¹(2) and tan⁻¹(3) lies between π/4 and π/2, so their sum lies between π/2 and π, and therefore equals 3π/4. Adding tan⁻¹(1)=π/4 gives 3π/4+π/4=π. Common mistake: applying the addition formula for tan⁻¹ without checking the quadrant, which can shift the answer by π.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261228_math_001",
+   "subject": "Maths",
+   "topic": "Sets, Relations and Functions",
+   "year": 2026,
+   "question": "In a class of 60 students, 28 study Mathematics, 23 study Physics and 20 study Chemistry. 13 study Mathematics and Physics, 11 study Mathematics and Chemistry, 10 study Physics and Chemistry, and 6 study all three subjects. The number of students who study exactly two subjects is",
+   "options": [
+    "16",
+    "22",
+    "28",
+    "10"
+   ],
+   "correctAnswer": "16",
+   "hint": "Pairwise counts include the students who study all three subjects.",
+   "explanation": "Let the pairwise intersections include the triple intersection. Students studying exactly Mathematics and Physics = 13 - 6 = 7. Exactly Mathematics and Chemistry = 11 - 6 = 5. Exactly Physics and Chemistry = 10 - 6 = 4. Hence exactly two subjects = 7 + 5 + 4 = 16. Common mistake: adding 13 + 11 + 10 directly, which counts the 6 all-three students three times.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_002",
+   "subject": "Maths",
+   "topic": "Sets, Relations and Functions",
+   "year": 2026,
+   "question": "Let f(x) = (a x + 1)/(x - 2), where a is a real constant, be defined on its natural domain. If f(f(x)) = x for every x for which both sides are defined, then a equals",
+   "options": [
+    "-2",
+    "1",
+    "2",
+    "-1"
+   ],
+   "correctAnswer": "2",
+   "hint": "Compute f(f(x)) as a single fraction and compare it with x.",
+   "explanation": "f(f(x)) = [a(a x + 1)/(x - 2) + 1] / [(a x + 1)/(x - 2) - 2] = [(a^2 + 1)x + (a - 2)] / [(a - 2)x + 5]. For this to equal x identically, the coefficient of x in the denominator must be 0, so a - 2 = 0 and a = 2. Check: then the expression is 5x/5 = x. Common mistake: only matching the constant term and missing that the denominator must become constant.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_003",
+   "subject": "Maths",
+   "topic": "Complex Numbers and Quadratic Equations",
+   "year": 2026,
+   "question": "If alpha and beta are the roots of x^2 - 4x + 1 = 0, then alpha^6 + beta^6 equals",
+   "options": [
+    "1351",
+    "2700",
+    "2702",
+    "5404"
+   ],
+   "correctAnswer": "2702",
+   "hint": "Use the recurrence satisfied by S_n = alpha^n + beta^n.",
+   "explanation": "alpha + beta = 4 and alpha*beta = 1. Each root satisfies r^2 = 4r - 1, so S_n = alpha^n + beta^n satisfies S_n = 4 S_(n-1) - S_(n-2). With S_0 = 2 and S_1 = 4: S_2 = 14, S_3 = 52, S_4 = 194, S_5 = 724, S_6 = 4(724) - 194 = 2702. Common mistake: using S_0 = 1 instead of alpha^0 + beta^0 = 2.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_004",
+   "subject": "Maths",
+   "topic": "Complex Numbers and Quadratic Equations",
+   "year": 2026,
+   "question": "The value of ((sqrt(3) + i)/(1 - i))^12 is",
+   "options": [
+    "64",
+    "64i",
+    "-64i",
+    "-64"
+   ],
+   "correctAnswer": "-64",
+   "hint": "Write the quotient in modulus-argument form before raising to the power 12.",
+   "explanation": "|sqrt(3) + i| = 2 with argument pi/6, and |1 - i| = sqrt(2) with argument -pi/4. So the quotient has modulus 2/sqrt(2) = sqrt(2) and argument pi/6 - (-pi/4) = 5pi/12. Raising to 12: modulus (sqrt(2))^12 = 64 and argument 12 x 5pi/12 = 5pi, which is the negative real direction. Hence the value is -64. Common mistake: subtracting arguments in the wrong order, giving pi/6 - pi/4.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_005",
+   "subject": "Maths",
+   "topic": "Complex Numbers and Quadratic Equations",
+   "year": 2026,
+   "question": "Complex numbers z1 and z2 satisfy |z1| = 3, |z2| = 4 and |z1 - z2| = 5. Then |z1 + 2 z2| equals",
+   "options": [
+    "11",
+    "sqrt(41)",
+    "sqrt(73)",
+    "7"
+   ],
+   "correctAnswer": "sqrt(73)",
+   "hint": "Expand |z1 - z2|^2 to find Re(z1 * conjugate(z2)).",
+   "explanation": "|z1 - z2|^2 = |z1|^2 + |z2|^2 - 2 Re(z1 * conjugate(z2)), so 25 = 9 + 16 - 2 Re(z1 * conjugate(z2)), giving Re(z1 * conjugate(z2)) = 0. Then |z1 + 2 z2|^2 = |z1|^2 + 4|z2|^2 + 4 Re(z1 * conjugate(z2)) = 9 + 64 + 0 = 73, so |z1 + 2 z2| = sqrt(73). Common mistake: assuming z1 and z2 point in the same direction and simply adding moduli.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_006",
+   "subject": "Maths",
+   "topic": "Matrices and Determinants",
+   "year": 2026,
+   "question": "Let A = [[2, 1], [1, 3]]. If A^3 = m A + n I, where I is the 2x2 identity matrix, then m + n equals",
+   "options": [
+    "-5",
+    "45",
+    "5",
+    "-45"
+   ],
+   "correctAnswer": "-5",
+   "hint": "Use the Cayley-Hamilton theorem for A, then multiply by A once more.",
+   "explanation": "trace(A) = 5 and det(A) = 6 - 1 = 5, so Cayley-Hamilton gives A^2 - 5A + 5I = 0, i.e. A^2 = 5A - 5I. Multiplying by A: A^3 = 5A^2 - 5A = 5(5A - 5I) - 5A = 20A - 25I. Thus m = 20, n = -25 and m + n = -5. Common mistake: writing A^2 = 5A + 5I by dropping the sign of det(A) in the characteristic equation.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_007",
+   "subject": "Maths",
+   "topic": "Matrices and Determinants",
+   "year": 2026,
+   "question": "The roots (real or complex) of the equation det[[x, 1, 2], [2, x, 1], [1, 2, x]] = 0 are r1, r2, r3. Then r1^2 + r2^2 + r3^2 equals",
+   "options": [
+    "-12",
+    "12",
+    "6",
+    "36"
+   ],
+   "correctAnswer": "12",
+   "hint": "Expand the determinant into a cubic, then use Vieta's relations.",
+   "explanation": "Expanding along the first row: x(x^2 - 2) - 1(2x - 1) + 2(4 - x) = x^3 - 6x + 9. So r1 + r2 + r3 = 0 and r1 r2 + r2 r3 + r3 r1 = -6. Hence r1^2 + r2^2 + r3^2 = (r1 + r2 + r3)^2 - 2(r1 r2 + r2 r3 + r3 r1) = 0 - 2(-6) = 12. Common mistake: taking the pairwise sum as +6 instead of the coefficient -6 of x.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_008",
+   "subject": "Maths",
+   "topic": "Matrices and Determinants",
+   "year": 2026,
+   "question": "Let A = [[0, 2, -1], [-2, 0, 3], [1, -3, 0]]. The trace of adj(A) equals",
+   "options": [
+    "6",
+    "14",
+    "-14",
+    "10"
+   ],
+   "correctAnswer": "14",
+   "hint": "Each diagonal entry of adj(A) is the cofactor of the corresponding diagonal entry of A.",
+   "explanation": "The (1,1) cofactor is det[[0, 3], [-3, 0]] = 9. The (2,2) cofactor is det[[0, -1], [1, 0]] = 1. The (3,3) cofactor is det[[0, 2], [-2, 0]] = 4. Diagonal cofactors carry a + sign, so trace(adj(A)) = 9 + 1 + 4 = 14. Common mistake: concluding adj(A) has zero diagonal just because A does.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_009",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "The number of distinct arrangements of the letters of the word SUCCESS in which the two vowels are not adjacent is",
+   "options": [
+    "420",
+    "120",
+    "360",
+    "300"
+   ],
+   "correctAnswer": "300",
+   "hint": "Count all arrangements, then subtract those where U and E form a single block.",
+   "explanation": "SUCCESS has letters S x3, C x2, U, E: total arrangements = 7!/(3! 2!) = 420. If U and E are adjacent, treat them as one block: 6 objects with S x3, C x2 give 6!/(3! 2!) = 60 arrangements, and the block can be UE or EU, so 120 arrangements have adjacent vowels. Hence non-adjacent = 420 - 120 = 300. Common mistake: forgetting the two internal orders UE and EU of the vowel block.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_010",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "The number of solutions in integers of x1 + x2 + x3 + x4 = 12 with 1 <= xi <= 5 for each i is",
+   "options": [
+    "85",
+    "165",
+    "105",
+    "65"
+   ],
+   "correctAnswer": "85",
+   "hint": "Shift yi = xi - 1 first, then apply inclusion-exclusion for the upper bound.",
+   "explanation": "Put yi = xi - 1, so y1 + y2 + y3 + y4 = 8 with 0 <= yi <= 4. Without the upper bound there are C(8+3, 3) = C(11, 3) = 165 solutions. If one yi >= 5, write yi = zi + 5; the remaining sum is 3, giving C(6, 3) = 20 solutions, and there are 4 choices of i. Two variables cannot both exceed 4 since 5 + 5 > 8. So the count is 165 - 4 x 20 = 85. Common mistake: subtracting the upper-bound cases only once instead of once per variable.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_011",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "Twelve points lie on a circle and all triangles formed by joining them are considered. The number of these triangles none of whose sides is a side of the regular 12-gon is",
+   "options": [
+    "220",
+    "124",
+    "112",
+    "96"
+   ],
+   "correctAnswer": "112",
+   "hint": "Subtract triangles with exactly one polygon side and triangles with exactly two polygon sides.",
+   "explanation": "Total triangles = C(12, 3) = 220. Exactly two sides of the 12-gon: the vertices must be three consecutive vertices, giving 12 triangles. Exactly one side: choose the side in 12 ways; the third vertex must avoid the two endpoints and the two vertices adjacent to them, leaving 8 choices, giving 96 triangles. Hence triangles with no polygon side = 220 - 96 - 12 = 112. Common mistake: allowing the third vertex to be adjacent to an endpoint, which creates a second polygon side.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_012",
+   "subject": "Maths",
+   "topic": "Binomial Theorem and Its Simple Applications",
+   "year": 2026,
+   "question": "The coefficient of x^5 in the expansion of (x^3 - 2/x^2)^10 is",
+   "options": [
+    "-8064",
+    "8064",
+    "-4032",
+    "4032"
+   ],
+   "correctAnswer": "-8064",
+   "hint": "Write the general term and solve for the power of x first.",
+   "explanation": "The general term is C(10, r) (x^3)^(10-r) (-2/x^2)^r = C(10, r) (-2)^r x^(30 - 5r). Setting 30 - 5r = 5 gives r = 5. The coefficient is C(10, 5) (-2)^5 = 252 x (-32) = -8064. Common mistake: dropping the sign from (-2)^5.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_013",
+   "subject": "Maths",
+   "topic": "Binomial Theorem and Its Simple Applications",
+   "year": 2026,
+   "question": "The value of the sum over r = 0 to 12 of r^2 C(12, r) is",
+   "options": [
+    "49152",
+    "110592",
+    "147456",
+    "159744"
+   ],
+   "correctAnswer": "159744",
+   "hint": "Differentiate (1 + x)^12 twice, or split r^2 = r(r - 1) + r.",
+   "explanation": "r^2 = r(r - 1) + r. Now r(r - 1) C(12, r) = 12 x 11 C(10, r - 2), whose sum is 132 x 2^10, and r C(12, r) = 12 C(11, r - 1), whose sum is 12 x 2^11. Total = 132 x 1024 + 12 x 2048 = 135168 + 24576 = 159744. Common mistake: using only the r(r - 1) part and forgetting the extra r term.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_014",
+   "subject": "Maths",
+   "topic": "Sequence and Series",
+   "year": 2026,
+   "question": "For an arithmetic progression, the sum of the first 7 terms is 77 and the sum of the first 13 terms is 260. The sum of the first 20 terms is",
+   "options": [
+    "590",
+    "610",
+    "630",
+    "520"
+   ],
+   "correctAnswer": "610",
+   "hint": "Write S_n = (n/2)(2a + (n - 1)d) for n = 7 and n = 13 and solve for a and d.",
+   "explanation": "S_7 = (7/2)(2a + 6d) = 77 gives a + 3d = 11. S_13 = (13/2)(2a + 12d) = 260 gives a + 6d = 20. Subtracting, 3d = 9, so d = 3 and a = 2. Then S_20 = (20/2)(4 + 19 x 3) = 10 x 61 = 610. Common mistake: using S_n = (n/2)(2a + n d), i.e. one extra d.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_015",
+   "subject": "Maths",
+   "topic": "Sequence and Series",
+   "year": 2026,
+   "question": "The value of the sum over k = 1 to 9 of k/(k + 1)! is",
+   "options": [
+    "1 - 1/9!",
+    "1/9!",
+    "1 - 1/10!",
+    "9/10!"
+   ],
+   "correctAnswer": "1 - 1/10!",
+   "hint": "Write k/(k + 1)! as a difference of two reciprocal factorials.",
+   "explanation": "k/(k + 1)! = [(k + 1) - 1]/(k + 1)! = 1/k! - 1/(k + 1)!. The sum telescopes: (1/1! - 1/2!) + (1/2! - 1/3!) + ... + (1/9! - 1/10!) = 1 - 1/10!. Common mistake: stopping the telescoping at 1/9! instead of 1/10!.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_016",
+   "subject": "Maths",
+   "topic": "Sequence and Series",
+   "year": 2026,
+   "question": "The value of 1^2 - 2^2 + 3^2 - 4^2 + ... - 20^2 is",
+   "options": [
+    "210",
+    "-190",
+    "-220",
+    "-210"
+   ],
+   "correctAnswer": "-210",
+   "hint": "Pair consecutive terms: (2m - 1)^2 - (2m)^2 = -(4m - 1).",
+   "explanation": "Grouping in pairs for m = 1 to 10: (2m - 1)^2 - (2m)^2 = -4m + 1. Summing, -4(1 + 2 + ... + 10) + 10 = -4 x 55 + 10 = -210. Common mistake: getting the sign of each pair wrong, since the even square is larger.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_017",
+   "subject": "Maths",
+   "topic": "Limit, Continuity and Differentiability",
+   "year": 2026,
+   "question": "The limit as x tends to 0 of (ln(1 + x) - x + x^2/2)/x^3 equals",
+   "options": [
+    "-1/3",
+    "1/3",
+    "1/6",
+    "0"
+   ],
+   "correctAnswer": "1/3",
+   "hint": "Use the Taylor expansion of ln(1 + x) up to the x^3 term.",
+   "explanation": "ln(1 + x) = x - x^2/2 + x^3/3 - x^4/4 + ... for small x. So ln(1 + x) - x + x^2/2 = x^3/3 - x^4/4 + ..., and dividing by x^3 gives 1/3 - x/4 + ..., which tends to 1/3. Common mistake: taking the x^3 coefficient of ln(1 + x) as 1/6, confusing it with the sine series.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_018",
+   "subject": "Maths",
+   "topic": "Limit, Continuity and Differentiability",
+   "year": 2026,
+   "question": "Let f(x) = |x^2 - 3x + 2| + |x - 1|. The number of points at which f is not differentiable is",
+   "options": [
+    "1",
+    "0",
+    "2",
+    "3"
+   ],
+   "correctAnswer": "2",
+   "hint": "Check the left-hand and right-hand derivatives at x = 1 and x = 2 separately.",
+   "explanation": "x^2 - 3x + 2 = (x - 1)(x - 2), so the only possible non-differentiable points are x = 1 and x = 2. At x = 1: left derivative = (2x - 3) - 1 = -2, right derivative = -(2x - 3) + 1 = 2, so f is not differentiable. At x = 2: left derivative = -(2x - 3) + 1 = 0, right derivative = (2x - 3) + 1 = 2, so f is not differentiable there either. Hence 2 points. Common mistake: assuming the two modulus terms cancel at x = 1 without computing both one-sided derivatives.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_019",
+   "subject": "Maths",
+   "topic": "Limit, Continuity and Differentiability",
+   "year": 2026,
+   "question": "Let f(x) = x^3 - 3x^2 - 9x + 5 on the interval [-2, 4]. The difference between the maximum value and the minimum value of f on this interval is",
+   "options": [
+    "22",
+    "27",
+    "37",
+    "32"
+   ],
+   "correctAnswer": "32",
+   "hint": "Evaluate f at the critical points and at both endpoints.",
+   "explanation": "f'(x) = 3x^2 - 6x - 9 = 3(x - 3)(x + 1), so critical points are x = -1 and x = 3. Values: f(-2) = 3, f(-1) = 10, f(3) = -22, f(4) = -15. Maximum is 10, minimum is -22, difference = 10 - (-22) = 32. Common mistake: checking only the critical points and ignoring the endpoints, or reporting 10 - 22 with a sign slip.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_020",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "The value of the integral from x = -1 to 1 of x^2/(1 + e^x) dx is",
+   "options": [
+    "2/3",
+    "0",
+    "1/6",
+    "1/3"
+   ],
+   "correctAnswer": "1/3",
+   "hint": "Use the substitution x -> -x and add the two forms of the integral.",
+   "explanation": "Let I be the integral. Substituting x -> -x gives I = integral from -1 to 1 of x^2/(1 + e^(-x)) dx = integral of x^2 e^x/(1 + e^x) dx. Adding: 2I = integral from -1 to 1 of x^2 dx = 2/3. Hence I = 1/3. Common mistake: calling the integrand odd and answering 0; x^2 is even and the denominator breaks the symmetry.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_021",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "The value of the integral from x = 0 to 1 of x^4 (1 - x)^4 dx is",
+   "options": [
+    "1/630",
+    "1/126",
+    "1/252",
+    "1/720"
+   ],
+   "correctAnswer": "1/630",
+   "hint": "Expand (1 - x)^4 or use the beta-integral pattern integral of x^m (1 - x)^n = m! n!/(m + n + 1)!.",
+   "explanation": "Expanding, x^4(1 - x)^4 = x^4 - 4x^5 + 6x^6 - 4x^7 + x^8. Integrating from 0 to 1: 1/5 - 4/6 + 6/7 - 4/8 + 1/9 = 1/630. Equivalently the beta value is 4! 4!/9! = 576/362880 = 1/630. Common mistake: using 4! 4!/8! and forgetting the +1 in (m + n + 1)!.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_022",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "The area enclosed between the curves y = sqrt(x) and y = x/2 is",
+   "options": [
+    "4/3",
+    "8/3",
+    "2/3",
+    "16/3"
+   ],
+   "correctAnswer": "4/3",
+   "hint": "Find the intersection points first, then integrate top curve minus bottom curve.",
+   "explanation": "sqrt(x) = x/2 gives x = x^2/4, so x = 0 or x = 4. On [0, 4], sqrt(x) >= x/2. Area = integral from 0 to 4 of (sqrt(x) - x/2) dx = [(2/3) x^(3/2) - x^2/4] from 0 to 4 = 16/3 - 4 = 4/3. Common mistake: integrating from 0 to 2, taking the y-value of intersection as the x-limit.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_023",
+   "subject": "Maths",
+   "topic": "Differential Equations",
+   "year": 2026,
+   "question": "The solution of dy/dx - y tan x = sec x with y(0) = 1 satisfies y(pi/3) equal to",
+   "options": [
+    "1 + pi/3",
+    "2 + 2pi/3",
+    "2 - 2pi/3",
+    "4 + 2pi/3"
+   ],
+   "correctAnswer": "2 + 2pi/3",
+   "hint": "Multiply by the integrating factor cos x and notice the derivative of y cos x.",
+   "explanation": "The integrating factor is e^(-integral tan x dx) = cos x. Multiplying: cos x dy/dx - y sin x = 1, i.e. d/dx (y cos x) = 1. So y cos x = x + C. y(0) = 1 gives C = 1. At x = pi/3, cos x = 1/2, so y = (pi/3 + 1)/(1/2) = 2 + 2pi/3. Common mistake: using sec x as the integrating factor, which flips the sign in the exponent.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_024",
+   "subject": "Maths",
+   "topic": "Differential Equations",
+   "year": 2026,
+   "question": "The solution of dy/dx = x y + x + y + 1 with y(0) = 0 satisfies y(1) equal to",
+   "options": [
+    "e^(3/2)",
+    "e - 1",
+    "e^(3/2) - 1",
+    "e^2 - 1"
+   ],
+   "correctAnswer": "e^(3/2) - 1",
+   "hint": "Factorise the right-hand side as (x + 1)(y + 1) and separate variables.",
+   "explanation": "dy/dx = (x + 1)(y + 1), so dy/(y + 1) = (x + 1) dx. Integrating: ln|y + 1| = x^2/2 + x + C. y(0) = 0 gives C = 0. At x = 1: ln(y + 1) = 3/2, so y = e^(3/2) - 1. Common mistake: forgetting to subtract 1 after exponentiating.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_025",
+   "subject": "Maths",
+   "topic": "Differential Equations",
+   "year": 2026,
+   "question": "The solution of dy/dx + y/x = x y^2 with y(1) = 1/2 satisfies y(2) equal to",
+   "options": [
+    "1/4",
+    "1/2",
+    "1",
+    "2/3"
+   ],
+   "correctAnswer": "1/2",
+   "hint": "Divide by y^2 and substitute t = 1/y to get a linear equation.",
+   "explanation": "Dividing by y^2: (1/y^2) dy/dx + 1/(x y) = x. With t = 1/y, dt/dx = -(1/y^2) dy/dx, so -dt/dx + t/x = x, i.e. dt/dx - t/x = -x. The integrating factor is 1/x, giving d/dx (t/x) = -1, so t/x = -x + C. y(1) = 1/2 gives t(1) = 2, so 2 = -1 + C and C = 3. At x = 2: t/2 = 1, t = 2, hence y(2) = 1/2. Common mistake: missing the minus sign in dt/dx = -(1/y^2) dy/dx.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_026",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "The length of the tangent drawn from the point (7, 7) to the circle x^2 + y^2 - 4x - 6y - 12 = 0 is",
+   "options": [
+    "sqrt(41)",
+    "5",
+    "4",
+    "sqrt(57)"
+   ],
+   "correctAnswer": "4",
+   "hint": "Complete the square to get the centre and radius, then use tangent^2 = (distance to centre)^2 - r^2.",
+   "explanation": "Completing squares: (x - 2)^2 + (y - 3)^2 = 12 + 4 + 9 = 25, so centre is (2, 3) and radius is 5. Distance from (7, 7) to the centre is sqrt(25 + 16) = sqrt(41). Tangent length = sqrt(41 - 25) = sqrt(16) = 4. Common mistake: reporting sqrt(41), the distance to the centre, as the tangent length.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_027",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "The shortest distance from the parabola y^2 = 12x to the line x + y + 4 = 0 is",
+   "options": [
+    "sqrt(2)",
+    "1/sqrt(2)",
+    "4/sqrt(2)",
+    "1/2"
+   ],
+   "correctAnswer": "1/sqrt(2)",
+   "hint": "Parametrise the parabola as (3t^2, 6t) and minimise the distance expression.",
+   "explanation": "Points on y^2 = 12x are (3t^2, 6t). The signed distance numerator is 3t^2 + 6t + 4 = 3(t + 1)^2 + 1, which is always positive and minimum 1 at t = -1. Dividing by sqrt(1^2 + 1^2) = sqrt(2), the shortest distance is 1/sqrt(2), attained at (3, -6). Common mistake: using the distance from the vertex (0, 0) to the line instead of minimising over the whole parabola.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_028",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "The locus of the midpoints of all chords of the circle x^2 + y^2 = 25 which pass through the point (3, 4) is",
+   "options": [
+    "x^2 + y^2 = 6x + 8y",
+    "x^2 + y^2 = 3x + 4y",
+    "3x + 4y = 25",
+    "x^2 + y^2 - 3x - 4y = 25"
+   ],
+   "correctAnswer": "x^2 + y^2 = 3x + 4y",
+   "hint": "For midpoint (h, k), the chord equation is T = S1.",
+   "explanation": "For midpoint (h, k) of a chord of x^2 + y^2 = 25, the chord is h x + k y = h^2 + k^2 (from T = S1). Since the chord passes through (3, 4): 3h + 4k = h^2 + k^2. Replacing (h, k) by (x, y), the locus is x^2 + y^2 = 3x + 4y. Common mistake: writing the chord as h x + k y = 25, which is the tangent/chord-of-contact form, not the midpoint form.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_029",
+   "subject": "Maths",
+   "topic": "Three-Dimensional Geometry",
+   "year": 2026,
+   "question": "The distance from the origin to the plane through the points (1, 0, 2), (2, -1, 1) and (1, 2, 3) is",
+   "options": [
+    "5/6",
+    "sqrt(6)/5",
+    "5/sqrt(3)",
+    "5/sqrt(6)"
+   ],
+   "correctAnswer": "5/sqrt(6)",
+   "hint": "Take the cross product of two edge vectors as the plane normal.",
+   "explanation": "Edge vectors are (2,-1,1) - (1,0,2) = (1,-1,-1) and (1,2,3) - (1,0,2) = (0,2,1). Their cross product is (1,-1,2), so the plane is (x - 1) - y + 2(z - 2) = 0, i.e. x - y + 2z = 5. Distance from the origin = |5|/sqrt(1 + 1 + 4) = 5/sqrt(6). Common mistake: dividing by 1 + 1 + 4 = 6 instead of sqrt(6).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_030",
+   "subject": "Maths",
+   "topic": "Three-Dimensional Geometry",
+   "year": 2026,
+   "question": "The reflection of the point (1, 2, 3) in the plane x + y + z = 9 is",
+   "options": [
+    "(2, 3, 4)",
+    "(4, 5, 6)",
+    "(3, 4, 4)",
+    "(3, 4, 5)"
+   ],
+   "correctAnswer": "(3, 4, 5)",
+   "hint": "Move from the point along the normal (1, 1, 1) by twice the signed distance factor.",
+   "explanation": "For point (1, 2, 3), x + y + z = 6, which is 3 less than 9. The reflection is (1,2,3) + 2 x [(9 - 6)/(1 + 1 + 1)] (1,1,1) = (1,2,3) + 2(1,1,1) = (3, 4, 5). Check: the midpoint (2, 3, 4) satisfies 2 + 3 + 4 = 9, so it lies on the plane. Common mistake: moving only to the plane, giving the foot (2, 3, 4), instead of reflecting through it.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_031",
+   "subject": "Maths",
+   "topic": "Three-Dimensional Geometry",
+   "year": 2026,
+   "question": "The distance from the point (1, 2, 3) to the line r = (0, 1, 0) + t(1, 1, 1) is",
+   "options": [
+    "2 sqrt(6)/3",
+    "sqrt(6)/3",
+    "2 sqrt(3)/3",
+    "4/3"
+   ],
+   "correctAnswer": "2 sqrt(6)/3",
+   "hint": "Project the vector from a point on the line to (1, 2, 3) onto the direction (1, 1, 1) to find the foot.",
+   "explanation": "The vector from (0, 1, 0) to (1, 2, 3) is (1, 1, 3). Its projection parameter along (1, 1, 1) is t = [(1,1,3) . (1,1,1)]/3 = 5/3, so the foot is (5/3, 8/3, 5/3). The difference from (1, 2, 3) is (-2/3, -2/3, 4/3), whose length is sqrt(4/9 + 4/9 + 16/9) = sqrt(24)/3 = 2 sqrt(6)/3. Common mistake: using t = 5 instead of dividing by |(1,1,1)|^2 = 3.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_032",
+   "subject": "Maths",
+   "topic": "Vector Algebra",
+   "year": 2026,
+   "question": "If a = (2, -1, 2) and b = (1, 2, -2), the area of the parallelogram with adjacent sides a and b is",
+   "options": [
+    "sqrt(65)",
+    "sqrt(65)/2",
+    "9",
+    "sqrt(41)"
+   ],
+   "correctAnswer": "sqrt(65)",
+   "hint": "The area is |a x b|; compute the cross product component by component.",
+   "explanation": "a x b = ((-1)(-2) - (2)(2), (2)(1) - (2)(-2), (2)(2) - (-1)(1)) = (-2, 6, 5). Its magnitude is sqrt(4 + 36 + 25) = sqrt(65), which is the parallelogram area. Common mistake: halving the result, which would give the triangle area instead.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_033",
+   "subject": "Maths",
+   "topic": "Vector Algebra",
+   "year": 2026,
+   "question": "Unit vectors a and b have angle 120 degrees between them. Then |2a - b| equals",
+   "options": [
+    "sqrt(3)",
+    "3",
+    "sqrt(5)",
+    "sqrt(7)"
+   ],
+   "correctAnswer": "sqrt(7)",
+   "hint": "Square the magnitude and use a . b = cos(120 degrees) = -1/2.",
+   "explanation": "|2a - b|^2 = 4|a|^2 + |b|^2 - 4(a . b) = 4 + 1 - 4(-1/2) = 7. Hence |2a - b| = sqrt(7). Common mistake: using a . b = +1/2, i.e. taking cos(60 degrees) instead of cos(120 degrees).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_034",
+   "subject": "Maths",
+   "topic": "Vector Algebra",
+   "year": 2026,
+   "question": "The volume of the tetrahedron with vertices (0, 0, 0), (1, 2, 0), (0, 1, 3) and (2, 0, 1) is",
+   "options": [
+    "13/2",
+    "13/3",
+    "13/6",
+    "26/3"
+   ],
+   "correctAnswer": "13/6",
+   "hint": "Volume = (1/6) |scalar triple product| of the three edge vectors from one vertex.",
+   "explanation": "Edge vectors from the origin are (1, 2, 0), (0, 1, 3), (2, 0, 1). Their scalar triple product is the determinant |1 2 0; 0 1 3; 2 0 1| = 1(1 - 0) - 2(0 - 6) + 0 = 13. Volume = 13/6. Common mistake: dividing by 2 or 3 instead of 6, confusing tetrahedron volume with parallelepiped volume.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_035",
+   "subject": "Maths",
+   "topic": "Statistics and Probability",
+   "year": 2026,
+   "question": "A biased coin shows heads with probability 1/3. In 5 independent tosses, the probability of exactly 2 heads is",
+   "options": [
+    "80/243",
+    "40/243",
+    "80/81",
+    "10/243"
+   ],
+   "correctAnswer": "80/243",
+   "hint": "Use the binomial term C(5, 2) p^2 (1 - p)^3.",
+   "explanation": "P(exactly 2 heads) = C(5, 2) (1/3)^2 (2/3)^3 = 10 x (1/9) x (8/27) = 80/243. Common mistake: omitting the factor (2/3)^3 for the three tails.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_036",
+   "subject": "Maths",
+   "topic": "Statistics and Probability",
+   "year": 2026,
+   "question": "Group A has 10 observations with mean 5 and variance 4. Group B has 15 observations with mean 10 and variance 9. The variance of all 25 observations combined is",
+   "options": [
+    "7",
+    "6.5",
+    "19",
+    "13"
+   ],
+   "correctAnswer": "13",
+   "hint": "First find the combined mean, then add within-group variance and squared deviation of each group mean.",
+   "explanation": "Combined mean = (10 x 5 + 15 x 10)/25 = 8. Combined variance = [10(4 + (5 - 8)^2) + 15(9 + (10 - 8)^2)]/25 = [10 x 13 + 15 x 13]/25 = 13. Common mistake: averaging the two variances, which ignores that the group means differ from the combined mean.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_037",
+   "subject": "Maths",
+   "topic": "Statistics and Probability",
+   "year": 2026,
+   "question": "Two cards are drawn at random without replacement from a standard 52-card deck. Given that at least one of them is a king, the probability that both are kings is",
+   "options": [
+    "1/221",
+    "1/33",
+    "6/52",
+    "1/17"
+   ],
+   "correctAnswer": "1/33",
+   "hint": "Restrict the sample space to pairs containing at least one king.",
+   "explanation": "Pairs with both kings: C(4, 2) = 6. Pairs with at least one king: C(52, 2) - C(48, 2) = 1326 - 1128 = 198. So the conditional probability is 6/198 = 1/33. Common mistake: answering 6/C(52, 2), the unconditional probability, and ignoring the given condition.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_038",
+   "subject": "Maths",
+   "topic": "Trigonometry",
+   "year": 2026,
+   "question": "The sum of all solutions of cos 2x + sin x = 1 in the interval [0, 2 pi] is",
+   "options": [
+    "3 pi",
+    "4 pi",
+    "7 pi/2",
+    "5 pi/2"
+   ],
+   "correctAnswer": "4 pi",
+   "hint": "Replace cos 2x by 1 - 2 sin^2 x and factorise in sin x.",
+   "explanation": "cos 2x = 1 - 2 sin^2 x, so the equation becomes 1 - 2 sin^2 x + sin x = 1, i.e. sin x (1 - 2 sin x) = 0. So sin x = 0 gives x = 0, pi, 2 pi, and sin x = 1/2 gives x = pi/6, 5 pi/6. Sum = 0 + pi + 2 pi + pi/6 + 5 pi/6 = 4 pi. Common mistake: dropping the endpoint solutions x = 0 and x = 2 pi even though the interval is closed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_039",
+   "subject": "Maths",
+   "topic": "Trigonometry",
+   "year": 2026,
+   "question": "A triangle has sides 5, 6 and 7. Its area is",
+   "options": [
+    "6 sqrt(6)",
+    "15",
+    "6 sqrt(3)",
+    "12 sqrt(6)"
+   ],
+   "correctAnswer": "6 sqrt(6)",
+   "hint": "Use Heron's formula with semi-perimeter s = 9.",
+   "explanation": "s = (5 + 6 + 7)/2 = 9. Area = sqrt(s(s - 5)(s - 6)(s - 7)) = sqrt(9 x 4 x 3 x 2) = sqrt(216) = 6 sqrt(6). Common mistake: using s = 18, the full perimeter, in Heron's formula.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_math_040",
+   "subject": "Maths",
+   "topic": "Trigonometry",
+   "year": 2026,
+   "question": "The value of sin^(-1)(3/5) + cos^(-1)(12/13) is",
+   "options": [
+    "sin^(-1)(33/65)",
+    "cos^(-1)(56/65)",
+    "sin^(-1)(56/65)",
+    "sin^(-1)(63/65)"
+   ],
+   "correctAnswer": "sin^(-1)(56/65)",
+   "hint": "Let A = sin^(-1)(3/5) and B = cos^(-1)(12/13); compute sin(A + B) and check the range.",
+   "explanation": "sin A = 3/5 so cos A = 4/5; cos B = 12/13 so sin B = 5/13. Then sin(A + B) = sin A cos B + cos A sin B = (3/5)(12/13) + (4/5)(5/13) = 36/65 + 20/65 = 56/65. Since A and B are both acute and A + B is less than pi/2 (sin(A + B) < 1 with cos(A + B) = 33/65 > 0), A + B = sin^(-1)(56/65). Common mistake: swapping sin B and cos B when applying the addition formula.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
   }
  ],
  "2024": [
@@ -1222,7 +1942,7 @@
    ],
    "correctAnswer": "π²/4",
    "hint": "Use the property: ∫₀^π f(x)dx = ∫₀^π f(π−x)dx. Add the two forms to simplify.",
-   "explanation": "Let I = ∫₀^π x·sinx/(1 + cos²x) dx\n\nUsing property: ∫₀^a f(x)dx = ∫₀^a f(a−x)dx with a = π:\nI = ∫₀^π (π−x)·sin(π−x)/(1 + cos²(π−x)) dx\n= ∫₀^π (π−x)·sinx/(1 + cos²x) dx\n\nAdding both forms:\n2I = ∫₀^π π·sinx/(1 + cos²x) dx\n= π∫₀^π sinx/(1 + cos²x) dx\n\nLet u = cosx, du = −sinx dx\nWhen x=0, u=1; when x=π, u=−1\n\n2I = π∫₁^(−1) (−du)/(1+u²) = π∫_(−1)^1 du/(1+u²)\n= π[arctan(u)]_(−1)^1\n= π[π/4 − (−π/4)]\n= π × π/2 = π²/2\n\nI = π²/4\nAnswer: B",
+   "explanation": "Let I = ∫₀^π x·sinx/(1 + cos²x) dx\n\nUsing property: ∫₀^a f(x)dx = ∫₀^a f(a−x)dx with a = π:\nI = ∫₀^π (π−x)·sin(π−x)/(1 + cos²(π−x)) dx\n= ∫₀^π (π−x)·sinx/(1 + cos²x) dx\n\nAdding both forms:\n2I = ∫₀^π π·sinx/(1 + cos²x) dx\n= π∫₀^π sinx/(1 + cos²x) dx\n\nLet u = cosx, du = −sinx dx\nWhen x=0, u=1; when x=π, u=−1\n\n2I = π∫₁^(−1) (−du)/(1+u²) = π∫_(−1)^1 du/(1+u²)\n= π[arctan(u)]_(−1)^1\n= π[π/4 − (−π/4)]\n= π × π/2 = π²/2\n\nI = π²/4",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1234,13 +1954,13 @@
    "question": "Let z = x + iy be a complex number satisfying |z − 3i| = |z + i|. The locus of z in the Argand plane is:\n\nIf additionally arg(z − 1) = π/4, find z.",
    "options": [
     "y = −1, z = 1 + 0i",
-    "Locus: y = 1; z = 1 + i",
+    "Locus: y = 1; z = 3 + i",
     "Locus: y = 1; z = 2+i",
     "Locus: y = 1; z = 1+i when arg(z−1) = π/4"
    ],
    "correctAnswer": "Locus: y = 1; z = 2+i",
    "hint": "|z−3i| = |z+i| means equidistant from (0,3) and (0,−1). Perpendicular bisector of these points is y = 1.",
-   "explanation": "Condition 1: |z − 3i| = |z + i|\nPoint P(x,y) is equidistant from A(0,3) and B(0,−1)\n\nPerpendicular bisector of AB:\nMidpoint of AB = (0, 1)\nAB is vertical, so bisector is horizontal: y = 1\n\nLocus: y = 1 → z = x + i\n\nCondition 2: arg(z − 1) = π/4\nz − 1 = (x−1) + i\narg = arctan(1/(x−1)) = π/4\n→ 1/(x−1) = tan(π/4) = 1\n→ x − 1 = 1 → x = 2\n\nSo z = 2 + i\nAnswer: C",
+   "explanation": "Condition 1: |z − 3i| = |z + i|\nPoint P(x,y) is equidistant from A(0,3) and B(0,−1)\n\nPerpendicular bisector of AB:\nMidpoint of AB = (0, 1)\nAB is vertical, so bisector is horizontal: y = 1\n\nLocus: y = 1 → z = x + i\n\nCondition 2: arg(z − 1) = π/4\nz − 1 = (x−1) + i\narg = arctan(1/(x−1)) = π/4\n→ 1/(x−1) = tan(π/4) = 1\n→ x − 1 = 1 → x = 2\n\nSo z = 2 + i",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1251,14 +1971,14 @@
    "year": 2024,
    "question": "A pair of dice is thrown. Event A = sum of numbers on dice is 7. Event B = at least one die shows 3.\n\nAre A and B independent? Find P(A∩B) and verify.",
    "options": [
-    "P(A∩B) = 1/18, Independent (P(A)×P(B) = 1/18)",
+    "P(A∩B) = 5/36, Independent",
     "P(A∩B) = 1/6, Dependent",
     "P(A∩B) = 1/12, Independent",
     "P(A∩B) = 2/36, Not independent"
    ],
    "correctAnswer": "P(A∩B) = 2/36, Not independent",
    "hint": "P(A) = 6/36 = 1/6. P(B) = 11/36. Check if P(A∩B) = P(A)×P(B).",
-   "explanation": "P(A) = 6/36 = 1/6 (sum 7). P(B) = 11/36 (at least one 3). A∩B = {(3,4), (4,3)}, so P(A∩B) = 2/36 = 1/18 = 12/216. P(A)·P(B) = (1/6)(11/36) = 11/216 ≠ 12/216, so A and B are not independent. Answer: D",
+   "explanation": "P(A) = 6/36 = 1/6 (sum 7). P(B) = 11/36 (at least one 3). A∩B = {(3,4), (4,3)}, so P(A∩B) = 2/36 = 1/18 = 12/216. P(A)·P(B) = (1/6)(11/36) = 11/216 ≠ 12/216, so A and B are not independent.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1276,7 +1996,7 @@
    ],
    "correctAnswer": "200",
    "hint": "A number is divisible by 4 if its last two digits form a number divisible by 4. List valid last-2-digit pairs from {1..7} with no repetition.",
-   "explanation": "For divisibility by 4, last two digits must form a number divisible by 4.\n\nPossible last-2-digit combos from {1,2,3,4,5,6,7} with no repetition, divisible by 4:\n12, 16, 24, 32, 36, 52, 56, 64, 72, 76\n\nCount = 10 valid endings (check each: 12÷4=3✓, 16÷4=4✓, 24÷4=6✓, 32÷4=8✓, 36÷4=9✓, 52÷4=13✓, 56÷4=14✓, 64÷4=16✓, 72÷4=18✓, 76÷4=19✓)\n\nFor each valid ending, the remaining 2 digits of the 4-digit number are chosen from the remaining 5 digits (7 − 2 used):\n= 5 × 4 = 20 ways\n\nTotal = 10 × 20 = 200\nAnswer: A",
+   "explanation": "For divisibility by 4, last two digits must form a number divisible by 4.\n\nPossible last-2-digit combos from {1,2,3,4,5,6,7} with no repetition, divisible by 4:\n12, 16, 24, 32, 36, 52, 56, 64, 72, 76\n\nCount = 10 valid endings (check each: 12÷4=3✓, 16÷4=4✓, 24÷4=6✓, 32÷4=8✓, 36÷4=9✓, 52÷4=13✓, 56÷4=14✓, 64÷4=16✓, 72÷4=18✓, 76÷4=19✓)\n\nFor each valid ending, the remaining 2 digits of the 4-digit number are chosen from the remaining 5 digits (7 − 2 used):\n= 5 × 4 = 20 ways\n\nTotal = 10 × 20 = 200",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1313,8 +2033,8 @@
     "1 critical point, which is a local minimum"
    ],
    "correctAnswer": "1 critical point, which is a point of inflection (neither max nor min)",
-   "hint": "Compute f'(x) and find its discriminant. If discriminant < 0, only one real critical point exists.",
-   "explanation": "f(x) = x³ − 3x² + 3x + 7\n\nf'(x) = 3x² − 6x + 3 = 3(x² − 2x + 1) = 3(x−1)²\n\nSetting f'(x) = 0:\n3(x−1)² = 0 → x = 1 (only one critical point, repeated)\n\nf''(x) = 6x − 6\nf''(1) = 6(1) − 6 = 0\n\nSince f''(1) = 0, the second derivative test is inconclusive.\n\nCheck sign of f'(x) = 3(x−1)² ≥ 0 for all x.\nf'(x) does NOT change sign at x = 1 (positive on both sides).\n\nTherefore x = 1 is a POINT OF INFLECTION (not a local max or min).\nf is monotonically non-decreasing everywhere.\n\nAnswer: C",
+   "hint": "Compute f'(x) and check whether it is a perfect square; a repeated root means one critical point.",
+   "explanation": "f(x) = x³ − 3x² + 3x + 7\n\nf'(x) = 3x² − 6x + 3 = 3(x² − 2x + 1) = 3(x−1)²\n\nSetting f'(x) = 0:\n3(x−1)² = 0 → x = 1 (only one critical point, repeated)\n\nf''(x) = 6x − 6\nf''(1) = 6(1) − 6 = 0\n\nSince f''(1) = 0, the second derivative test is inconclusive.\n\nCheck sign of f'(x) = 3(x−1)² ≥ 0 for all x.\nf'(x) does NOT change sign at x = 1 (positive on both sides).\n\nTherefore x = 1 is a POINT OF INFLECTION (not a local max or min).\nf is monotonically non-decreasing everywhere.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1332,7 +2052,7 @@
    ],
    "correctAnswer": "π/3",
    "hint": "Eliminate n from both equations. Get a quadratic in l/m. Use the formula for angle between lines.",
-   "explanation": "From equation 1: n = −(l + m)\nSubstitute in equation 2:\nl² + m² − (l+m)² = 0\nl² + m² − l² − 2lm − m² = 0\n−2lm = 0\nlm = 0 → either l=0 or m=0\n\nCase 1: l = 0\nFrom eq1: m + n = 0 → n = −m\nDirection ratios: (0, m, −m) → (0, 1, −1)\nDirection cosines: (0, 1/√2, −1/√2)\n\nCase 2: m = 0\nFrom eq1: l + n = 0 → n = −l\nDirection ratios: (l, 0, −l) → (1, 0, −1)\nDirection cosines: (1/√2, 0, −1/√2)\n\nCosine of angle between lines:\ncos θ = |(0)(1/√2) + (1/√2)(0) + (−1/√2)(−1/√2)|\n= |0 + 0 + 1/2| = 1/2\nθ = π/3 = 60°\n\nAnswer: D",
+   "explanation": "From equation 1: n = −(l + m)\nSubstitute in equation 2:\nl² + m² − (l+m)² = 0\nl² + m² − l² − 2lm − m² = 0\n−2lm = 0\nlm = 0 → either l=0 or m=0\n\nCase 1: l = 0\nFrom eq1: m + n = 0 → n = −m\nDirection ratios: (0, m, −m) → (0, 1, −1)\nDirection cosines: (0, 1/√2, −1/√2)\n\nCase 2: m = 0\nFrom eq1: l + n = 0 → n = −l\nDirection ratios: (l, 0, −l) → (1, 0, −1)\nDirection cosines: (1/√2, 0, −1/√2)\n\nCosine of angle between lines:\ncos θ = |(0)(1/√2) + (1/√2)(0) + (−1/√2)(−1/√2)|\n= |0 + 0 + 1/2| = 1/2\nθ = π/3 = 60°",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1350,7 +2070,7 @@
    ],
    "correctAnswer": "n(n+3)/[4(n+1)(n+2)]",
    "hint": "Use partial fractions: 1/[r(r+1)(r+2)] = (1/2)[1/(r(r+1)) − 1/((r+1)(r+2))]. Then telescope.",
-   "explanation": "Using partial fractions:\n1/[r(r+1)(r+2)] = (1/2)[1/(r(r+1)) − 1/((r+1)(r+2))]\n\nThis is a telescoping series:\nS = (1/2)∑ᵣ₌₁ⁿ [1/(r(r+1)) − 1/((r+1)(r+2))]\n= (1/2)[1/(1×2) − 1/((n+1)(n+2))]\n= (1/2)[1/2 − 1/((n+1)(n+2))]\n= 1/4 − 1/[2(n+1)(n+2)]\n= [(n+1)(n+2) − 2] / [4(n+1)(n+2)]\n= [n² + 3n + 2 − 2] / [4(n+1)(n+2)]\n= [n² + 3n] / [4(n+1)(n+2)]\n= n(n+3) / [4(n+1)(n+2)]\n\nAnswer: A",
+   "explanation": "Using partial fractions:\n1/[r(r+1)(r+2)] = (1/2)[1/(r(r+1)) − 1/((r+1)(r+2))]\n\nThis is a telescoping series:\nS = (1/2)∑ᵣ₌₁ⁿ [1/(r(r+1)) − 1/((r+1)(r+2))]\n= (1/2)[1/(1×2) − 1/((n+1)(n+2))]\n= (1/2)[1/2 − 1/((n+1)(n+2))]\n= 1/4 − 1/[2(n+1)(n+2)]\n= [(n+1)(n+2) − 2] / [4(n+1)(n+2)]\n= [n² + 3n + 2 − 2] / [4(n+1)(n+2)]\n= [n² + 3n] / [4(n+1)(n+2)]\n= n(n+3) / [4(n+1)(n+2)]",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   }

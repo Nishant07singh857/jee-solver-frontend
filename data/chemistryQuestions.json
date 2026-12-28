@@ -95,16 +95,16 @@
    "subject": "Chemistry",
    "topic": "Atomic Structure",
    "year": 2026,
-   "question": "The wavelength of light emitted when an electron in hydrogen falls from n = 3 to n = 2 lies in which series?",
+   "question": "The wavelength of light emitted when an electron in hydrogen falls from n = 4 to n = 2 is closest to (R_H = 1.097 × 10⁷ m⁻¹):",
    "options": [
-    "Lyman",
-    "Brackett",
-    "Paschen",
-    "Balmer"
+    "486 nm",
+    "656 nm",
+    "434 nm",
+    "410 nm"
    ],
-   "correctAnswer": "Balmer",
-   "hint": "Series is named by the lower level n₁.",
-   "explanation": "Transitions ending at n = 2 form the Balmer series (visible region).",
+   "correctAnswer": "486 nm",
+   "hint": "Use the Rydberg formula with n1 = 2, n2 = 4.",
+   "explanation": "1/λ = R_H(1/2² − 1/4²) = 1.097×10⁷ × 3/16 = 2.06×10⁶ m⁻¹, so λ ≈ 4.86×10⁻⁷ m = 486 nm (Balmer series).",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -373,7 +373,7 @@
     "O²⁻"
    ],
    "correctAnswer": "Al³⁺",
-   "hint": "Na⁺, Mg²⁺, Al³⁺ are isoelectronic (10 electrons); more nuclear charge pulls electrons closer.",
+   "hint": "Compare nuclear charge among the isoelectronic cations; the anion is much larger.",
    "explanation": "All three cations have 10 electrons; Al³⁺ has the highest nuclear charge (13), so it is smallest. O²⁻ is much larger.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
@@ -509,16 +509,16 @@
    "subject": "Chemistry",
    "topic": "Co-ordination Compounds",
    "year": 2026,
-   "question": "The coordination number of the metal in [Co(NH₃)₆]³⁺ is:",
+   "question": "In [Co(NH₃)₆]³⁺, the oxidation state of cobalt and its coordination number are respectively:",
    "options": [
-    "3",
-    "9",
-    "6",
-    "12"
+    "+2 and 6",
+    "+3 and 6",
+    "+3 and 3",
+    "+6 and 3"
    ],
-   "correctAnswer": "6",
-   "hint": "Count donor atoms attached to the metal.",
-   "explanation": "Six NH₃ ligands, each monodentate, so coordination number = 6.",
+   "correctAnswer": "+3 and 6",
+   "hint": "Count ligands for coordination number; balance charge for oxidation state.",
+   "explanation": "Six neutral NH₃ ligands give coordination number 6. Charge balance: x + 6(0) = +3, so cobalt is +3.",
    "syllabus": "jee-main-2026",
    "source": "original-2026"
   },
@@ -1547,6 +1547,546 @@
    "explanation": "Step 1: Chloride with K₂Cr₂O₇/conc. H₂SO₄ forms red chromyl chloride vapours, CrO₂Cl₂. Step 2: In NaOH these give yellow sodium chromate, which with lead acetate precipitates yellow PbCrO₄. Bromide and iodide do not give this test (they are oxidised to Br₂/I₂), and sulphate gives no such vapours. Common mistake: confusing the red-brown vapours of Br₂/NO₂ with chromyl chloride vapours.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-27"
+  },
+  {
+   "id": "daily_20261228_chem_001",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "A 1.84 g mixture of CaCO3 and MgCO3 is heated strongly until constant mass. The mass loss as CO2 is 0.88 g. The mass percentage of CaCO3 in the mixture is (CaCO3 = 100, MgCO3 = 84, CO2 = 44 g mol-1):",
+   "options": [
+    "54.3%",
+    "50.0%",
+    "65.2%",
+    "45.7%"
+   ],
+   "correctAnswer": "54.3%",
+   "hint": "Use total moles of CO2 and total mass as two equations.",
+   "explanation": "Moles of CO2 = 0.88/44 = 0.020 mol, so x + y = 0.020 for CaCO3 and MgCO3 moles. Also 100x + 84y = 1.84, giving x = 0.010 mol. Mass CaCO3 = 1.00 g; percentage = 54.3%.\nCommon mistake: Taking the 0.88 g loss as mass of carbonate decomposed instead of moles of CO2.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_002",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "A 500 mg antacid tablet containing CaCO3 as the only base is dissolved in 50.0 mL of 0.100 M HCl. The excess acid requires 20.0 mL of 0.100 M NaOH for neutralisation. The percentage of CaCO3 in the tablet is (CaCO3 = 100 g mol-1):",
+   "options": [
+    "15%",
+    "60%",
+    "30%",
+    "45%"
+   ],
+   "correctAnswer": "30%",
+   "hint": "Find acid actually consumed, remembering carbonate consumes two protons.",
+   "explanation": "Initial HCl = 5.00 mmol, excess = 2.00 mmol, consumed = 3.00 mmol. CaCO3 + 2HCl -> CaCl2 + CO2 + H2O, so CaCO3 = 1.50 mmol = 150 mg = 30% of tablet.\nCommon mistake: Using a 1:1 CaCO3:HCl ratio, which doubles the answer.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_003",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "The position of an electron (mass 9.11 x 10^-31 kg) is measured with uncertainty 1.0 x 10^-10 m. The minimum uncertainty in its velocity is closest to (h = 6.626 x 10^-34 J s):",
+   "options": [
+    "5.8 x 10^4 m s-1",
+    "5.8 x 10^5 m s-1",
+    "1.2 x 10^6 m s-1",
+    "7.3 x 10^5 m s-1"
+   ],
+   "correctAnswer": "5.8 x 10^5 m s-1",
+   "hint": "Apply Heisenberg principle to momentum, then divide by mass.",
+   "explanation": "Delta p >= h/(4pi Delta x) = 5.27 x 10^-25 kg m s-1. Delta v = Delta p/m = 5.8 x 10^5 m s-1.\nCommon mistake: Using h/2pi instead of h/4pi.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_004",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "For a 4d orbital, the number of radial nodes, number of angular nodes and orbital angular momentum are respectively:",
+   "options": [
+    "2, 2, sqrt(6) h/2pi",
+    "1, 3, 2h/2pi",
+    "0, 2, sqrt(2) h/2pi",
+    "1, 2, sqrt(6) h/2pi"
+   ],
+   "correctAnswer": "1, 2, sqrt(6) h/2pi",
+   "hint": "Use radial nodes = n - l - 1 and angular nodes = l.",
+   "explanation": "n=4, l=2: radial nodes = 1, angular nodes = 2, angular momentum = sqrt[l(l+1)] h/2pi = sqrt(6) h/2pi.\nCommon mistake: Taking radial nodes as n - l, forgetting the -1.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_005",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "The successive ionisation enthalpies of an element X are 578, 1817, 2745 and 11577 kJ mol-1. X most likely belongs to:",
+   "options": [
+    "Group 1",
+    "Group 2",
+    "Group 13",
+    "Group 14"
+   ],
+   "correctAnswer": "Group 13",
+   "hint": "Look for the large jump when a core electron is removed.",
+   "explanation": "IE4 is over four times IE3, a large jump after three electrons. X has three valence electrons, group 13.\nCommon mistake: Counting the jump position as valence electrons and answering group 14.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_006",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "The correct order of ionic radii for the isoelectronic species O2-, F-, Na+ and Mg2+ is:",
+   "options": [
+    "O2- > F- > Na+ > Mg2+",
+    "F- > O2- > Mg2+ > Na+",
+    "O2- > Na+ > F- > Mg2+",
+    "Mg2+ > Na+ > F- > O2-"
+   ],
+   "correctAnswer": "O2- > F- > Na+ > Mg2+",
+   "hint": "All have 10 electrons; compare nuclear charge.",
+   "explanation": "Same electron count, higher nuclear charge pulls tighter: O2- > F- > Na+ > Mg2+.\nCommon mistake: Assuming cations are always larger than anions.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_007",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "The correct order of bond angles in NO2+, NO2, NO3- and NO2- is:",
+   "options": [
+    "NO2 > NO2+ > NO2- > NO3-",
+    "NO2+ > NO2- > NO3- > NO2",
+    "NO3- > NO2+ > NO2 > NO2-",
+    "NO2+ > NO2 > NO3- > NO2-"
+   ],
+   "correctAnswer": "NO2+ > NO2 > NO3- > NO2-",
+   "hint": "Count lone pairs on nitrogen; apply VSEPR.",
+   "explanation": "NO2+ linear 180, NO2 about 134, NO3- trigonal planar 120, NO2- lone pair compresses to about 115 degrees.\nCommon mistake: Placing NO2- above NO3- ignoring lone-pair repulsion.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_008",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "Which statement about CO, CN-, NO+ and O2^2+ is correct?",
+   "options": [
+    "All are paramagnetic with bond order 2.5",
+    "All are isoelectronic, diamagnetic and have bond order 3",
+    "Only CO and NO+ have bond order 3",
+    "Their bond orders increase CO < CN- < NO+ < O2^2+"
+   ],
+   "correctAnswer": "All are isoelectronic, diamagnetic and have bond order 3",
+   "hint": "Count total electrons in each species.",
+   "explanation": "Each has 14 electrons, isoelectronic with N2: bond order 3, no unpaired electrons, diamagnetic.\nCommon mistake: Forgetting to adjust electron count for charges.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_009",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "A reversible Carnot engine operates between 400 K and 300 K and absorbs 800 J of heat from the hot reservoir in one cycle. The work done and heat rejected are respectively:",
+   "options": [
+    "200 J and 600 J",
+    "400 J and 400 J",
+    "800 J and 0 J",
+    "600 J and 200 J"
+   ],
+   "correctAnswer": "200 J and 600 J",
+   "hint": "Efficiency depends only on reservoir temperatures.",
+   "explanation": "Efficiency = 1 - 300/400 = 0.25; work = 200 J; rejected = 600 J.\nCommon mistake: Using Celsius temperatures.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_010",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "1.22 g of benzoic acid (molar mass 122 g mol-1) in 100 g benzene gives freezing point depression 0.256 K. Kf for benzene is 5.12 K kg mol-1. The apparent molar mass and state of benzoic acid are:",
+   "options": [
+    "61 g mol-1, dissociated",
+    "183 g mol-1, partially dimerised",
+    "122 g mol-1, monomeric",
+    "244 g mol-1, almost completely dimerised"
+   ],
+   "correctAnswer": "244 g mol-1, almost completely dimerised",
+   "hint": "Compare observed depression with monomer expectation.",
+   "explanation": "Monomer molality 0.100 gives expected 0.512 K; observed half, so i = 0.5, dimerised, apparent molar mass 244 g mol-1.\nCommon mistake: Treating i < 1 as dissociation.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_011",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "1.0 L of buffer contains 0.10 mol acetic acid and 0.10 mol sodium acetate (pKa = 4.74). After adding 0.010 mol HCl, pH is closest to:",
+   "options": [
+    "3.74",
+    "4.74",
+    "4.65",
+    "4.83"
+   ],
+   "correctAnswer": "4.65",
+   "hint": "H+ converts acetate to acetic acid; use Henderson-Hasselbalch.",
+   "explanation": "Salt 0.090, acid 0.110 mol: pH = 4.74 + log(0.090/0.110) = 4.65.\nCommon mistake: Not reducing the salt term.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_012",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "Ksp of Ag2CrO4 is 1.1 x 10^-12 at 298 K. Its molar solubility in pure water is closest to:",
+   "options": [
+    "1.0 x 10^-6 M",
+    "6.5 x 10^-5 M",
+    "1.3 x 10^-4 M",
+    "1.1 x 10^-4 M"
+   ],
+   "correctAnswer": "6.5 x 10^-5 M",
+   "hint": "Write Ksp in terms of s with [Ag+] = 2s.",
+   "explanation": "Ksp = (2s)^2(s) = 4s^3 = 1.1 x 10^-12, so s = 6.5 x 10^-5 M.\nCommon mistake: Writing Ksp = s^2 as for 1:1 salt.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_013",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2026,
+   "question": "AgNO3 and CuSO4 electrolytic cells are in series. When 1.08 g silver is deposited, mass of copper deposited is (Ag = 108, Cu = 63.5):",
+   "options": [
+    "1.27 g",
+    "0.159 g",
+    "0.635 g",
+    "0.318 g"
+   ],
+   "correctAnswer": "0.318 g",
+   "hint": "Same charge; compare electrons per atom.",
+   "explanation": "Ag 0.010 mol needs 0.010 mol e-; Cu2+ needs 2e-, so Cu = 0.0050 mol = 0.318 g.\nCommon mistake: Equating moles of metals instead of electrons.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_014",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2026,
+   "question": "Rate constant doubles from 300 K to 310 K. Activation energy is closest to (R = 8.314 J K-1 mol-1):",
+   "options": [
+    "53.6 kJ mol-1",
+    "107 kJ mol-1",
+    "26.8 kJ mol-1",
+    "5.4 kJ mol-1"
+   ],
+   "correctAnswer": "53.6 kJ mol-1",
+   "hint": "Use two-temperature Arrhenius equation.",
+   "explanation": "ln2 = (Ea/R)(1/300 - 1/310), giving Ea = 53.6 kJ mol-1.\nCommon mistake: Using 10 K directly instead of reciprocal difference.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_015",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2026,
+   "question": "Which statement about oxoacids of phosphorus is correct?",
+   "options": [
+    "Basicity equals total hydrogen atoms in each acid",
+    "H3PO2 is tribasic and H3PO4 is monobasic",
+    "H3PO2 is monobasic with two P-H bonds, H3PO3 is dibasic with one P-H bond, H3PO4 is tribasic with no P-H bond",
+    "All three are equally strong reducing agents"
+   ],
+   "correctAnswer": "H3PO2 is monobasic with two P-H bonds, H3PO3 is dibasic with one P-H bond, H3PO4 is tribasic with no P-H bond",
+   "hint": "Only -OH hydrogens are ionisable.",
+   "explanation": "H3PO2: 2 P-H, 1 -OH, monobasic. H3PO3: 1 P-H, 2 -OH, dibasic. H3PO4: 3 -OH, tribasic. P-H makes first two reducing.\nCommon mistake: Counting P-H hydrogens as acidic.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_016",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "Which statement about lanthanoid oxidation states is correct?",
+   "options": [
+    "Gd3+ is strongly oxidising due to 4f7",
+    "Ce4+ is a strong oxidising agent tending to +3, while Eu2+ is reducing, tending to Eu3+ with half-filled 4f7",
+    "Ce4+ is strongly reducing and Eu2+ strongly oxidising",
+    "All lanthanoids show only +3 with no exceptions"
+   ],
+   "correctAnswer": "Ce4+ is a strong oxidising agent tending to +3, while Eu2+ is reducing, tending to Eu3+ with half-filled 4f7",
+   "hint": "Recall empty/half-filled f stability.",
+   "explanation": "Ce4+ (4f0) gains electron to common +3 state: strong oxidiser. Eu2+ loses electron to Eu3+ (4f7): reducing.\nCommon mistake: Assuming Eu2+ is inert due to half-filled shell.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_017",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "For octahedral [CoF6]3- (high spin) and [Co(CN)6]3- (low spin), Co(III) d6, unpaired electrons and CFSE (ignoring pairing) are respectively:",
+   "options": [
+    "4 and -0.4 Delta_o ; 0 and -2.4 Delta_o",
+    "0 and -2.4 Delta_o ; 4 and -0.4 Delta_o",
+    "2 and -1.2 Delta_o ; 0 and -2.4 Delta_o",
+    "4 and -2.4 Delta_o ; 0 and -0.4 Delta_o"
+   ],
+   "correctAnswer": "4 and -0.4 Delta_o ; 0 and -2.4 Delta_o",
+   "hint": "F- weak field, CN- strong field.",
+   "explanation": "High spin t2g^4 eg^2: 4 unpaired, CFSE -0.4 Delta_o. Low spin t2g^6: 0 unpaired, CFSE -2.4 Delta_o.\nCommon mistake: Swapping which ligand causes pairing.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_018",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "In Carius estimation, 0.240 g compound gave 0.376 g AgBr. Percentage of bromine is (AgBr = 188, Br = 80):",
+   "options": [
+    "50.0%",
+    "80.0%",
+    "33.3%",
+    "66.7%"
+   ],
+   "correctAnswer": "66.7%",
+   "hint": "All bromine ends in AgBr.",
+   "explanation": "AgBr 0.00200 mol contains 0.160 g Br; 0.160/0.240 x 100 = 66.7%.\nCommon mistake: Using AgBr mass as bromine mass.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_019",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "Aniline (boiling point 184 degrees C) can be purified by steam distillation below 100 degrees C. The correct explanation is:",
+   "options": [
+    "Aniline forms an azeotrope with water like ethanol",
+    "Aniline and water are immiscible, so total vapour pressure is sum of separate vapour pressures and reaches atmospheric pressure below 100 degrees C",
+    "Steam chemically reacts with aniline lowering its boiling point",
+    "Aniline is more volatile than water at all temperatures"
+   ],
+   "correctAnswer": "Aniline and water are immiscible, so total vapour pressure is sum of separate vapour pressures and reaches atmospheric pressure below 100 degrees C",
+   "hint": "Think about vapour pressure of immiscible liquids.",
+   "explanation": "For immiscible liquids each exerts its own vapour pressure; sum equals atmospheric pressure below boiling point of either, so mixture distils below 100 degrees C.\nCommon mistake: Confusing steam distillation with azeotropic distillation.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_020",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "Number of stereoisomers of CH3-CH(OH)-CH(OH)-CH3 is:",
+   "options": [
+    "4",
+    "2",
+    "3",
+    "6"
+   ],
+   "correctAnswer": "3",
+   "hint": "Identically substituted stereocentres; check meso.",
+   "explanation": "(2R,3R)/(2S,3S) enantiomer pair plus one meso (2R,3S) form: total 3.\nCommon mistake: Applying 2^n = 4 ignoring meso symmetry.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_021",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2026,
+   "question": "Anisole undergoes Birch reduction (Na, liquid NH3, ethanol), then dilute aqueous acid. Final product is:",
+   "options": [
+    "Cyclohexanone",
+    "Methoxycyclohexane",
+    "Phenol",
+    "Cyclohex-2-en-1-one"
+   ],
+   "correctAnswer": "Cyclohex-2-en-1-one",
+   "hint": "Birch product is an enol ether; acid hydrolyses it.",
+   "explanation": "-OCH3 directs reduction to dihydro enol ether; acid hydrolysis gives cyclohex-2-en-1-one plus methanol.\nCommon mistake: Expecting full hydrogenation or demethylation to phenol.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_022",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "Neopentyl bromide (CH3)3C-CH2Br on solvolysis in aqueous ethanol gives mainly:",
+   "options": [
+    "2-Methylbutan-2-ol through methyl shift",
+    "2-Methylbut-2-ene only",
+    "tert-Butyl alcohol",
+    "Neopentyl alcohol without rearrangement"
+   ],
+   "correctAnswer": "2-Methylbutan-2-ol through methyl shift",
+   "hint": "Primary cation next to quaternary carbon rearranges.",
+   "explanation": "1,2-methyl shift gives tertiary cation (CH3)2C+-CH2CH3; water capture gives 2-methylbutan-2-ol. SN2 is sterically blocked.\nCommon mistake: Ignoring carbocation rearrangement.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_023",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "o-Chlorotoluene with potassium amide in liquid ammonia gives major amine products:",
+   "options": [
+    "Mixture of m- and p-toluidine",
+    "Only o-toluidine",
+    "Mixture of o-toluidine and m-toluidine",
+    "Only p-toluidine"
+   ],
+   "correctAnswer": "Mixture of o-toluidine and m-toluidine",
+   "hint": "Proceeds through benzyne.",
+   "explanation": "Only ortho H to Cl is at C-6, forming 1,6-benzyne; NH2- attack at C-1 gives o-, at C-6 gives m-toluidine.\nCommon mistake: Assuming ipso substitution only.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_024",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "Benzaldehyde + CH3MgBr, then work-up gives A; PCC oxidation gives B. Correct statement:",
+   "options": [
+    "A benzyl alcohol, B benzoic acid",
+    "A 1-phenylethanol, B acetophenone, B gives positive iodoform test",
+    "A acetophenone, B 1-phenylethanol",
+    "B fails iodoform test as aromatic ketone"
+   ],
+   "correctAnswer": "A 1-phenylethanol, B acetophenone, B gives positive iodoform test",
+   "hint": "Grignard addition to aldehyde gives secondary alcohol.",
+   "explanation": "A = PhCH(OH)CH3; B = PhCOCH3, a methyl ketone giving CHI3 with I2/NaOH.\nCommon mistake: Thinking aromatic methyl ketones fail iodoform test.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_025",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2026,
+   "question": "Aniline acetylated, brominated (Br2/acetic acid), then hydrolysed. Major product and purpose of acetylation:",
+   "options": [
+    "p-Bromoaniline; acetylation moderates -NH2 activation preventing tribromination",
+    "m-Bromoaniline; acetylation makes meta director",
+    "p-Bromoacetanilide; hydrolysis does not occur",
+    "2,4,6-Tribromoaniline; acetylation activates further"
+   ],
+   "correctAnswer": "p-Bromoaniline; acetylation moderates -NH2 activation preventing tribromination",
+   "hint": "Free aniline is too reactive toward bromine.",
+   "explanation": "Acetanilide is less activating, bromination mainly para; hydrolysis gives p-bromoaniline.\nCommon mistake: Treating -NHCOCH3 as meta-directing.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_026",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2026,
+   "question": "Hinsberg test (PhSO2Cl, aqueous KOH): primary, secondary, tertiary amines respectively give:",
+   "options": [
+    "No reaction; soluble; insoluble",
+    "All soluble sulphonamides",
+    "Sulphonamide insoluble; soluble; no reaction",
+    "Sulphonamide soluble in KOH; insoluble; no reaction"
+   ],
+   "correctAnswer": "Sulphonamide soluble in KOH; insoluble; no reaction",
+   "hint": "Check acidic N-H in sulphonamide.",
+   "explanation": "Primary PhSO2NHR soluble in KOH; secondary PhSO2NR2 insoluble; tertiary no reaction.\nCommon mistake: Reversing primary/secondary solubility.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_027",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "Double-stranded DNA contains 30% adenine. Thymine, guanine, cytosine percentages respectively:",
+   "options": [
+    "30%, 30%, 10%",
+    "20%, 20%, 30%",
+    "30%, 20%, 20%",
+    "20%, 30%, 20%"
+   ],
+   "correctAnswer": "30%, 20%, 20%",
+   "hint": "Chargaff: A=T, G=C.",
+   "explanation": "T = 30%; remaining 40% split G = C = 20%.\nCommon mistake: Percentages not totalling 100.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_028",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "Glucose is treated separately with bromine water, concentrated nitric acid, excess phenylhydrazine and prolonged HI. Which outcome is correctly matched?",
+   "options": [
+    "Nitric acid gives gluconic acid only",
+    "Prolonged HI gives n-hexane, supporting a straight six-carbon chain",
+    "Phenylhydrazine gives no osazone",
+    "Bromine water gives saccharic acid"
+   ],
+   "correctAnswer": "Prolonged HI gives n-hexane, supporting a straight six-carbon chain",
+   "hint": "Mild vs strong oxidation of two ends.",
+   "explanation": "Br2 water: gluconic acid. HNO3: saccharic acid. HI prolonged: n-hexane. Osazone does form.\nCommon mistake: Swapping Br2 water and HNO3 products.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_029",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "Brown ring complex is [Fe(H2O)5(NO)]2+. Oxidation state of iron is:",
+   "options": [
+    "0",
+    "+3",
+    "+2",
+    "+1"
+   ],
+   "correctAnswer": "+1",
+   "hint": "Coordinated NO is NO+.",
+   "explanation": "x + 1 = 2, so Fe is +1.\nCommon mistake: Ignoring charge on coordinated NO.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261228_chem_030",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "White precipitate with dilute HCl: AgCl or PbCl2. Correct distinguishing observations:",
+   "options": [
+    "AgCl insoluble in hot water but dissolves in excess NH4OH; PbCl2 dissolves in hot water, reprecipitates on cooling",
+    "Both dissolve in excess NH4OH",
+    "Both insoluble in hot water and NH4OH",
+    "AgCl dissolves in hot water; PbCl2 in excess NH4OH"
+   ],
+   "correctAnswer": "AgCl insoluble in hot water but dissolves in excess NH4OH; PbCl2 dissolves in hot water, reprecipitates on cooling",
+   "hint": "Group I chloride solubility.",
+   "explanation": "AgCl dissolves in ammonia as [Ag(NH3)2]+; PbCl2 is hot-water soluble and crystallises on cooling.\nCommon mistake: Assuming all white chlorides behave like AgCl.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-28"
   }
  ],
  "2024": [
@@ -1564,7 +2104,7 @@
    ],
    "correctAnswer": "Benzoic acid",
    "hint": "Sandmeyer with CuCN introduces a CN group. Hydrolysis of CN gives COOH (carboxylic acid).",
-   "explanation": "Step by step:\n1. Benzene + HNO₃/H₂SO₄ → Nitrobenzene (A)\n2. Nitrobenzene + Sn/HCl → Aniline (B) [PhNH₂]\n3. Aniline + NaNO₂/HCl at 0°C → Benzene diazonium chloride (C) [PhN₂⁺Cl⁻]\n4. Diazonium + CuCN (Sandmeyer) → Benzonitrile (D) [PhCN]\n5. Benzonitrile + H₂O/H⁺ (hydrolysis) → Benzoic acid (E) [PhCOOH]\n\nThe CN group hydrolyzes: R−CN + H₂O/H⁺ → R−COOH\nFinal product E = Benzoic acid\nAnswer: B",
+   "explanation": "Step by step:\n1. Benzene + HNO₃/H₂SO₄ → Nitrobenzene (A)\n2. Nitrobenzene + Sn/HCl → Aniline (B) [PhNH₂]\n3. Aniline + NaNO₂/HCl at 0°C → Benzene diazonium chloride (C) [PhN₂⁺Cl⁻]\n4. Diazonium + CuCN (Sandmeyer) → Benzonitrile (D) [PhCN]\n5. Benzonitrile + H₂O/H⁺ (hydrolysis) → Benzoic acid (E) [PhCOOH]\n\nThe CN group hydrolyzes: R−CN + H₂O/H⁺ → R−COOH\nFinal product E = Benzoic acid",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1582,7 +2122,7 @@
    ],
    "correctAnswer": "Kp = x²/[(3−x/2)(9−3x/2)³]",
    "hint": "For every 2 mol NH₃ formed, 1 mol N₂ and 3 mol H₂ are consumed. Set up ICE table.",
-   "explanation": "N₂ + 3H₂ ⇌ 2NH₃\n\nICE table (in atm):\nN₂: 3 − x/2\nH₂: 9 − 3x/2\nNH₃: x\n\nKp = P(NH₃)²/[P(N₂) × P(H₂)³]\nKp = x²/[(3 − x/2)(9 − 3x/2)³]\n\nThis is the exact expression. An approximation assuming x is negligible would give x²/(3 × 9³) = x²/2187, which is only valid when x is very small; the exact expression above is the correct one.\nAnswer: C",
+   "explanation": "N₂ + 3H₂ ⇌ 2NH₃\n\nICE table (in atm):\nN₂: 3 − x/2\nH₂: 9 − 3x/2\nNH₃: x\n\nKp = P(NH₃)²/[P(N₂) × P(H₂)³]\nKp = x²/[(3 − x/2)(9 − 3x/2)³]\n\nThis is the exact expression. An approximation assuming x is negligible would give x²/(3 × 9³) = x²/2187, which is only valid when x is very small; the exact expression above is the correct one.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1600,7 +2140,7 @@
    ],
    "correctAnswer": "0.4 g",
    "hint": "Moles of O₂ = 2.24/22.4. From stoichiometry: 2H₂O → 2H₂ + O₂, ratio H₂:O₂ = 2:1.",
-   "explanation": "n(O₂) = 2.24/22.4 = 0.1 mol. Overall electrolysis: 2H₂O → 2H₂ + O₂, so n(H₂) = 2 × 0.1 = 0.2 mol. Mass of H₂ = 0.2 × 2 = 0.4 g. Answer: D",
+   "explanation": "n(O₂) = 2.24/22.4 = 0.1 mol. Overall electrolysis: 2H₂O → 2H₂ + O₂, so n(H₂) = 2 × 0.1 = 0.2 mol. Mass of H₂ = 0.2 × 2 = 0.4 g.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1629,7 +2169,7 @@
    "subject": "Chemistry",
    "topic": "p-Block Elements",
    "year": 2023,
-   "question": "Which of the following orders of boiling points of hydrides of Group 16 elements is CORRECT?\n\nH₂O > H₂Te > H₂Se > H₂S",
+   "question": "Which of the following orders of boiling points of hydrides of Group 16 elements is CORRECT?",
    "options": [
     "H₂Te > H₂Se > H₂S > H₂O",
     "H₂O > H₂S > H₂Se > H₂Te",
@@ -1638,7 +2178,7 @@
    ],
    "correctAnswer": "H₂O > H₂Te > H₂Se > H₂S",
    "hint": "H₂O has anomalously high BP due to H-bonding. For H₂S, H₂Se, H₂Te — larger molecule = stronger van der Waals forces.",
-   "explanation": "Boiling Point Analysis for Group 16 Hydrides:\n\n1. H₂O: Has extensive hydrogen bonding (O−H···O). Anomalously HIGH boiling point: 100°C\n\n2. For H₂S, H₂Se, H₂Te (no H-bonding):\n   - Only London dispersion forces + dipole-dipole\n   - Larger molecule → more electrons → stronger London forces\n   - BP order: H₂Te > H₂Se > H₂S\n   - H₂Te: −2°C, H₂Se: −41°C, H₂S: −61°C\n\nOverall order: H₂O > H₂Te > H₂Se > H₂S\nAnswer: C",
+   "explanation": "Boiling Point Analysis for Group 16 Hydrides:\n\n1. H₂O: Has extensive hydrogen bonding (O−H···O). Anomalously HIGH boiling point: 100°C\n\n2. For H₂S, H₂Se, H₂Te (no H-bonding):\n   - Only London dispersion forces + dipole-dipole\n   - Larger molecule → more electrons → stronger London forces\n   - BP order: H₂Te > H₂Se > H₂S\n   - H₂Te: −2°C, H₂Se: −41°C, H₂S: −61°C\n\nOverall order: H₂O > H₂Te > H₂Se > H₂S",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
@@ -1656,7 +2196,7 @@
    ],
    "correctAnswer": "Styrene",
    "hint": "Ozonolysis cleaves C=C; work backwards from the two carbonyl products.",
-   "explanation": "Benzaldehyde (C₆H₅CHO) + formaldehyde (HCHO) from ozonolysis means the double bond was C₆H₅–CH=CH₂, i.e. styrene (C₈H₈), which also decolorizes bromine water. Ethylbenzene and xylene are C₈H₁₀ and do not decolorize bromine water; phenylacetylene is C₈H₆. Answer: D",
+   "explanation": "Benzaldehyde (C₆H₅CHO) + formaldehyde (HCHO) from ozonolysis means the double bond was C₆H₅–CH=CH₂, i.e. styrene (C₈H₈), which also decolorizes bromine water. Ethylbenzene and xylene are C₈H₁₀ and do not decolorize bromine water; phenylacetylene is C₈H₆.",
    "syllabus": "jee-main-2026",
    "source": "legacy-bank"
   },
