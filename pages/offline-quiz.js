@@ -57,7 +57,7 @@ const OFFLINE_MOBILE_CSS = `
 const OfflineQuizPage = () => {
     const router = useRouter();
     const [step, setStep] = useState('select'); // select | select_sets | quiz | result
-    // Sirf bundled local bank (362 sawal, teeno subject). Pehle ye page
+    // Sirf bundled local bank (462 sawal, teeno subject). Pehle ye page
     // Firestore `questions` collection padhta tha, lekin rules use
     // server-only rakhte hain (answer key wahan hai) — production mein
     // woh fetch hamesha permission-denied hota tha. Ab koi jhootha
