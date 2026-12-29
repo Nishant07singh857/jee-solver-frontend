@@ -2033,6 +2033,546 @@
    "explanation": "Apparent depth = 8/(4/3) + 6/1.5 = 6 + 4 = 10 cm, compared with the real depth of 14 cm. Common mistake: using a single average refractive index for the combined 14 cm instead of treating each layer separately.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-28"
+  },
+  {
+   "id": "daily_20261229_phy_001",
+   "subject": "Physics",
+   "topic": "Units and Measurements",
+   "year": 2026,
+   "question": "A quantity X is calculated from X = A²B³/C. The maximum percentage errors in A, B and C are 1%, 2% and 3% respectively. The maximum percentage error in X is:",
+   "options": [
+    "11%",
+    "9%",
+    "6%",
+    "14%"
+   ],
+   "correctAnswer": "11%",
+   "hint": "For products and quotients, percentage errors add with weights equal to the powers.",
+   "explanation": "Step 1: Take logarithms: ln X = 2 ln A + 3 ln B − ln C. Step 2: Differentiate: ΔX/X = 2(ΔA/A) + 3(ΔB/B) − ΔC/C. Step 3: For maximum error, magnitudes add: 2(1%) + 3(2%) + 3% = 2% + 6% + 3% = 11%. Common mistake: Subtracting the 3% error of C or forgetting to multiply by the powers 2 and 3.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_002",
+   "subject": "Physics",
+   "topic": "Kinematics",
+   "year": 2026,
+   "question": "A stone is dropped from the top of a 100 m tower. At the same instant, another stone is projected vertically upward from the ground with speed 25 m/s. Taking g = 10 m/s², the height above the ground at which they meet is:",
+   "options": [
+    "40 m",
+    "20 m",
+    "60 m",
+    "80 m"
+   ],
+   "correctAnswer": "20 m",
+   "hint": "Both stones have the same acceleration, so their relative acceleration is zero.",
+   "explanation": "Step 1: Relative to the dropped stone, the upward stone approaches with constant relative speed 25 m/s, because both have acceleration g downward. Step 2: Initial separation is 100 m, so they meet after t = 100/25 = 4 s. Step 3: Height of the upward stone then is h = 25(4) − (1/2)(10)(4²) = 100 − 80 = 20 m. Common mistake: Setting the two heights equal but using different times, or assuming they meet at the midpoint 50 m.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_003",
+   "subject": "Physics",
+   "topic": "Kinematics",
+   "year": 2026,
+   "question": "A particle moves on a circular path of radius 20 m. At an instant its speed is 10 m/s and its speed is increasing at 3 m/s². The magnitude of its total acceleration at that instant is:",
+   "options": [
+    "3 m/s²",
+    "5 m/s²",
+    "8 m/s²",
+    "√34 m/s²"
+   ],
+   "correctAnswer": "√34 m/s²",
+   "hint": "Tangential and centripetal accelerations are perpendicular to each other.",
+   "explanation": "Step 1: Centripetal (normal) acceleration a_n = v²/r = 10²/20 = 5 m/s², directed toward the centre. Step 2: Tangential acceleration a_t = 3 m/s², directed along the tangent. Step 3: Since a_n ⊥ a_t, total acceleration = √(a_n² + a_t²) = √(25 + 9) = √34 m/s² ≈ 5.8 m/s². Common mistake: Adding 5 and 3 directly to get 8 m/s², ignoring that the components are perpendicular.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_004",
+   "subject": "Physics",
+   "topic": "Laws of Motion",
+   "year": 2026,
+   "question": "A 2 kg block rests on a 3 kg block, which lies on a smooth horizontal surface. The coefficient of static friction between the blocks is 0.4. A horizontal force F is applied to the upper block. Taking g = 10 m/s², the maximum value of F for which the blocks move together without slipping is:",
+   "options": [
+    "10 N",
+    "13.3 N",
+    "20 N",
+    "26.7 N"
+   ],
+   "correctAnswer": "13.3 N",
+   "hint": "Friction on the lower block is the only horizontal force accelerating it.",
+   "explanation": "Step 1: Maximum static friction between the blocks is f_max = μ m_top g = 0.4 × 2 × 10 = 8 N. Step 2: This friction alone accelerates the 3 kg lower block, so the maximum common acceleration is a = f_max/3 = 8/3 m/s². Step 3: For the combined 5 kg system, F_max = 5a = 5 × 8/3 = 40/3 ≈ 13.3 N. Common mistake: Taking a = μg = 4 m/s² for the system, which would be correct only if friction acted on the whole mass; here it must drag the heavier lower block.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_005",
+   "subject": "Physics",
+   "topic": "Laws of Motion",
+   "year": 2026,
+   "question": "A conical pendulum consists of a bob on a string of length 1 m making a constant angle of 37° with the vertical (sin 37° = 0.6, cos 37° = 0.8). Taking g = 10 m/s², its period of revolution is:",
+   "options": [
+    "0.40π s",
+    "0.80π s",
+    "1.13π s",
+    "0.57π s"
+   ],
+   "correctAnswer": "0.57π s",
+   "hint": "Only the vertical component of tension balances weight; the horizontal component provides centripetal force.",
+   "explanation": "Step 1: Resolving tension T: T cos 37° = mg and T sin 37° = mω²r, where r = L sin 37°. Step 2: Dividing gives tan 37° = ω²L sin 37°/g, so ω² = g/(L cos 37°). Step 3: Period = 2π√(L cos 37°/g) = 2π√(0.8/10) = 2π√0.08 ≈ 0.57π s. Common mistake: Using the full length L as in a simple pendulum, giving 2π√(L/g), instead of the effective length L cos 37°.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_006",
+   "subject": "Physics",
+   "topic": "Work, Energy and Power",
+   "year": 2026,
+   "question": "A car of mass 1000 kg accelerates at 2 m/s² on a level road against a constant resistive force of 500 N. The power developed by the engine when the speed of the car is 20 m/s is:",
+   "options": [
+    "50 kW",
+    "40 kW",
+    "20 kW",
+    "60 kW"
+   ],
+   "correctAnswer": "50 kW",
+   "hint": "Engine force must provide both the acceleration and overcome resistance; power is force × speed.",
+   "explanation": "Step 1: Net force needed for acceleration is ma = 1000 × 2 = 2000 N. Step 2: Engine force F = ma + resistance = 2000 + 500 = 2500 N. Step 3: Power P = Fv = 2500 × 20 = 50000 W = 50 kW. Common mistake: Using only ma × v = 40 kW and forgetting the power spent against resistance, or using kinetic energy divided by an assumed time.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_007",
+   "subject": "Physics",
+   "topic": "Rotational Motion",
+   "year": 2026,
+   "question": "A person on a rotating platform has total moment of inertia 10 kg·m² and angular speed 2 rad/s. By pulling masses inward, the moment of inertia becomes 5 kg·m². The work done by the person in this process is:",
+   "options": [
+    "0 J",
+    "10 J",
+    "20 J",
+    "40 J"
+   ],
+   "correctAnswer": "20 J",
+   "hint": "Angular momentum is conserved, but rotational kinetic energy is not; the person does work.",
+   "explanation": "Step 1: Angular momentum L = Iω = 10 × 2 = 20 kg·m²/s, conserved since no external torque acts. Step 2: Final angular speed ω' = L/I' = 20/5 = 4 rad/s. Step 3: Initial KE = (1/2)(10)(2²) = 20 J; final KE = (1/2)(5)(4²) = 40 J. Work done by the person = ΔKE = 20 J. Common mistake: Assuming kinetic energy is conserved along with angular momentum, which would wrongly give zero work.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_008",
+   "subject": "Physics",
+   "topic": "Rotational Motion",
+   "year": 2026,
+   "question": "A uniform solid disc of mass 3 kg has a light string wound around its rim. The free end is held fixed and the disc is released so that it falls while unwinding, like a yo-yo. Taking g = 10 m/s², the tension in the string is:",
+   "options": [
+    "5 N",
+    "15 N",
+    "30 N",
+    "10 N"
+   ],
+   "correctAnswer": "10 N",
+   "hint": "Combine translation of the centre of mass with rotation about it; the string point has zero acceleration.",
+   "explanation": "Step 1: For the centre of mass: mg − T = ma. Step 2: Torque about the centre: TR = Iα = (1/2 mR²)(a/R), so T = (1/2)ma. Step 3: Substituting, mg = ma + (1/2)ma = (3/2)ma, giving a = 2g/3 and T = (1/2)m(2g/3) = mg/3 = 3 × 10/3 = 10 N. Common mistake: Taking tension equal to weight (30 N) as if the disc were in equilibrium, or using I = mR² for a solid disc.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_009",
+   "subject": "Physics",
+   "topic": "Gravitation",
+   "year": 2026,
+   "question": "A satellite of mass 100 kg moves in a circular orbit of radius 2R around Earth, where R = 6.4 × 10⁶ m is Earth's radius and g = 10 m/s² at the surface. The minimum extra energy that must be supplied to make the satellite escape from Earth is:",
+   "options": [
+    "0.8 × 10⁹ J",
+    "3.2 × 10⁹ J",
+    "1.6 × 10⁹ J",
+    "6.4 × 10⁹ J"
+   ],
+   "correctAnswer": "1.6 × 10⁹ J",
+   "hint": "For a circular orbit, total energy is negative and equal in magnitude to the kinetic energy.",
+   "explanation": "Step 1: Orbital speed satisfies v² = GM/(2R) = gR/2, using GM = gR². Step 2: Kinetic energy K = (1/2)mv² = mgR/4 = 100 × 10 × 6.4×10⁶/4 = 1.6 × 10⁹ J. Step 3: Total energy in orbit is −K = −1.6 × 10⁹ J, so escape (total energy zero) needs an extra 1.6 × 10⁹ J. Common mistake: Supplying the full escape energy from the surface, mgR = 6.4 × 10⁹ J, ignoring that the satellite already has orbital kinetic energy.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_010",
+   "subject": "Physics",
+   "topic": "Properties of Solids and Liquids",
+   "year": 2026,
+   "question": "A steel rod is clamped firmly between rigid supports so that it cannot expand. Its temperature is raised by 50 °C. Given Young's modulus Y = 2 × 10¹¹ Pa and coefficient of linear expansion α = 12 × 10⁻⁶ /°C, the thermal stress developed in the rod is:",
+   "options": [
+    "1.2 × 10⁸ Pa",
+    "0.6 × 10⁸ Pa",
+    "2.4 × 10⁸ Pa",
+    "1.2 × 10⁷ Pa"
+   ],
+   "correctAnswer": "1.2 × 10⁸ Pa",
+   "hint": "The prevented thermal strain αΔT must be cancelled by an equal compressive elastic strain.",
+   "explanation": "Step 1: Free thermal strain would be αΔT = 12×10⁻⁶ × 50 = 6×10⁻⁴. Step 2: Since expansion is prevented, compressive strain of the same magnitude develops. Step 3: Stress = Y × strain = 2×10¹¹ × 6×10⁻⁴ = 1.2 × 10⁸ Pa. Common mistake: Multiplying Y by α alone without ΔT, or treating the stress as tensile instead of compressive.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_011",
+   "subject": "Physics",
+   "topic": "Thermodynamics",
+   "year": 2026,
+   "question": "A Carnot refrigerator removes heat from a cold reservoir at 250 K and rejects it to a hot reservoir at 300 K. If the work input per cycle is 100 J, the heat removed from the cold reservoir per cycle is:",
+   "options": [
+    "250 J",
+    "100 J",
+    "600 J",
+    "500 J"
+   ],
+   "correctAnswer": "500 J",
+   "hint": "For a refrigerator, COP = heat removed / work input = T_cold/(T_hot − T_cold).",
+   "explanation": "Step 1: COP of a Carnot refrigerator = T_c/(T_h − T_c) = 250/(300 − 250) = 5. Step 2: COP also equals Q_c/W, where Q_c is heat removed and W is work input. Step 3: Q_c = COP × W = 5 × 100 = 500 J. Common mistake: Using the engine efficiency formula 1 − T_c/T_h, or taking heat rejected (600 J) instead of heat removed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_012",
+   "subject": "Physics",
+   "topic": "Thermodynamics",
+   "year": 2026,
+   "question": "A diatomic ideal gas (vibrational modes neglected) is heated at constant pressure and absorbs 700 J of heat. The increase in its internal energy is:",
+   "options": [
+    "200 J",
+    "350 J",
+    "500 J",
+    "700 J"
+   ],
+   "correctAnswer": "500 J",
+   "hint": "At constant pressure, heat splits between internal energy and expansion work in the ratio Cv : R.",
+   "explanation": "Step 1: For a diatomic gas, Cv = (5/2)R and Cp = (7/2)R. Step 2: Heat at constant pressure Q = nCpΔT, while ΔU = nCvΔT. Step 3: ΔU/Q = Cv/Cp = 5/7, so ΔU = 700 × 5/7 = 500 J (the remaining 200 J is expansion work). Common mistake: Assuming all 700 J becomes internal energy, which holds only at constant volume.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_013",
+   "subject": "Physics",
+   "topic": "Kinetic Theory of Gases",
+   "year": 2026,
+   "question": "A gas has density 1.2 kg/m³ and the rms speed of its molecules is 500 m/s. The pressure of the gas is:",
+   "options": [
+    "0.5 × 10⁵ Pa",
+    "1.0 × 10⁵ Pa",
+    "1.5 × 10⁵ Pa",
+    "3.0 × 10⁵ Pa"
+   ],
+   "correctAnswer": "1.0 × 10⁵ Pa",
+   "hint": "Kinetic theory gives p = (1/3)ρ⟨v²⟩, where ⟨v²⟩ is the mean square speed.",
+   "explanation": "Step 1: Pressure from molecular collisions is p = (1/3)ρ v_rms². Step 2: v_rms² = 500² = 2.5 × 10⁵ m²/s². Step 3: p = (1/3) × 1.2 × 2.5×10⁵ = 1.0 × 10⁵ Pa. Common mistake: Omitting the factor 1/3, which comes from motion being shared equally among three directions.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_014",
+   "subject": "Physics",
+   "topic": "Oscillations and Waves",
+   "year": 2026,
+   "question": "A spring of force constant k is cut into two pieces whose lengths are in the ratio 1 : 2. The period of oscillation of a given mass attached to the longer piece, compared with the period T with the original spring, is:",
+   "options": [
+    "√(2/3) T",
+    "(2/3) T",
+    "√(3/2) T",
+    "(3/2) T"
+   ],
+   "correctAnswer": "√(2/3) T",
+   "hint": "Force constant is inversely proportional to the length of the spring.",
+   "explanation": "Step 1: The longer piece has length (2/3)L, so its force constant k' = k × L/((2/3)L) = (3/2)k. Step 2: Period is proportional to 1/√k. Step 3: T'/T = √(k/k') = √(2/3), so T' = √(2/3) T. Common mistake: Taking k' = (2/3)k (direct proportion with length), which reverses the ratio.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_015",
+   "subject": "Physics",
+   "topic": "Oscillations and Waves",
+   "year": 2026,
+   "question": "A source of sound of frequency 450 Hz moves directly towards a stationary observer at 34 m/s. The speed of sound in air is 340 m/s. The frequency heard by the observer is:",
+   "options": [
+    "405 Hz",
+    "450 Hz",
+    "495 Hz",
+    "500 Hz"
+   ],
+   "correctAnswer": "500 Hz",
+   "hint": "A moving source compresses the wavelength ahead of it: f' = f·v/(v − v_s).",
+   "explanation": "Step 1: For a source moving towards a stationary observer, f' = f × v/(v − v_s). Step 2: Substituting, f' = 450 × 340/(340 − 34) = 450 × 340/306. Step 3: 340/306 = 10/9, so f' = 450 × 10/9 = 500 Hz. Common mistake: Using (v + v_s)/v as for a moving observer, or adding 34 Hz directly to the frequency.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_016",
+   "subject": "Physics",
+   "topic": "Electrostatics",
+   "year": 2026,
+   "question": "Two concentric conducting spherical shells have radii 10 cm and 20 cm. The inner shell carries charge +1 μC and the outer shell carries charge −1 μC. Taking 1/(4πε₀) = 9 × 10⁹ SI units, the electric potential at the centre is:",
+   "options": [
+    "0 V",
+    "45 kV",
+    "90 kV",
+    "−45 kV"
+   ],
+   "correctAnswer": "45 kV",
+   "hint": "Potential is a scalar; add the contribution kQ/r of each shell at the centre.",
+   "explanation": "Step 1: Potential at the centre due to the inner shell = k(+1 μC)/0.10 m = 9×10⁹ × 10⁻⁶/0.10 = 90 kV. Step 2: Potential due to the outer shell = k(−1 μC)/0.20 m = −45 kV. Step 3: Total potential = 90 − 45 = 45 kV. Common mistake: Saying the potential is zero because the total charge is zero; that gives zero potential only outside the outer shell, not at the centre.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_017",
+   "subject": "Physics",
+   "topic": "Electrostatics",
+   "year": 2026,
+   "question": "A parallel-plate capacitor is charged and then disconnected from the battery. A dielectric slab of dielectric constant K = 4 is then inserted so as to fill the space between the plates completely. The ratio of final stored energy to initial stored energy is:",
+   "options": [
+    "4",
+    "1",
+    "1/4",
+    "1/16"
+   ],
+   "correctAnswer": "1/4",
+   "hint": "After disconnection the charge stays constant while capacitance increases.",
+   "explanation": "Step 1: With the battery disconnected, charge Q on the plates remains fixed. Step 2: Inserting the dielectric makes capacitance C' = KC = 4C. Step 3: Stored energy U = Q²/(2C), so U'/U = C/C' = 1/4. Common mistake: Using U = (1/2)CV² with V assumed constant, which applies only when the battery stays connected.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_018",
+   "subject": "Physics",
+   "topic": "Current Electricity",
+   "year": 2026,
+   "question": "Two cells of emf 12 V (internal resistance 1 Ω) and 6 V (internal resistance 1 Ω) are connected in opposition in a single loop with a 4 Ω resistor, so the 12 V cell drives current backwards through the 6 V cell. The terminal potential difference across the 6 V cell is:",
+   "options": [
+    "7 V",
+    "5 V",
+    "6 V",
+    "12 V"
+   ],
+   "correctAnswer": "7 V",
+   "hint": "Find the loop current from the net emf first; a cell being charged has terminal voltage above its emf.",
+   "explanation": "Step 1: Net emf in the loop = 12 − 6 = 6 V, and total resistance = 1 + 1 + 4 = 6 Ω, so loop current I = 6/6 = 1 A, flowing backwards through the 6 V cell. Step 2: For a cell being charged, terminal voltage V = E + Ir. Step 3: V = 6 + 1 × 1 = 7 V. Common mistake: Using V = E − Ir = 5 V, which applies only when the cell is supplying current, not when it is being charged.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_019",
+   "subject": "Physics",
+   "topic": "Current Electricity",
+   "year": 2026,
+   "question": "In a Wheatstone bridge, the supply is connected across points A and C. The arms are AB = 2 Ω, BC = 4 Ω, AD = 3 Ω and DC = 6 Ω, and a 5 Ω resistor joins B and D. The equivalent resistance between A and C is:",
+   "options": [
+    "2.4 Ω",
+    "15 Ω",
+    "5.0 Ω",
+    "3.6 Ω"
+   ],
+   "correctAnswer": "3.6 Ω",
+   "hint": "Check whether the bridge is balanced; if so, no current flows through the diagonal resistor.",
+   "explanation": "Step 1: Balance condition: AB/BC = 2/4 = 1/2 and AD/DC = 3/6 = 1/2, so the bridge is balanced and B and D are at the same potential. Step 2: No current flows through the 5 Ω diagonal, so it can be removed. Step 3: Resistance between A and C = (2 + 4) Ω in parallel with (3 + 6) Ω = 6 Ω ∥ 9 Ω = (6 × 9)/(6 + 9) = 3.6 Ω. Common mistake: Including the 5 Ω resistor in a series-parallel reduction without first checking balance.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_020",
+   "subject": "Physics",
+   "topic": "Magnetic Effects of Current and Magnetism",
+   "year": 2026,
+   "question": "A circular loop of radius 0.10 m carries a current of 5 A clockwise (viewed from the front). A long straight wire tangent to the top of the loop carries the same current in the direction of the loop current at that point. The magnetic field at the centre of the loop is approximately:",
+   "options": [
+    "2.14 × 10⁻⁵ T, out of the page",
+    "3.14 × 10⁻⁵ T, into the page",
+    "4.14 × 10⁻⁵ T, into the page",
+    "6.28 × 10⁻⁵ T, into the page"
+   ],
+   "correctAnswer": "4.14 × 10⁻⁵ T, into the page",
+   "hint": "Add the field of the loop and the field of the straight wire; check directions with the right-hand rule.",
+   "explanation": "Step 1: Field of the loop at its centre: B_loop = μ₀I/(2R) = (4π×10⁻⁷ × 5)/(0.20) ≈ 3.14 × 10⁻⁵ T, into the page for clockwise current. Step 2: Field of the long wire at distance R: B_wire = μ₀I/(2πR) = 1.0 × 10⁻⁵ T, also into the page at the centre below the wire. Step 3: Total B ≈ 3.14×10⁻⁵ + 1.0×10⁻⁵ = 4.14 × 10⁻⁵ T into the page. Common mistake: Subtracting the two fields, or using μ₀I/(2πR) for the loop as well.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_021",
+   "subject": "Physics",
+   "topic": "Magnetic Effects of Current and Magnetism",
+   "year": 2026,
+   "question": "A rectangular coil of 100 turns, each of area 100 cm², carries a current of 2 A in a uniform magnetic field of 0.5 T. The normal to the coil makes an angle of 60° with the field. The torque on the coil is approximately:",
+   "options": [
+    "0.50 N·m",
+    "0.87 N·m",
+    "1.00 N·m",
+    "1.73 N·m"
+   ],
+   "correctAnswer": "0.87 N·m",
+   "hint": "Torque on a current loop is τ = NIAB sinθ, with θ between the normal and the field.",
+   "explanation": "Step 1: Area A = 100 cm² = 100 × 10⁻⁴ m² = 0.01 m². Step 2: τ = NIAB sin 60° = 100 × 2 × 0.01 × 0.5 × (√3/2). Step 3: τ = 0.5 × 0.866 ≈ 0.87 N·m. Common mistake: Using cos 60° instead of sin 60°, or forgetting to convert cm² to m².",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_022",
+   "subject": "Physics",
+   "topic": "Electromagnetic Induction and Alternating Currents",
+   "year": 2026,
+   "question": "An ideal transformer has 1000 turns in the primary and 100 turns in the secondary. The primary is connected to a 200 V AC supply and the secondary feeds a 20 Ω load resistor. The current drawn from the supply is:",
+   "options": [
+    "0.10 A",
+    "0.05 A",
+    "1.0 A",
+    "10 A"
+   ],
+   "correctAnswer": "0.10 A",
+   "hint": "For an ideal transformer, voltage ratio equals turns ratio and input power equals output power.",
+   "explanation": "Step 1: Secondary voltage V_s = V_p × N_s/N_p = 200 × 100/1000 = 20 V. Step 2: Secondary current I_s = V_s/R = 20/20 = 1 A, so output power = 20 × 1 = 20 W. Step 3: Input power equals output power: I_p = 20 W/200 V = 0.10 A. Common mistake: Taking primary current equal to secondary current (1 A), ignoring that current steps up when voltage steps down.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_023",
+   "subject": "Physics",
+   "topic": "Electromagnetic Induction and Alternating Currents",
+   "year": 2026,
+   "question": "A metal rod of length 0.5 m slides on frictionless conducting rails in a uniform magnetic field of 0.4 T perpendicular to the plane of the rails. The rod moves at constant speed 10 m/s and the total resistance of the circuit is 2 Ω. The external force needed to keep the rod moving at constant speed is:",
+   "options": [
+    "0.10 N",
+    "0.20 N",
+    "0.40 N",
+    "2.0 N"
+   ],
+   "correctAnswer": "0.20 N",
+   "hint": "Motional emf drives a current, and the magnetic force on that current opposes the motion.",
+   "explanation": "Step 1: Induced emf ε = BLv = 0.4 × 0.5 × 10 = 2 V. Step 2: Current I = ε/R = 2/2 = 1 A. Step 3: Magnetic braking force F = BIL = 0.4 × 1 × 0.5 = 0.20 N, so the external force must equal 0.20 N for constant speed. Common mistake: Stopping at the emf (2 V) and reporting it as a force, or forgetting the resistance when finding the current.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_024",
+   "subject": "Physics",
+   "topic": "Electromagnetic Waves",
+   "year": 2026,
+   "question": "A parallel-plate capacitor is being charged by a conduction current of 2 A in the connecting wires. The displacement current between the plates of the capacitor is:",
+   "options": [
+    "0 A",
+    "1 A",
+    "2 A",
+    "4 A"
+   ],
+   "correctAnswer": "2 A",
+   "hint": "Maxwell's correction: changing electric field between the plates acts as a current equal to the conduction current.",
+   "explanation": "Step 1: No charge crosses the gap, but the electric field between the plates grows as charge accumulates. Step 2: Displacement current I_d = ε₀ dΦ_E/dt equals the rate of change of charge on the plates, dQ/dt. Step 3: dQ/dt is exactly the conduction current in the wires, so I_d = 2 A. Common mistake: Saying the current between the plates is zero because no charges move there; that was the inconsistency Maxwell removed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_025",
+   "subject": "Physics",
+   "topic": "Optics",
+   "year": 2026,
+   "question": "Light of wavelength 600 nm falls normally on a single slit of width 0.20 mm. A screen is placed 1.0 m from the slit. The width of the central maximum of the diffraction pattern is:",
+   "options": [
+    "1.5 mm",
+    "3.0 mm",
+    "6.0 mm",
+    "12 mm"
+   ],
+   "correctAnswer": "6.0 mm",
+   "hint": "First minima lie at y = ±λD/a; the central maximum extends between them.",
+   "explanation": "Step 1: First minimum condition: a sinθ = λ, so on the screen y = λD/a. Step 2: y = (600×10⁻⁹ × 1.0)/(0.20×10⁻³) = 3.0 × 10⁻³ m = 3.0 mm on each side of the centre. Step 3: Width of central maximum = 2y = 6.0 mm. Common mistake: Reporting y = 3.0 mm as the full width, forgetting the minimum on both sides.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_026",
+   "subject": "Physics",
+   "topic": "Optics",
+   "year": 2026,
+   "question": "A convex lens of focal length 10 cm and a concave lens of focal length 15 cm are placed in contact. An object is placed 20 cm in front of the combination. The image formed is:",
+   "options": [
+    "60 cm in front, virtual, erect and magnified 3 times",
+    "30 cm behind the lenses, real and inverted",
+    "20 cm in front, virtual and same size",
+    "60 cm behind, real and magnified 3 times"
+   ],
+   "correctAnswer": "60 cm in front, virtual, erect and magnified 3 times",
+   "hint": "Powers of lenses in contact add; then apply the lens formula to the equivalent lens.",
+   "explanation": "Step 1: Equivalent focal length: 1/f = 1/10 − 1/15 = 1/30, so f = +30 cm (weakly convex). Step 2: Lens formula with u = −20 cm: 1/v = 1/f + 1/u = 1/30 − 1/20 = −1/60, so v = −60 cm. Step 3: Negative v means a virtual image 60 cm in front, on the same side as the object; magnification m = v/u = (−60)/(−20) = +3, erect and magnified. Common mistake: Adding focal lengths directly, or assuming the stronger convex lens must form a real image regardless of object position.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_027",
+   "subject": "Physics",
+   "topic": "Dual Nature of Matter and Radiation",
+   "year": 2026,
+   "question": "Electrons accelerated through 20 kV strike a target and produce X-rays. Taking hc/e = 12400 eV·Å, the minimum wavelength of the X-rays produced is:",
+   "options": [
+    "0.31 Å",
+    "6.2 Å",
+    "1.24 Å",
+    "0.62 Å"
+   ],
+   "correctAnswer": "0.62 Å",
+   "hint": "The most energetic photon takes the full kinetic energy of one electron: eV = hc/λ_min.",
+   "explanation": "Step 1: Maximum photon energy equals electron kinetic energy eV = 20 keV = 20000 eV. Step 2: λ_min = hc/(eV) = 12400 eV·Å/20000 eV. Step 3: λ_min = 0.62 Å. Common mistake: Using V = 20 instead of 20000 V, which inflates the wavelength by a factor of 1000.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_028",
+   "subject": "Physics",
+   "topic": "Atoms and Nuclei",
+   "year": 2026,
+   "question": "A nucleus of mass number 238 at rest undergoes alpha decay to a daughter nucleus of mass number 234. The alpha particle (mass number 4) is emitted with kinetic energy 5.85 MeV. The kinetic energy of the recoiling daughter nucleus is:",
+   "options": [
+    "0.05 MeV",
+    "0.10 MeV",
+    "0.20 MeV",
+    "5.85 MeV"
+   ],
+   "correctAnswer": "0.10 MeV",
+   "hint": "Momentum conservation: equal and opposite momenta, so kinetic energies are in inverse ratio of masses.",
+   "explanation": "Step 1: Parent at rest, so daughter and alpha momenta are equal in magnitude: p_d = p_α. Step 2: Kinetic energy K = p²/(2m), so K_d/K_α = m_α/m_d = 4/234. Step 3: K_d = 5.85 × 4/234 = 0.10 MeV. Common mistake: Giving the daughter the same kinetic energy as the alpha particle, or using mass ratio 234/4 the wrong way round.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_029",
+   "subject": "Physics",
+   "topic": "Electronic Devices",
+   "year": 2026,
+   "question": "In a common-emitter transistor amplifier, the current gain β = 100, the collector load resistance is 2 kΩ and the input resistance at the base is 1 kΩ. The voltage gain of the amplifier is:",
+   "options": [
+    "50, output in phase with input",
+    "100, output 180° out of phase with input",
+    "200, output 180° out of phase with input",
+    "200, output in phase with input"
+   ],
+   "correctAnswer": "200, output 180° out of phase with input",
+   "hint": "Voltage gain = β × (collector load / input resistance), with phase reversal in common-emitter mode.",
+   "explanation": "Step 1: Collector current change ΔI_c = β ΔI_b, and input voltage ΔV_in = ΔI_b × R_in. Step 2: Output voltage change ΔV_out = −ΔI_c × R_c (negative sign shows phase reversal). Step 3: Gain A_v = ΔV_out/ΔV_in = −βR_c/R_in = −100 × 2000/1000 = −200, i.e. magnitude 200 with 180° phase shift. Common mistake: Reporting gain as β = 100, confusing current gain with voltage gain, or missing the phase reversal.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261229_phy_030",
+   "subject": "Physics",
+   "topic": "Experimental Skills",
+   "year": 2026,
+   "question": "In an experiment with a convex lens, a graph of 1/v against 1/u is plotted (u and v in cm, sign convention applied). The graph is a straight line whose intercept on the 1/v axis is 0.05 cm⁻¹. The focal length of the lens is:",
+   "options": [
+    "5 cm",
+    "10 cm",
+    "20 cm",
+    "50 cm"
+   ],
+   "correctAnswer": "20 cm",
+   "hint": "Lens formula 1/v − 1/u = 1/f gives a straight line with intercept 1/f.",
+   "explanation": "Step 1: Rearranged lens formula: 1/v = 1/u + 1/f, so a graph of 1/v versus 1/u has slope 1. Step 2: The intercept on the 1/v axis (at 1/u = 0) equals 1/f = 0.05 cm⁻¹. Step 3: f = 1/0.05 = 20 cm. Common mistake: Taking the intercept itself as the focal length, or using the slope of the graph instead of the intercept.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-29"
   }
  ],
  "2024": [
