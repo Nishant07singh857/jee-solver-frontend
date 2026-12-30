@@ -266,8 +266,9 @@ const ResultsPage = () => {
         if (!loading && resultsData) {
             // GSAP Animations
             const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-            tl.fromTo(".results-summary-card", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.8, stagger: 0.15, delay: 0.3 })
-              .fromTo(".question-review-card", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 }, "-=0.5");
+            const hasSummaryCard = Boolean(document.querySelector(".results-summary-card"));
+            if (hasSummaryCard) tl.fromTo(".results-summary-card", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.8, stagger: 0.15, delay: 0.3 });
+            if (document.querySelector(".question-review-card")) tl.fromTo(".question-review-card", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 }, hasSummaryCard ? "-=0.5" : 0.6);
         }
     }, [loading, resultsData]);
 

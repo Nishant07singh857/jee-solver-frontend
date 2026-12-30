@@ -77,13 +77,14 @@ const VoiceMentor = () => {
                 try { recognitionRef.current.stop(); } catch { /* already stopped */ }
             }
             if (synthRef.current) synthRef.current.cancel();
-            gsap.killTweensOf([orbEl, containerEl]);
+            const gsapTargets = [orbEl, containerEl].filter(Boolean);
+            if (gsapTargets.length > 0) gsap.killTweensOf(gsapTargets);
         };
     }, []);
 
     useEffect(() => {
         if (isListening || isSpeaking || isProcessing) {
-            gsap.to(orbRef.current, {
+            if (orbRef.current) gsap.to(orbRef.current, {
                 scale: 1.1,
                 boxShadow: isSpeaking ? '0 0 40px var(--app-blue), inset 0 0 20px #c084fc' : 
                           isListening ? '0 0 30px #2563EB, inset 0 0 15px #60a5fa' : 
@@ -94,8 +95,8 @@ const VoiceMentor = () => {
                 ease: "sine.inOut"
             });
         } else {
-            gsap.killTweensOf(orbRef.current);
-            gsap.to(orbRef.current, {
+            if (orbRef.current) gsap.killTweensOf(orbRef.current);
+            if (orbRef.current) gsap.to(orbRef.current, {
                 scale: 1,
                 boxShadow: '0 0 15px rgba(255,255,255,0.2), inset 0 0 5px rgba(255,255,255,0.1)',
                 duration: 0.5
@@ -212,15 +213,20 @@ const VoiceMentor = () => {
             stopListening();
             if (synthRef.current) synthRef.current.cancel();
             setIsSpeaking(false);
-            gsap.to(containerRef.current, { y: 20, opacity: 0, duration: 0.3, onComplete: () => {
+            const closeMentor = () => {
                 setIsOpen(false);
                 // Band hone par focus wapas FAB par (G13).
                 setTimeout(() => fabRef.current?.focus(), 30);
-            } });
+            };
+            if (containerRef.current) {
+                gsap.to(containerRef.current, { y: 20, opacity: 0, duration: 0.3, onComplete: closeMentor });
+            } else {
+                closeMentor();
+            }
         } else {
             setIsOpen(true);
             setTimeout(() => {
-                gsap.fromTo(containerRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.5)" });
+                if (containerRef.current) gsap.fromTo(containerRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.5)" });
                 // Khulne par focus dialog ke andar (heading par).
                 headingRef.current?.focus();
             }, 10);

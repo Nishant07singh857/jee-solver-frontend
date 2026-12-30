@@ -73,24 +73,25 @@ const PhotoUploadSolver = ({
         if (!isAuthReady(authState)) return undefined;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
         const tl = gsap.timeline();
-        tl.fromTo(headerRef.current, 
+        // Missing target par bhi baaki timing wahi rahe, isliye absolute positions.
+        if (headerRef.current) tl.fromTo(headerRef.current,
             { opacity: 0, y: -30 }, 
             { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
         );
-        tl.fromTo(".upload-card", 
+        if (document.querySelector(".upload-card")) tl.fromTo(".upload-card",
             { opacity: 0, x: -50 }, 
-            { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 
-            "-=0.4"
+            { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" },
+            0.4
         );
-        tl.fromTo(".tips-card", 
+        if (document.querySelector(".tips-card")) tl.fromTo(".tips-card",
             { opacity: 0, x: 50 }, 
-            { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 
-            "-=0.4"
+            { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" },
+            0.6
         );
-        tl.fromTo(".solution-placeholder", 
+        if (document.querySelector(".solution-placeholder")) tl.fromTo(".solution-placeholder",
             { opacity: 0, y: 30 }, 
-            { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 
-            "-=0.2"
+            { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+            1.0
         );
         return () => tl.kill();
     }, [authState]);
@@ -100,14 +101,14 @@ const PhotoUploadSolver = ({
         e.stopPropagation();
         if (e.type === "dragenter" || e.type === "dragover") {
             setDragActive(true);
-            gsap.to(uploadAreaRef.current, {
+            if (uploadAreaRef.current) gsap.to(uploadAreaRef.current, {
                 scale: 1.02,
                 duration: 0.2,
                 ease: "power2.out"
             });
         } else if (e.type === "dragleave") {
             setDragActive(false);
-            gsap.to(uploadAreaRef.current, {
+            if (uploadAreaRef.current) gsap.to(uploadAreaRef.current, {
                 scale: 1,
                 duration: 0.2,
                 ease: "power2.out"
@@ -119,7 +120,7 @@ const PhotoUploadSolver = ({
         e.preventDefault();
         e.stopPropagation();
         setDragActive(false);
-        gsap.to(uploadAreaRef.current, {
+        if (uploadAreaRef.current) gsap.to(uploadAreaRef.current, {
             scale: 1,
             duration: 0.2
         });
@@ -256,21 +257,26 @@ const PhotoUploadSolver = ({
     const clearAll = () => {
         // S4: solution maujood ho toh galti se kho na jaaye.
         if (solution && !window.confirm('Start a new question? The current solution will be cleared. Copy it first if you want to keep it.')) return;
-        gsap.to(previewRef.current, {
-            opacity: 0,
-            scale: 0.8,
-            duration: 0.3,
-            onComplete: () => {
-                setSelectedFile(null);
-                setPreviewUrl(null);
-                setSolution(null);
-                setError('');
-                setNotice('');
-                setCopied(false);
-                if (fileInputRef.current) fileInputRef.current.value = '';
-                gsap.set(previewRef.current, { opacity: 1, scale: 1 });
-            }
-        });
+        const finishClear = () => {
+            setSelectedFile(null);
+            setPreviewUrl(null);
+            setSolution(null);
+            setError('');
+            setNotice('');
+            setCopied(false);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+            if (previewRef.current) gsap.set(previewRef.current, { opacity: 1, scale: 1 });
+        };
+        if (previewRef.current) {
+            gsap.to(previewRef.current, {
+                opacity: 0,
+                scale: 0.8,
+                duration: 0.3,
+                onComplete: finishClear
+            });
+        } else {
+            finishClear();
+        }
     };
 
     if (!isAuthReady(authState)) {

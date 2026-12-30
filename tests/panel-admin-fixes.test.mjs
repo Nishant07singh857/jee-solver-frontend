@@ -212,7 +212,9 @@ test('admin page source: contract endpoints + 403 imaandaar state', () => {
   // Dashboard card sirf probe success par.
   const dash = src('pages/dashboard.js');
   assert.ok(dash.includes('/admin/overview'));
-  assert.ok(dash.includes('setIsAdmin(true)'));
+  // Probe jawab per-uid cache hota hai; card sirf admin jawab par.
+  assert.ok(dash.includes('adminProbeCache'));
+  assert.ok(dash.includes('setIsAdmin(result)'));
   const layout = src('components/DashboardLayout.js');
   assert.ok(layout.includes('isAdmin ? [...CARDS, ADMIN_CARD] : CARDS'));
 });

@@ -16,6 +16,73 @@ import { isTopicAggregateDoc } from '../lib/userProgress';
 import { resolveCoinBalance } from '../lib/coins';
 import { cachedFetch } from '../lib/clientCache';
 
+// Admin probe cache (module-level + sessionStorage, per-uid):
+// pehle har dashboard mount par /admin/overview call hota tha aur
+// normal student ko console mein baar-baar 403 dikhta tha. Ab ek
+// uid ke liye session mein ek hi probe hota hai — result (admin
+// hai ya 403 = nahi hai) sessionStorage mein yaad rehta hai, isliye
+// remount/reload par dobara call nahi jaati. Account switch par
+// naya uid cache mein nahi hota, uska apna ek probe chalta hai.
+// Sirf pakka jawab (200/403) session mein save hota hai; network/
+// server ki asthaayi gadbad module cache mein is page-load tak
+// rehti hai taaki focus/remount par spam na ho, lekin reload par
+// ek baar phir koshish ho sakti hai.
+const ADMIN_PROBE_SESSION_KEY = 'jeeSolverAdminProbeByUid';
+// uid -> boolean (pakka/astayi jawab) | Promise<boolean> (chal raha probe)
+const adminProbeCache = new Map();
+
+function readAdminProbeSession() {
+    try {
+        const raw = window.sessionStorage.getItem(ADMIN_PROBE_SESSION_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+// Cache mein jawab hai toh boolean, nahi toh undefined.
+function peekAdminProbe(uid) {
+    const cached = adminProbeCache.get(uid);
+    if (typeof cached === 'boolean') return cached;
+    if (cached) return undefined; // probe chal raha hai
+    const stored = readAdminProbeSession()[uid];
+    if (typeof stored === 'boolean') {
+        adminProbeCache.set(uid, stored);
+        return stored;
+    }
+    return undefined;
+}
+
+function probeAdminOnce(uid) {
+    const cached = adminProbeCache.get(uid);
+    if (cached !== undefined) return Promise.resolve(cached);
+    const stored = peekAdminProbe(uid);
+    if (stored !== undefined) return Promise.resolve(stored);
+    const probe = apiGet(`${API_BASE_URL}/admin/overview`, {}, { redirectOnAuthRequired: false })
+        .then(() => ({ isAdmin: true, definitive: true }))
+        .catch((err) => ({
+            isAdmin: false,
+            // 403 = pakka jawab hai ki ye user admin nahi hai.
+            definitive: Boolean(err && err.response && err.response.status === 403),
+        }))
+        .then(({ isAdmin, definitive }) => {
+            adminProbeCache.set(uid, isAdmin);
+            if (definitive) {
+                try {
+                    const byUid = readAdminProbeSession();
+                    byUid[uid] = isAdmin;
+                    window.sessionStorage.setItem(ADMIN_PROBE_SESSION_KEY, JSON.stringify(byUid));
+                } catch {
+                    // sessionStorage band ho toh module cache hi kaafi hai
+                }
+            }
+            return isAdmin;
+        });
+    adminProbeCache.set(uid, probe);
+    return probe;
+}
+
 const DashboardPage = () => {
     const router = useRouter();
     const [userData, setUserData] = useState(null);
@@ -175,16 +242,29 @@ const DashboardPage = () => {
             return () => clearTimeout(loadingTimer);
         }
         let lastRefreshAt = 0;
-        let adminProbeUid = null;
         // Admin link sirf confirm hone par: overview call success
         // ho tabhi card dikhta hai; 403 (normal user) par chup —
-        // koi link nahi, koi error nahi. Per-uid ek hi probe.
+        // koi link nahi, koi error nahi. Jawab per-uid cache
+        // (module + sessionStorage) mein rehta hai, isliye ye
+        // function kitni bhi baar chale, network probe ek uid ke
+        // liye session mein ek hi baar jaata hai.
         const probeAdmin = (currentUser) => {
-            if (adminProbeUid === currentUser.uid) return;
-            adminProbeUid = currentUser.uid;
-            apiGet(`${API_BASE_URL}/admin/overview`, {}, { redirectOnAuthRequired: false })
-                .then(() => setIsAdmin(true))
-                .catch(() => setIsAdmin(false));
+            const uid = currentUser.uid;
+            const known = peekAdminProbe(uid);
+            if (known !== undefined) {
+                setIsAdmin(known);
+                return;
+            }
+            // Naya uid / jawab pending: pichle account ka admin
+            // card naye account ko na dikhe, isliye pehle band karo.
+            setIsAdmin(false);
+            probeAdminOnce(uid).then((result) => {
+                // Probe ke dauraan account badal gaya ho toh purana
+                // jawab naye account par mat lagao.
+                if (userRef.current && userRef.current.uid === uid) {
+                    setIsAdmin(result);
+                }
+            });
         };
         const refreshServerState = (currentUser) => {
             probeAdmin(currentUser);
