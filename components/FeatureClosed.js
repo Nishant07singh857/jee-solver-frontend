@@ -9,7 +9,7 @@ import PageHeader from './PageHeader';
 
 export default function FeatureClosed({ title, heading, message, links }) {
   return (
-    <main style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif" }}>
+    <main style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif" }}>
       <Head>
         <title>{title} | JEE Solver</title>
         <meta name="robots" content="noindex" />

@@ -791,7 +791,7 @@ const QuizPage = () => {
                 <style jsx>{`
                     .quiz-container {
                         min-height: 100vh;
-                        background-color: var(--app-bg);
+                        background: var(--app-bg-image), var(--app-bg);
                         color: var(--app-ink);
                         display: flex;
                         justify-content: center;
@@ -840,7 +840,7 @@ const QuizPage = () => {
                 <style jsx>{`
                     .quiz-container {
                         min-height: 100vh;
-                        background-color: var(--app-bg);
+                        background: var(--app-bg-image), var(--app-bg);
                         color: var(--app-ink);
                         display: flex;
                         justify-content: center;
@@ -891,7 +891,7 @@ const QuizPage = () => {
                 <style jsx>{`
                     .quiz-container {
                         min-height: 100vh;
-                        background-color: var(--app-bg);
+                        background: var(--app-bg-image), var(--app-bg);
                         color: var(--app-ink);
                         display: flex;
                         justify-content: center;

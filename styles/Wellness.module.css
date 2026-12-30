@@ -21,7 +21,8 @@
     --w-alert-bg: #FEF2F2;
     --w-alert-ink: #B91C1C;
     --w-alert-border: #FECACA;
-    background: var(--w-bg);
+    background: var(--app-bg-image), var(--w-bg);
+    background-attachment: fixed;
     color: var(--w-ink);
     min-height: 100vh;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;

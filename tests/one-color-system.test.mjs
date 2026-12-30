@@ -63,3 +63,22 @@ test('UI text English: wellness Hinglish nahi bacha', () => {
   }
   assert.ok(wellness.includes('is playing'));
 });
+
+test('premium background: mesh + grid token light/dark, har shell par', () => {
+  const css = readFileSync(new URL('../styles/globals.css', import.meta.url), 'utf8');
+  assert.equal((css.match(/--app-bg-image:/g) || []).length, 2);
+  assert.ok(css.includes('radial-gradient(900px 520px at 8% -12%, rgba(37, 99, 235, 0.13)'));
+  assert.ok(css.includes('repeating-linear-gradient(to right'));
+  assert.ok(css.includes('.app-page-bg { background: var(--app-bg-image), var(--app-bg);'));
+  for (const f of ['styles/Dashboard.module.css', 'styles/AdminPremium.module.css', 'styles/Wellness.module.css', 'pages/profile.js', 'pages/practice.js', 'pages/quiz.js']) {
+    const src = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.ok(src.includes('app-bg-image') || src.includes('app-page-bg'), f);
+  }
+});
+
+test('profile: progress strip asal data se, settings samooh mein', () => {
+  const src = readFileSync(new URL('../pages/profile.js', import.meta.url), 'utf8');
+  for (const frag of ['Your progress', 'JEE Coins', 'Day streak', 'Questions solved', 'Accuracy', 'Study settings', 'Account &amp; security', "collection(db, 'quizResults')"]) {
+    assert.ok(src.includes(frag), frag);
+  }
+});

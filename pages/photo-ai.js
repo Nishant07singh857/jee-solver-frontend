@@ -275,7 +275,7 @@ export default function PhotoAIHub() {
 
   if (!isAuthReady(authState)) {
     return (
-      <main role="status" style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+      <main role="status" style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
         <Head>
           <title>Photo AI hub | JEE Solver</title>
         </Head>
@@ -285,7 +285,7 @@ export default function PhotoAIHub() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--app-bg)', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', fontFamily: "'Inter', sans-serif" }}>
       <Head>
         <title>Photo AI hub | JEE Solver</title>
         <meta name="description" content="Photo doubt solver: upload a question photo and get a step-by-step or NCERT-style AI solution" />

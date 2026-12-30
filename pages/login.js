@@ -701,7 +701,7 @@ const LoginPage = () => {
         }
 
         body {
-          background: var(--app-bg);
+          background: var(--app-bg-image), var(--app-bg);
           color: var(--app-ink);
           min-height: 100vh;
           font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;

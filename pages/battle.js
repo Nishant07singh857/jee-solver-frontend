@@ -291,7 +291,7 @@ const BattlePage = () => {
             <Head>
                 <title>1v1 Quiz Battle | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+                    body { margin: 0; background: var(--app-bg-image), var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
                     .battle-container { min-height: 100vh; max-width: var(--app-container-narrow); margin: 0 auto; padding: 24px 20px 48px; }
                     
                     .finding-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; min-height: 70dvh; padding: 24px 0; box-sizing: border-box; }

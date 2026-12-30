@@ -275,7 +275,7 @@ const PhotoUploadSolver = ({
 
     if (!isAuthReady(authState)) {
         return (
-            <main role="status" style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
+            <main role="status" style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", padding: 24, textAlign: 'center' }}>
                 <Head>
                     <title>{pageTitle}</title>
                 </Head>
@@ -518,7 +518,7 @@ const PhotoUploadSolver = ({
             <style jsx>{`
                 .photo-solver {
                     min-height: 100vh;
-                    background: var(--app-bg);
+                    background: var(--app-bg-image), var(--app-bg);
                     position: relative;
                     overflow-x: hidden;
                     font-family: 'Inter', sans-serif;

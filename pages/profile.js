@@ -2,13 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { User, Calendar, Target, Edit, LogOut } from 'lucide-react';
+import { User, Calendar, Target, Edit, LogOut, Coins, Flame, BookOpenCheck, Crosshair, ShieldCheck, Settings2 } from 'lucide-react';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import {
     signOut, updateProfile, sendEmailVerification,
     reauthenticateWithCredential, EmailAuthProvider, updatePassword,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useUnlocks } from '../lib/useUnlocks';
@@ -68,6 +68,10 @@ const ProfilePage = () => {
     const [verifyBusy, setVerifyBusy] = useState(false);
     const [verifyMessage, setVerifyMessage] = useState('');
     const [lockedAvatarMessage, setLockedAvatarMessage] = useState('');
+    // Asal progress ek jagah: coins/streak user doc se (server ka
+    // sach), solved/accuracy quizResults se — dashboard wala hisaab.
+    // Na mile toh null = imaandaar '—', nakli 0 nahi.
+    const [stats, setStats] = useState({ coins: null, streak: null, solved: null, accuracy: null });
 
     const loadProfile = useCallback(async (currentUser) => {
         setProfileLoadError('');
@@ -77,6 +81,32 @@ const ProfilePage = () => {
                 setDailyGoal(snap.data().dailyGoal);
                 setSavedDailyGoal(snap.data().dailyGoal);
             }
+            const data = snap.exists() ? snap.data() : {};
+            let solved = null;
+            let accuracy = null;
+            try {
+                const resultsSnap = await getDocs(query(
+                    collection(db, 'quizResults'),
+                    where('userId', '==', currentUser.uid),
+                    limit(200)
+                ));
+                let total = 0;
+                let correct = 0;
+                resultsSnap.forEach((resultDoc) => {
+                    total += resultDoc.data().totalQuestions || 0;
+                    correct += resultDoc.data().correctAnswers || 0;
+                });
+                solved = total;
+                accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+            } catch (statsErr) {
+                console.error('Profile stats load failed:', statsErr);
+            }
+            setStats({
+                coins: typeof data.jeeCoins === 'number' ? data.jeeCoins : null,
+                streak: typeof data.streak === 'number' ? data.streak : null,
+                solved,
+                accuracy,
+            });
             setGoalLoaded(true);
         } catch (err) {
             console.error('Profile load failed:', err);
@@ -302,7 +332,7 @@ const ProfilePage = () => {
 
     if (!user) {
         return (
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8">
                 <Head>
                     <title>My profile | JEE Solver</title>
                 </Head>
@@ -331,8 +361,8 @@ const ProfilePage = () => {
                 <title>My profile | JEE Solver</title>
             </Head>
 
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8">
-                <div className="max-w-4xl mx-auto">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8">
+                <div className="max-w-5xl mx-auto">
                     <div className="profile-header">
                         <PageHeader
                             title="My profile"
@@ -341,9 +371,32 @@ const ProfilePage = () => {
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div className="profile-card app-card md:col-span-1 p-5 sm:p-8 flex flex-col items-center justify-center text-center">
-                            <div className="w-32 h-32 rounded-full bg-[var(--app-blue-soft)] flex items-center justify-center mb-4">
+
+                    <section aria-label="Your progress" className="profile-card app-card p-5 sm:p-6 mb-6">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            {[
+                                { label: 'JEE Coins', value: stats.coins, icon: Coins, chip: 'bg-[var(--app-amber-soft)] text-[var(--app-amber-text)]' },
+                                { label: 'Day streak', value: stats.streak, icon: Flame, chip: 'bg-[var(--app-amber-soft)] text-[var(--app-amber-text)]' },
+                                { label: 'Questions solved', value: stats.solved, icon: BookOpenCheck, chip: 'bg-[var(--app-blue-soft)] text-[var(--app-blue-text)]' },
+                                { label: 'Accuracy', value: stats.accuracy === null ? null : `${stats.accuracy}%`, icon: Crosshair, chip: 'bg-[var(--app-teal-soft)] text-[var(--app-teal)]' },
+                            ].map(({ label, value, icon: Icon, chip }) => (
+                                <div key={label} className="flex items-center gap-3 min-w-0">
+                                    <span className={`inline-flex items-center justify-center w-11 h-11 rounded-2xl shrink-0 ${chip}`}>
+                                        <Icon size={22} aria-hidden="true" />
+                                    </span>
+                                    <span className="min-w-0">
+                                        <span className="block text-2xl font-extrabold leading-none text-[var(--app-ink)]">{value === null ? '—' : value}</span>
+                                        <span className="block text-sm text-[var(--app-muted)] mt-1">{label}</span>
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="profile-card app-card md:col-span-1 overflow-hidden flex flex-col items-center text-center">
+                            <div aria-hidden="true" className="w-full h-20 shrink-0" style={{ background: 'linear-gradient(120deg, var(--app-navy), var(--app-blue))' }} />
+                            <div className="px-5 sm:px-8 pb-6 flex flex-col items-center w-full">
+                            <div className="w-28 h-28 rounded-full bg-[var(--app-blue-soft)] ring-4 ring-[var(--app-card)] flex items-center justify-center mb-4" style={{ marginTop: -56 }}>
                                 {selectedAvatarOption?.icon ? (
                                     <span aria-hidden="true" style={{ fontSize: '4rem' }}>{selectedAvatarOption.icon}</span>
                                 ) : (
@@ -352,6 +405,14 @@ const ProfilePage = () => {
                             </div>
                             <h2 className="text-2xl font-bold text-[var(--app-ink)]" style={{ overflowWrap: 'anywhere' }}>{displayName}</h2>
                             <p className="text-[var(--app-text)]" style={{ overflowWrap: 'anywhere' }}>{user.email}</p>
+                            <div className="flex flex-wrap justify-center gap-2 mt-3">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-[var(--app-teal-soft)] text-[var(--app-teal)]">
+                                    <ShieldCheck size={14} aria-hidden="true" /> {user.emailVerified ? 'Email verified' : 'Email not verified'}
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-[var(--app-blue-soft)] text-[var(--app-blue-text)]">
+                                    <Calendar size={14} aria-hidden="true" /> Member since {memberSince}
+                                </span>
+                            </div>
                             <div className="mt-6 w-full">
                                 <h3 className="text-sm font-bold text-[var(--app-text)] mb-3">Avatar</h3>
                                 <div className="flex flex-col gap-2">
@@ -403,10 +464,12 @@ const ProfilePage = () => {
                                 )}
                                 {avatarMessage && <p role="status" className="text-sm text-[var(--app-text)] mt-3">{avatarMessage}</p>}
                             </div>
+                            </div>
                         </div>
 
                         <div className="profile-card app-card md:col-span-2 p-5 sm:p-8">
-                            <h3 className="text-2xl font-bold text-[var(--app-ink)] mb-6">Account details</h3>
+                            <h3 className="text-2xl font-bold text-[var(--app-ink)] mb-1 flex items-center gap-2"><Settings2 size={24} aria-hidden="true" className="text-[var(--app-blue-text)]" /> Study settings</h3>
+                            <p className="text-sm text-[var(--app-muted)] mb-6">Your daily goal and account basics.</p>
                             <div className="space-y-6">
                                 <div className="flex items-center gap-4">
                                     <Calendar className="text-[var(--app-blue-text)]" size={24} />
@@ -478,7 +541,8 @@ const ProfilePage = () => {
                             </div>
 
                             <div className="mt-8 pt-6 border-t border-[var(--app-border)]">
-                                <h3 className="text-lg font-bold text-[var(--app-ink)] mb-3">Display name</h3>
+                                <h3 className="text-lg font-bold text-[var(--app-ink)] mb-3 flex items-center gap-2"><ShieldCheck size={20} aria-hidden="true" className="text-[var(--app-teal)]" /> Account &amp; security</h3>
+                                <h4 className="text-base font-bold text-[var(--app-ink)] mb-2">Display name</h4>
                                 <label htmlFor="display-name" className="text-sm text-[var(--app-text)]">Name shown on your profile and the leaderboard</label>
                                 <div className="flex flex-col sm:flex-row gap-3 mt-2">
                                     <input
@@ -499,7 +563,7 @@ const ProfilePage = () => {
                             </div>
 
                             <div className="mt-8 pt-6 border-t border-[var(--app-border)]">
-                                <h3 className="text-lg font-bold text-[var(--app-ink)] mb-3">Change password</h3>
+                                <h4 className="text-base font-bold text-[var(--app-ink)] mb-3">Change password</h4>
                                 {hasPasswordProvider ? (
                                     <>
                                         <p className="text-sm text-[var(--app-text)] mb-3">For safety, enter your current password first, then the new one (at least 8 characters).</p>

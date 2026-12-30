@@ -26,7 +26,7 @@ const ITEM_VISUALS = {
 };
 
 const PageLayout = ({ children }) => (
-  <div style={{ minHeight: '100vh', background: 'var(--app-bg)', fontFamily: "'Inter', sans-serif" }}>
+  <div style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', fontFamily: "'Inter', sans-serif" }}>
     <main>{children}</main>
   </div>
 );
