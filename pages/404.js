@@ -2,7 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 export default function NotFound() {
   return (
-    <main style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <main style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <Head><title>Page not found | JEE Solver</title></Head>
       <div style={{ maxWidth: 520, textAlign: 'center' }}>
         <p style={{ fontSize: '3rem', fontWeight: 800, margin: 0 }}>404</p>

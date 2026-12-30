@@ -108,7 +108,7 @@ const MockResultsPage = () => {
 
     if (results?.corrupt) {
         return (
-            <main style={{ background: 'var(--app-bg)', minHeight: '100vh' }}>
+            <main style={{ background: 'var(--app-bg-image), var(--app-bg)', minHeight: '100vh' }}>
                 <Head><title>Mock test results | JEE Solver</title></Head>
                 <ErrorState message="This saved mock result is damaged and cannot be shown. Please take the mock again." onRetry={() => router.push('/mock-test')} />
             </main>
@@ -117,7 +117,7 @@ const MockResultsPage = () => {
 
     if (!isAuthReady(authState)) {
         return (
-            <main role="status" style={{ color: 'var(--app-text)', background: 'var(--app-bg)', minHeight: '100vh', textAlign: 'center', paddingTop: '80px', fontFamily: "'Inter', sans-serif" }}>
+            <main role="status" style={{ color: 'var(--app-text)', background: 'var(--app-bg-image), var(--app-bg)', minHeight: '100vh', textAlign: 'center', paddingTop: '80px', fontFamily: "'Inter', sans-serif" }}>
                 <Head>
                     <title>Mock test results | JEE Solver</title>
                 </Head>
@@ -129,7 +129,7 @@ const MockResultsPage = () => {
 
     if (!results) {
         return (
-            <main style={{ color: 'var(--app-ink)', background: 'var(--app-bg)', minHeight: '100vh', padding: '24px 20px 48px', fontFamily: "'Inter', sans-serif" }}>
+            <main style={{ color: 'var(--app-ink)', background: 'var(--app-bg-image), var(--app-bg)', minHeight: '100vh', padding: '24px 20px 48px', fontFamily: "'Inter', sans-serif" }}>
                 <Head>
                     <title>Mock test results | JEE Solver</title>
                 </Head>
@@ -211,7 +211,7 @@ const MockResultsPage = () => {
             <Head>
                 <title>Mock test results | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
+                    body { margin: 0; background: var(--app-bg-image), var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
                     .results-container { padding: 24px 20px 48px; max-width: var(--app-container); margin: 0 auto; }
                     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; margin-top: 40px; }
                     .card { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 20px; box-shadow: var(--app-shadow); padding: 28px; }

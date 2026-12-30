@@ -22,7 +22,7 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <main style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <main style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div style={{ maxWidth: 520, textAlign: 'center' }} role="alert">
           <h1 style={{ fontSize: '1.8rem', margin: '0 0 12px' }}>Something went wrong</h1>
           <p style={{ color: 'var(--app-text)', lineHeight: 1.7 }}>

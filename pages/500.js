@@ -6,7 +6,7 @@ export default function ServerError() {
     () => `ERR-${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
   );
   return (
-    <main style={{ minHeight: '100vh', background: 'var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <main style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <Head><title>Something went wrong | JEE Solver</title></Head>
       <div style={{ maxWidth: 520, textAlign: 'center' }} role="alert">
         <p style={{ fontSize: '3rem', fontWeight: 800, margin: 0 }}>500</p>

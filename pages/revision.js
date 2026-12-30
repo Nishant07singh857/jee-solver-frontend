@@ -518,7 +518,7 @@ const RevisionPage = () => {
                 <style jsx>{`
                     .loading-screen {
                         min-height: 100vh;
-                        background: var(--app-bg);
+                        background: var(--app-bg-image), var(--app-bg);
                         display: flex;
                         justify-content: center;
                         align-items: center;
@@ -1109,7 +1109,7 @@ const RevisionPage = () => {
             <style jsx>{`
                 .revision-page {
                     min-height: 100vh;
-                    background: var(--app-bg);
+                    background: var(--app-bg-image), var(--app-bg);
                     position: relative;
                     overflow-x: hidden;
                     font-family: 'Inter', sans-serif;

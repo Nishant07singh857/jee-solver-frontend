@@ -366,7 +366,7 @@ const ProgressPage = () => {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Your progress | JEE Solver</title>
                 </Head>
@@ -380,7 +380,7 @@ const ProgressPage = () => {
 
     if (loadError) {
         return (
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Your progress | JEE Solver</title>
                 </Head>
@@ -409,7 +409,7 @@ const ProgressPage = () => {
                     
                     body { 
                         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
-                        background: var(--app-bg); 
+                        background: var(--app-bg-image), var(--app-bg); 
                         color: var(--app-ink); 
                         overflow-x: hidden; 
                         min-height: 100vh;

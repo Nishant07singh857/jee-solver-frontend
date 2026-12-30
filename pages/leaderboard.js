@@ -89,7 +89,7 @@ const LeaderboardPage = () => {
             <Head>
                 <title>Leaderboard | JEE Solver</title>
                 <style>{`
-                    body { margin: 0; background: var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
+                    body { margin: 0; background: var(--app-bg-image), var(--app-bg); color: var(--app-ink); font-family: 'Inter', sans-serif; }
                     .lb-container { max-width: var(--app-container-narrow); margin: 0 auto; padding: 30px 20px; }
                     .lb-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
                     .lb-row { background: var(--app-card); border-radius: 20px; box-shadow: var(--app-shadow); }

@@ -429,7 +429,7 @@ const FormulasPage = () => {
           max-width: var(--app-container-wide);
           margin: 0 auto;
           min-height: 100vh;
-          background: var(--app-bg);
+          background: var(--app-bg-image), var(--app-bg);
           color: var(--app-ink);
           font-family: 'Inter', sans-serif;
           padding: 1.5rem;

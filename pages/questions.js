@@ -58,7 +58,7 @@ const QuestionsPage = () => {
 
   if (!isAuthReady(authState)) {
     return (
-      <main role="status" className="min-h-screen py-8 text-center" style={{ background: 'var(--app-bg)', color: 'var(--app-ink)' }}>
+      <main role="status" className="min-h-screen py-8 text-center" style={{ background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)' }}>
         <Head>
           <title>Questions | JEE Solver</title>
         </Head>
@@ -73,7 +73,7 @@ const QuestionsPage = () => {
       <Head>
         <title>Questions | JEE Solver</title>
       </Head>
-      <main className="min-h-screen py-8" style={{ background: 'var(--app-bg)', color: 'var(--app-ink)' }}>
+      <main className="min-h-screen py-8" style={{ background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)' }}>
         <div className="page-container">
           <PageHeader
             title="Questions"

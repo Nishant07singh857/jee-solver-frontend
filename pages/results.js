@@ -358,7 +358,7 @@ const ResultsPage = () => {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Quiz results | JEE Solver</title>
                 </Head>
@@ -375,7 +375,7 @@ const ResultsPage = () => {
         // woh operator ka kaam hai aur project id leak karta tha.
         // Imaandaar retry message hi sahi hai.
         return (
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Quiz results | JEE Solver</title>
                 </Head>
@@ -407,7 +407,7 @@ const ResultsPage = () => {
 
     if (error === "noQuizResults") {
         return (
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Quiz results | JEE Solver</title>
                 </Head>
@@ -444,7 +444,7 @@ const ResultsPage = () => {
 
     if (error || !resultsData) {
         return (
-            <main className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8 flex items-center justify-center">
                 <Head>
                     <title>Quiz results | JEE Solver</title>
                 </Head>
@@ -549,7 +549,7 @@ const ResultsPage = () => {
                 <title>Quiz results | JEE Solver</title>
             </Head>
 
-            <main className="min-h-screen bg-[var(--app-bg)] font-sans p-4 sm:p-8">
+            <main className="min-h-screen app-page-bg font-sans p-4 sm:p-8">
 
                 <div className="page-container">
                     <PageHeader
@@ -681,7 +681,7 @@ const ResultsPage = () => {
 
             <style jsx global>{`
                 body {
-                    background: var(--app-bg);
+                    background: var(--app-bg-image), var(--app-bg);
                 }
                 /* Custom scrollbar */
                 ::-webkit-scrollbar {

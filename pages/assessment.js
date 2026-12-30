@@ -44,7 +44,7 @@ import PageHeader from '../components/PageHeader';
 //          subjectBreakdown }
 // Coins nahi milte. Ye 30-sawal diagnostic hai — JEE rank/percentile
 // ka koi dawa nahi (cohort data hai hi nahi).
-const shell = { minHeight: '100vh', background: 'var(--app-bg)', fontFamily: "'Inter', sans-serif", color: 'var(--app-ink)', padding: '24px 16px 64px' };
+const shell = { minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', fontFamily: "'Inter', sans-serif", color: 'var(--app-ink)', padding: '24px 16px 64px' };
 const card = { background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: 20, boxShadow: 'var(--app-shadow)', padding: '28px 24px' };
 const primaryBtn = { padding: '12px 28px', minHeight: 48, borderRadius: 999, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' };
 const ghostBtn = { padding: '12px 22px', minHeight: 48, borderRadius: 999, background: 'var(--app-card)', border: '1px solid var(--app-border)', color: 'var(--app-ink)', fontWeight: 600, cursor: 'pointer' };
