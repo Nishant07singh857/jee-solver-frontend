@@ -114,7 +114,7 @@
     min-width: 0;
     max-width: 1280px;
     margin: 0 auto;
-    padding: 20px 28px 36px;
+    padding: 20px 28px 112px;
     position: relative;
     z-index: 1;
 }
@@ -1059,7 +1059,7 @@
 @media (max-width: 1023px) {
     .sidebar { display: none; }
     .pillNavWrap { display: block; }
-    .container { padding: 18px 20px 32px; }
+    .container { padding: 18px 20px 112px; }
 }
 
 @media (max-width: 768px) {
@@ -1280,17 +1280,21 @@
 :global(html[data-premium-theme='dark']) .statCard,
 :global(html[data-premium-theme='dark']) .bentoCard,
 :global(html[data-premium-theme='dark']) .dashboardCard,
-:global(html[data-premium-theme='dark']) .statCard,
-:global(html[data-premium-theme='dark']) .bentoCard,
-:global(html[data-premium-theme='dark']) .dashboardCard,
 :global(html[data-premium-theme='dark']) .searchEmpty,
-:global(html[data-premium-theme='dark']) :global(html[data-premium-theme='dark']) .statCardValue,
 :global(html[data-premium-theme='dark']) .cardHeadTitle,
 :global(html[data-premium-theme='dark']) .cardTitle,
 :global(html[data-premium-theme='dark']) .barValue,
 :global(html[data-premium-theme='dark']) .donutValue,
-:global(html[data-premium-theme='dark']) .legendValue,
-:global(html[data-premium-theme='dark']) :global(html[data-premium-theme='dark']) .headChip {
+:global(html[data-premium-theme='dark']) .legendValue {
+    background: #16243C;
+    color: #B9C9E0;
+}
+/* Bade stat number dark card par off-white: navy (#0B2A5B) ka
+   contrast sirf 1.11:1 tha, #EAF0FA ka 13.57:1 (AA/AAA pass). */
+:global(html[data-premium-theme='dark']) .statCardValue {
+    color: #EAF0FA;
+}
+:global(html[data-premium-theme='dark']) .headChip {
     background: #16243C;
     color: #B9C9E0;
 }
@@ -1303,7 +1307,6 @@
 :global(html[data-premium-theme='dark']) .statIconBlue { background: rgba(59, 130, 246, 0.18); color: #7AA7FF; }
 :global(html[data-premium-theme='dark']) .deltaChip { background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
 :global(html[data-premium-theme='dark']) .deltaChipGreen { background: rgba(45, 212, 191, 0.14); color: #5EEAD4; }
-:global(html[data-premium-theme='dark']) 
 :global(html[data-premium-theme='dark']) .cardIcon { background: #16243C; color: #B9C9E0; }
 :global(html[data-premium-theme='dark']) .statIconGold { background: rgba(245, 158, 11, 0.16); color: #FBBF24; }
 
@@ -1365,7 +1368,7 @@
     --skeleton: #1B2A44;
 }
 :global(html[data-premium-theme='dark']) .loadingText { color: #EAF0FA; }
-:global(html[data-premium-theme='dark']) :global(html[data-premium-theme='dark']) .shell :focus-visible {
+:global(html[data-premium-theme='dark']) .shell :focus-visible {
     outline-color: rgba(122, 167, 255, 0.8);
 }
 

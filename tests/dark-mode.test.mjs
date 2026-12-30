@@ -67,3 +67,18 @@ test('admin navigation: Back to dashboard sirf icon, label salamat', () => {
   assert.ok(page.includes('promoBtnIcon'));
   assert.ok(!page.includes('Back to dashboard <Icon'));
 });
+
+test('dark stat number off-white, malformed selector nahi', () => {
+  const css = src('styles/Dashboard.module.css');
+  // Do baar :global ghusane se selector kabhi match nahi hota tha,
+  // number navy (#0B2A5B) dark card par 1.11:1 contrast par reh jata tha.
+  assert.ok(!css.includes(":global(html[data-premium-theme='dark']) :global"));
+  assert.ok(css.includes(
+    ":global(html[data-premium-theme='dark']) .statCardValue {\n    color: #EAF0FA;\n}"));
+});
+
+test('voice button ke liye niche jagah: container bottom padding', () => {
+  const css = src('styles/Dashboard.module.css');
+  assert.ok(css.includes('padding: 20px 28px 112px;'));
+  assert.ok(css.includes('padding: 18px 20px 112px;'));
+});
