@@ -67,7 +67,7 @@ const LoginPage = () => {
   const redirectingRef = useRef(false);
   const normalizedEmail = () => formData.email.trim().toLowerCase();
   const shakeForm = () => {
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (formRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.from(formRef.current, { x: -5, duration: 0.1, repeat: 5, yoyo: true, ease: 'power1.inOut' });
     }
   };
@@ -132,7 +132,7 @@ const LoginPage = () => {
     setSuccess('');
     setFieldErrors({});
     if ((view === 'login' && !isLoginView) || (view === 'signup' && isLoginView)) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !formRef.current) {
         setIsLoginView(view === 'login');
         return;
       }
@@ -143,6 +143,7 @@ const LoginPage = () => {
         ease: 'power2.in',
         onComplete: () => {
           setIsLoginView(view === 'login');
+          if (!formRef.current) return;
           gsap.fromTo(
             formRef.current,
             { opacity: 0, y: 20 },
@@ -152,7 +153,7 @@ const LoginPage = () => {
               duration: 0.5, 
               ease: 'back.out(1.7)',
               onComplete: () => {
-                const firstInput = formRef.current.querySelector('input');
+                const firstInput = formRef.current?.querySelector('input');
                 if (firstInput) firstInput.focus();
               }
             }
@@ -439,6 +440,7 @@ const LoginPage = () => {
   // Initial animations
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!containerRef.current) return undefined;
     const tween = gsap.from(containerRef.current, {
       opacity: 0,
       y: 20,

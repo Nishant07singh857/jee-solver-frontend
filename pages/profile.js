@@ -138,6 +138,7 @@ const ProfilePage = () => {
 
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        if (!document.querySelector(".profile-card, .profile-header")) return undefined;
         const tween = gsap.fromTo(".profile-card, .profile-header",
             { opacity: 0, y: 50 },
             { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out', delay: 0.3 }

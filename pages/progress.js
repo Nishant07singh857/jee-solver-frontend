@@ -287,6 +287,7 @@ const ProgressPage = () => {
         const initAnimations = () => {
             // Scroll animations for sections
             gsap.utils.toArray('.progress-section').forEach((section, i) => {
+                if (!section) return;
                 gsap.fromTo(section, 
                     { y: 50, opacity: 0 },
                     {
@@ -306,6 +307,7 @@ const ProgressPage = () => {
 
             // Animate stat cards
             gsap.utils.toArray('.stat-card').forEach((card, i) => {
+                if (!card) return;
                 gsap.fromTo(card, 
                     { y: 30, opacity: 0 },
                     {
@@ -328,13 +330,13 @@ const ProgressPage = () => {
         return () => {
             clearTimeout(timer);
             ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-            gsap.killTweensOf('.progress-section, .stat-card');
+            if (document.querySelector('.progress-section, .stat-card')) gsap.killTweensOf('.progress-section, .stat-card');
         };
     }, [loading]);
 
     useEffect(() => {
         if (!loading && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            gsap.to(".progress-section", {
+            if (document.querySelector(".progress-section")) gsap.to(".progress-section", {
                 opacity: 1,
                 y: 0,
                 duration: 0.8,
@@ -343,7 +345,7 @@ const ProgressPage = () => {
                 delay: 0.3
             });
             
-            gsap.to(".stat-card", {
+            if (document.querySelector(".stat-card")) gsap.to(".stat-card", {
                 opacity: 1,
                 y: 0,
                 duration: 0.6,

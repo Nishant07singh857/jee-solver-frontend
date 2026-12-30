@@ -332,12 +332,16 @@ const RevisionPage = () => {
     const flipCard = () => {
         if (filteredBookmarks.length === 0) return;
         
-        gsap.to(cardRef.current, {
-            rotationY: '+=180',
-            duration: 0.6,
-            ease: 'power2.inOut',
-            onComplete: () => setIsFlipped(!isFlipped)
-        });
+        if (cardRef.current) {
+            gsap.to(cardRef.current, {
+                rotationY: '+=180',
+                duration: 0.6,
+                ease: 'power2.inOut',
+                onComplete: () => setIsFlipped(!isFlipped)
+            });
+        } else {
+            setIsFlipped(!isFlipped);
+        }
         
         // Track revision attempt in Firebase
         const currentQuestion = filteredBookmarks[safeCardIndex];
@@ -394,19 +398,24 @@ const RevisionPage = () => {
         if (filteredBookmarks.length === 0) return;
         
         setIsFlipped(false);
-        gsap.to(cardRef.current, {
-            opacity: 0,
-            y: -50,
-            duration: 0.3,
-            ease: 'power2.in',
-            onComplete: () => {
-                setCurrentCardIndex((prevIndex) => (prevIndex + 1) % filteredBookmarks.length);
-                gsap.fromTo(cardRef.current, 
-                    { opacity: 0, y: 50, rotationY: isFlipped ? 180 : 0 },
-                    { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
-                );
-            }
-        });
+        const advanceCard = () => {
+            setCurrentCardIndex((prevIndex) => (prevIndex + 1) % filteredBookmarks.length);
+            if (cardRef.current) gsap.fromTo(cardRef.current,
+                { opacity: 0, y: 50, rotationY: isFlipped ? 180 : 0 },
+                { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
+            );
+        };
+        if (cardRef.current) {
+            gsap.to(cardRef.current, {
+                opacity: 0,
+                y: -50,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: advanceCard
+            });
+        } else {
+            advanceCard();
+        }
     };
 
     const handlePrevCard = () => {

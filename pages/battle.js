@@ -235,7 +235,7 @@ const BattlePage = () => {
 
     // Naya sawal aane par animation.
     useEffect(() => {
-        if (battleData?.currentQuestionIndex !== undefined && status === 'playing' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (battleData?.currentQuestionIndex !== undefined && status === 'playing' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector('.question-card')) {
             gsap.fromTo('.question-card',
                 { opacity: 0, x: 50 },
                 { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' }

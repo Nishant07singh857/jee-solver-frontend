@@ -67,7 +67,7 @@ const LeaderboardPage = () => {
     }, [fetchLeaderboard, router]);
 
     useEffect(() => {
-        if (!loading && leaderboard.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!loading && leaderboard.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector(".lb-row")) {
             gsap.fromTo(".lb-row", { opacity: 0, x: -30 }, { opacity: 1, x: 0, stagger: 0.05, duration: 0.4, ease: "power2.out" });
         }
     }, [loading, leaderboard]);
