@@ -2555,6 +2555,546 @@
    "explanation": "Step 1: Taking tangents, [x + 2x]/[1 - x(2x)] = tan(pi/4) = 1, so 3x = 1 - 2x^2, i.e. 2x^2 + 3x - 1 = 0. Step 2: The roots are x = [-3 + sqrt(9 + 8)]/4 = (sqrt(17) - 3)/4 and x = (-3 - sqrt(17))/4; only the first is positive. Step 3: Verify the branch: for x = (sqrt(17) - 3)/4, which is about 0.28, both tan^(-1)(x) and tan^(-1)(2x) lie in (0, pi/4), so their sum lies in (0, pi/2) and has tangent 1, hence equals pi/4 exactly, with no added multiple of pi. Common mistake: Accepting the negative root as well, or not checking that the inverse-tangent addition formula has not shifted the sum by pi.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261230_math_001",
+   "subject": "Maths",
+   "topic": "Sets, Relations and Functions",
+   "year": 2026,
+   "question": "If f(x) = (e^x - e^(-x))/(e^x + e^(-x)) and f(a) = 3/5, then f(2a) is equal to",
+   "options": [
+    "12/13",
+    "15/17",
+    "24/25",
+    "5/6"
+   ],
+   "correctAnswer": "15/17",
+   "hint": "Put u = e^(2a) so that f(a) becomes (u - 1)/(u + 1).",
+   "explanation": "Step 1: Multiplying numerator and denominator by e^a gives f(a) = (e^(2a) - 1)/(e^(2a) + 1). Put u = e^(2a); then (u - 1)/(u + 1) = 3/5, so 5u - 5 = 3u + 3 and u = 4. Step 2: Similarly f(2a) = (e^(4a) - 1)/(e^(4a) + 1) = (u^2 - 1)/(u^2 + 1). Step 3: With u = 4 this is (16 - 1)/(16 + 1) = 15/17. Common mistake: Doubling the value 3/5 instead of doubling the argument; f is not a linear function.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_002",
+   "subject": "Maths",
+   "topic": "Sets, Relations and Functions",
+   "year": 2026,
+   "question": "The number of equivalence relations on the set {1, 2, 3, 4, 5, 6} in which 1 and 2 lie in the same equivalence class and 3 lies alone in its class is",
+   "options": [
+    "15",
+    "52",
+    "203",
+    "10"
+   ],
+   "correctAnswer": "15",
+   "hint": "An equivalence relation is the same thing as a partition; merge 1 and 2 into one block and remove the fixed singleton {3}.",
+   "explanation": "Step 1: Equivalence relations on a set correspond exactly to partitions of the set into equivalence classes. Step 2: Since 1 and 2 must be together, treat the block {1, 2} as a single object; since {3} is a fixed singleton class, remove 3. Step 3: We must partition the four objects {1,2}, 4, 5, 6, which can be done in B4 = 15 ways (the Bell number). Step 4: Hence there are 15 such equivalence relations. Common mistake: Counting partitions of all 6 elements (203) or of 5 elements after merging but forgetting that 3 is forced to be alone.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_003",
+   "subject": "Maths",
+   "topic": "Complex Numbers and Quadratic Equations",
+   "year": 2026,
+   "question": "The least positive integer n for which ((sqrt(3) + i)/2)^n is a real number and is negative is",
+   "options": [
+    "9",
+    "12",
+    "3",
+    "6"
+   ],
+   "correctAnswer": "6",
+   "hint": "Write (sqrt(3) + i)/2 in polar form; it has modulus 1 and argument pi/6.",
+   "explanation": "Step 1: (sqrt(3) + i)/2 = cos(pi/6) + i sin(pi/6), since cos(pi/6) = sqrt(3)/2 and sin(pi/6) = 1/2. Step 2: By De Moivre's theorem, its nth power is cos(n pi/6) + i sin(n pi/6). Step 3: This is real and negative exactly when n pi/6 = pi + 2k pi for an integer k, i.e. n = 6 + 12k. Step 4: The least positive such n is 6. Common mistake: Taking n = 3, which gives cos(pi/2) + i sin(pi/2) = i, a purely imaginary number, not a negative real.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_004",
+   "subject": "Maths",
+   "topic": "Complex Numbers and Quadratic Equations",
+   "year": 2026,
+   "question": "The least integer m for which both roots of x^2 - (m - 3)x + m = 0 are real and positive is",
+   "options": [
+    "10",
+    "4",
+    "6",
+    "9"
+   ],
+   "correctAnswer": "9",
+   "hint": "Impose three conditions together: discriminant non-negative, sum of roots positive, product of roots positive.",
+   "explanation": "Step 1: The sum of the roots is m - 3 and the product is m, so both roots positive requires m - 3 > 0 and m > 0, i.e. m > 3. Step 2: Real roots require the discriminant (m - 3)^2 - 4m >= 0, i.e. m^2 - 10m + 9 >= 0, i.e. (m - 1)(m - 9) >= 0, so m <= 1 or m >= 9. Step 3: Combining with m > 3 gives m >= 9. Step 4: Hence the least integer m is 9 (the equation becomes x^2 - 6x + 9 = 0 with double root 3). Common mistake: Using only the discriminant condition and answering m = 1, where the roots are not both positive.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_005",
+   "subject": "Maths",
+   "topic": "Matrices and Determinants",
+   "year": 2026,
+   "question": "If A = [[2, 1], [1, 2]], then the trace of A^5 is equal to",
+   "options": [
+    "220",
+    "242",
+    "244",
+    "246"
+   ],
+   "correctAnswer": "244",
+   "hint": "Use the characteristic equation of A to build a recurrence for the traces of its powers.",
+   "explanation": "Step 1: The characteristic equation of A is lambda^2 - 4lambda + 3 = 0, so by Cayley-Hamilton A^2 = 4A - 3I. Step 2: Multiplying by A^(n-2) and taking traces, t(n) = trace(A^n) satisfies t(n) = 4t(n-1) - 3t(n-2), with t(0) = 2 and t(1) = 4. Step 3: Hence t(2) = 10, t(3) = 28, t(4) = 82 and t(5) = 4(82) - 3(28) = 328 - 84 = 244. Common mistake: Raising only the diagonal entries to the fifth power; the off-diagonal entries contribute to the diagonal of A^5.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_006",
+   "subject": "Maths",
+   "topic": "Matrices and Determinants",
+   "year": 2026,
+   "question": "The value of the determinant |1 1 1; 1 2 4; 1 4 16|, where rows are separated by semicolons, is",
+   "options": [
+    "4",
+    "6",
+    "12",
+    "2"
+   ],
+   "correctAnswer": "6",
+   "hint": "This is a Vandermonde determinant with parameters 1, 2 and 4; subtract the first column from the others.",
+   "explanation": "Step 1: Subtract the first column from the second and third columns: the determinant becomes |1 0 0; 1 1 3; 1 3 15|. Step 2: Expanding along the first row gives the 2 x 2 determinant |1 3; 3 15| = 15 - 9 = 6. Step 3: Hence the value is 6, agreeing with the Vandermonde product (2 - 1)(4 - 1)(4 - 2) = 6. Common mistake: Expanding the original determinant term by term and dropping a sign, or using differences of the squares instead of differences of 1, 2, 4.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_007",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "Six distinct people, including A and B, sit around a round table. The number of seating arrangements, up to rotation, in which A and B are not adjacent is",
+   "options": [
+    "96",
+    "120",
+    "48",
+    "72"
+   ],
+   "correctAnswer": "72",
+   "hint": "Count all circular arrangements, then subtract those where A and B sit together as a block.",
+   "explanation": "Step 1: The total number of circular arrangements of 6 distinct people, up to rotation, is (6 - 1)! = 120. Step 2: If A and B are adjacent, treat them as one block, giving 5 objects around the table in (5 - 1)! = 24 ways, and A, B can swap within the block in 2 ways, so 48 arrangements have them adjacent. Step 3: Hence the number with A and B not adjacent is 120 - 48 = 72. Common mistake: Using 6! for the total, forgetting that rotations of a round-table seating are identical.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_008",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "The number of ways to distribute 8 distinct books among 3 students so that each student receives at least 2 books is",
+   "options": [
+    "4032",
+    "2520",
+    "2940",
+    "3360"
+   ],
+   "correctAnswer": "2940",
+   "hint": "The only possible size patterns are (4, 2, 2) and (3, 3, 2); count each pattern separately.",
+   "explanation": "Step 1: With 8 books and each of 3 students getting at least 2, the numbers of books must be (4, 2, 2) or (3, 3, 2) in some order. Step 2: For (4, 2, 2): choose the student who gets 4 books in 3 ways, choose those 4 books in C(8,4) = 70 ways, and split the remaining 4 books between the two named students in C(4,2) = 6 ways, giving 3 x 70 x 6 = 1260. Step 3: For (3, 3, 2): choose the student who gets 2 books in 3 ways, choose those 2 books in C(8,2) = 28 ways, and split the remaining 6 books 3 and 3 between the two named students in C(6,3) = 20 ways, giving 3 x 28 x 20 = 1680. Step 4: The total is 1260 + 1680 = 2940. Common mistake: Dividing by 2 for the equal-sized groups; the students are distinct, so no such division is needed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_009",
+   "subject": "Maths",
+   "topic": "Binomial Theorem and Its Simple Applications",
+   "year": 2026,
+   "question": "The number of rational terms in the expansion of (sqrt(2) + 3^(1/3))^12 is",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "correctAnswer": "3",
+   "hint": "The general term contains (sqrt(2))^(12-r) and (3^(1/3))^r; both exponents must give rational factors.",
+   "explanation": "Step 1: The general term is C(12, r) (sqrt(2))^(12-r) (3^(1/3))^r for r = 0, 1, ..., 12. Step 2: This is rational only if 12 - r is even (so the power of sqrt(2) is rational) and r is a multiple of 3 (so the power of 3^(1/3) is rational). Step 3: The values of r satisfying both are r = 0, 6, 12. Step 4: Hence there are 3 rational terms. Common mistake: Imposing only one of the two conditions, which overcounts the rational terms.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_010",
+   "subject": "Maths",
+   "topic": "Binomial Theorem and Its Simple Applications",
+   "year": 2026,
+   "question": "The sum of the coefficients of the odd powers of x in the expansion of (1 + 2x)^10 is",
+   "options": [
+    "29524",
+    "59048",
+    "59049",
+    "14762"
+   ],
+   "correctAnswer": "29524",
+   "hint": "Evaluate the expansion at x = 1 and x = -1 and subtract; the even-power coefficients cancel.",
+   "explanation": "Step 1: Let E be the sum of coefficients of even powers of x and O the sum for odd powers. Step 2: At x = 1, E + O = (1 + 2)^10 = 3^10 = 59049. Step 3: At x = -1, E - O = (1 - 2)^10 = (-1)^10 = 1. Step 4: Subtracting, 2O = 59049 - 1 = 59048, so O = 29524. Common mistake: Forgetting to divide by 2 after subtracting, or taking (1 - 2)^10 to be -1.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_011",
+   "subject": "Maths",
+   "topic": "Sequence and Series",
+   "year": 2026,
+   "question": "The sum of the first n terms of an arithmetic progression is S(n) = 3n^2 + 5n. The 15th term of the progression is",
+   "options": [
+    "98",
+    "104",
+    "86",
+    "92"
+   ],
+   "correctAnswer": "92",
+   "hint": "The nth term is S(n) - S(n - 1).",
+   "explanation": "Step 1: The 15th term is a(15) = S(15) - S(14). Step 2: S(15) = 3(225) + 5(15) = 675 + 75 = 750 and S(14) = 3(196) + 5(14) = 588 + 70 = 658. Step 3: Hence a(15) = 750 - 658 = 92. Common mistake: Substituting n = 15 into S(n) and reporting 750, which is the sum of 15 terms, not the 15th term.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_012",
+   "subject": "Maths",
+   "topic": "Sequence and Series",
+   "year": 2026,
+   "question": "Two positive numbers have arithmetic mean 10 and geometric mean 8. The difference between the larger and the smaller number is",
+   "options": [
+    "16",
+    "8",
+    "10",
+    "12"
+   ],
+   "correctAnswer": "12",
+   "hint": "The numbers are the roots of t^2 - (sum)t + (product) = 0.",
+   "explanation": "Step 1: If the numbers are p and q, then (p + q)/2 = 10 gives p + q = 20, and sqrt(pq) = 8 gives pq = 64. Step 2: Hence (p - q)^2 = (p + q)^2 - 4pq = 400 - 256 = 144. Step 3: Taking the positive square root, the difference is 12 (indeed the numbers are 16 and 4). Common mistake: Using pq = 8 instead of pq = 8^2; the geometric mean is the square root of the product.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_013",
+   "subject": "Maths",
+   "topic": "Limit, Continuity and Differentiability",
+   "year": 2026,
+   "question": "The value of lim (x -> 0) [sqrt(1 + sin x) - sqrt(1 - sin x)]/tan x is",
+   "options": [
+    "0",
+    "1/2",
+    "1",
+    "2"
+   ],
+   "correctAnswer": "1",
+   "hint": "Rationalise the numerator; the difference of the square roots produces 2 sin x.",
+   "explanation": "Step 1: Rationalising, sqrt(1 + sin x) - sqrt(1 - sin x) = [(1 + sin x) - (1 - sin x)]/[sqrt(1 + sin x) + sqrt(1 - sin x)] = 2 sin x/[sqrt(1 + sin x) + sqrt(1 - sin x)]. Step 2: Dividing by tan x = sin x/cos x, the expression becomes 2 cos x/[sqrt(1 + sin x) + sqrt(1 - sin x)]. Step 3: As x -> 0 this tends to 2/(1 + 1) = 1. Common mistake: Replacing tan x by x but also dropping the denominator sum of roots, which contributes a factor 2.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_014",
+   "subject": "Maths",
+   "topic": "Limit, Continuity and Differentiability",
+   "year": 2026,
+   "question": "Let f(x) = (sin x - x cos x)/x^3 for x not equal to 0, and f(0) = k. If f is continuous at x = 0, then k + f'(0) is equal to",
+   "options": [
+    "1/3",
+    "2/3",
+    "1",
+    "0"
+   ],
+   "correctAnswer": "1/3",
+   "hint": "Expand sin x and x cos x in powers of x to see the behaviour of f near 0.",
+   "explanation": "Step 1: Using sin x = x - x^3/6 + x^5/120 - ... and x cos x = x - x^3/2 + x^5/24 - ..., we get sin x - x cos x = x^3/3 - x^5/30 + ... . Step 2: Hence for x not equal to 0, f(x) = 1/3 - x^2/30 + ..., so continuity at 0 forces k = 1/3. Step 3: Then f'(0) = lim (x -> 0) [f(x) - 1/3]/x = lim (x -> 0) [-x/30 + ...] = 0. Step 4: Therefore k + f'(0) = 1/3 + 0 = 1/3. Common mistake: Assuming f'(0) equals the limit of f'(x) without checking, or taking k = 0 because the numerator vanishes at x = 0.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_015",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "Let I denote the definite integral of e^x/(1 + e^(2x)) with respect to x, taken between the limits x = 0 and x = ln 2. Then I equals",
+   "options": [
+    "pi/4",
+    "ln 2 - pi/4",
+    "arctan 2 - pi/4",
+    "arctan 2"
+   ],
+   "correctAnswer": "arctan 2 - pi/4",
+   "hint": "Substitute u = e^x; the integral becomes the standard integral of 1/(1 + u^2).",
+   "explanation": "Step 1: Put u = e^x, so du = e^x dx; when x = 0, u = 1, and when x = ln 2, u = 2. Step 2: The integral becomes the integral from 1 to 2 of du/(1 + u^2) = arctan 2 - arctan 1. Step 3: Since arctan 1 = pi/4, the value is arctan 2 - pi/4. Common mistake: Keeping the limits 0 and ln 2 after substituting u = e^x; the limits must change with the variable.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_016",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "The area of the region bounded by the parabola y = x^2 - 4x + 3 and the x-axis is",
+   "options": [
+    "4",
+    "2/3",
+    "4/3",
+    "8/3"
+   ],
+   "correctAnswer": "4/3",
+   "hint": "Find where the parabola meets the x-axis and note that it lies below the axis between those points.",
+   "explanation": "Step 1: x^2 - 4x + 3 = (x - 1)(x - 3), so the parabola meets the x-axis at x = 1 and x = 3, and it is below the x-axis for 1 < x < 3. Step 2: The area is the integral from 1 to 3 of -(x - 1)(x - 3) dx. Substituting u = x - 2, this is the integral from -1 to 1 of (1 - u^2) du. Step 3: That integral equals [u - u^3/3] from -1 to 1 = 2(1 - 1/3) = 4/3. Common mistake: Integrating the parabola itself and reporting a negative area, or using the vertex value as the height of a rectangle.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_017",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "Let J denote the definite integral of (x^3 + |x|) with respect to x, taken between the limits x = -1 and x = 1. Then J equals",
+   "options": [
+    "0",
+    "1/2",
+    "1",
+    "2"
+   ],
+   "correctAnswer": "1",
+   "hint": "Split the integrand into an odd part and an even part over a symmetric interval.",
+   "explanation": "Step 1: x^3 is an odd function, so its integral from -1 to 1 is 0. Step 2: |x| is an even function, so its integral from -1 to 1 is twice the integral from 0 to 1 of x dx, which is 2 x (1/2) = 1. Step 3: Hence the total integral is 0 + 1 = 1. Common mistake: Dropping the modulus and integrating x instead of |x|, which would wrongly give 0 for the second part as well.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_018",
+   "subject": "Maths",
+   "topic": "Differential Equations",
+   "year": 2026,
+   "question": "If y satisfies dy/dx + y cot x = cos x for 0 < x < pi, with y(pi/2) = 1, then y(pi/6) is equal to",
+   "options": [
+    "5/4",
+    "3/2",
+    "7/4",
+    "1"
+   ],
+   "correctAnswer": "5/4",
+   "hint": "This is linear with integrating factor sin x.",
+   "explanation": "Step 1: The integrating factor is e^(integral of cot x dx) = sin x, which is positive on (0, pi). Step 2: Multiplying through, d/dx (y sin x) = sin x cos x, so y sin x = (sin^2 x)/2 + C. Step 3: Using y(pi/2) = 1 gives 1 = 1/2 + C, so C = 1/2. Step 4: At x = pi/6, sin x = 1/2, so y/2 = (1/4)/2 + 1/2 = 5/8 and y(pi/6) = 5/4. Common mistake: Using integrating factor cos x, or integrating sin x cos x as -(cos^2 x)/2 and then mishandling the constant.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_019",
+   "subject": "Maths",
+   "topic": "Differential Equations",
+   "year": 2026,
+   "question": "A curve with y > 0 satisfies dy/dx = (x^2 + y^2)/(2xy) and passes through (1, sqrt(2)). The value of y when x = 2 is",
+   "options": [
+    "sqrt(7)",
+    "2sqrt(2)",
+    "sqrt(5)",
+    "sqrt(6)"
+   ],
+   "correctAnswer": "sqrt(6)",
+   "hint": "Substitute u = y^2 to turn the equation into a linear one for u.",
+   "explanation": "Step 1: Put u = y^2, so du/dx = 2y dy/dx = (x^2 + y^2)/x = x + u/x. Step 2: Thus du/dx - u/x = x, a linear equation with integrating factor 1/x, giving d/dx (u/x) = 1 and hence u/x = x + C. Step 3: At x = 1, y = sqrt(2) gives u = 2, so 2 = 1 + C and C = 1. Step 4: At x = 2, u = 2(2 + 1) = 6, and since y > 0, y = sqrt(6). Common mistake: Treating the equation as separable in x and y directly, or dropping the positive-branch condition when taking the square root.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_020",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "The length of a direct common tangent to the circles x^2 + y^2 = 9 and (x - 6)^2 + (y - 8)^2 = 16 is",
+   "options": [
+    "sqrt(99)",
+    "sqrt(75)",
+    "sqrt(84)",
+    "sqrt(91)"
+   ],
+   "correctAnswer": "sqrt(99)",
+   "hint": "For a direct common tangent, the length is sqrt(d^2 - (r1 - r2)^2) where d is the distance between centres.",
+   "explanation": "Step 1: The first circle has centre (0, 0) and radius 3; the second has centre (6, 8) and radius 4. Step 2: The distance between centres is sqrt(36 + 64) = 10. Step 3: For a direct common tangent the relevant right triangle has hypotenuse 10 and one side |r1 - r2| = 1, so the tangent length is sqrt(100 - 1) = sqrt(99). Common mistake: Using r1 + r2 = 7, which gives the transverse common tangent length instead.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_021",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "The normal to the parabola y^2 = 8x at the point P(2, 4) meets the parabola again at Q. The coordinates of Q are",
+   "options": [
+    "(8, -8)",
+    "(18, -12)",
+    "(12, -8)",
+    "(18, 12)"
+   ],
+   "correctAnswer": "(18, -12)",
+   "hint": "Find the slope of the tangent at P, hence the normal line, and intersect it with the parabola.",
+   "explanation": "Step 1: Differentiating y^2 = 8x gives 2y dy/dx = 8, so at P(2, 4) the tangent slope is 4/y = 1 and the normal slope is -1. Step 2: The normal line is y - 4 = -(x - 2), i.e. y = 6 - x. Step 3: Substituting into y^2 = 8x gives (6 - x)^2 = 8x, i.e. x^2 - 20x + 36 = 0, whose roots are x = 2 and x = 18. Step 4: The root x = 2 is P itself; the other gives Q = (18, 6 - 18) = (18, -12). Common mistake: Using the tangent line instead of the normal, or accepting x = 2 as the second intersection.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_022",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "Let F1 and F2 be the foci of the ellipse x^2/25 + y^2/9 = 1. If P is a point on the ellipse such that angle F1PF2 = 90 degrees, then the area of triangle F1PF2 is",
+   "options": [
+    "8",
+    "9",
+    "12",
+    "6"
+   ],
+   "correctAnswer": "9",
+   "hint": "Use PF1 + PF2 = 2a together with Pythagoras in triangle F1PF2 to find PF1 x PF2.",
+   "explanation": "Step 1: Here a = 5 and b = 3, so c = sqrt(25 - 9) = 4 and F1F2 = 8. For any point P on the ellipse, PF1 + PF2 = 2a = 10. Step 2: Since angle F1PF2 = 90 degrees, PF1^2 + PF2^2 = F1F2^2 = 64. Step 3: Hence 2(PF1)(PF2) = (PF1 + PF2)^2 - (PF1^2 + PF2^2) = 100 - 64 = 36, so PF1 x PF2 = 18. Step 4: The area is (1/2)(PF1)(PF2) sin 90 degrees = 9. Common mistake: Taking PF1 + PF2 = a instead of 2a, or using F1F2 = c instead of 2c.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_023",
+   "subject": "Maths",
+   "topic": "Three-Dimensional Geometry",
+   "year": 2026,
+   "question": "The sine of the angle between the line (x - 1)/2 = (y + 1)/(-1) = (z - 2)/2 and the plane x + 2y + 2z = 5 is",
+   "options": [
+    "5/9",
+    "7/9",
+    "2/9",
+    "4/9"
+   ],
+   "correctAnswer": "4/9",
+   "hint": "The sine of the angle between a line and a plane is |d . n|/(|d||n|), where d is the direction vector and n is the plane normal.",
+   "explanation": "Step 1: The line has direction vector d = (2, -1, 2) with |d| = 3, and the plane has normal n = (1, 2, 2) with |n| = 3. Step 2: d . n = 2 - 2 + 4 = 4. Step 3: If theta is the angle between the line and the plane, sin(theta) = |d . n|/(|d||n|) = 4/9. Common mistake: Computing cos(theta) with the same formula; the angle with the plane is the complement of the angle with the normal, which is why sine appears.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_024",
+   "subject": "Maths",
+   "topic": "Three-Dimensional Geometry",
+   "year": 2026,
+   "question": "The plane through the point (1, 2, 3) perpendicular to the line with direction ratios (2, -1, 2) is at a distance from the origin equal to",
+   "options": [
+    "6",
+    "1",
+    "2",
+    "3"
+   ],
+   "correctAnswer": "2",
+   "hint": "The direction ratios of the line give the normal to the plane; write its equation and use the point-to-plane distance formula.",
+   "explanation": "Step 1: A plane perpendicular to a line with direction ratios (2, -1, 2) has normal vector (2, -1, 2), so its equation is 2x - y + 2z = d. Step 2: Since it passes through (1, 2, 3), d = 2 - 2 + 6 = 6, giving the plane 2x - y + 2z = 6. Step 3: Its distance from the origin is |6|/sqrt(4 + 1 + 4) = 6/3 = 2. Common mistake: Forgetting to divide by the magnitude of the normal vector and answering 6.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_025",
+   "subject": "Maths",
+   "topic": "Vector Algebra",
+   "year": 2026,
+   "question": "If a = (2, 3, 6) and b = (1, 2, 2), then the magnitude of the component of a perpendicular to b is",
+   "options": [
+    "sqrt(41)/3",
+    "sqrt(41)",
+    "20/3",
+    "7/3"
+   ],
+   "correctAnswer": "sqrt(41)/3",
+   "hint": "Subtract the squared scalar projection of a onto b from |a|^2.",
+   "explanation": "Step 1: |a|^2 = 4 + 9 + 36 = 49 and a . b = 2 + 6 + 12 = 20, with |b| = 3. Step 2: The scalar projection of a onto b is (a . b)/|b| = 20/3. Step 3: By Pythagoras, the squared magnitude of the perpendicular component is |a|^2 - (20/3)^2 = 49 - 400/9 = 41/9. Step 4: Hence the magnitude is sqrt(41)/3. Common mistake: Reporting the scalar projection 20/3, which is the parallel component, instead of the perpendicular one.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_026",
+   "subject": "Maths",
+   "topic": "Vector Algebra",
+   "year": 2026,
+   "question": "If vectors a and b satisfy |a| = 3, |b| = 4 and |a - b| = 5, then |2a - 3b| is equal to",
+   "options": [
+    "6sqrt(5)",
+    "sqrt(190)",
+    "13",
+    "5sqrt(5)"
+   ],
+   "correctAnswer": "6sqrt(5)",
+   "hint": "First find a . b from |a - b|^2 = |a|^2 + |b|^2 - 2(a . b).",
+   "explanation": "Step 1: |a - b|^2 = |a|^2 + |b|^2 - 2(a . b) gives 25 = 9 + 16 - 2(a . b), so a . b = 0; the vectors are perpendicular. Step 2: Then |2a - 3b|^2 = 4|a|^2 + 9|b|^2 - 12(a . b) = 4(9) + 9(16) - 0 = 36 + 144 = 180. Step 3: Hence |2a - 3b| = sqrt(180) = 6sqrt(5). Common mistake: Assuming |2a - 3b| = 2|a| + 3|b| or similar; magnitudes do not add unless the vectors are parallel.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_027",
+   "subject": "Maths",
+   "topic": "Statistics and Probability",
+   "year": 2026,
+   "question": "A random variable X takes values -1, 0 and 2 with probabilities 1/4, 1/2 and 1/4 respectively. The variance of X is",
+   "options": [
+    "5/4",
+    "3/2",
+    "17/16",
+    "19/16"
+   ],
+   "correctAnswer": "19/16",
+   "hint": "Compute E(X) and E(X^2), then use Var(X) = E(X^2) - [E(X)]^2.",
+   "explanation": "Step 1: E(X) = (-1)(1/4) + 0(1/2) + 2(1/4) = -1/4 + 1/2 = 1/4. Step 2: E(X^2) = (1)(1/4) + 0 + (4)(1/4) = 1/4 + 1 = 5/4. Step 3: Var(X) = E(X^2) - [E(X)]^2 = 5/4 - 1/16 = 19/16. Common mistake: Reporting E(X^2) = 5/4 as the variance, forgetting to subtract the square of the mean.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_028",
+   "subject": "Maths",
+   "topic": "Statistics and Probability",
+   "year": 2026,
+   "question": "One of two coins is chosen at random with equal probability: coin A is fair, while coin B shows heads with probability 3/4. The chosen coin is tossed twice and both tosses show heads. The probability that coin B was chosen is",
+   "options": [
+    "9/16",
+    "4/13",
+    "9/13",
+    "3/4"
+   ],
+   "correctAnswer": "9/13",
+   "hint": "Apply Bayes' theorem: compare P(two heads | A) with P(two heads | B).",
+   "explanation": "Step 1: P(two heads | A) = (1/2)^2 = 1/4 and P(two heads | B) = (3/4)^2 = 9/16, with equal priors P(A) = P(B) = 1/2. Step 2: By Bayes' theorem, P(B | two heads) = (1/2)(9/16)/[(1/2)(9/16) + (1/2)(1/4)] = (9/16)/(9/16 + 4/16). Step 3: This equals 9/13. Common mistake: Answering 9/16, which is P(two heads | B), the reverse conditional probability; or forgetting to square the probabilities for two tosses.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_029",
+   "subject": "Maths",
+   "topic": "Trigonometry",
+   "year": 2026,
+   "question": "Let S be the sum of all values of x in [0, 2pi) that satisfy the equation 2cos^2 x + 3sin x = 0. Then S equals",
+   "options": [
+    "pi",
+    "2pi",
+    "3pi",
+    "4pi"
+   ],
+   "correctAnswer": "3pi",
+   "hint": "Replace cos^2 x by 1 - sin^2 x to get a quadratic in sin x.",
+   "explanation": "Step 1: Using cos^2 x = 1 - sin^2 x, the equation becomes 2(1 - sin^2 x) + 3sin x = 0, i.e. 2sin^2 x - 3sin x - 2 = 0. Step 2: Factoring, (2sin x + 1)(sin x - 2) = 0, so sin x = -1/2 or sin x = 2; the latter is impossible. Step 3: In [0, 2pi), sin x = -1/2 gives x = 7pi/6 and x = 11pi/6. Step 4: Their sum is 18pi/6 = 3pi. Common mistake: Accepting sin x = 2 as a valid case, or missing one of the two third/fourth-quadrant solutions.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_math_030",
+   "subject": "Maths",
+   "topic": "Trigonometry",
+   "year": 2026,
+   "question": "The circumradius of a triangle with sides 13, 14 and 15 is",
+   "options": [
+    "65/4",
+    "35/4",
+    "15/2",
+    "65/8"
+   ],
+   "correctAnswer": "65/8",
+   "hint": "Use R = abc/(4 x area), with the area from Heron's formula.",
+   "explanation": "Step 1: The semiperimeter is s = (13 + 14 + 15)/2 = 21, so by Heron's formula the area is sqrt(21 x 8 x 7 x 6) = sqrt(7056) = 84. Step 2: The circumradius is R = abc/(4 x area) = (13 x 14 x 15)/(4 x 84) = 2730/336. Step 3: Simplifying, R = 65/8. Common mistake: Using R = abc/(2 x area), or taking s = 42 instead of the semiperimeter 21.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
   }
  ],
  "2024": [

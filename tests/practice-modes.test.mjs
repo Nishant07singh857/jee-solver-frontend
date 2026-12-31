@@ -24,7 +24,7 @@ test('saare 7 purane option, pehle wale naam aur ginati ke saath', () => {
     ['Full Mock Test', 'full', '30-question'],
     ['Previous Year Papers', 'pyq', 'previous years'],
     ['Coaching Modal Papers', 'coaching', '25-question modal'],
-    ['Question Bank Practice', 'json', '1084 questions'],
+    ['Question Bank Practice', 'json', '1184 questions'],
     ['Offline Questions', 'offline', 'works offline'],
   ];
   for (const [name, mode, countText] of expected) {

@@ -430,7 +430,7 @@ export default function Home() {
 
                             <div className={`${styles['hero-stats']}`} data-animate="fade-up" data-delay="400">
                                 <div className={`${styles.stat}`}>
-                                    <span className={`${styles['stat-num']}`}>1084</span>
+                                    <span className={`${styles['stat-num']}`}>1184</span>
                                     <span className={`${styles['stat-label']}`}>Practice questions</span>
                                 </div>
                                 <div className={`${styles['stat-divider']}`}></div>

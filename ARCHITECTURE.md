@@ -71,8 +71,8 @@ after DOMPurify sanitisation (`lib/sanitize.js`). AI HTML is never
 injected raw.
 
 **Practice / offline quiz** are client-scored from the
-462-question bundled offline bank (`data/*Questions.json`, answers included;
-the full served bank is 1084 questions including 622 approved
+562-question bundled offline bank (`data/*Questions.json`, answers included;
+the full served bank is 1184 questions including 622 approved
 database questions) and
 award **no coins or rewards**. History is still server-written:
 the client sends only bank ids + selected indexes to
@@ -151,7 +151,7 @@ lib/            firebase.js (env-only config, null-safe, demo switch),
                 apiAuth.js (token-attached API calls), config.js
                 (API base URL), sanitize.js (DOMPurify), useAuthGuard,
                 useUnlocks, errorTracking.js (env-gated Sentry).
-data/           Bundled 462-question offline bank (with answers;
+data/           Bundled 562-question offline bank (with answers;
                 practice/offline only, no rewards).
 public/         manifest.json, icons, hero image; service worker is
                 generated here at build time.

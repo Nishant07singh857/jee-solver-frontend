@@ -2573,6 +2573,546 @@
    "explanation": "Step 1: Rearranged lens formula: 1/v = 1/u + 1/f, so a graph of 1/v versus 1/u has slope 1. Step 2: The intercept on the 1/v axis (at 1/u = 0) equals 1/f = 0.05 cm⁻¹. Step 3: f = 1/0.05 = 20 cm. Common mistake: Taking the intercept itself as the focal length, or using the slope of the graph instead of the intercept.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261230_phy_001",
+   "subject": "Physics",
+   "topic": "Units and Measurements",
+   "year": 2026,
+   "question": "If energy E, velocity v and time T are taken as fundamental quantities, the dimensional formula of surface tension in terms of E, v and T is:",
+   "options": [
+    "E v⁻² T⁻²",
+    "E v⁻¹ T⁻²",
+    "E⁻¹ v² T⁻²",
+    "E v⁻² T⁻¹"
+   ],
+   "correctAnswer": "E v⁻² T⁻²",
+   "hint": "First write surface tension in M, L, T, then eliminate M and L using E and v.",
+   "explanation": "Step 1: Surface tension is force per unit length, so its dimensions are [M T⁻²]. Step 2: From E = [M L² T⁻²] and v = [L T⁻¹], E/v² = [M L² T⁻²]/[L² T⁻²] = [M]. Step 3: Hence [M T⁻²] = (E/v²) × T⁻² = E v⁻² T⁻². Common mistake: Using E/v (which gives momentum dimensions) instead of E/v² to isolate mass.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_002",
+   "subject": "Physics",
+   "topic": "Kinematics",
+   "year": 2026,
+   "question": "A particle moves along the x-axis with acceleration a = (3t² + 2) m/s², where t is in seconds. It starts from the origin with initial velocity 5 m/s. Its displacement in the first 2 s is:",
+   "options": [
+    "18 m",
+    "22 m",
+    "26 m",
+    "14 m"
+   ],
+   "correctAnswer": "18 m",
+   "hint": "Integrate acceleration once for velocity and again for displacement, applying both initial conditions.",
+   "explanation": "Step 1: v = ∫(3t² + 2)dt = t³ + 2t + C; with v(0) = 5 m/s, C = 5, so v = t³ + 2t + 5. Step 2: x = ∫v dt = t⁴/4 + t² + 5t + C'; with x(0) = 0, C' = 0. Step 3: At t = 2 s, x = 16/4 + 4 + 10 = 4 + 4 + 10 = 18 m. Common mistake: Forgetting the initial velocity term 5t, which alone contributes 10 m.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_003",
+   "subject": "Physics",
+   "topic": "Kinematics",
+   "year": 2026,
+   "question": "A projectile is launched with speed 20 m/s at 60° above the horizontal. Taking g = 10 m/s², the time after launch at which its velocity becomes perpendicular to its initial velocity is:",
+   "options": [
+    "4/√3 s",
+    "2√3 s",
+    "2/√3 s",
+    "√3 s"
+   ],
+   "correctAnswer": "4/√3 s",
+   "hint": "Perpendicular means the dot product of the velocity vector with the initial velocity vector is zero.",
+   "explanation": "Step 1: Components: uₓ = 20cos60° = 10 m/s (constant), u_y = 20sin60° = 10√3 m/s, and v_y = 10√3 − 10t. Step 2: Perpendicular condition: uₓvₓ + u_y v_y = 0, i.e. 10×10 + 10√3(10√3 − 10t) = 0. Step 3: 100 + 300 − 100√3 t = 0 gives t = 400/(100√3) = 4/√3 s, which is before landing (flight time 2√3 s). Common mistake: Setting v_y = 0 (the highest point) — there the velocity is horizontal, not perpendicular to the launch direction.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_004",
+   "subject": "Physics",
+   "topic": "Laws of Motion",
+   "year": 2026,
+   "question": "A bob of mass 2 kg hangs from the ceiling of a train accelerating horizontally at 7.5 m/s². Taking g = 10 m/s², the tension in the string when the bob is in equilibrium relative to the train is:",
+   "options": [
+    "35 N",
+    "20 N",
+    "25 N",
+    "30 N"
+   ],
+   "correctAnswer": "25 N",
+   "hint": "In the train's frame, effective gravity is the vector sum of g downward and pseudo-acceleration opposite to the train's acceleration.",
+   "explanation": "Step 1: In the train frame the bob experiences gravity mg downward and pseudo-force ma horizontally, so it hangs at angle θ with tanθ = a/g = 7.5/10 = 3/4. Step 2: Tension balances the resultant: T = m√(g² + a²). Step 3: T = 2 × √(100 + 56.25) = 2 × 12.5 = 25 N. Common mistake: Taking tension equal to mg = 20 N, ignoring the horizontal pseudo-force.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_005",
+   "subject": "Physics",
+   "topic": "Laws of Motion",
+   "year": 2026,
+   "question": "A stone of mass 0.5 kg tied to a string moves in a vertical circle. Taking g = 10 m/s², the difference between the tension in the string at the lowest point and at the highest point of the circle is:",
+   "options": [
+    "10 N",
+    "20 N",
+    "30 N",
+    "40 N"
+   ],
+   "correctAnswer": "30 N",
+   "hint": "Write the radial equation at the top and bottom, and use energy conservation to relate the speeds there.",
+   "explanation": "Step 1: At the bottom, T_bottom − mg = mv_b²/r; at the top, T_top + mg = mv_t²/r. Step 2: Energy conservation over height 2r gives v_b² − v_t² = 4gr. Step 3: Subtracting, T_bottom − T_top = 2mg + m(v_b² − v_t²)/r = 2mg + 4mg = 6mg = 6 × 0.5 × 10 = 30 N. Common mistake: Assuming the speed is the same at top and bottom, which gives only 2mg = 10 N.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_006",
+   "subject": "Physics",
+   "topic": "Work, Energy and Power",
+   "year": 2026,
+   "question": "A uniform chain of mass 4 kg and length 2 m lies coiled on a horizontal table. One end is lifted slowly until the chain just leaves the table. Taking g = 10 m/s², the work done in lifting the chain is:",
+   "options": [
+    "40 J",
+    "80 J",
+    "10 J",
+    "20 J"
+   ],
+   "correctAnswer": "40 J",
+   "hint": "Only the centre of mass height matters: when the chain just leaves the table it hangs vertically, with its centre of mass at half its length.",
+   "explanation": "Step 1: Initially the centre of mass is at table level; finally the hanging chain's centre of mass is L/2 = 1 m above the table. Step 2: Work done against gravity = Mg × (L/2). Step 3: W = 4 × 10 × 1 = 40 J. Common mistake: Using the full length L as the rise of the centre of mass, giving 80 J.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_007",
+   "subject": "Physics",
+   "topic": "Work, Energy and Power",
+   "year": 2026,
+   "question": "A body of mass 3 kg moving at 8 m/s collides head-on with a body of mass 1 kg moving at 4 m/s in the opposite direction. The two bodies stick together. The loss in kinetic energy in the collision is:",
+   "options": [
+    "54 J",
+    "64 J",
+    "40 J",
+    "50 J"
+   ],
+   "correctAnswer": "54 J",
+   "hint": "Momentum is conserved in the sticking collision; kinetic energy is not.",
+   "explanation": "Step 1: Initial momentum p = 3×8 − 1×4 = 20 kg·m/s, so the combined mass 4 kg moves at V = 20/4 = 5 m/s. Step 2: Initial kinetic energy = (1/2)(3)(8²) + (1/2)(1)(4²) = 96 + 8 = 104 J. Step 3: Final kinetic energy = (1/2)(4)(5²) = 50 J, so the loss is 104 − 50 = 54 J. Common mistake: Reporting the final kinetic energy 50 J as the loss, or conserving kinetic energy instead of momentum.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_008",
+   "subject": "Physics",
+   "topic": "Rotational Motion",
+   "year": 2026,
+   "question": "A uniform disc of mass M and radius R has a circular hole of radius R/2 cut out, whose centre is at a distance R/2 from the centre of the disc (so the hole is tangent internally to the rim). The moment of inertia of the remaining part about an axis through the centre of the disc, perpendicular to its plane, is:",
+   "options": [
+    "7MR²/16",
+    "13MR²/32",
+    "15MR²/32",
+    "3MR²/8"
+   ],
+   "correctAnswer": "13MR²/32",
+   "hint": "Treat the holed disc as a full disc minus a smaller disc; use the parallel axis theorem for the removed part.",
+   "explanation": "Step 1: The removed disc has mass M' = M × (R/2)²/R² = M/4. Step 2: Its moment of inertia about the main centre is (1/2)M'(R/2)² + M'(R/2)² = MR²/32 + MR²/16 = 3MR²/32. Step 3: Subtracting from the full disc, I = (1/2)MR² − 3MR²/32 = 16MR²/32 − 3MR²/32 = 13MR²/32. Common mistake: Forgetting the parallel-axis term M'(R/2)² for the removed part.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_009",
+   "subject": "Physics",
+   "topic": "Rotational Motion",
+   "year": 2026,
+   "question": "A particle of mass 1 kg is projected with speed 20 m/s at 30° above the horizontal. Taking g = 10 m/s², the magnitude of its angular momentum about the point of projection when it is at the highest point of its trajectory is:",
+   "options": [
+    "25√3 kg·m²/s",
+    "50√3 kg·m²/s",
+    "100√3 kg·m²/s",
+    "50 kg·m²/s"
+   ],
+   "correctAnswer": "50√3 kg·m²/s",
+   "hint": "At the highest point the velocity is purely horizontal; angular momentum about the launch point is m times horizontal velocity times the maximum height.",
+   "explanation": "Step 1: Horizontal velocity stays constant: vₓ = 20cos30° = 10√3 m/s. Step 2: Maximum height H = u²sin²30°/(2g) = 400 × (1/4)/20 = 5 m. Step 3: Angular momentum about the launch point L = m vₓ H = 1 × 10√3 × 5 = 50√3 kg·m²/s. Common mistake: Using the full launch speed 20 m/s instead of the horizontal component at the top.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_010",
+   "subject": "Physics",
+   "topic": "Gravitation",
+   "year": 2026,
+   "question": "The escape speed from the surface of the Earth is 11.2 km/s. A satellite is in a circular orbit of radius 4R about the Earth's centre, where R is the Earth's radius. The minimum speed it must have at that orbit to escape from the Earth is:",
+   "options": [
+    "4.0 km/s",
+    "5.6 km/s",
+    "7.9 km/s",
+    "2.8 km/s"
+   ],
+   "correctAnswer": "5.6 km/s",
+   "hint": "Escape speed at distance r from the centre is √(2GM/r); compare with the surface value √(2GM/R).",
+   "explanation": "Step 1: Escape speed at distance r is v = √(2GM/r), so it falls as 1/√r. Step 2: At r = 4R, v = √(2GM/4R) = (1/2)√(2GM/R). Step 3: Hence v = 11.2/2 = 5.6 km/s. Common mistake: Dividing by 4 instead of √4 = 2, or giving the circular-orbit speed √(GM/4R) ≈ 4.0 km/s instead of the escape speed.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_011",
+   "subject": "Physics",
+   "topic": "Properties of Solids and Liquids",
+   "year": 2026,
+   "question": "A tank is filled with water to a height of 1.25 m above the ground. A small hole is made in the side wall at a height of 0.45 m above the ground. Taking g = 10 m/s², the horizontal range of the water jet emerging from the hole is:",
+   "options": [
+    "1.2 m",
+    "1.6 m",
+    "0.8 m",
+    "1.0 m"
+   ],
+   "correctAnswer": "1.2 m",
+   "hint": "Efflux speed depends on depth below the surface; time of fall depends on height above the ground.",
+   "explanation": "Step 1: Depth of the hole below the surface is 1.25 − 0.45 = 0.8 m, so efflux speed v = √(2g×0.8) = √16 = 4 m/s. Step 2: Time to fall 0.45 m is t = √(2×0.45/10) = √0.09 = 0.3 s. Step 3: Range = vt = 4 × 0.3 = 1.2 m. Common mistake: Using the full tank height 1.25 m for both the efflux speed and the fall time.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_012",
+   "subject": "Physics",
+   "topic": "Thermodynamics",
+   "year": 2026,
+   "question": "One mole of a monoatomic ideal gas (γ = 5/3) at 400 K expands adiabatically and reversibly until its volume becomes 8 times the initial volume. The work done by the gas is (R = universal gas constant):",
+   "options": [
+    "600R",
+    "150R",
+    "300R",
+    "450R"
+   ],
+   "correctAnswer": "450R",
+   "hint": "For an adiabatic change TV^(γ−1) is constant; work in an adiabatic process equals the decrease in internal energy.",
+   "explanation": "Step 1: T₂ = T₁(V₁/V₂)^(γ−1) = 400 × (1/8)^(2/3) = 400/4 = 100 K. Step 2: In an adiabatic process Q = 0, so work done by the gas W = −ΔU = nCv(T₁ − T₂). Step 3: With Cv = (3/2)R for a monoatomic gas, W = 1 × (3/2)R × 300 = 450R. Common mistake: Using Cp instead of Cv, or writing W = nR(T₁−T₂) without dividing by (γ − 1).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_013",
+   "subject": "Physics",
+   "topic": "Thermodynamics",
+   "year": 2026,
+   "question": "Two metal rods of the same cross-sectional area are joined end to end. Rod A has length L and thermal conductivity 2k; rod B has length 2L and thermal conductivity k. The free end of A is kept at 100 °C and the free end of B at 0 °C. In steady state, the temperature of the junction is:",
+   "options": [
+    "60 °C",
+    "70 °C",
+    "80 °C",
+    "90 °C"
+   ],
+   "correctAnswer": "80 °C",
+   "hint": "In steady state the heat current through both rods is the same; compare thermal resistances L/(kA).",
+   "explanation": "Step 1: Thermal resistance of A is L/(2kA) and of B is 2L/(kA), so B has 4 times the resistance of A. Step 2: Equal heat current: (100 − T)/R_A = (T − 0)/R_B, i.e. 4(100 − T) = T. Step 3: 400 = 5T, so T = 80 °C. Common mistake: Averaging the end temperatures to 50 °C, ignoring that the rods differ in both length and conductivity.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_014",
+   "subject": "Physics",
+   "topic": "Kinetic Theory of Gases",
+   "year": 2026,
+   "question": "Two vessels of volumes 2 L and 4 L contain an ideal gas at pressures 3 atm and 1 atm respectively, at the same temperature. The vessels are connected by a tube of negligible volume and the temperature is kept constant. The final pressure in the vessels is:",
+   "options": [
+    "5/3 atm",
+    "2 atm",
+    "5/2 atm",
+    "4/3 atm"
+   ],
+   "correctAnswer": "5/3 atm",
+   "hint": "At constant temperature the total number of moles is conserved; use PV ∝ n for each vessel.",
+   "explanation": "Step 1: Total moles n ∝ P₁V₁ + P₂V₂ = 3×2 + 1×4 = 10 (in atm·L units). Step 2: After connection the gas occupies V = 2 + 4 = 6 L at pressure P, so 6P = 10. Step 3: P = 5/3 atm. Common mistake: Averaging the pressures to 2 atm without weighting by the volumes.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_015",
+   "subject": "Physics",
+   "topic": "Oscillations and Waves",
+   "year": 2026,
+   "question": "A particle executes simple harmonic motion with maximum speed 2 m/s and maximum acceleration 10 m/s². Its speed when its displacement from the mean position is 0.2 m is:",
+   "options": [
+    "√3 m/s",
+    "2 m/s",
+    "1 m/s",
+    "√2 m/s"
+   ],
+   "correctAnswer": "√3 m/s",
+   "hint": "From v_max = Aω and a_max = Aω², get ω and A; then use v = ω√(A² − x²).",
+   "explanation": "Step 1: ω = a_max/v_max = 10/2 = 5 rad/s, and amplitude A = v_max/ω = 2/5 = 0.4 m. Step 2: Speed at displacement x is v = ω√(A² − x²). Step 3: At x = 0.2 m, v = 5√(0.16 − 0.04) = 5√0.12 = √3 m/s. Common mistake: Taking speed to vary linearly with displacement, giving 1 m/s at half amplitude.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_016",
+   "subject": "Physics",
+   "topic": "Oscillations and Waves",
+   "year": 2026,
+   "question": "A sound source emitting frequency 600 Hz moves at 30 m/s towards a stationary wall. The speed of sound is 330 m/s. The frequency of the reflected sound heard by an observer moving with the source is:",
+   "options": [
+    "780 Hz",
+    "600 Hz",
+    "660 Hz",
+    "720 Hz"
+   ],
+   "correctAnswer": "720 Hz",
+   "hint": "Apply the Doppler shift twice: first the wall receives a higher frequency, then it acts as a stationary source for the approaching observer.",
+   "explanation": "Step 1: Frequency received at the wall: f₁ = f × v/(v − v_s) = 600 × 330/300 = 660 Hz. Step 2: The wall reflects 660 Hz as a stationary source; the observer approaching at 30 m/s hears f₂ = f₁ × (v + v_s)/v = 660 × 360/330. Step 3: f₂ = 720 Hz. Common mistake: Applying the Doppler shift only once and answering 660 Hz.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_017",
+   "subject": "Physics",
+   "topic": "Electrostatics",
+   "year": 2026,
+   "question": "A capacitor of capacitance 2 μF is charged to 100 V and then disconnected from the battery. It is connected across an uncharged capacitor of capacitance 3 μF. The loss of electrostatic energy in the process is:",
+   "options": [
+    "2 mJ",
+    "4 mJ",
+    "6 mJ",
+    "10 mJ"
+   ],
+   "correctAnswer": "6 mJ",
+   "hint": "Total charge is conserved when the capacitors are connected; energy is not.",
+   "explanation": "Step 1: Initial charge Q = CV = 2 × 100 = 200 μC; initial energy U_i = (1/2)(2×10⁻⁶)(100)² = 10 mJ. Step 2: Common potential after connection V = Q/(2 + 3) μF = 200/5 = 40 V. Step 3: Final energy U_f = (1/2)(5×10⁻⁶)(40)² = 4 mJ, so the loss is 10 − 4 = 6 mJ. Common mistake: Conserving energy instead of charge, which would give zero loss.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_018",
+   "subject": "Physics",
+   "topic": "Electrostatics",
+   "year": 2026,
+   "question": "Three point charges, each of charge +q, are placed at three corners of a square of side a. The magnitude of the electric field at the fourth corner is:",
+   "options": [
+    "(kq/a²)(2 + 1/√2)",
+    "(kq/a²)(1 + √2)",
+    "(3kq)/(2a²)",
+    "(kq/a²)(√2 + 1/2)"
+   ],
+   "correctAnswer": "(kq/a²)(√2 + 1/2)",
+   "hint": "The fields from the two adjacent corners add vectorially along the diagonal; the opposite corner's field also lies along the same diagonal.",
+   "explanation": "Step 1: Each adjacent charge produces field kq/a² at the fourth corner, along the two sides; their resultant is √2 kq/a² along the diagonal. Step 2: The diagonally opposite charge is at distance a√2, producing field kq/(2a²) along the same diagonal. Step 3: Total field = (kq/a²)(√2 + 1/2), directed away from the centre along the diagonal. Common mistake: Adding the three field magnitudes scalarly as kq/a² + kq/a² + kq/2a².",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_019",
+   "subject": "Physics",
+   "topic": "Current Electricity",
+   "year": 2026,
+   "question": "A battery of emf 12 V and internal resistance 2 Ω is connected to an external resistor. The maximum power that can be delivered to the external resistor, by suitable choice of its resistance, is:",
+   "options": [
+    "36 W",
+    "72 W",
+    "9 W",
+    "18 W"
+   ],
+   "correctAnswer": "18 W",
+   "hint": "Power delivered is maximum when the external resistance equals the internal resistance.",
+   "explanation": "Step 1: With external resistance R, current I = E/(R + r) and power in R is I²R, maximum at R = r = 2 Ω. Step 2: Then I = 12/(2 + 2) = 3 A. Step 3: P_max = I²R = 9 × 2 = 18 W, equivalently E²/(4r) = 144/8 = 18 W. Common mistake: Using P = E²/r = 72 W, which is the power dissipated inside the battery on short circuit, not delivered to the load.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_020",
+   "subject": "Physics",
+   "topic": "Current Electricity",
+   "year": 2026,
+   "question": "Two cells of emf 6 V (internal resistance 1 Ω) and 3 V (internal resistance 2 Ω) are connected in parallel, positive terminal to positive terminal. The equivalent emf of the combination is:",
+   "options": [
+    "9 V",
+    "4.5 V",
+    "5 V",
+    "6 V"
+   ],
+   "correctAnswer": "5 V",
+   "hint": "For cells in parallel, E_eq/r_eq = E₁/r₁ + E₂/r₂ with 1/r_eq = 1/r₁ + 1/r₂.",
+   "explanation": "Step 1: 1/r_eq = 1/1 + 1/2 = 3/2, so r_eq = 2/3 Ω. Step 2: E_eq/r_eq = E₁/r₁ + E₂/r₂ = 6/1 + 3/2 = 7.5. Step 3: E_eq = 7.5 × 2/3 = 5 V, lying between the two emfs and closer to the cell with smaller internal resistance. Common mistake: Averaging the emfs to 4.5 V, ignoring the different internal resistances.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_021",
+   "subject": "Physics",
+   "topic": "Magnetic Effects of Current and Magnetism",
+   "year": 2026,
+   "question": "A wire of length L carrying current I is first bent into a circular loop and then into a square loop. The ratio of the magnetic moment of the circular loop to that of the square loop is:",
+   "options": [
+    "π/4",
+    "4/π",
+    "2/π",
+    "π/2"
+   ],
+   "correctAnswer": "4/π",
+   "hint": "Magnetic moment is I times enclosed area; express both areas in terms of the fixed wire length L.",
+   "explanation": "Step 1: For the circle, 2πr = L gives r = L/(2π), so area A_circle = πr² = L²/(4π). Step 2: For the square, side = L/4, so area A_square = L²/16. Step 3: Ratio of moments = A_circle/A_square = (L²/4π)/(L²/16) = 4/π, so the circle encloses more area for the same perimeter. Common mistake: Inverting the ratio to π/4, even though a circle maximises area for a given perimeter.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_022",
+   "subject": "Physics",
+   "topic": "Electromagnetic Induction and Alternating Currents",
+   "year": 2026,
+   "question": "A coil of 100 turns, each of area 0.01 m², rotates with angular speed 40 rad/s in a uniform magnetic field of 0.5 T, about an axis perpendicular to the field. The maximum emf induced in the coil is:",
+   "options": [
+    "10 V",
+    "20 V",
+    "40 V",
+    "5 V"
+   ],
+   "correctAnswer": "20 V",
+   "hint": "Flux through each turn varies as BAcos(ωt); differentiate to get emf, whose amplitude is NABω.",
+   "explanation": "Step 1: Flux linkage = NABcos(ωt), so induced emf = NABω sin(ωt). Step 2: Maximum emf = NABω. Step 3: emf_max = 100 × 0.01 × 0.5 × 40 = 20 V. Common mistake: Forgetting the number of turns N, or using frequency in place of angular speed ω.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_023",
+   "subject": "Physics",
+   "topic": "Electromagnetic Induction and Alternating Currents",
+   "year": 2026,
+   "question": "An inductor of inductance 4 H carries a steady current of 2 A. It is then disconnected from the battery and connected across a resistor, so the current decays to zero. The total heat produced in the resistor during the decay is:",
+   "options": [
+    "8 J",
+    "16 J",
+    "2 J",
+    "4 J"
+   ],
+   "correctAnswer": "8 J",
+   "hint": "All the magnetic energy stored in the inductor is eventually dissipated as heat, whatever the resistance.",
+   "explanation": "Step 1: Energy stored in the inductor is U = (1/2)LI². Step 2: U = (1/2) × 4 × 2² = 8 J. Step 3: With no source connected, this entire energy appears as heat in the resistor, so total heat = 8 J. Common mistake: Using LI² without the factor 1/2, giving 16 J.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_024",
+   "subject": "Physics",
+   "topic": "Electromagnetic Waves",
+   "year": 2026,
+   "question": "An electromagnetic wave of frequency 1.5 × 10⁸ Hz travels in a non-magnetic medium of relative permittivity ε_r = 4. Taking c = 3 × 10⁸ m/s, the wavelength of the wave in the medium is:",
+   "options": [
+    "4 m",
+    "0.5 m",
+    "1 m",
+    "2 m"
+   ],
+   "correctAnswer": "1 m",
+   "hint": "Refractive index n = √(ε_r μ_r); frequency stays the same in the medium, speed becomes c/n.",
+   "explanation": "Step 1: n = √(ε_r × 1) = √4 = 2, so wave speed in the medium v = c/n = 1.5 × 10⁸ m/s. Step 2: Frequency is unchanged on entering the medium. Step 3: λ = v/f = (1.5 × 10⁸)/(1.5 × 10⁸) = 1 m, half the vacuum wavelength of 2 m. Common mistake: Dividing the frequency by n as well, or using λ = c/f = 2 m as if the wave were in vacuum.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_025",
+   "subject": "Physics",
+   "topic": "Optics",
+   "year": 2026,
+   "question": "In the displacement method for measuring focal length, the distance between the object and screen is fixed at 100 cm. A convex lens placed between them forms a sharp image on the screen at two positions separated by 60 cm. The focal length of the lens is:",
+   "options": [
+    "12 cm",
+    "16 cm",
+    "20 cm",
+    "25 cm"
+   ],
+   "correctAnswer": "16 cm",
+   "hint": "For object-screen distance D and separation d between the two lens positions, f = (D² − d²)/(4D).",
+   "explanation": "Step 1: The two lens positions interchange object and image distances u and v, with u + v = D = 100 cm and |v − u| = d = 60 cm. Step 2: Lens formula gives f = uv/(u + v) = (D² − d²)/(4D). Step 3: f = (100² − 60²)/(4 × 100) = 6400/400 = 16 cm. Common mistake: Taking f = D/4 = 25 cm, which holds only when the two positions merge into one (d = 0).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_026",
+   "subject": "Physics",
+   "topic": "Optics",
+   "year": 2026,
+   "question": "Unpolarised light of intensity I₀ passes through a polariser and then through an analyser whose transmission axis makes an angle of 60° with that of the polariser. The intensity of the emergent light is:",
+   "options": [
+    "I₀/4",
+    "I₀/8",
+    "I₀/16",
+    "I₀/2"
+   ],
+   "correctAnswer": "I₀/8",
+   "hint": "The first polariser halves the intensity; the analyser then follows Malus's law, I = I_in cos²θ.",
+   "explanation": "Step 1: After the polariser, intensity = I₀/2 and the light is plane polarised. Step 2: By Malus's law, after the analyser I = (I₀/2)cos²60°. Step 3: cos60° = 1/2, so I = (I₀/2)(1/4) = I₀/8. Common mistake: Applying Malus's law to the original I₀ directly, forgetting the factor 1/2 at the first polariser.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_027",
+   "subject": "Physics",
+   "topic": "Dual Nature of Matter and Radiation",
+   "year": 2026,
+   "question": "Light of wavelength 400 nm falls on a metal surface of work function 2.1 eV. Taking hc = 1240 eV·nm, the stopping potential for the emitted photoelectrons is:",
+   "options": [
+    "1.5 V",
+    "3.1 V",
+    "0.5 V",
+    "1.0 V"
+   ],
+   "correctAnswer": "1.0 V",
+   "hint": "Photon energy minus work function gives maximum kinetic energy, which equals e times the stopping potential.",
+   "explanation": "Step 1: Photon energy E = hc/λ = 1240/400 = 3.1 eV. Step 2: Maximum kinetic energy of photoelectrons K_max = E − φ = 3.1 − 2.1 = 1.0 eV. Step 3: eV₀ = K_max, so stopping potential V₀ = 1.0 V. Common mistake: Reporting the photon energy 3.1 eV as the stopping potential without subtracting the work function.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_028",
+   "subject": "Physics",
+   "topic": "Atoms and Nuclei",
+   "year": 2026,
+   "question": "The mean life of a radioactive sample is τ. The percentage of the sample that decays in a time interval τ is approximately:",
+   "options": [
+    "75%",
+    "37%",
+    "50%",
+    "63%"
+   ],
+   "correctAnswer": "63%",
+   "hint": "Number remaining follows N = N₀e^(−t/τ); at t = τ the surviving fraction is 1/e.",
+   "explanation": "Step 1: N = N₀e^(−t/τ), so at t = τ, N = N₀/e ≈ 0.37N₀ remains. Step 2: Fraction decayed = 1 − 1/e ≈ 0.63. Step 3: So about 63% of the sample decays in one mean life. Common mistake: Confusing mean life with half-life and answering 50%.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_029",
+   "subject": "Physics",
+   "topic": "Electronic Devices",
+   "year": 2026,
+   "question": "For a transistor, the common-base current gain α = 0.98. The common-emitter current gain β of the transistor is:",
+   "options": [
+    "49",
+    "50",
+    "98",
+    "0.98"
+   ],
+   "correctAnswer": "49",
+   "hint": "β and α are related by β = α/(1 − α), since I_E = I_C + I_B.",
+   "explanation": "Step 1: α = I_C/I_E and β = I_C/I_B, with I_E = I_C + I_B. Step 2: β = α/(1 − α). Step 3: β = 0.98/(1 − 0.98) = 0.98/0.02 = 49. Common mistake: Taking β = 1/(1 − α) = 50, forgetting the α in the numerator.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_phy_030",
+   "subject": "Physics",
+   "topic": "Experimental Skills",
+   "year": 2026,
+   "question": "In a vernier caliper, 10 vernier scale divisions coincide with 9 main scale divisions, and 1 main scale division is 1 mm. While measuring a length, the main scale reading is 3.2 cm and the 6th vernier division coincides with a main scale division. The caliper has a zero error of +0.02 cm. The correct length is:",
+   "options": [
+    "3.24 cm",
+    "3.26 cm",
+    "3.28 cm",
+    "3.22 cm"
+   ],
+   "correctAnswer": "3.24 cm",
+   "hint": "Least count = 1 MSD − 1 VSD; subtract a positive zero error from the observed reading.",
+   "explanation": "Step 1: Least count = 1 mm − (9/10) mm = 0.1 mm = 0.01 cm. Step 2: Observed reading = 3.2 + 6 × 0.01 = 3.26 cm. Step 3: Correcting for zero error, true length = 3.26 − 0.02 = 3.24 cm. Common mistake: Adding the positive zero error instead of subtracting it.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
   }
  ],
  "2024": [
