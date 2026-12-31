@@ -2717,6 +2717,726 @@
    "explanation": "Step 1: Sulphite with dilute acid gives sulphur dioxide: SO3^2- + 2H+ -> SO2 + H2O. Step 2: SO2 is a reducing agent and reduces orange dichromate, Cr2O7^2- (Cr +6), to green Cr3+ ions. Step 3: Carbonate gives CO2, which also turns limewater milky like SO2 but does not reduce dichromate; chloride and nitrate do not evolve such a gas with dilute H2SO4. Common mistake: relying only on the limewater test, which both CO2 and SO2 pass; the dichromate colour change distinguishes sulphite from carbonate.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-29"
+  },
+  {
+   "id": "daily_20261230_chem_001",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "An oleum sample is labelled 109% H₂SO₄, meaning 100 g of the oleum gives 109 g of H₂SO₄ on complete dilution with water. The percentage of free SO₃ in the oleum is:",
+   "options": [
+    "60%",
+    "40%",
+    "20%",
+    "9%"
+   ],
+   "correctAnswer": "40%",
+   "hint": "The extra acid beyond 100 g comes from free SO₃ combining with water.",
+   "explanation": "Step 1: Let the oleum contain x g free SO₃ and (100 − x) g H₂SO₄. Step 2: On dilution SO₃ + H₂O → H₂SO₄, so x g SO₃ gives x × 98/80 g H₂SO₄. Step 3: Total acid = (100 − x) + 98x/80 = 109, giving 18x/80 = 9 and x = 40 g. Step 4: Hence free SO₃ is 40% by mass. Common mistake: taking the excess 9 g itself as the SO₃ content; 9 g is the extra H₂SO₄ formed, and each 80 g SO₃ produces 98 g acid, so the SO₃ mass is larger.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_002",
+   "subject": "Chemistry",
+   "topic": "Some Basic Concepts in Chemistry",
+   "year": 2026,
+   "question": "20 mL of methane is exploded with 100 mL of oxygen and the mixture is cooled to room temperature, so the water formed condenses. The residual gas is then passed through potassium hydroxide solution. The volume of gas remaining (all volumes measured at the same temperature and pressure) is:",
+   "options": [
+    "80 mL",
+    "40 mL",
+    "60 mL",
+    "20 mL"
+   ],
+   "correctAnswer": "60 mL",
+   "hint": "Write the combustion equation and track which gases survive each step.",
+   "explanation": "Step 1: Combustion follows CH₄ + 2O₂ → CO₂ + 2H₂O(l), so 20 mL CH₄ consumes 40 mL O₂ and forms 20 mL CO₂. Step 2: Oxygen left over = 100 − 40 = 60 mL, and the condensed water occupies negligible gas volume. Step 3: KOH absorbs the 20 mL CO₂ completely, leaving only the 60 mL unreacted O₂. Common mistake: forgetting that KOH removes CO₂, or counting steam as a gas even though the mixture was cooled.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_003",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "A sample of hydrogen atoms is excited so that electrons occupy the n = 5 level. As the electrons return to the ground state through all possible transitions, the total number of distinct spectral lines observed in emission is:",
+   "options": [
+    "10",
+    "6",
+    "15",
+    "4"
+   ],
+   "correctAnswer": "10",
+   "hint": "In a sample, different atoms can take different cascade paths between n = 5 and n = 1.",
+   "explanation": "Step 1: Any pair of levels (n₂, n₁) with 5 ≥ n₂ > n₁ ≥ 1 gives one possible transition. Step 2: The number of such pairs is 5C2 = 5 × 4/2 = 10. Step 3: Different atoms in the sample follow different paths, so all 10 lines appear. Common mistake: answering 4, which is the maximum number of photons from a single electron cascading 5 → 4 → 3 → 2 → 1, not the number of lines from a sample.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_004",
+   "subject": "Chemistry",
+   "topic": "Atomic Structure",
+   "year": 2026,
+   "question": "In an atom, the maximum number of electrons that can have principal quantum number n = 4 and spin quantum number m_s = −1/2 is:",
+   "options": [
+    "4",
+    "32",
+    "8",
+    "16"
+   ],
+   "correctAnswer": "16",
+   "hint": "First count all orbitals in the n = 4 shell, then apply the spin restriction.",
+   "explanation": "Step 1: The n = 4 shell contains n² = 16 orbitals (4s, 4p, 4d and 4f: 1 + 3 + 5 + 7 = 16). Step 2: Each orbital holds 2 electrons of opposite spin, so exactly one electron per orbital has m_s = −1/2. Step 3: Hence the maximum number with n = 4 and m_s = −1/2 is 16. Common mistake: answering 32, which counts both spin states and ignores the m_s condition.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_005",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "The correct order of the magnitude of the (exothermic) electron gain enthalpy of the halogens is:",
+   "options": [
+    "Cl > Br > F > I",
+    "I > Br > Cl > F",
+    "Cl > F > Br > I",
+    "F > Cl > Br > I"
+   ],
+   "correctAnswer": "Cl > F > Br > I",
+   "hint": "Fluorine is anomalous because its added electron enters a small, crowded 2p subshell.",
+   "explanation": "Step 1: Down the group the atom gets larger, so the incoming electron is held less strongly and electron gain enthalpy becomes less negative from Cl to I. Step 2: Fluorine breaks the trend: its compact 2p subshell causes strong electron-electron repulsion for the added electron, making its electron gain enthalpy less negative than chlorine's. Step 3: Hence the magnitude order is Cl > F > Br > I. Common mistake: assuming a smooth decrease F > Cl > Br > I from electronegativity alone.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_006",
+   "subject": "Chemistry",
+   "topic": "Classification of Elements and Periodicity in Properties",
+   "year": 2026,
+   "question": "The correct order of second ionisation enthalpy (IE₂) for Na, Mg, Al and Si is:",
+   "options": [
+    "Mg > Al > Si > Na",
+    "Na > Al > Si > Mg",
+    "Na > Mg > Al > Si",
+    "Si > Al > Mg > Na"
+   ],
+   "correctAnswer": "Na > Al > Si > Mg",
+   "hint": "Check what configuration the second electron is removed from in each case.",
+   "explanation": "Step 1: Na⁺ has the stable neon configuration, so removing a second electron from Na⁺ breaks a noble-gas core and IE₂ of Na is by far the largest. Step 2: For Mg, Al and Si the second electron comes from the 3s/3p valence shell, and IE₂ increases with effective nuclear charge, but Al (removing a 3s electron from Al⁺) exceeds Si (removing a 3p electron from Si⁺), and both exceed Mg. Step 3: The order is Na > Al > Si > Mg. Common mistake: extending the IE₁ trend across the period and placing Na last.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_007",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "Which shape assignment for an interhalogen molecule is INCORRECT?",
+   "options": [
+    "SF₄ — see-saw",
+    "BrF₅ — square pyramidal",
+    "ClF₃ — trigonal planar",
+    "IF₇ — pentagonal bipyramidal"
+   ],
+   "correctAnswer": "ClF₃ — trigonal planar",
+   "hint": "Count lone pairs on the central atom, not just bond pairs.",
+   "explanation": "Step 1: IF₇ has 7 bond pairs and no lone pair, giving a pentagonal bipyramid; SF₄ has 4 bond pairs and 1 lone pair, giving a see-saw; BrF₅ has 5 bond pairs and 1 lone pair, giving a square pyramid. Step 2: ClF₃ has 3 bond pairs and 2 lone pairs on chlorine, so although the electron-pair geometry is trigonal bipyramidal, the molecular shape is T-shaped, not trigonal planar. Step 3: Hence the ClF₃ assignment is incorrect. Common mistake: naming the shape from bond pairs alone and ignoring lone pairs.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_008",
+   "subject": "Chemistry",
+   "topic": "Chemical Bonding and Molecular Structure",
+   "year": 2026,
+   "question": "The correct order of boiling points of HF, HCl, HBr and HI is:",
+   "options": [
+    "HF > HI > HBr > HCl",
+    "HCl > HBr > HI > HF",
+    "HI > HBr > HCl > HF",
+    "HF > HCl > HBr > HI"
+   ],
+   "correctAnswer": "HF > HI > HBr > HCl",
+   "hint": "Two effects compete: hydrogen bonding in HF and van der Waals forces growing with size.",
+   "explanation": "Step 1: HF molecules are associated by strong hydrogen bonding, so HF has an anomalously high boiling point (about 293 K). Step 2: Among HCl, HBr and HI there is no hydrogen bonding, and boiling point rises with molar mass and polarisability: HI > HBr > HCl. Step 3: Combining both effects gives HF > HI > HBr > HCl. Common mistake: placing HF lowest by extrapolating the HCl < HBr < HI size trend, or ordering purely by molar mass.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_009",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "The enthalpy of neutralisation of a strong acid with a strong base is −57.1 kJ mol⁻¹, whereas neutralisation of HCN (a weak acid) with NaOH releases only 12.1 kJ mol⁻¹. The enthalpy of ionisation of HCN, HCN(aq) → H⁺(aq) + CN⁻(aq), is closest to:",
+   "options": [
+    "+45.0 kJ mol⁻¹",
+    "+69.2 kJ mol⁻¹",
+    "−45.0 kJ mol⁻¹",
+    "+12.1 kJ mol⁻¹"
+   ],
+   "correctAnswer": "+45.0 kJ mol⁻¹",
+   "hint": "Neutralising a weak acid first requires ionising it, which costs energy.",
+   "explanation": "Step 1: Neutralisation of HCN can be split into ionisation of HCN (ΔH_ion) followed by H⁺ + OH⁻ → H₂O (ΔH = −57.1 kJ mol⁻¹). Step 2: The observed value is ΔH_ion − 57.1 = −12.1 kJ mol⁻¹. Step 3: Therefore ΔH_ion = 57.1 − 12.1 = +45.0 kJ mol⁻¹, endothermic as expected for breaking up a weak acid. Common mistake: adding the two numbers to get 69.2, or giving the ionisation a negative sign.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_010",
+   "subject": "Chemistry",
+   "topic": "Chemical Thermodynamics",
+   "year": 2026,
+   "question": "Given: enthalpy of atomisation of graphite C(s) → C(g) is 715 kJ mol⁻¹, bond enthalpy of H–H is 436 kJ mol⁻¹, and ΔfH° of CH₄(g) is −75 kJ mol⁻¹. The average C–H bond enthalpy in methane is closest to:",
+   "options": [
+    "360 kJ mol⁻¹",
+    "416 kJ mol⁻¹",
+    "436 kJ mol⁻¹",
+    "498 kJ mol⁻¹"
+   ],
+   "correctAnswer": "416 kJ mol⁻¹",
+   "hint": "Atomising methane completely breaks four C–H bonds; build that enthalpy by a Hess cycle.",
+   "explanation": "Step 1: Formation of CH₄ from elements is C(s) + 2H₂(g) → CH₄(g), ΔH = −75 kJ mol⁻¹. Step 2: Atomisation CH₄(g) → C(g) + 4H(g) is the reverse of formation plus atomising the elements: ΔH = +75 + 715 + 2 × 436 = 1662 kJ mol⁻¹. Step 3: This breaks 4 equivalent C–H bonds, so the average bond enthalpy is 1662/4 ≈ 416 kJ mol⁻¹. Common mistake: forgetting the sign of ΔfH° or dividing by 2 instead of 4.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_011",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "Assuming ideal behaviour and complete dissociation of electrolytes, which pair of aqueous solutions is isotonic at the same temperature?",
+   "options": [
+    "0.10 M urea and 0.10 M NaCl",
+    "0.05 M urea and 0.10 M NaCl",
+    "0.10 M glucose and 0.05 M NaCl",
+    "0.10 M sucrose and 0.10 M KCl"
+   ],
+   "correctAnswer": "0.10 M glucose and 0.05 M NaCl",
+   "hint": "Osmotic pressure depends on the total concentration of solute particles, i × c.",
+   "explanation": "Step 1: Osmotic pressure π = i c RT, so isotonic solutions have equal i × c. Step 2: Glucose is a non-electrolyte (i = 1), giving 0.10 mol L⁻¹ of particles; NaCl dissociates into two ions (i = 2), so 0.05 M NaCl also gives 0.10 mol L⁻¹ of particles. Step 3: These two are isotonic, while the other pairs have unequal particle concentrations. Common mistake: comparing molarities directly and ignoring the van't Hoff factor.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_012",
+   "subject": "Chemistry",
+   "topic": "Solutions",
+   "year": 2026,
+   "question": "An aqueous solution has mole fraction of solute equal to 0.10. Its molality is closest to (molar mass of water = 18 g mol⁻¹):",
+   "options": [
+    "6.17 mol kg⁻¹",
+    "11.1 mol kg⁻¹",
+    "5.56 mol kg⁻¹",
+    "0.10 mol kg⁻¹"
+   ],
+   "correctAnswer": "6.17 mol kg⁻¹",
+   "hint": "Take 1 mol of solution in total and find the mass of water it contains.",
+   "explanation": "Step 1: In 1 mol of solution there is 0.10 mol solute and 0.90 mol water. Step 2: Mass of water = 0.90 × 18 = 16.2 g = 0.0162 kg. Step 3: Molality = 0.10 mol / 0.0162 kg ≈ 6.17 mol kg⁻¹. Common mistake: using 1 kg of solution instead of the actual mass of solvent, which wrongly gives 5.56 mol kg⁻¹.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_013",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "Acetic acid (Ka = 1.8 × 10⁻⁵) is dissolved to give a 0.10 M solution that also contains 0.10 M HCl. The degree of dissociation of acetic acid in this solution is closest to:",
+   "options": [
+    "1.8 × 10⁻³",
+    "1.3 × 10⁻²",
+    "1.8 × 10⁻⁵",
+    "1.8 × 10⁻⁴"
+   ],
+   "correctAnswer": "1.8 × 10⁻⁴",
+   "hint": "The strong acid fixes [H⁺] and suppresses the weak acid's dissociation by the common-ion effect.",
+   "explanation": "Step 1: HCl is fully dissociated, so [H⁺] ≈ 0.10 M regardless of the acetic acid. Step 2: For CH₃COOH ⇌ H⁺ + CH₃COO⁻, Ka = [H⁺][CH₃COO⁻]/[CH₃COOH] ≈ 0.10 α/(1 − α) ≈ 0.10 α. Step 3: Hence α ≈ Ka/0.10 = 1.8 × 10⁻⁵/0.10 = 1.8 × 10⁻⁴. Common mistake: using the pure-acid formula α = √(Ka/c) ≈ 1.3 × 10⁻², which ignores the common ion H⁺ from HCl.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_014",
+   "subject": "Chemistry",
+   "topic": "Equilibrium",
+   "year": 2026,
+   "question": "N₂O₄(g) ⇌ 2NO₂(g) reaches equilibrium at a total pressure of 3.0 atm with degree of dissociation α = 0.25. Kp for the reaction is:",
+   "options": [
+    "0.80 atm",
+    "3.20 atm",
+    "1.20 atm",
+    "0.20 atm"
+   ],
+   "correctAnswer": "0.80 atm",
+   "hint": "Express the partial pressures in terms of α and total pressure P.",
+   "explanation": "Step 1: Starting with 1 mol N₂O₄, at equilibrium there are (1 − α) mol N₂O₄ and 2α mol NO₂, total (1 + α) mol. Step 2: Kp = p(NO₂)²/p(N₂O₄) = 4α²P/(1 − α²). Step 3: With α = 0.25 and P = 3.0 atm, Kp = 4 × 0.0625 × 3.0/(1 − 0.0625) = 0.75/0.9375 = 0.80 atm. Common mistake: using Kp = α²P/(1 − α²) and dropping the factor 4 from the stoichiometric coefficient 2.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_015",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2026,
+   "question": "The conductivity of a 0.010 M KCl solution at 298 K is 1.40 × 10⁻³ S cm⁻¹. Its molar conductivity is:",
+   "options": [
+    "1400 S cm² mol⁻¹",
+    "140 S cm² mol⁻¹",
+    "1.40 S cm² mol⁻¹",
+    "14.0 S cm² mol⁻¹"
+   ],
+   "correctAnswer": "140 S cm² mol⁻¹",
+   "hint": "Molar conductivity is conductivity scaled by the volume containing one mole.",
+   "explanation": "Step 1: Λm = κ × 1000/c, with κ in S cm⁻¹ and c in mol L⁻¹, the factor 1000 converting litres to cm³. Step 2: Λm = 1.40 × 10⁻³ × 1000/0.010 = 140 S cm² mol⁻¹. Step 3: This is close to the limiting value for KCl, as expected for a dilute strong electrolyte. Common mistake: omitting the factor 1000 and getting 0.14, or dividing by c in mol cm⁻³ inconsistently.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_016",
+   "subject": "Chemistry",
+   "topic": "Redox Reactions and Electrochemistry",
+   "year": 2026,
+   "question": "For the fuel-cell reaction H₂(g) + ½O₂(g) → H₂O(l), ΔG° = −237 kJ mol⁻¹ at 298 K (F = 96485 C mol⁻¹). The standard EMF of the cell is closest to:",
+   "options": [
+    "2.46 V",
+    "0.62 V",
+    "0.41 V",
+    "1.23 V"
+   ],
+   "correctAnswer": "1.23 V",
+   "hint": "Use ΔG° = −nFE° and count the electrons transferred per H₂ molecule.",
+   "explanation": "Step 1: The anode reaction H₂ → 2H⁺ + 2e⁻ transfers n = 2 electrons per mole of H₂. Step 2: E° = −ΔG°/(nF) = 237000/(2 × 96485) ≈ 1.23 V. Step 3: This is the well-known standard EMF of the hydrogen-oxygen fuel cell. Common mistake: taking n = 4 (which belongs to the equation written with 2H₂ + O₂) while keeping ΔG° for one mole of H₂.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_017",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2026,
+   "question": "For a reaction A → products, the half-life is inversely proportional to the initial concentration of A. When [A]₀ = 0.10 mol L⁻¹, the half-life is 50 s. The order of the reaction and its rate constant are:",
+   "options": [
+    "First order, k = 0.014 s⁻¹",
+    "Zero order, k = 0.0010 mol L⁻¹ s⁻¹",
+    "Second order, k = 0.20 L mol⁻¹ s⁻¹",
+    "Second order, k = 0.020 L mol⁻¹ s⁻¹"
+   ],
+   "correctAnswer": "Second order, k = 0.20 L mol⁻¹ s⁻¹",
+   "hint": "For an nth-order reaction, t½ ∝ 1/[A]₀^(n−1).",
+   "explanation": "Step 1: t½ ∝ 1/[A]₀ means n − 1 = 1, so the reaction is second order in A. Step 2: For second order, t½ = 1/(k[A]₀), so k = 1/(50 × 0.10) = 0.20 L mol⁻¹ s⁻¹. Step 3: The units L mol⁻¹ s⁻¹ confirm second order. Common mistake: using the first-order relation k = 0.693/t½ even though the half-life depends on concentration.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_018",
+   "subject": "Chemistry",
+   "topic": "Chemical Kinetics",
+   "year": 2026,
+   "question": "For a first-order reaction, the ratio of the time needed for 99.9% completion to the half-life is closest to (ln 2 = 0.693, ln 1000 = 6.908):",
+   "options": [
+    "3",
+    "100",
+    "5",
+    "10"
+   ],
+   "correctAnswer": "10",
+   "hint": "Both times come from t = (1/k) ln([A]₀/[A]); only the logarithm changes.",
+   "explanation": "Step 1: Half-life t½ = ln 2/k = 0.693/k. Step 2: For 99.9% completion, [A]/[A]₀ = 0.001, so t = ln(1000)/k = 6.908/k. Step 3: The ratio is 6.908/0.693 ≈ 9.97, i.e. about 10 half-lives. Common mistake: assuming 99.9% completion needs about 1000 half-lives, or simply doubling the 99% value.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_019",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2026,
+   "question": "Which set consists only of neutral oxides (neither acidic nor basic)?",
+   "options": [
+    "CO₂, NO₂, SO₂",
+    "CO, NO, N₂O",
+    "NO, NO₂, N₂O₅",
+    "ZnO, Al₂O₃, PbO"
+   ],
+   "correctAnswer": "CO, NO, N₂O",
+   "hint": "Recall the oxides of carbon and nitrogen that do not react with acids or alkalis.",
+   "explanation": "Step 1: CO, NO and N₂O do not form salts with either acids or bases and are classed as neutral oxides. Step 2: CO₂, NO₂, SO₂ and N₂O₅ are acidic oxides, while ZnO, Al₂O₃ and PbO are amphoteric. Step 3: Hence only the first set is entirely neutral. Common mistake: calling NO₂ neutral because NO is neutral; NO₂ reacts with water and alkalis as an acidic oxide.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_020",
+   "subject": "Chemistry",
+   "topic": "p-Block Elements",
+   "year": 2026,
+   "question": "The correct order of Lewis acid strength of the boron trihalides towards a common base is:",
+   "options": [
+    "BF₃ > BCl₃ > BBr₃",
+    "BBr₃ > BCl₃ > BF₃",
+    "BF₃ > BBr₃ > BCl₃",
+    "BCl₃ > BF₃ > BBr₃"
+   ],
+   "correctAnswer": "BBr₃ > BCl₃ > BF₃",
+   "hint": "Consider pπ–pπ back bonding from halogen lone pairs into boron's empty 2p orbital.",
+   "explanation": "Step 1: In BF₃, fluorine's filled 2p orbitals overlap well with boron's empty 2p orbital, donating electron density and reducing boron's electron deficiency. Step 2: This back bonding weakens for Cl (3p) and still more for Br (4p) because of poorer size match, so boron stays more electron-deficient in BBr₃. Step 3: Lewis acid strength therefore increases BF₃ < BCl₃ < BBr₃. Common mistake: predicting BF₃ strongest from fluorine's electronegativity alone, ignoring back bonding.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_021",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "An orange solution of potassium dichromate is treated with excess KOH solution, and the resulting solution is then acidified. The colours observed are:",
+   "options": [
+    "Orange → green → orange",
+    "Orange → colourless → orange",
+    "Orange → yellow → orange",
+    "Yellow → orange → yellow"
+   ],
+   "correctAnswer": "Orange → yellow → orange",
+   "hint": "Chromate and dichromate interconvert with pH; chromium stays in the +6 state.",
+   "explanation": "Step 1: In alkaline medium, Cr₂O₇²⁻ + 2OH⁻ → 2CrO₄²⁻ + H₂O, and chromate solution is yellow. Step 2: On acidification, 2CrO₄²⁻ + 2H⁺ → Cr₂O₇²⁻ + H₂O, restoring the orange dichromate. Step 3: Chromium remains +6 throughout; only the oxoanion structure changes. Common mistake: expecting a green colour, which would indicate Cr(III), but no reducing agent is present.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_022",
+   "subject": "Chemistry",
+   "topic": "d- and f-Block Elements",
+   "year": 2026,
+   "question": "In aqueous solution, Cu⁺ disproportionates: 2Cu⁺(aq) → Cu²⁺(aq) + Cu(s), even though the second ionisation enthalpy of copper is high. The main reason is:",
+   "options": [
+    "The hydration enthalpy of Cu²⁺ is much more negative than that of Cu⁺, compensating the ionisation cost",
+    "Cu⁺ has a completely filled 3d¹⁰ configuration",
+    "Cu(s) has an unusually low enthalpy of atomisation",
+    "Water oxidises Cu⁺ directly to Cu²⁺"
+   ],
+   "correctAnswer": "The hydration enthalpy of Cu²⁺ is much more negative than that of Cu⁺, compensating the ionisation cost",
+   "hint": "Compare the full energy cycle in solution, not just gas-phase ionisation.",
+   "explanation": "Step 1: Removing the second electron from Cu⁺ costs a large ionisation enthalpy, which by itself would disfavour Cu²⁺. Step 2: However, the small, doubly charged Cu²⁺ ion is hydrated far more exothermically than Cu⁺, and this extra hydration enthalpy more than compensates. Step 3: The net process in water is therefore favourable and Cu⁺ disproportionates. Common mistake: citing the 3d¹⁰ stability of Cu⁺, which actually argues against disproportionation.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_023",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "Which statement about tetracarbonylnickel(0), [Ni(CO)₄], is correct?",
+   "options": [
+    "It is tetrahedral, diamagnetic, and nickel is in oxidation state zero",
+    "It is octahedral with coordination number 6",
+    "It is square planar and paramagnetic",
+    "CO acts as an anionic ligand, so nickel is in +4 state"
+   ],
+   "correctAnswer": "It is tetrahedral, diamagnetic, and nickel is in oxidation state zero",
+   "hint": "CO is a neutral strong-field ligand; count electrons and geometry for a 4-coordinate d¹⁰ centre.",
+   "explanation": "Step 1: CO is neutral, so nickel's oxidation state is 0, giving a d¹⁰ configuration after pairing under the strong CO field. Step 2: Four-coordinate d¹⁰ with sp³ hybridisation is tetrahedral, and all electrons are paired, so the complex is diamagnetic. Step 3: Its effective atomic number is 28 + 4 × 2 = 36, the krypton configuration. Common mistake: assigning square planar geometry, which is typical of d⁸ complexes like [Ni(CN)₄]²⁻, not d¹⁰ [Ni(CO)₄].",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_024",
+   "subject": "Chemistry",
+   "topic": "Co-ordination Compounds",
+   "year": 2026,
+   "question": "The number of geometrical isomers of an octahedral complex of the type [Ma₃b₃] (a and b monodentate) is:",
+   "options": [
+    "6",
+    "3",
+    "4",
+    "2"
+   ],
+   "correctAnswer": "2",
+   "hint": "The three identical ligands can occupy one face or a meridian of the octahedron.",
+   "explanation": "Step 1: In the facial (fac) isomer, the three a ligands occupy one triangular face and are all cis to one another. Step 2: In the meridional (mer) isomer, the three a ligands lie in a plane through the metal, with two of them trans to each other. Step 3: No other arrangement is distinct, so there are exactly 2 geometrical isomers. Common mistake: counting rotations of the same arrangement as new isomers.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_025",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "In qualitative analysis, group III cations (Fe³⁺, Al³⁺, Cr³⁺) are precipitated as hydroxides using NH₄OH in presence of solid NH₄Cl. The role of NH₄Cl is to:",
+   "options": [
+    "Make the solution strongly acidic",
+    "Oxidise Fe²⁺ to Fe³⁺",
+    "Increase the concentration of OH⁻ ions",
+    "Suppress the ionisation of NH₄OH so that only group III hydroxides precipitate"
+   ],
+   "correctAnswer": "Suppress the ionisation of NH₄OH so that only group III hydroxides precipitate",
+   "hint": "NH₄⁺ is a common ion for the weak base NH₄OH.",
+   "explanation": "Step 1: NH₄Cl provides NH₄⁺, which by the common-ion effect suppresses NH₄OH ⇌ NH₄⁺ + OH⁻, keeping [OH⁻] low. Step 2: The low [OH⁻] is still enough to exceed the very small Ksp values of Fe(OH)₃, Al(OH)₃ and Cr(OH)₃, so they precipitate. Step 3: Hydroxides of later groups such as Mg(OH)₂ and Mn(OH)₂ need higher [OH⁻] and stay in solution. Common mistake: saying NH₄Cl increases OH⁻; it does the opposite.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_026",
+   "subject": "Chemistry",
+   "topic": "Principles Related to Practical Chemistry",
+   "year": 2026,
+   "question": "Which flame-test colour is correctly matched with the cation?",
+   "options": [
+    "Ba²⁺ — brick red",
+    "Cu²⁺ — golden yellow",
+    "Ca²⁺ — apple green",
+    "Sr²⁺ — crimson red"
+   ],
+   "correctAnswer": "Sr²⁺ — crimson red",
+   "hint": "Recall the characteristic flame colours of the alkaline earth metals.",
+   "explanation": "Step 1: Calcium gives a brick-red flame, strontium a crimson-red flame and barium an apple-green flame. Step 2: Copper salts give a blue-green flame, while golden yellow is characteristic of sodium. Step 3: Hence only the Sr²⁺ — crimson red pairing is correct. Common mistake: interchanging the similar red shades of calcium and strontium, or assigning sodium's golden yellow to copper.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_027",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "The number of α-hydrogen atoms available for hyperconjugation in the tert-butyl cation, (CH₃)₃C⁺, is:",
+   "options": [
+    "9",
+    "6",
+    "12",
+    "3"
+   ],
+   "correctAnswer": "9",
+   "hint": "α-Hydrogens are those on carbons directly attached to the carbocation centre.",
+   "explanation": "Step 1: The positively charged carbon is attached to three methyl groups. Step 2: Each methyl group carries 3 hydrogens on the α-carbon, giving 3 × 3 = 9 α-hydrogens. Step 3: These 9 C–H bonds can hyperconjugate with the empty p orbital, stabilising the cation. Common mistake: counting only one methyl group (3) or including hydrogens that are not on α-carbons.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_028",
+   "subject": "Chemistry",
+   "topic": "Some Basic Principles of Organic Chemistry",
+   "year": 2026,
+   "question": "The correct IUPAC name of HO–CH₂–CH₂–COOH is:",
+   "options": [
+    "3-hydroxybutanoic acid",
+    "propane-1,3-diol",
+    "3-hydroxypropanoic acid",
+    "2-hydroxypropanoic acid"
+   ],
+   "correctAnswer": "3-hydroxypropanoic acid",
+   "hint": "The carboxylic acid group has priority and takes position 1 in numbering.",
+   "explanation": "Step 1: –COOH is the principal functional group, so the parent is a propanoic acid and the carboxyl carbon is C-1. Step 2: Numbering from –COOH, the –OH sits on C-3 and is named as a hydroxy substituent. Step 3: The name is 3-hydroxypropanoic acid. Common mistake: numbering from the alcohol end, which wrongly gives 2-hydroxypropanoic acid (that is lactic acid, a different compound).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_029",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2026,
+   "question": "Which substrate does NOT undergo Friedel–Crafts alkylation with CH₃Cl/anhydrous AlCl₃ under normal conditions?",
+   "options": [
+    "Chlorobenzene",
+    "Nitrobenzene",
+    "Toluene",
+    "Benzene"
+   ],
+   "correctAnswer": "Nitrobenzene",
+   "hint": "Friedel–Crafts reactions fail on strongly deactivated rings.",
+   "explanation": "Step 1: Benzene and toluene react readily, toluene faster because –CH₃ activates the ring. Step 2: Chlorobenzene is deactivated but still undergoes Friedel–Crafts alkylation, slowly, giving ortho/para products. Step 3: The strongly electron-withdrawing –NO₂ group deactivates nitrobenzene so much that Friedel–Crafts alkylation does not occur, which is why nitrobenzene can even be used as a solvent for the reaction. Common mistake: assuming any deactivating group such as Cl blocks the reaction completely.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_030",
+   "subject": "Chemistry",
+   "topic": "Hydrocarbons",
+   "year": 2026,
+   "question": "Isobutane, (CH₃)₃CH, is chlorinated with Cl₂ under UV light. Taking the relative reactivity per hydrogen as 1° : 3° = 1 : 5 for chlorination, the major monochloro product is:",
+   "options": [
+    "1-Chlorobutane",
+    "1-Chloro-2-methylpropane, (CH₃)₂CHCH₂Cl",
+    "tert-Butyl chloride, (CH₃)₃CCl",
+    "2-Chlorobutane"
+   ],
+   "correctAnswer": "1-Chloro-2-methylpropane, (CH₃)₂CHCH₂Cl",
+   "hint": "Multiply the number of equivalent hydrogens by the reactivity per hydrogen.",
+   "explanation": "Step 1: Isobutane has 9 primary hydrogens and 1 tertiary hydrogen. Step 2: Product amounts are proportional to (number of H) × (reactivity per H): primary product ∝ 9 × 1 = 9, tertiary product ∝ 1 × 5 = 5. Step 3: The primary chloride, 1-chloro-2-methylpropane, therefore predominates (about 64%). Common mistake: assuming the tertiary product always dominates; in chlorination the large number of primary hydrogens outweighs the modest 5-fold reactivity, unlike bromination where selectivity is far higher.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_031",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "In the Finkelstein reaction, an alkyl chloride is converted to the alkyl iodide using NaI in dry acetone. The reaction proceeds to completion mainly because:",
+   "options": [
+    "The C–I bond is stronger than the C–Cl bond",
+    "NaCl formed is insoluble in acetone and precipitates out",
+    "I⁻ is a stronger base than Cl⁻",
+    "Acetone oxidises chloride to chlorine"
+   ],
+   "correctAnswer": "NaCl formed is insoluble in acetone and precipitates out",
+   "hint": "Think about which sodium halide stays dissolved in acetone.",
+   "explanation": "Step 1: R–Cl + NaI ⇌ R–I + NaCl is an equilibrium that would not favour the weaker C–I bond on its own. Step 2: NaI is soluble in acetone but NaCl (and NaBr) are not, so NaCl precipitates and is removed from the equilibrium. Step 3: By Le Chatelier's principle the reaction is driven forward to the alkyl iodide. Common mistake: claiming the C–I bond is stronger; it is actually weaker, and precipitation provides the driving force.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_032",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Halogens",
+   "year": 2026,
+   "question": "Chlorobenzene is converted to phenol in the Dow process. The conditions required are:",
+   "options": [
+    "Concentrated H₂SO₄ followed by NaOH fusion at room temperature",
+    "Dilute NaOH at room temperature",
+    "Aqueous NaOH, 623 K and about 300 atm pressure, then acidification",
+    "Sodium in dry ether"
+   ],
+   "correctAnswer": "Aqueous NaOH, 623 K and about 300 atm pressure, then acidification",
+   "hint": "The C–Cl bond in chlorobenzene is strong and unreactive under mild conditions.",
+   "explanation": "Step 1: Resonance gives the C–Cl bond partial double-bond character, so chlorobenzene resists nucleophilic substitution under ordinary conditions. Step 2: Heating with aqueous NaOH at 623 K under about 300 atm pressure forces substitution, giving sodium phenoxide. Step 3: Acidification of the phenoxide yields phenol. Common mistake: expecting dilute alkali at room temperature to work, as it does for alkyl halides.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_033",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "3,3-Dimethylbutan-2-ol is heated with concentrated H₂SO₄. The major alkene formed is:",
+   "options": [
+    "2,3-Dimethylbut-1-ene",
+    "3,3-Dimethylbut-1-ene",
+    "2,3-Dimethylbut-2-ene",
+    "3,3-Dimethylbut-2-ene"
+   ],
+   "correctAnswer": "2,3-Dimethylbut-2-ene",
+   "hint": "Acid-catalysed dehydration proceeds through a carbocation that can rearrange.",
+   "explanation": "Step 1: Protonation and loss of water give the secondary carbocation (CH₃)₃C–CH⁺–CH₃. Step 2: A methyl group shifts from the adjacent quaternary carbon, producing the more stable tertiary carbocation (CH₃)₂C⁺–CH(CH₃)₂. Step 3: Loss of a proton from this rearranged cation gives the tetrasubstituted alkene 2,3-dimethylbut-2-ene as the major product. Common mistake: ignoring rearrangement and predicting 3,3-dimethylbut-1-ene from direct elimination.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_034",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Oxygen",
+   "year": 2026,
+   "question": "A compound contains a ketone group and an acid-sensitive acetal group. To reduce the ketone to CH₂ without disturbing the acetal, the suitable method is:",
+   "options": [
+    "LiAlH₄, then aqueous work-up",
+    "H₂/Pt at room temperature",
+    "Clemmensen reduction, Zn–Hg/concentrated HCl",
+    "Wolff–Kishner reduction, NH₂NH₂/KOH, heat"
+   ],
+   "correctAnswer": "Wolff–Kishner reduction, NH₂NH₂/KOH, heat",
+   "hint": "Choose between the acidic and basic carbonyl-to-methylene reductions.",
+   "explanation": "Step 1: Clemmensen reduction uses concentrated HCl, which would hydrolyse the acid-sensitive acetal, so it is unsuitable. Step 2: Wolff–Kishner reduction converts the ketone to its hydrazone and decomposes it with hot KOH under basic conditions, leaving the acetal intact. Step 3: LiAlH₄ would stop at the alcohol stage and catalytic hydrogenation does not cleanly reduce an isolated ketone to CH₂. Common mistake: treating Clemmensen and Wolff–Kishner as interchangeable; their acidic versus basic conditions decide the choice.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_035",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2026,
+   "question": "Which amine CANNOT be prepared by the Gabriel phthalimide synthesis?",
+   "options": [
+    "Benzylamine",
+    "Aniline",
+    "Ethylamine",
+    "Isopropylamine"
+   ],
+   "correctAnswer": "Aniline",
+   "hint": "Gabriel synthesis relies on SN2 attack of phthalimide anion on an alkyl halide.",
+   "explanation": "Step 1: In Gabriel synthesis, potassium phthalimide displaces halide from an alkyl halide by SN2, and hydrolysis then releases a primary amine. Step 2: Ethyl, benzyl and isopropyl halides all undergo this substitution. Step 3: Aryl halides such as chlorobenzene do not undergo SN2 displacement, so aniline cannot be made this way. Common mistake: assuming any primary amine, including an aromatic one, is accessible by Gabriel synthesis.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_036",
+   "subject": "Chemistry",
+   "topic": "Organic Compounds Containing Nitrogen",
+   "year": 2026,
+   "question": "Benzene diazonium chloride couples with phenol and with aniline to give azo dyes. The correct statement about the medium is:",
+   "options": [
+    "Both couplings require strongly alkaline medium",
+    "Coupling with phenol needs weakly acidic medium and with aniline alkaline medium",
+    "Coupling with phenol is done in alkaline medium (pH about 9–10), and with aniline in weakly acidic medium (pH about 4–5)",
+    "Both couplings are best done in strongly acidic medium"
+   ],
+   "correctAnswer": "Coupling with phenol is done in alkaline medium (pH about 9–10), and with aniline in weakly acidic medium (pH about 4–5)",
+   "hint": "The coupling partner must be in its most activated form: phenoxide or free aniline.",
+   "explanation": "Step 1: In alkaline medium phenol forms phenoxide, which is strongly activated towards electrophilic attack by the diazonium ion. Step 2: Aniline couples best in weakly acidic medium; in strong acid it is protonated to the deactivating anilinium ion and coupling stops. Step 3: Hence phenol coupling uses pH about 9–10 and aniline coupling pH about 4–5. Common mistake: using strong acid for aniline coupling, which converts –NH₂ into –NH₃⁺ and destroys ring activation.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_037",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "When a protein is denatured by heating, which statement is correct?",
+   "options": [
+    "Peptide bonds are hydrolysed to amino acids",
+    "The protein becomes more biologically active",
+    "The primary structure is destroyed but secondary structure remains",
+    "Secondary and tertiary structures are disrupted while the primary structure (amino acid sequence) remains intact"
+   ],
+   "correctAnswer": "Secondary and tertiary structures are disrupted while the primary structure (amino acid sequence) remains intact",
+   "hint": "Denaturation unfolds the protein without breaking covalent peptide bonds.",
+   "explanation": "Step 1: Heat or pH change breaks the hydrogen bonds and other weak interactions holding the folded shape, so secondary and tertiary structures are lost. Step 2: The covalent peptide bonds and hence the amino acid sequence (primary structure) remain unchanged. Step 3: Because biological activity depends on the folded shape, the denatured protein loses activity. Common mistake: equating denaturation with hydrolysis of peptide bonds.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_038",
+   "subject": "Chemistry",
+   "topic": "Biomolecules",
+   "year": 2026,
+   "question": "Which statement correctly distinguishes RNA from DNA?",
+   "options": [
+    "Both contain ribose, but DNA is single-stranded",
+    "RNA contains thymine and deoxyribose",
+    "DNA contains uracil and RNA contains thymine",
+    "RNA contains uracil in place of thymine and ribose sugar, and is generally single-stranded"
+   ],
+   "correctAnswer": "RNA contains uracil in place of thymine and ribose sugar, and is generally single-stranded",
+   "hint": "Compare the sugar and the pyrimidine bases in the two nucleic acids.",
+   "explanation": "Step 1: DNA has deoxyribose sugar and the bases adenine, guanine, cytosine and thymine, in a double helix. Step 2: RNA has ribose sugar (with a 2′–OH group) and uracil instead of thymine, and is generally single-stranded. Step 3: Hence the second statement is correct. Common mistake: swapping uracil and thymine between RNA and DNA.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_039",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "In Dumas estimation of nitrogen, 0.30 g of an organic compound gave 50 mL of N₂ gas measured at STP. The percentage of nitrogen in the compound is closest to:",
+   "options": [
+    "20.8%",
+    "41.7%",
+    "10.4%",
+    "5.2%"
+   ],
+   "correctAnswer": "20.8%",
+   "hint": "22400 mL of N₂ at STP corresponds to 28 g of nitrogen.",
+   "explanation": "Step 1: Mass of nitrogen in 50 mL N₂ at STP = 28 × 50/22400 = 0.0625 g. Step 2: Percentage of nitrogen = 0.0625/0.30 × 100 ≈ 20.8%. Step 3: In Dumas method all nitrogen is converted to N₂ gas, so this directly measures total nitrogen. Common mistake: using 22.4 mL instead of 22400 mL as the molar volume, or using atomic mass 14 instead of 28 for N₂.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261230_chem_040",
+   "subject": "Chemistry",
+   "topic": "Purification and Characterisation of Organic Compounds",
+   "year": 2026,
+   "question": "In column chromatography using silica gel as the stationary phase, a mixture of a polar and a non-polar compound is separated. Which statement is correct?",
+   "options": [
+    "The polar compound is adsorbed more strongly on silica and elutes later; the non-polar compound elutes first",
+    "The polar compound moves faster because it dissolves better in the eluent",
+    "Both compounds always elute together",
+    "The non-polar compound is adsorbed more strongly and elutes last"
+   ],
+   "correctAnswer": "The polar compound is adsorbed more strongly on silica and elutes later; the non-polar compound elutes first",
+   "hint": "Silica gel is a polar adsorbent; separation depends on differential adsorption.",
+   "explanation": "Step 1: Silica gel surface is polar, so polar compounds adsorb onto it strongly through dipole and hydrogen-bonding interactions. Step 2: Non-polar compounds adsorb weakly and are carried down the column quickly by the eluent. Step 3: Hence the non-polar compound elutes first and the polar compound later. Common mistake: assuming the polar compound travels faster because the stationary phase is polar; stronger adsorption means slower movement.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-30"
   }
  ],
  "2024": [

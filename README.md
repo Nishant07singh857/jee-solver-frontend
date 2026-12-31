@@ -31,9 +31,9 @@ the parts that are limited or not finished yet — see
   question palette. Questions and scoring are server-side: the
   backend serves the paper without the answer key and scores the
   submission (+4 / −1 / 0), awarding JEE Coins once per attempt and
-  once per day. The current bank is **1084 served questions** (Physics 463,
-  Chemistry 303, Maths 318 — har syllabus unit ke kam se kam 3;
-  622 approved database questions plus the 462-question bundled bank), and
+  once per day. The current bank is **1184 served questions** (Physics 493,
+  Chemistry 343, Maths 348 — har syllabus unit ke kam se kam 3;
+  622 approved database questions plus the 562-question bundled bank), and
   no percentile is shown because there is no cohort data behind one.
 - **1v1 battles** (`/battle`): server-matchmade and server-scored.
   The backend picks 5 questions (answer key never reaches the
@@ -133,7 +133,7 @@ lazily-loaded Sentry browser SDK (PII-scrubbed); unset means off.
 
 ## Known limitations
 
-- **Bank 1084 served sawal hai** (har syllabus unit ke kam se kam 3), and there is no
+- **Bank 1184 served sawal hai** (har syllabus unit ke kam se kam 3), and there is no
   percentile/rank prediction. Store catalog mein sirf asal
   available items hain.
 - **Textbook (RAG) grounding is off** unless the backend deployment
@@ -141,7 +141,7 @@ lazily-loaded Sentry browser SDK (PII-scrubbed); unset means off.
   the model alone.
 - Battles need a real second player (no bot, no rating); if nobody
   joins within 60 seconds the waiting room expires.
-- The 462-question bundled offline bank ships in this bundle with answers
+- The 562-question bundled offline bank ships in this bundle with answers
   (`data/*Questions.json`) for client-scored practice/offline
   modes. **Practice/offline award no coins or any other reward**
   (no coin endpoint is called from those pages), so looking up an
