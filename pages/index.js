@@ -331,7 +331,7 @@ export default function Home() {
                 <title>JEE Solver | Your AI-Powered Study Partner</title>
                 <meta
                     name="description"
-                    content="JEE Solver — practise Physics, Chemistry and Maths for JEE Mains with 1284 checked questions, server-scored mock tests, photo doubt solving, a voice mentor and honest progress tracking."
+                    content="JEE Solver — practise Physics, Chemistry and Maths for JEE Mains with 1384 checked questions, server-scored mock tests, photo doubt solving, a voice mentor and honest progress tracking."
                 />
                 <script
                     type="application/ld+json"
@@ -343,7 +343,7 @@ export default function Home() {
                                     '@type': 'WebSite',
                                     name: 'JEE Solver',
                                     url: `${(process.env.NEXT_PUBLIC_SITE_URL || 'https://jee-solver-frontend.vercel.app').replace(/\/$/, '')}/`,
-                                    description: 'JEE Mains practice for Physics, Chemistry and Maths with 1284 checked questions, server-scored mocks and photo doubt solving.',
+                                    description: 'JEE Mains practice for Physics, Chemistry and Maths with 1384 checked questions, server-scored mocks and photo doubt solving.',
                                     inLanguage: 'en',
                                 },
                                 {
@@ -352,7 +352,7 @@ export default function Home() {
                                     applicationCategory: 'EducationalApplication',
                                     operatingSystem: 'Web',
                                     url: `${(process.env.NEXT_PUBLIC_SITE_URL || 'https://jee-solver-frontend.vercel.app').replace(/\/$/, '')}/`,
-                                    description: 'Practise JEE Mains Physics, Chemistry and Maths with 1284 checked questions, server-scored mock tests, photo doubt solving and progress tracking.',
+                                    description: 'Practise JEE Mains Physics, Chemistry and Maths with 1384 checked questions, server-scored mock tests, photo doubt solving and progress tracking.',
                                     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
                                 },
                             ],
@@ -460,7 +460,7 @@ export default function Home() {
 
                             <div className={`${styles['hero-stats']}`} data-animate="fade-up" data-delay="400">
                                 <div className={`${styles.stat}`}>
-                                    <span className={`${styles['stat-num']}`}>1284</span>
+                                    <span className={`${styles['stat-num']}`}>1384</span>
                                     <span className={`${styles['stat-label']}`}>Practice questions</span>
                                 </div>
                                 <div className={`${styles['stat-divider']}`}></div>
