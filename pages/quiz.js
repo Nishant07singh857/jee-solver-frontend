@@ -116,6 +116,8 @@ const QuizPage = () => {
     const questionHeadingRef = useRef(null);
     const navFocusRef = useRef(false);
     const roughHeadingRef = useRef(null);
+    const leaveTriggerRef = useRef(null);
+    const optionRefs = useRef([]);
     const [bookmarkBusy, setBookmarkBusy] = useState(false);
     const bookmarkBusyRef = useRef(false);
     // Chup-chaap fail ki jagah imaandaar note (panel F8).
@@ -763,10 +765,21 @@ const QuizPage = () => {
     const goToPractice = () => router.push('/practice');
     const goToRevision = () => router.push('/revision');
     // Submit ke baad seedha jao; beech mein confirm (jawab save hain).
-    const requestLeave = (label, go) => {
+    const requestLeave = (label, go, event) => {
         if (submitResult) { go(); return; }
+        leaveTriggerRef.current = event?.currentTarget || null;
         setLeavingTo({ label, go });
     };
+    const closeLeave = useCallback(() => {
+        setLeavingTo(null);
+        leaveTriggerRef.current?.focus?.();
+    }, []);
+    useEffect(() => {
+        if (!leavingTo) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') closeLeave(); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [leavingTo, closeLeave]);
 
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
@@ -928,7 +941,7 @@ const QuizPage = () => {
             
             <div className="quiz-header">
                 <div className="header-left">
-                    <button type="button" className="back-button" onClick={() => requestLeave('Practice', goToPractice)} aria-label="Leave quiz and go back to practice" style={{ minWidth: 44, minHeight: 44 }}>
+                    <button type="button" className="back-button" onClick={(e) => requestLeave('Practice', goToPractice, e)} aria-label="Leave quiz and go back to practice" style={{ minWidth: 44, minHeight: 44 }}>
                         <ArrowLeft size={20} aria-hidden="true" />
                         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Practice</span>
                     </button>
@@ -947,11 +960,11 @@ const QuizPage = () => {
                         {!submitResult && timeLeft <= 60 && timeLeft > 0 ? 'Less than 1 minute left. The quiz will submit automatically when time runs out.'
                             : !submitResult && timeLeft <= 300 && timeLeft > 240 ? 'About 5 minutes left.' : ''}
                     </span>
-                    <button type="button" className="revision-button" onClick={() => requestLeave('Revision', goToRevision)} aria-label={`Leave quiz and view bookmarks, ${countEnabledFlags(bookmarks)} saved`} style={{ minWidth: 44, minHeight: 44 }}>
+                    <button type="button" className="revision-button" onClick={(e) => requestLeave('Revision', goToRevision, e)} aria-label={`Leave quiz and view bookmarks, ${countEnabledFlags(bookmarks)} saved`} style={{ minWidth: 44, minHeight: 44 }}>
                         <Bookmark size={20} aria-hidden="true" />
                         <span className="bookmark-count" aria-hidden="true">{countEnabledFlags(bookmarks)}</span>
                     </button>
-                    <button type="button" className="dashboard-button" onClick={() => requestLeave('Dashboard', goToDashboard)} aria-label="Leave quiz and go to dashboard" style={{ minWidth: 44, minHeight: 44 }}>
+                    <button type="button" className="dashboard-button" onClick={(e) => requestLeave('Dashboard', goToDashboard, e)} aria-label="Leave quiz and go to dashboard" style={{ minWidth: 44, minHeight: 44 }}>
                         <Home size={20} aria-hidden="true" />
                         <span className="header-label" style={{ fontSize: '0.85rem', fontWeight: 600 }}>Home</span>
                     </button>
@@ -967,7 +980,7 @@ const QuizPage = () => {
                         The timer keeps running while you are away.
                     </p>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        <button type="button" autoFocus onClick={() => setLeavingTo(null)}
+                        <button type="button" autoFocus onClick={closeLeave}
                             style={{ minHeight: 48, padding: '12px 18px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                             Stay in quiz
                         </button>
@@ -1002,9 +1015,9 @@ const QuizPage = () => {
                             <button type="button" className="icon-tap-target" aria-label="Close rough pad" onClick={() => setShowRoughPad(false)} style={{ background: 'none', border: 'none', color: 'var(--app-muted)', cursor: 'pointer', minWidth: 44, minHeight: 44 }}><X size={18} aria-hidden="true" /></button>
                         </div>
                     </div>
-                    <div role="tablist" aria-label="Rough work mode" className="rough-tabs" style={{ display: 'flex', gap: 8, padding: '10px 15px 0' }}>
+                    <div role="group" aria-label="Rough work mode" className="rough-tabs" style={{ display: 'flex', gap: 8, padding: '10px 15px 0' }}>
                         {[['draw', 'Draw'], ['type', 'Type notes']].map(([mode, label]) => (
-                            <button key={mode} type="button" role="tab" aria-selected={roughMode === mode}
+                            <button key={mode} type="button" aria-pressed={roughMode === mode}
                                 onClick={() => setRoughMode(mode)}
                                 style={{ minHeight: 44, padding: '8px 16px', borderRadius: 999, border: '1px solid var(--app-border)', background: roughMode === mode ? 'var(--app-blue)' : 'transparent', color: roughMode === mode ? '#fff' : 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>
                                 {label}
@@ -1084,7 +1097,7 @@ const QuizPage = () => {
                 )}
                 <h2 ref={questionHeadingRef} tabIndex={-1} className="question-text" style={{ whiteSpace: 'pre-wrap' }}>{currentQuestion.question}</h2>
                 <p style={{ color: 'var(--app-muted)', fontSize: '0.85rem', margin: '0 0 10px' }}>
-                    Choose one answer — it locks and the solution appears instantly. Keyboard: press A, B, C or D.
+                    Choose one answer — it locks and the solution appears instantly. Keyboard: arrow keys move between options, Enter selects, or press A, B, C or D.
                 </p>
 
                 <div className="options-grid" role="radiogroup" aria-label="Answer options">
@@ -1106,10 +1119,27 @@ const QuizPage = () => {
                         } else if (isSelected) {
                             buttonClass += ' selected';
                         }
+                        const selectedIndex = currentQuestion.options.findIndex(
+                            (_, i) => answered?.selectedIndex === i
+                        );
+                        const rovingIndex = selectedIndex >= 0 ? selectedIndex : 0;
                         return (
                             <button
                                 type="button"
                                 key={index}
+                                ref={(el) => { optionRefs.current[index] = el; }}
+                                tabIndex={index === rovingIndex ? 0 : -1}
+                                onKeyDown={(e) => {
+                                    const count = currentQuestion.options.length;
+                                    let next = null;
+                                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (index + 1) % count;
+                                    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (index + count - 1) % count;
+                                    else if (e.key === 'Home') next = 0;
+                                    else if (e.key === 'End') next = count - 1;
+                                    if (next === null) return;
+                                    e.preventDefault();
+                                    optionRefs.current[next]?.focus();
+                                }}
                                 className={buttonClass}
                                 role="radio"
                                 aria-checked={isSelected}

@@ -13,7 +13,7 @@ import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { useUnlocks } from '../lib/useUnlocks';
 import NotificationPreferences from '../components/NotificationPreferences';
-import { parseDailyGoal } from '../lib/uiLogic';
+import { parseDailyGoal, dailyGoalRangeError } from '../lib/uiLogic';
 import { clearClientSessionData } from '../lib/sessionCleanup';
 import { logoutWithBackend } from '../lib/logout';
 import { apiErrorMessage } from '../lib/backendError';
@@ -63,11 +63,14 @@ const ProfilePage = () => {
     const [nameInput, setNameInput] = useState('');
     const [nameBusy, setNameBusy] = useState(false);
     const [nameMessage, setNameMessage] = useState('');
+    const [nameError, setNameError] = useState(false);
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [passwordBusy, setPasswordBusy] = useState(false);
     const [passwordMessage, setPasswordMessage] = useState('');
+    // Kaunsi field galat hai — aria-invalid/describedby usi par.
+    const [passwordErrorField, setPasswordErrorField] = useState('');
     const [verifyBusy, setVerifyBusy] = useState(false);
     const [verifyMessage, setVerifyMessage] = useState('');
     const [lockedAvatarMessage, setLockedAvatarMessage] = useState('');
@@ -153,13 +156,15 @@ const ProfilePage = () => {
     }, []);
 
     const handleGoalChange = (e) => {
-        // Empty while editing is allowed; save validates 1..500.
-        setDailyGoal(parseDailyGoal(e.target.value, { min: 1, max: 500 }));
+        // Empty while editing is allowed; asal value dikhta hai
+        // (clamp nahi), save par 1..500 ka inline error aata hai.
+        setDailyGoal(parseDailyGoal(e.target.value));
     };
 
     const handleUpdateProfile = async () => {
-        if (dailyGoal === '' || dailyGoal < 1 || dailyGoal > 500) {
-            setGoalError('Choose a goal between 1 and 500 questions a day.');
+        const rangeError = dailyGoalRangeError(dailyGoal, { min: 1, max: 500 });
+        if (rangeError) {
+            setGoalError(rangeError);
             document.getElementById('daily-goal')?.focus();
             return;
         }
@@ -231,12 +236,14 @@ const ProfilePage = () => {
     const handleSaveName = async () => {
         const name = nameInput.trim();
         if (!name || name.length > 60) {
+            setNameError(true);
             setNameMessage('Enter a name between 1 and 60 characters.');
             document.getElementById('display-name')?.focus();
             return;
         }
         if (!user || nameBusy) return;
         setNameBusy(true);
+        setNameError(false);
         setNameMessage('');
         try {
             await updateProfile(user, { displayName: name });
@@ -247,11 +254,13 @@ const ProfilePage = () => {
                 toast('Name saved.', 'success');
             } catch (docErr) {
                 console.error('Name doc save failed:', docErr);
+                setNameError(true);
                 setNameMessage('Your account name was saved, but the leaderboard copy could not update yet. Save again in a moment to sync it.');
             }
             setUser({ ...user, displayName: name });
         } catch (err) {
             console.error('Name save failed:', err);
+            setNameError(true);
             setNameMessage('Your name could not save. Check your connection and try again — your old name is unchanged.');
         } finally {
             setNameBusy(false);
@@ -265,21 +274,25 @@ const ProfilePage = () => {
     const handleChangePassword = async () => {
         if (!user || passwordBusy) return;
         if (!currentPassword) {
+            setPasswordErrorField('current-password');
             setPasswordMessage('Enter your current password first — changing it needs re-authentication.');
             document.getElementById('current-password')?.focus();
             return;
         }
         if (newPassword.length < 8) {
+            setPasswordErrorField('new-password');
             setPasswordMessage('Use at least 8 characters for the new password.');
             document.getElementById('new-password')?.focus();
             return;
         }
         if (newPassword !== confirmPassword) {
+            setPasswordErrorField('confirm-password');
             setPasswordMessage('The new passwords do not match. Type the same password in both boxes.');
             document.getElementById('confirm-password')?.focus();
             return;
         }
         setPasswordBusy(true);
+        setPasswordErrorField('');
         setPasswordMessage('');
         try {
             const credential = EmailAuthProvider.credential(user.email, currentPassword);
@@ -293,6 +306,11 @@ const ProfilePage = () => {
         } catch (err) {
             console.error('Password change failed:', err);
             const code = err?.code || '';
+            setPasswordErrorField(
+                code === 'auth/wrong-password' || code === 'auth/invalid-credential'
+                    ? 'current-password'
+                    : code === 'auth/weak-password' ? 'new-password' : 'form'
+            );
             setPasswordMessage(
                 code === 'auth/wrong-password' || code === 'auth/invalid-credential'
                     ? 'Your current password did not match, so nothing was changed. Check it and try again.'
@@ -592,7 +610,9 @@ const ProfilePage = () => {
                                     autoComplete="name"
                                     maxLength={60}
                                     value={nameInput}
-                                    onChange={(e) => { setNameInput(e.target.value); setNameMessage(''); }}
+                                    onChange={(e) => { setNameInput(e.target.value); setNameMessage(''); setNameError(false); }}
+                                    aria-invalid={nameError ? true : undefined}
+                                    aria-describedby={nameError ? 'display-name-help display-name-message' : 'display-name-help'}
                                     className="pf-input pf-input-grow"
                                     style={{ minHeight: 48 }}
                                 />
@@ -600,7 +620,12 @@ const ProfilePage = () => {
                                     {nameBusy ? 'Saving…' : 'Save name'}
                                 </button>
                             </div>
-                            {nameMessage && <p role="status" className="pf-note">{nameMessage}</p>}
+                            <p id="display-name-help" className="pf-help">
+                                {nameInput.length} / 60 characters maximum — longer names cannot be typed here.
+                            </p>
+                            {nameMessage && (
+                                <p id="display-name-message" role={nameError ? 'alert' : 'status'} className="pf-note">{nameMessage}</p>
+                            )}
 
                             <h4 className="pf-subhead pf-subhead-spaced">Change password</h4>
                             {hasPasswordProvider ? (
@@ -609,17 +634,20 @@ const ProfilePage = () => {
                                     <div className="pf-password-grid">
                                         <div className="pf-field pf-field-wide">
                                             <label htmlFor="current-password" className="pf-field-label">Current password</label>
-                                            <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMessage(''); }} className="pf-input" style={{ minHeight: 48 }} />
+                                            <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMessage(''); setPasswordErrorField(''); }} aria-invalid={passwordErrorField === 'current-password' ? true : undefined} aria-describedby={passwordErrorField === 'current-password' ? 'password-message' : undefined} className="pf-input" style={{ minHeight: 48 }} />
                                         </div>
                                         <div className="pf-field">
                                             <label htmlFor="new-password" className="pf-field-label">New password</label>
-                                            <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordMessage(''); }} className="pf-input" style={{ minHeight: 48 }} />
+                                            <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordMessage(''); setPasswordErrorField(''); }} aria-invalid={passwordErrorField === 'new-password' ? true : undefined} aria-describedby={passwordErrorField === 'new-password' ? 'password-message' : undefined} className="pf-input" style={{ minHeight: 48 }} />
                                         </div>
                                         <div className="pf-field">
                                             <label htmlFor="confirm-password" className="pf-field-label">Confirm new password</label>
-                                            <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); }} className="pf-input" style={{ minHeight: 48 }} />
+                                            <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); setPasswordErrorField(''); }} aria-invalid={passwordErrorField === 'confirm-password' ? true : undefined} aria-describedby={passwordErrorField === 'confirm-password' ? 'password-message' : undefined} className="pf-input" style={{ minHeight: 48 }} />
                                         </div>
                                     </div>
+                                    {passwordMessage && (
+                                        <p id="password-message" role={passwordErrorField ? 'alert' : 'status'} className="pf-note">{passwordMessage}</p>
+                                    )}
                                     <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="pf-btn pf-btn-primary pf-btn-spaced" style={{ minHeight: 48 }}>
                                         {passwordBusy ? 'Changing…' : 'Change password'}
                                     </button>
@@ -627,7 +655,9 @@ const ProfilePage = () => {
                             ) : (
                                 <p className="pf-help pf-help-block">This account signs in without a password, so there is no password to change here.</p>
                             )}
-                            {passwordMessage && <p role="status" className="pf-note">{passwordMessage}</p>}
+                            {!hasPasswordProvider && passwordMessage && (
+                                <p id="password-message" role={passwordErrorField ? 'alert' : 'status'} className="pf-note">{passwordMessage}</p>
+                            )}
                             <p className="pf-forgot">
                                 <button type="button" onClick={() => router.push('/login')} className="pf-text-btn pf-text-btn-left" style={{ minHeight: 44 }}>
                                     Forgot your current password? Reset it from the login page

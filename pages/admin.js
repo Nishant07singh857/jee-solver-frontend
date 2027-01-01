@@ -85,15 +85,60 @@ function statIcon(label) {
   return ICONS.chart;
 }
 
-function SectionError({ message, onRetry }) {
+function SectionError({ message, onRetry, busy = false }) {
   return (
     <div role="alert" className={styles.errorBox}>
       <p>{message}</p>
-      <button type="button" className={styles.ghostBtn} onClick={onRetry}>
-        <Icon d={ICONS.refresh} size={17} /> Retry
+      <button
+        type="button" className={styles.ghostBtn} onClick={onRetry}
+        disabled={busy} aria-busy={busy}
+      >
+        <Icon d={ICONS.refresh} size={17} /> {busy ? 'Retrying…' : 'Retry'}
       </button>
+      {busy && <p role="status">Loading again…</p>}
     </div>
   );
+}
+
+// Import ki client-side buniyadi jaanch: har sawal mein subject,
+// topic, question, theek 4 options aur sahi answer hona chahiye.
+// Galti English mein, sawal number ke saath — server par bhejne
+// se pehle hi ruk jaata hai.
+function validateImportQuestions(questions) {
+  const problems = [];
+  questions.forEach((q, i) => {
+    const n = i + 1;
+    if (!q || typeof q !== 'object') {
+      problems.push(`Question ${n}: each entry must be an object.`);
+      return;
+    }
+    if (!String(q.subject || '').trim()) problems.push(`Question ${n}: subject is missing.`);
+    if (!String(q.topic || '').trim()) problems.push(`Question ${n}: topic is missing.`);
+    if (!String(q.question || '').trim()) problems.push(`Question ${n}: question text is missing.`);
+    const options = Array.isArray(q.options) ? q.options : null;
+    if (!options || options.length !== 4
+      || options.some((o) => !String(o ?? '').trim())) {
+      problems.push(`Question ${n}: options must contain exactly 4 non-empty choices.`);
+      return;
+    }
+    const idx = q.answer_index ?? q.answerIndex;
+    if (idx !== undefined && idx !== null) {
+      if (!Number.isInteger(idx) || idx < 0 || idx > 3) {
+        problems.push(`Question ${n}: answer_index must be a whole number from 0 to 3.`);
+      }
+    } else if (q.correctAnswer !== undefined && q.correctAnswer !== null
+      && String(q.correctAnswer).trim() !== '') {
+      const ok = Number.isInteger(q.correctAnswer)
+        ? q.correctAnswer >= 0 && q.correctAnswer <= 3
+        : options.some((o) => String(o).trim() === String(q.correctAnswer).trim());
+      if (!ok) {
+        problems.push(`Question ${n}: correctAnswer must match one of the 4 options.`);
+      }
+    } else {
+      problems.push(`Question ${n}: give answer_index (0 to 3) or correctAnswer.`);
+    }
+  });
+  return problems;
 }
 
 function Skeleton({ rows = 3 }) {
@@ -129,6 +174,11 @@ export default function AdminPage() {
   const [userSearch, setUserSearch] = useState('');
   const [topSearch, setTopSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState('');
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [importError, setImportError] = useState(false);
+  const hasLoadedRef = useRef(false);
   const [updatedAt, setUpdatedAt] = useState(null);
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
@@ -167,52 +217,76 @@ export default function AdminPage() {
   }, []);
 
   const loadReview = useCallback(async () => {
-    setReviewError('');
+    setReviewLoading(true);
     try {
       const res = await apiGet(
         `${API_BASE_URL}/admin/questions/review`, {}, NO_REDIRECT
       );
-      if (mountedRef.current) setReview(normalizeReviewQuestions(res.data));
+      if (mountedRef.current) {
+        setReview(normalizeReviewQuestions(res.data));
+        setReviewError('');
+      }
     } catch (err) {
       if (!mountedRef.current) return;
-      setReview([]);
+      // Purana data rakho — error ke saath wahi dikhta rahe.
+      setReview((prev) => prev ?? []);
       setReviewError(apiErrorMessage(
         err, 'The review queue could not load. Please try again.'
       ));
+    } finally {
+      if (mountedRef.current) setReviewLoading(false);
     }
   }, []);
 
   const loadUsers = useCallback(async () => {
-    setUsersError('');
+    setUsersLoading(true);
     try {
       const res = await apiGet(`${API_BASE_URL}/admin/users`, {}, NO_REDIRECT);
-      if (mountedRef.current) setUsers(normalizeAdminUsers(res.data));
+      if (mountedRef.current) {
+        setUsers(normalizeAdminUsers(res.data));
+        setUsersError('');
+      }
     } catch (err) {
       if (!mountedRef.current) return;
-      setUsers([]);
+      setUsers((prev) => prev ?? []);
       setUsersError(apiErrorMessage(
         err, 'The user list could not load. Please try again.'
       ));
+    } finally {
+      if (mountedRef.current) setUsersLoading(false);
     }
   }, []);
 
   const loadAll = useCallback(async () => {
     setRefreshing(true);
-    setPhase('loading');
+    // Refresh par purana data screen par rakho — poora skeleton
+    // sirf pehli load par (audit round 2).
+    if (!hasLoadedRef.current) {
+      setPhase('loading');
+      setReview(null);
+      setUsers(null);
+    }
     setPhaseError('');
-    setReview(null);
-    setUsers(null);
+    setRefreshError('');
     try {
       const res = await apiGet(`${API_BASE_URL}/admin/overview`, {}, NO_REDIRECT);
       if (!mountedRef.current) return;
       setCounts(normalizeOverview(res.data));
+      hasLoadedRef.current = true;
       setPhase('ready');
       setUpdatedAt(new Date());
       loadReview();
       loadUsers();
     } catch (err) {
       if (!mountedRef.current) return;
-      if (isForbiddenError(err)) {
+      if (hasLoadedRef.current && !isForbiddenError(err)
+        && !isAuthRequiredError(err)) {
+        // Refresh fail: purana data waisa hi, sirf note dikhao.
+        setRefreshError(
+          'Refresh could not finish, so the numbers below may be out of date. '
+          + 'Check your connection and tap Refresh again.'
+        );
+      } else if (isForbiddenError(err)) {
         setPhase('forbidden');
       } else if (isAuthRequiredError(err)) {
         setPhase('auth');
@@ -243,7 +317,22 @@ export default function AdminPage() {
     const el = dialogRef.current?.querySelector(
       '[data-autofocus]') || dialogRef.current?.querySelector('button');
     el?.focus();
-    const onKey = (e) => { if (e.key === 'Escape') closeConfirm(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { closeConfirm(); return; }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      // Focus trap: Tab dialog ke andar hi ghoome.
+      const focusables = Array.from(dialogRef.current.querySelectorAll(
+        'button:not([disabled]), textarea, input, [href], [tabindex]:not([tabindex="-1"])'
+      )).filter((node) => node.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [pendingAction]);
@@ -285,7 +374,7 @@ export default function AdminPage() {
       if (!mountedRef.current) return;
       const msg = apiErrorMessage(
         err,
-        `That question could not be ${action === 'approve' ? 'approved' : 'rejected'}. It is still in the queue — check your connection and try again.`
+        `We could not confirm whether that question was ${action === 'approve' ? 'approved' : 'rejected'} — it may or may not have gone through. It is still shown in the queue here; refresh the queue to check its real state before trying again.`
       );
       setActionError(msg);
       toast(msg, 'error');
@@ -300,19 +389,33 @@ export default function AdminPage() {
     try {
       parsed = JSON.parse(importText);
     } catch {
-      setImportResult('JSON sahi nahi hai — list paste karo: [{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"..."}]');
+      setImportError(true);
+      setImportResult('That is not valid JSON. Paste a list like: [{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"..."}]');
       return;
     }
     const questions = Array.isArray(parsed) ? parsed : parsed?.questions;
     if (!Array.isArray(questions) || questions.length === 0) {
-      setImportResult('Sawalon ki list khaali hai.');
+      setImportError(true);
+      setImportResult('The question list is empty. Paste a JSON list of questions first.');
       return;
     }
     if (questions.length > 100) {
-      setImportResult('Ek call mein 100 se zyada sawal nahi — list chhoti karo.');
+      setImportError(true);
+      setImportResult('Import at most 100 questions at a time — please shorten the list.');
+      return;
+    }
+    const problems = validateImportQuestions(questions);
+    if (problems.length > 0) {
+      setImportError(true);
+      setImportResult(
+        `Nothing was imported. Fix ${problems.length} problem${problems.length === 1 ? '' : 's'} first: `
+        + problems.slice(0, 5).join(' ')
+        + (problems.length > 5 ? ` (and ${problems.length - 5} more)` : '')
+      );
       return;
     }
     setImportBusy(true);
+    setImportError(false);
     setImportResult('');
     try {
       const res = await apiPost(
@@ -321,18 +424,20 @@ export default function AdminPage() {
       );
       const d = res.data || {};
       const invalid = Array.isArray(d.invalid) ? d.invalid : [];
+      setImportError(false);
       setImportResult(
-        `Import ho gaya: ${d.imported ?? 0} naye sawal pending review mein, ` +
-        `${d.duplicates ?? 0} dohre ruke, ${invalid.length} galat ruke` +
+        `Import finished: ${d.imported ?? 0} new questions are in pending review, ` +
+        `${d.duplicates ?? 0} duplicates were held back, ${invalid.length} invalid were held back` +
         (invalid.length
           ? ` (${invalid.map((r) => `#${r.index}: ${r.reason}`).join('; ')})`
           : '') +
-        '. Approve karne par hi students ko dikhenge.'
+        '. Students will see them only after you approve them.'
       );
       if ((d.imported ?? 0) > 0) { setImportText(''); loadReview(); }
     } catch (err) {
+      setImportError(true);
       setImportResult(apiErrorMessage(
-        err, 'Import nahi ho paya — connection check karke phir try karo.'
+        err, 'We could not confirm that import — some questions may already be in pending review. Refresh the review queue to check before importing again.'
       ));
     } finally {
       if (mountedRef.current) setImportBusy(false);
@@ -577,6 +682,12 @@ export default function AdminPage() {
           </div>
         )}
 
+        {ready && refreshError && (
+          <div role="alert" className={styles.errorBox} style={{ marginBottom: 16 }}>
+            <p style={{ margin: 0 }}>{refreshError}</p>
+          </div>
+        )}
+
         {ready && (
           <>
             {/* Stat bento: pehla navy gradient, baaki safed */}
@@ -648,9 +759,9 @@ export default function AdminPage() {
                   </>
                 )}
                 {usersError && (
-                  <SectionError message={usersError} onRetry={loadUsers} />
+                  <SectionError message={usersError} onRetry={loadUsers} busy={usersLoading} />
                 )}
-                {users !== null && !usersError && users.length === 0 && (
+                {users !== null && !usersError && !usersLoading && users.length === 0 && (
                   <p className={styles.emptyNote}>
                     No users returned by the server yet.
                   </p>
@@ -672,9 +783,9 @@ export default function AdminPage() {
                   </>
                 )}
                 {reviewError && (
-                  <SectionError message={reviewError} onRetry={loadReview} />
+                  <SectionError message={reviewError} onRetry={loadReview} busy={reviewLoading} />
                 )}
-                {review !== null && !reviewError && review.length === 0 && (
+                {review !== null && !reviewError && !reviewLoading && review.length === 0 && (
                   <p className={styles.emptyNote}>
                     No questions are waiting for review.
                   </p>
@@ -692,37 +803,50 @@ export default function AdminPage() {
             <section aria-labelledby="admin-import-title" className={styles.section}>
               <div className={styles.sectionHead}>
                 <div>
-                  <h2 id="admin-import-title" className={styles.sectionTitle}>Roz ke sawal import (100 tak)</h2>
+                  <h2 id="admin-import-title" className={styles.sectionTitle}>Import daily questions (up to 100)</h2>
                   <p className={styles.sectionSub}>
-                    JSON list paste karo — har sawal validate + dedupe hokar
-                    pending review mein jayega. Approve ke bina student ko
-                    kabhi nahi dikhega. Topic syllabus unit hona chahiye.
+                    Paste a JSON list — every question is validated and
+                    de-duplicated into pending review. Students never see
+                    a question before you approve it. The topic must be a
+                    syllabus unit.
                   </p>
                 </div>
               </div>
               <div className={styles.card}>
                 <label htmlFor="admin-import-json" className={styles.emptyNote}>
-                  Sawal JSON: subject, topic, question, options (4),
-                  answer_index ya correctAnswer, explanation
+                  Questions JSON: subject, topic, question, options (exactly 4),
+                  answer_index (0 to 3) or correctAnswer, explanation
                 </label>
                 <textarea
                   id="admin-import-json"
                   value={importText}
-                  onChange={(e) => setImportText(e.target.value)}
+                  onChange={(e) => { setImportText(e.target.value); setImportError(false); }}
                   rows={8}
+                  aria-invalid={importError ? true : undefined}
+                  aria-describedby={importResult ? 'admin-import-help admin-import-result' : 'admin-import-help'}
                   style={{ width: '100%', marginTop: 8 }}
                   placeholder='[{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"..."}]'
                 />
+                <p id="admin-import-help" className={styles.emptyNote} style={{ marginTop: 8 }}>
+                  Each question needs a subject, a topic, exactly 4 options and
+                  an answer_index from 0 to 3 (or a correctAnswer matching one option).
+                  Problems are reported here before anything is sent.
+                </p>
                 <button
                   type="button"
                   onClick={importQuestions}
                   disabled={importBusy || !importText.trim()}
+                  aria-busy={importBusy}
                   style={{ marginTop: 8 }}
                 >
-                  {importBusy ? 'Import ho raha hai…' : 'Import karo'}
+                  {importBusy ? 'Importing…' : 'Import questions'}
                 </button>
                 {importResult && (
-                  <p role="status" className={styles.emptyNote} style={{ marginTop: 8 }}>
+                  <p
+                    id="admin-import-result"
+                    role={importError ? 'alert' : 'status'}
+                    className={styles.emptyNote} style={{ marginTop: 8 }}
+                  >
                     {importResult}
                   </p>
                 )}
@@ -769,9 +893,12 @@ export default function AdminPage() {
                 </>
               )}
               {reviewError && (
-                <SectionError message={reviewError} onRetry={loadReview} />
+                <SectionError message={reviewError} onRetry={loadReview} busy={reviewLoading} />
               )}
-              {review !== null && !reviewError && review.length === 0 && (
+              {reviewLoading && review !== null && !reviewError && (
+                <p role="status" className={styles.loadingNote}>Refreshing review queue…</p>
+              )}
+              {review !== null && !reviewError && !reviewLoading && review.length === 0 && (
                 <p className={styles.emptyNote}>
                   No questions are waiting for review. New AI-generated
                   questions will appear here before students can see them.
@@ -904,9 +1031,12 @@ export default function AdminPage() {
                 </>
               )}
               {usersError && (
-                <SectionError message={usersError} onRetry={loadUsers} />
+                <SectionError message={usersError} onRetry={loadUsers} busy={usersLoading} />
               )}
-              {users !== null && !usersError && users.length === 0 && (
+              {usersLoading && users !== null && !usersError && (
+                <p role="status" className={styles.loadingNote}>Refreshing users…</p>
+              )}
+              {users !== null && !usersError && !usersLoading && users.length === 0 && (
                 <p className={styles.emptyNote}>No users returned by the server yet.</p>
               )}
               {users !== null && users.length > 0 && (

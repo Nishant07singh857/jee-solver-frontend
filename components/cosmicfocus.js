@@ -497,7 +497,7 @@ const CosmicFocus = () => {
               with no external audio files to download.
             </p>
           </div>
-          <div className={styles.heroChips} aria-label="Current sound status">
+          <div className={styles.heroChips} role="group" aria-label="Current sound status">
             <span className={styles.heroChip}>
               <AudioLines size={16} aria-hidden="true" />
               {frequency} Hz focus tone · {toneState}
@@ -527,7 +527,9 @@ const CosmicFocus = () => {
         )}
         {audioError && hasAudio && <p className={styles.alert} role="alert">{audioError}</p>}
 
-        <main className={styles.grid}>
+        {/* Ek hi main landmark page par hai (pages/wellness.js) — ye
+            grid usi ke andar hai, doosra main nested nahi. */}
+        <div className={styles.grid}>
           {/* Focus timer */}
           <section className={styles.card} aria-labelledby="wellness-timer-title">
             <div className={styles.cardHead}>
@@ -725,7 +727,7 @@ const CosmicFocus = () => {
               <span className={styles.noteInline}>This slider controls both tone and ambient volume.</span>
             </div>
           </section>
-        </main>
+        </div>
 
         <footer className={styles.footerNote}>
           Leaving this page stops the tone, ambient sound and voice automatically.

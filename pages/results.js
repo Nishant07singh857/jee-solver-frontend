@@ -306,7 +306,12 @@ const ResultsPage = () => {
                 </div>
             )}
             {historyStatus === 'ready' && historyRows.length === 0 && (
-                <p className="text-[var(--app-text)]">No past results yet. Completed quizzes will appear here, newest first.</p>
+                <div>
+                    <p className="text-[var(--app-text)]">No past results yet. Completed quizzes will appear here, newest first.</p>
+                    <Link href="/practice" className="bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-bold py-3 px-6 rounded-full inline-flex items-center mt-4" style={{ minHeight: 48, textDecoration: 'none' }}>
+                        Start practising
+                    </Link>
+                </div>
             )}
             {historyRows.length > 0 && (
                 <>
@@ -567,7 +572,9 @@ const ResultsPage = () => {
                             <Award size={48} className="text-[var(--app-amber-text)] mb-4" />
                             
                             <div className="relative">
-                                <svg className="w-40 h-40 transform -rotate-90">
+                                {/* Donut sirf sajawat hai — score ka number
+                                    beech mein text mein hai hi. */}
+                                <svg className="w-40 h-40 transform -rotate-90" aria-hidden="true" focusable="false">
                                     <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-[var(--app-card-2)]" />
                                     <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="8" fill="transparent" 
                                         strokeDasharray={440} 

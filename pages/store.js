@@ -90,7 +90,10 @@ export default function Store() {
       toast(msg, 'success');
       await Promise.all([refresh(), refreshCoins()]);
     } catch (err) {
-      const msg = apiErrorMessage(err, 'That purchase did not go through and no coins were spent. Check your connection and try again.');
+      // Timeout par pakka nahi keh sakte ki coins kate ya nahi —
+      // server par purchase ho bhi sakta hai. Uncertain bhasha:
+      // refresh karke balance/unlock dekho, phir faisla karo.
+      const msg = apiErrorMessage(err, 'We could not confirm that purchase — it may or may not have gone through, and coins may have been spent. Refresh this page to check your balance and unlocks before trying again.');
       setMessage(msg);
       toast(msg, 'error');
     } finally {
@@ -162,7 +165,11 @@ export default function Store() {
         )}
 
         {!error && items.length === 0 && (
-          <EmptyState title="Nothing in the store yet" message="No rewards are available right now. Earn coins from practice meanwhile and check back later." />
+          <EmptyState title="Nothing in the store yet" message="No rewards are available right now. Earn coins from practice meanwhile and check back later.">
+            <Link href="/practice" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 48, marginTop: 16, padding: '12px 24px', borderRadius: 999, background: 'var(--app-blue)', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>
+              Go to practice
+            </Link>
+          </EmptyState>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '24px' }}>
           {items.map((item) => {

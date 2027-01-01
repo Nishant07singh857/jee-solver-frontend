@@ -3,7 +3,7 @@ import Link from 'next/link';
 export default function NotFound() {
   return (
     <main style={{ minHeight: '100vh', background: 'var(--app-bg-image), var(--app-bg)', color: 'var(--app-ink)', fontFamily: "'Inter', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <Head><title>Page not found | JEE Solver</title></Head>
+      <Head><title>Page not found | JEE Solver</title><meta name="robots" content="noindex" /></Head>
       <div style={{ maxWidth: 520, textAlign: 'center' }}>
         <p style={{ fontSize: '3rem', fontWeight: 800, margin: 0 }}>404</p>
         <h1 style={{ fontSize: '1.6rem', margin: '8px 0 12px' }}>This page does not exist</h1>

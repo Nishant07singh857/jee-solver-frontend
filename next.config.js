@@ -110,8 +110,9 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   // Browsers ignore HSTS received over plain http, so this is safe
   // in local dev and protects the production https deployment.
-  // includeSubDomains is deliberately omitted until every subdomain
-  // is known to be https-only.
+  // includeSubDomains on hai: saare subdomain https-only maane
+  // gaye hain (Vercel deploy). Koi http-only subdomain aaye toh
+  // pehle use https karo, warna woh tootega.
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   {
     key: 'Permissions-Policy',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { auth, isFirebaseInitialized } from '../lib/firebaseAuth';
@@ -16,6 +16,10 @@ const LeaderboardPage = () => {
     const router = useRouter();
     const [leaderboard, setLeaderboard] = useState([]);
     const [loading, setLoading] = useState(() => Boolean(isFirebaseInitialized && auth));
+    const [refreshing, setRefreshing] = useState(false);
+    // Skeleton sirf pehle load par: focus refresh par purani list
+    // dikhti rahe, poori screen skeleton mein na badle.
+    const hasLoadedRef = useRef(false);
     const [updatedAt, setUpdatedAt] = useState(null);
     const [currentUid, setCurrentUid] = useState(null);
     const [loadError, setLoadError] = useState(() => (!isFirebaseInitialized || !auth)
@@ -23,7 +27,8 @@ const LeaderboardPage = () => {
         : '');
 
     const fetchLeaderboard = useCallback(async (force = false) => {
-        setLoading(true); setLoadError('');
+        if (!hasLoadedRef.current) setLoading(true);
+        setRefreshing(true); setLoadError('');
         try {
             // Flows audit: 30s server cache + 60s client cache se
             // coins ~1 minute purane dikhte the. Client TTL ab 15s
@@ -36,12 +41,14 @@ const LeaderboardPage = () => {
                 return res.data;
             }, { force });
             setLeaderboard(Array.isArray(data?.leaderboard) ? data.leaderboard : []);
+            hasLoadedRef.current = true;
             setUpdatedAt(new Date());
         } catch (err) {
             console.error("Leaderboard fetch error:", err);
             setLoadError('The leaderboard could not load. Check your connection, then try again.');
         } finally {
             setLoading(false);
+            setRefreshing(false);
         }
     }, []);
 
@@ -130,14 +137,20 @@ const LeaderboardPage = () => {
                     subtitle="Students ranked by JEE Coins. Coins reward practice — your accuracy and weak topics on the progress page matter more."
                     onBack={() => router.push('/dashboard')}
                     actions={(
-                        <button type="button" className="back-pill" onClick={() => fetchLeaderboard(true)} disabled={loading}>
-                            {loading ? 'Refreshing…' : 'Refresh'}
+                        <button type="button" className="back-pill" onClick={() => fetchLeaderboard(true)} disabled={loading || refreshing} aria-busy={refreshing}>
+                            {refreshing ? 'Refreshing…' : 'Refresh'}
                         </button>
                     )}
                 />
                 {updatedAt && <p role="status" style={{ color: 'var(--app-muted)', fontSize: '0.85rem', margin: '-12px 0 20px' }}>Updated {updatedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</p>}
 
-                {loading ? (
+                {loadError && leaderboard.length > 0 && (
+                    <div role="alert" style={{ margin: '0 0 16px', color: 'var(--app-alert)' }}>
+                        <p style={{ margin: '0 0 8px' }}>{loadError} Showing the last loaded list.</p>
+                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={refreshing} aria-busy={refreshing} style={{ padding: '10px 20px', minHeight: 44, borderRadius: 999, border: '1px solid var(--app-border)', background: 'var(--app-card)', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
+                    </div>
+                )}
+                {loading && leaderboard.length === 0 ? (
                     <div className="loading-box" role="status">
                         <p>Loading leaderboard…</p>
                         <div aria-hidden="true" style={{ display: 'grid', gap: 8, maxWidth: 640, margin: '20px auto' }}>
@@ -146,10 +159,10 @@ const LeaderboardPage = () => {
                             ))}
                         </div>
                     </div>
-                ) : loadError ? (
+                ) : loadError && leaderboard.length === 0 ? (
                     <div className="loading-box" role="alert">
                         <p>{loadError}</p>
-                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={loading} aria-busy={loading} style={{ padding: '12px 24px', minHeight: 48, borderRadius: 999, border: '1px solid var(--app-border)', background: 'var(--app-card)', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
+                        <button type="button" onClick={() => fetchLeaderboard(true)} disabled={refreshing} aria-busy={refreshing} style={{ padding: '12px 24px', minHeight: 48, borderRadius: 999, border: '1px solid var(--app-border)', background: 'var(--app-card)', color: 'var(--app-ink)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
                     </div>
                 ) : leaderboard.length === 0 ? (
                     <div className="loading-box">

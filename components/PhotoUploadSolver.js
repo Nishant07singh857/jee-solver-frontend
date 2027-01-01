@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { gsap } from 'gsap';
 import { authFetch } from '../lib/apiAuth';
+import { apiErrorMessage } from '../lib/backendError';
 import { API_BASE_URL } from '../lib/config';
 import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import PageHeader from './PageHeader';
@@ -207,6 +208,9 @@ const PhotoUploadSolver = ({
                 method: 'POST',
                 body: formData,
                 signal: controller.signal,
+                // Photo solving AI call hai — aam API timeout se
+                // zyada waqt do, par hamesha ke liye latka bhi na rahe.
+                timeoutMs: 60000,
             });
             
             if (!response.ok) {
@@ -224,14 +228,22 @@ const PhotoUploadSolver = ({
             
 
         } catch (err) {
-            if (err.name === 'AbortError' && controller.signal.aborted) {
+            if (controller.signal.aborted) {
                 // User ne khud cancel kiya — ye galti nahi hai.
                 setNotice('Cancelled. Your photo is still here — tap again whenever you are ready.');
+            } else if (err?.name === 'AbortError' || err?.name === 'TimeoutError'
+                || err?.code === 'ECONNABORTED'
+                || /timeout|timed out/i.test(err?.message || '')) {
+                // Hamara controller abort nahi hua, matlab authFetch
+                // ka 60s timeout laga. Kachcha AbortError kabhi nahi
+                // dikhta, aur ye cancel se alag saaf message hai.
+                fail('Could not finish that', 'Photo solving took too long. Please check your connection and try again — your photo is still here.');
+                console.error('API Error:', err);
             } else {
-                const errorMessage = err.code === 'AUTH_REQUIRED'
-                    ? err.message
-                    : err.message || 'An unexpected error occurred. Please try again.';
-                fail('Could not finish that', errorMessage);
+                fail('Could not finish that', apiErrorMessage(
+                    err,
+                    'Could not get a solution right now. Please check your connection and try again.'
+                ));
                 console.error('API Error:', err);
             }
         } finally {

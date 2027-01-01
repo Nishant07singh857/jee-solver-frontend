@@ -773,7 +773,12 @@ const RevisionPage = () => {
                       </div>
                     ) : activeTab === 'bookmarks' ? (
                       <div role="tabpanel" id="revision-panel-bookmarks" aria-labelledby="revision-tab-bookmarks">
-                        {bookmarkedQuestions.length === 0 ? (
+                        {loadError && bookmarkedQuestions.length === 0 ? (
+                            <ErrorState
+                                message="Your bookmarks could not load, so this list may be incomplete — it does not mean you have no bookmarks. Check your connection and try again."
+                                onRetry={retryLoad}
+                            />
+                        ) : bookmarkedQuestions.length === 0 ? (
                             <div className="empty-state">
                                 <div className="empty-icon">
                                     <Bookmark size={64} />
@@ -972,6 +977,12 @@ const RevisionPage = () => {
                       </div>
                     ) : (
                       <div role="tabpanel" id="revision-panel-weakAreas" aria-labelledby="revision-tab-weakAreas">
+                        {loadError && weakSubjects.length === 0 ? (
+                            <ErrorState
+                                message="Your weak areas could not load, so this page cannot say whether you have any — it does not mean there are none. Check your connection and try again."
+                                onRetry={retryLoad}
+                            />
+                        ) : (
                         <div className="weak-areas-layout">
                             {/* Subject Performance - Real Data */}
                             <div className="performance-card">
@@ -1112,6 +1123,7 @@ const RevisionPage = () => {
                                 </div>
                             </div>
                         </div>
+                        )}
                       </div>
                     )}
                 </main>

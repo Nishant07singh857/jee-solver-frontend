@@ -168,6 +168,9 @@ const LoginPage = () => {
     if (!isLoginView && !formData.fullName.trim()) {
       return failField('fullName', 'Enter your full name so we know what to call you.');
     }
+    if (!isLoginView && formData.fullName.trim().length > 100) {
+      return failField('fullName', 'Use at most 100 characters for your name — please shorten it.');
+    }
     if (!formData.email.trim()) {
       return failField('email', 'Enter your email address.');
     }
@@ -533,14 +536,18 @@ const LoginPage = () => {
                     id="fullName"
                     name="fullName"
                     autoComplete="name"
-                    placeholder="Rohan Sharma" 
+                    placeholder="Rohan Sharma"
+                    maxLength={100}
                     value={formData.fullName}
                     onChange={handleInputChange}
                     aria-invalid={fieldErrors.fullName ? true : undefined}
-                    aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined}
+                    aria-describedby={fieldErrors.fullName ? 'fullName-help fullName-error' : 'fullName-help'}
                     required
                   />
                 </div>
+                <p id="fullName-help" className="password-requirement">
+                  {formData.fullName.length} / 100 characters maximum.
+                </p>
                 {fieldErrors.fullName && (
                   <p id="fullName-error" role="alert" className="field-error">{fieldErrors.fullName}</p>
                 )}
@@ -592,7 +599,7 @@ const LoginPage = () => {
                   required
                 />
               </div>
-              <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)} style={{ background: 'none', border: 'none', color: 'var(--app-blue-text)', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
+              <button type="button" aria-pressed={showPassword} aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((v) => !v)} style={{ background: 'none', border: 'none', color: 'var(--app-blue-text)', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
                 {showPassword ? 'Hide password' : 'Show password'}
               </button>
               {!isLoginView && (
@@ -628,8 +635,8 @@ const LoginPage = () => {
                     required
                   />
                 </div>
-                <button type="button" aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((v) => !v)} style={{ background: 'none', border: 'none', color: 'var(--app-blue-text)', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
-                  {showConfirmPassword ? 'Hide password' : 'Show password'}
+                <button type="button" aria-pressed={showConfirmPassword} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'} onClick={() => setShowConfirmPassword((v) => !v)} style={{ background: 'none', border: 'none', color: 'var(--app-blue-text)', cursor: 'pointer', fontSize: '0.85rem', padding: '6px 0', minHeight: 44 }}>
+                  {showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 </button>
                 {fieldErrors.confirmPassword && (
                   <p id="confirmPassword-error" role="alert" className="field-error">{fieldErrors.confirmPassword}</p>

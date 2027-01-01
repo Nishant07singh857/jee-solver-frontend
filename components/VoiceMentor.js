@@ -21,9 +21,14 @@ const VoiceMentor = () => {
     // P2: premium_rag unlock state server se — unlock na ho toh
     // feature band dikhta hai (asal context-size enforcement
     // mentor endpoint par server-side hai).
-    const { itemState, isUnlocked } = useUnlocks({ redirectOnAuthRequired: false });
+    const {
+        itemState, isUnlocked,
+        loading: unlockLoading, error: unlockError, refresh: refreshUnlocks,
+    } = useUnlocks({ redirectOnAuthRequired: false });
     const premiumUnlocked = isUnlocked('premium_rag');
     const premiumAvailable = itemState('premium_rag')?.status === 'available';
+    // "Coming soon" sirf server ke sach par (audit round 2).
+    const premiumComingSoon = itemState('premium_rag')?.status === 'coming_soon';
     
     const recognitionRef = useRef(null);
     const synthRef = useRef(null);
@@ -268,11 +273,23 @@ const VoiceMentor = () => {
                     </div>
 
                     <div style={{ fontSize: '0.8rem', color: premiumUnlocked ? 'var(--app-teal)' : 'var(--app-muted)' }}>
-                        {premiumUnlocked
+                        {unlockLoading ? (
+                            <span role="status">Checking unlock state…</span>
+                        ) : unlockError ? (
+                            <span role="alert">
+                                Your unlock state could not load, so we cannot tell whether Premium RAG is unlocked for you.{' '}
+                                <button type="button" onClick={() => refreshUnlocks()}
+                                    style={{ minHeight: 44, padding: '8px 14px', borderRadius: 999, border: '1px solid var(--app-border)', background: 'transparent', color: 'var(--app-blue-text)', fontWeight: 700, cursor: 'pointer' }}>
+                                    Retry
+                                </button>
+                            </span>
+                        ) : premiumUnlocked
                             ? 'Premium RAG unlocked — active only when the textbook index is deployed'
                             : premiumAvailable
                               ? 'Premium RAG search locked — unlock it in the Rewards Store'
-                              : 'Premium RAG search — coming soon'}
+                              : premiumComingSoon
+                                ? 'Premium RAG search — coming soon'
+                                : 'Premium RAG search — not available right now'}
                     </div>
 
                     <div style={{ 

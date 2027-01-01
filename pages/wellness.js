@@ -43,6 +43,8 @@ export default function WellnessPage() {
           content="Focus timer, guided breathing, generated focus tone and ambient sound — a short calm break between study sessions."
         />
       </Head>
+      {/* Page ka ek hi main landmark yahi hai; CosmicFocus
+          ke andar doosra main nahi hai (audit round 2). */}
       <main>
         <CosmicFocus />
       </main>
