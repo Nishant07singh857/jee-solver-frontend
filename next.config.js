@@ -112,7 +112,7 @@ const securityHeaders = [
   // in local dev and protects the production https deployment.
   // includeSubDomains is deliberately omitted until every subdomain
   // is known to be https-only.
-  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   {
     key: 'Permissions-Policy',
     // Camera/microphone stay available to this origin only (photo

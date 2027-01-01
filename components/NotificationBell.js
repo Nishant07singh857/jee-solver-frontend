@@ -270,6 +270,7 @@ const NotificationBell = () => {
             right: 16px !important;
             width: auto !important;
             top: 76px !important;
+            max-height: calc(100vh - 92px) !important;
             max-height: calc(100dvh - 92px) !important;
           }
         }

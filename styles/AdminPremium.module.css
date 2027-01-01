@@ -222,6 +222,7 @@
   margin: 0 -28px;
   padding: 14px 28px;
   background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -766,6 +767,7 @@
   inset: 0;
   z-index: 300;
   background: rgba(8, 25, 54, 0.55);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;

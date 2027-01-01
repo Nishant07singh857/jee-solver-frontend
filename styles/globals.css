@@ -657,6 +657,7 @@ button:not(:disabled):active, [role="button"]:active {
     bottom: 0;
     z-index: var(--z-sticky);
     background: rgba(13, 17, 23, 0.92);
+    -webkit-backdrop-filter: blur(var(--blur-md));
     backdrop-filter: blur(var(--blur-md));
     border-top: 1px solid var(--color-border-2);
     padding-bottom: env(safe-area-inset-bottom);

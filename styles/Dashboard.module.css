@@ -940,7 +940,7 @@
 }
 
 .segmentedBtn {
-    min-height: 36px;
+    min-height: 44px; /* tap target: globals ke 44px ko class specificity se kaat raha tha */
     padding: 0 14px;
     border: none;
     border-radius: 999px;
