@@ -747,6 +747,7 @@ const LoginPage = () => {
           width: 100%;
           max-width: 450px;
           background: var(--app-card);
+          -webkit-backdrop-filter: blur(10px);
           backdrop-filter: blur(10px);
           border: 1px solid var(--app-border);
           border-radius: 16px;

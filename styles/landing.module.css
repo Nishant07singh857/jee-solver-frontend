@@ -66,7 +66,9 @@
 }
 
 .navbar.scrolled {
+    background: var(--app-card);
     background: color-mix(in srgb, var(--app-card) 90%, transparent);
+    -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
 }
@@ -499,6 +501,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
     z-index: 10;

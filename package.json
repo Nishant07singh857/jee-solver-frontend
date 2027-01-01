@@ -38,6 +38,8 @@
     },
     "browserslist": [
         "defaults",
-        "not IE 11"
+        "not IE 11",
+        "safari >= 15",
+        "ios_saf >= 15"
     ]
 }

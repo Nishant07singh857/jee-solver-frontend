@@ -1297,6 +1297,7 @@ const QuizPage = () => {
                     border-radius: 16px;
                     margin-bottom: 2rem;
                     border: 1px solid var(--border-color);
+                    -webkit-backdrop-filter: blur(10px);
                     backdrop-filter: blur(10px);
                 }
 
@@ -1400,6 +1401,7 @@ const QuizPage = () => {
                     padding: 2rem;
                     margin-bottom: 2rem;
                     border: 1px solid var(--border-color);
+                    -webkit-backdrop-filter: blur(10px);
                     backdrop-filter: blur(10px);
                     position: relative;
                     overflow: hidden;
