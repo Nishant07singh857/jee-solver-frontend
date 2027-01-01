@@ -37,6 +37,11 @@ import {
 import { CountUp, PillBars, RoleDonut, subjectRows } from '../components/premium/AdminPremium';
 import styles from '../styles/AdminPremium.module.css';
 import ThemeToggle from '../components/ThemeToggle';
+import StepwiseExplanation from '../components/StepwiseExplanation';
+import {
+  validateExplanationFormat,
+  EXPLANATION_FORMAT,
+} from '../lib/explanationSteps';
 
 const NO_REDIRECT = { redirectOnAuthRequired: false };
 
@@ -101,9 +106,12 @@ function SectionError({ message, onRetry, busy = false }) {
 }
 
 // Import ki client-side buniyadi jaanch: har sawal mein subject,
-// topic, question, theek 4 options aur sahi answer hona chahiye.
-// Galti English mein, sawal number ke saath — server par bhejne
-// se pehle hi ruk jaata hai.
+// topic, question, theek 4 options, sahi answer aur proper
+// step-wise explanation hona chahiye. Explanation ka pakka format:
+// Given, Concept/Formula, Step 1, Step 2..., Final answer,
+// Common mistake — backend bhi yahi jaanchta hai, isliye galti
+// yahin, field ke paas, server par bhejne se pehle dikh jaati hai.
+// Galti English mein, sawal number ke saath.
 function validateImportQuestions(questions) {
   const problems = [];
   questions.forEach((q, i) => {
@@ -115,6 +123,14 @@ function validateImportQuestions(questions) {
     if (!String(q.subject || '').trim()) problems.push(`Question ${n}: subject is missing.`);
     if (!String(q.topic || '').trim()) problems.push(`Question ${n}: topic is missing.`);
     if (!String(q.question || '').trim()) problems.push(`Question ${n}: question text is missing.`);
+    const explanationCheck = validateExplanationFormat(q.explanation);
+    if (!explanationCheck.ok) {
+      problems.push(
+        explanationCheck.missing.length > 0
+          ? `Question ${n}: explanation must be step-wise — missing ${explanationCheck.missing.join(', ')}. Use this format: ${EXPLANATION_FORMAT}`
+          : `Question ${n}: explanation sections are out of order. Use this format: ${EXPLANATION_FORMAT}`
+      );
+    }
     const options = Array.isArray(q.options) ? q.options : null;
     if (!options || options.length !== 4
       || options.some((o) => !String(o ?? '').trim())) {
@@ -390,7 +406,7 @@ export default function AdminPage() {
       parsed = JSON.parse(importText);
     } catch {
       setImportError(true);
-      setImportResult('That is not valid JSON. Paste a list like: [{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"..."}]');
+      setImportResult('That is not valid JSON. Paste a list like: [{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"Given: ... Concept/Formula: ... Step 1: ... Step 2: ... Final answer: ... Common mistake: ..."}]');
       return;
     }
     const questions = Array.isArray(parsed) ? parsed : parsed?.questions;
@@ -815,7 +831,11 @@ export default function AdminPage() {
               <div className={styles.card}>
                 <label htmlFor="admin-import-json" className={styles.emptyNote}>
                   Questions JSON: subject, topic, question, options (exactly 4),
-                  answer_index (0 to 3) or correctAnswer, explanation
+                  answer_index (0 to 3) or correctAnswer, explanation.
+                  Every explanation must be in proper step-wise detail:
+                  Given, Concept/Formula, Step 1, Step 2 and further steps,
+                  Final answer, Common mistake — in that order. An explanation
+                  without this format will not be imported.
                 </label>
                 <textarea
                   id="admin-import-json"
@@ -825,13 +845,38 @@ export default function AdminPage() {
                   aria-invalid={importError ? true : undefined}
                   aria-describedby={importResult ? 'admin-import-help admin-import-result' : 'admin-import-help'}
                   style={{ width: '100%', marginTop: 8 }}
-                  placeholder='[{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"..."}]'
+                  placeholder='[{"subject":"Physics","topic":"Optics","question":"...","options":["a","b","c","d"],"answer_index":0,"explanation":"Given: ... Concept/Formula: ... Step 1: ... Step 2: ... Final answer: ... Common mistake: ..."}]'
                 />
                 <p id="admin-import-help" className={styles.emptyNote} style={{ marginTop: 8 }}>
                   Each question needs a subject, a topic, exactly 4 options and
                   an answer_index from 0 to 3 (or a correctAnswer matching one option).
-                  Problems are reported here before anything is sent.
+                  The explanation of every question must follow this exact
+                  step-wise format: {EXPLANATION_FORMAT} Problems — including
+                  a missing explanation section — are reported right here,
+                  next to this field, before anything is sent.
                 </p>
+                {importResult && (
+                  <p
+                    id="admin-import-result"
+                    role={importError ? 'alert' : 'status'}
+                    className={styles.emptyNote}
+                    style={{
+                      marginTop: 8,
+                      ...(importError
+                        ? {
+                          color: 'var(--app-alert)',
+                          background: 'var(--app-alert-soft)',
+                          border: '1px solid var(--app-alert)',
+                          borderRadius: 10,
+                          padding: '10px 12px',
+                          fontWeight: 600,
+                        }
+                        : {}),
+                    }}
+                  >
+                    {importResult}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={importQuestions}
@@ -841,15 +886,6 @@ export default function AdminPage() {
                 >
                   {importBusy ? 'Importing…' : 'Import questions'}
                 </button>
-                {importResult && (
-                  <p
-                    id="admin-import-result"
-                    role={importError ? 'alert' : 'status'}
-                    className={styles.emptyNote} style={{ marginTop: 8 }}
-                  >
-                    {importResult}
-                  </p>
-                )}
               </div>
             </section>
 
@@ -977,9 +1013,10 @@ export default function AdminPage() {
                     </p>
                   )}
                   {q.explanation && (
-                    <p className={styles.explanation}>
-                      Explanation: {q.explanation}
-                    </p>
+                    <div className={styles.explanation}>
+                      <p style={{ margin: '0 0 8px', fontWeight: 700 }}>Explanation:</p>
+                      <StepwiseExplanation text={q.explanation} />
+                    </div>
                   )}
                   <div className={styles.actionRow}>
                     <button

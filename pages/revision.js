@@ -9,7 +9,7 @@ import {
   Trophy, Flame, Eye, ChevronRight
 } from 'lucide-react';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
-import { sanitizeHtml } from '../lib/sanitize';
+import StepwiseExplanation from '../components/StepwiseExplanation';
 import { clampIndex, validTab } from '../lib/uiLogic';
 import { ErrorState } from '../components/PageStates';
 import PageHeader from '../components/PageHeader';
@@ -717,8 +717,8 @@ const RevisionPage = () => {
                                                 
                                                 {mistake.explanation && (
                                                     <div className="mistake-explanation">
-                                                        <Lightbulb size={14} style={{ color: 'var(--app-amber-text)', flexShrink: 0 }} />
-                                                        <p dangerouslySetInnerHTML={{ __html: sanitizeHtml(mistake.explanation) }}></p>
+                                                        <Lightbulb size={14} style={{ color: 'var(--app-amber-text)', flexShrink: 0, marginTop: 4 }} aria-hidden="true" />
+                                                        <StepwiseExplanation text={mistake.explanation} style={{ flex: 1 }} />
                                                     </div>
                                                 )}
 
@@ -2070,11 +2070,12 @@ const RevisionPage = () => {
                 .mistake-explanation {
                     display: flex;
                     gap: 0.75rem;
-                    background: rgba(0,0,0,0.3);
+                    background: var(--app-card-2);
+                    border: 1px solid var(--app-border);
                     padding: 1rem;
                     border-radius: 10px;
                     font-size: 0.9rem;
-                    color: var(--app-muted);
+                    color: var(--app-text);
                     margin-bottom: 1.5rem;
                     flex: 1;
                 }

@@ -16,6 +16,7 @@ import {
   reasonLabel,
   formatSeconds,
 } from '../lib/mistakeReason';
+import StepwiseExplanation from './StepwiseExplanation';
 
 export function ReviewFilterBar({ filter, onChange, counts }) {
   const options = [
@@ -238,10 +239,13 @@ export function QuestionReviewCard({ entry, onChooseReason, reasonBusy, reasonEr
           )}
         </>
       )}
-      <p style={{ margin: 0, color: 'var(--app-ink)', whiteSpace: 'pre-wrap', lineHeight: 1.7 }}>
-        <strong>Solution:</strong>{' '}
-        {entry.explanation || 'Solution is not available for this question yet.'}
-      </p>
+      <div style={{ color: 'var(--app-ink)' }}>
+        <p style={{ margin: '0 0 8px' }}><strong>Solution:</strong></p>
+        <StepwiseExplanation
+          text={entry.explanation}
+          fallback="Solution is not available for this question yet."
+        />
+      </div>
       {entry.status !== 'correct' && onChooseReason && (
         <MistakeReasonPicker
           entry={entry}

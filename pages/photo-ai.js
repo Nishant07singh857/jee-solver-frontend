@@ -9,6 +9,7 @@ import { API_BASE_URL } from '../lib/config';
 import { apiErrorMessage } from '../lib/backendError';
 import { toast } from '../lib/toast';
 import PageHeader from '../components/PageHeader';
+import StepwiseExplanation from '../components/StepwiseExplanation';
 
 
 // ── Shared Upload Component ─────────────────────────────────────────────────
@@ -90,25 +91,6 @@ const Spinner = () => (
   <span style={{ width: '18px', height: '18px', border: '3px solid var(--app-border)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.8s linear infinite', marginRight: '10px' }} />
 );
 
-// ── Format Solution Text ─────────────────────────────────────────────────────
-const FormatText = ({ text }) => {
-  if (!text) return null;
-  return (
-    <div>
-      {text.split('\n').map((line, i) => {
-        if (!line.trim()) return <div key={i} style={{ height: '8px' }} />;
-        if (line.startsWith('**') && line.endsWith('**'))
-          return <h3 key={i} style={{ color: 'var(--app-blue-text)', fontWeight: 700, marginTop: '14px', marginBottom: '4px', fontSize: '1rem', overflowWrap: 'anywhere' }}>{line.replace(/\*\*/g, '')}</h3>;
-        if (line.includes('**')) {
-          const parts = line.split('**');
-          return <div key={i} style={{ color: 'var(--app-text)', lineHeight: 1.8, overflowWrap: 'anywhere' }}>{parts.map((p, j) => j % 2 === 1 ? <strong key={j} style={{ color: 'var(--app-ink)' }}>{p}</strong> : p)}</div>;
-        }
-        return <div key={i} style={{ color: 'var(--app-text)', lineHeight: 1.8, overflowWrap: 'anywhere' }}>{line}</div>;
-      })}
-    </div>
-  );
-};
-
 // ═══════════════════════════════════════════════════════════════════════════════
 // TAB 1: Instant Doubt Solver (calls solutions/solve-image)
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -160,7 +142,7 @@ const DoubtSolverTab = ({ file, setFile, preview, setPreview }) => {
       {result && (
         <div role="status" aria-live="polite" style={{ background: 'var(--app-card)', border: '1px solid rgba(37, 99, 235,0.25)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere', marginTop: '16px' }}>
           <h2 style={{ color: 'var(--app-blue-text)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>Solution</h2>
-          <FormatText text={result} />
+          <StepwiseExplanation text={result} />
           <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '999px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
           <button type="button" onClick={reset} style={{ marginTop: '20px', minHeight: 48, padding: '12px 24px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '999px', color: 'var(--app-ink)', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>
         </div>
@@ -229,7 +211,7 @@ const NCERTSolverTab = ({ file, setFile, preview, setPreview }) => {
           </div>
           <div role="status" aria-live="polite" style={{ background: 'var(--app-card)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '20px', boxShadow: 'var(--app-shadow)', padding: 'clamp(16px, 4.5vw, 24px)', overflowWrap: 'anywhere' }}>
             <h2 style={{ color: 'var(--app-amber-text)', fontWeight: 700, margin: '0 0 16px', fontSize: '1.05rem' }}>{result.ncert_grounded ? 'NCERT-grounded solution' : 'AI solution (not textbook-verified)'}</h2>
-            <FormatText text={result.solution} />
+            <StepwiseExplanation text={result.solution} />
             <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(result.solution); toast('Copied. Paste it into your notes.', 'success'); } catch { toast('Copy did not work in this browser. Select the text manually.', 'error'); } }} style={{ marginTop: '20px', marginRight: '10px', minHeight: 48, padding: '12px 24px', background: 'var(--app-blue)', border: 'none', borderRadius: '999px', color: '#fff', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 700 }}>Copy solution</button>
           </div>
           <button type="button" onClick={reset} style={{ marginTop: '16px', minHeight: 48, padding: '12px 24px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '999px', color: 'var(--app-ink)', cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600 }}>Try another photo</button>

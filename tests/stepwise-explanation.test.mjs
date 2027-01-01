@@ -1,0 +1,192 @@
+// Step-wise explanation display + naye sawal ka explanation format.
+// Parser pure hai (lib/explanationSteps), isliye seedha test hota
+// hai; wiring ke liye source pins hain taaki koi jagah plain
+// paragraph par wapas na jaaye.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import {
+  parseExplanation,
+  splitSentences,
+  validateExplanationFormat,
+  EXPLANATION_FORMAT,
+} from '../lib/explanationSteps.js';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('parse: Step markers par todo, Common mistake alag block', () => {
+  const parsed = parseExplanation(
+    'Step 1: Least count = 1 mm/100 = 0.01 mm. '
+    + 'Step 2: Zero error is +3 x 0.01 = +0.03 mm. '
+    + 'Step 3: Observed reading = 2.45 mm. Corrected diameter = 2.45 - 0.03 = 2.42 mm. '
+    + 'Common mistake: treating a zero below the line as a negative error.'
+  );
+  assert.equal(parsed.steps.length, 3);
+  assert.match(parsed.steps[0], /Least count/);
+  assert.match(parsed.steps[2], /2\.42 mm/);
+  assert.match(parsed.commonMistake, /treating a zero below the line/);
+  assert.equal(parsed.finalAnswer, null);
+  assert.equal(parsed.isEmpty, false);
+});
+
+test('parse: pura naya format — Given, Concept/Formula, steps, Final answer, Common mistake', () => {
+  const parsed = parseExplanation(
+    'Given: u = 0, a = 2.42 m/s^2, t = 5 s. '
+    + 'Concept/Formula: v = u + at. '
+    + 'Step 1: Substitute the values, e.g. v = 0 + 2.42 x 5. '
+    + 'Step 2: v = 12.1 m/s. '
+    + 'Final answer: 12.1 m/s. '
+    + 'Common mistake: forgetting the unit.'
+  );
+  assert.match(parsed.given, /u = 0/);
+  assert.match(parsed.concept, /v = u \+ at/);
+  assert.equal(parsed.steps.length, 2);
+  assert.match(parsed.finalAnswer, /12\.1 m\/s/);
+  assert.match(parsed.commonMistake, /forgetting the unit/);
+});
+
+test('parse: newline wali lines alag steps, bullet/number prefix hata', () => {
+  const parsed = parseExplanation(
+    '1. First substitute x = 3.33\n- Then simplify the fraction\nFinally check the sign'
+  );
+  assert.deepEqual(parsed.steps, [
+    'First substitute x = 3.33',
+    'Then simplify the fraction',
+    'Finally check the sign',
+  ]);
+});
+
+test('parse: paragraph sentences steps banein, decimal/abbreviation par galat tod nahi', () => {
+  const parsed = parseExplanation(
+    'The reading is 2.42 mm, i.e. 0.242 cm. '
+    + 'Use approx. 3.14 for pi, e.g. in area = pi r^2. '
+    + 'So the area is 12.56 cm^2.'
+  );
+  assert.equal(parsed.steps.length, 3);
+  assert.match(parsed.steps[0], /2\.42 mm, i\.e\. 0\.242 cm\./);
+  assert.match(parsed.steps[1], /approx\. 3\.14/);
+  assert.match(parsed.steps[2], /12\.56/);
+});
+
+test('splitSentences: formula aur initials surakshit', () => {
+  assert.deepEqual(
+    splitSentences('f(2) = f(-2) = 4, so not one-one. Range is [0, ∞), not all R.'),
+    ['f(2) = f(-2) = 4, so not one-one.', 'Range is [0, ∞), not all R.']
+  );
+  assert.equal(splitSentences('Dr. A. P. J. Abdul Kalam said it. Then he left.').length, 2);
+  assert.deepEqual(splitSentences(''), []);
+});
+
+test('parse: khaali explanation isEmpty, koi step nahi', () => {
+  for (const value of ['', '   ', null, undefined]) {
+    const parsed = parseExplanation(value);
+    assert.equal(parsed.isEmpty, true);
+    assert.deepEqual(parsed.steps, []);
+    assert.equal(parsed.commonMistake, null);
+    assert.equal(parsed.finalAnswer, null);
+  }
+});
+
+test('parse: stored HTML plain text banta hai, script content gayab', () => {
+  const parsed = parseExplanation(
+    '<p>Step 1: a &lt; b and H<sub>2</sub>O forms.</p>'
+    + '<script>alert(1)</script><p>Step 2: done.</p>'
+  );
+  assert.equal(parsed.steps.length, 2);
+  assert.match(parsed.steps[0], /a < b and H2O/);
+  assert.ok(!JSON.stringify(parsed).includes('alert'));
+  assert.ok(!JSON.stringify(parsed).includes('<script'));
+});
+
+test('parse: markers se pehle ka hissa intro, Answer: final block', () => {
+  const parsed = parseExplanation(
+    'This uses conservation of momentum.\nStep 1: Write m1u1 = m2v2.\nAnswer: 4 m/s.'
+  );
+  assert.deepEqual(parsed.intro, ['This uses conservation of momentum.']);
+  assert.equal(parsed.steps.length, 1);
+  assert.match(parsed.finalAnswer, /4 m\/s/);
+});
+
+test('validate: pura format sahi order mein pass', () => {
+  const result = validateExplanationFormat(
+    'Given: m = 2 kg. Concept/Formula: F = ma. Step 1: F = 2 x 3. '
+    + 'Step 2: F = 6 N. Final answer: 6 N. Common mistake: using weight instead of mass.'
+  );
+  assert.deepEqual(result, { ok: true, missing: [], outOfOrder: false });
+  // Concept ya Formula akela bhi chalega.
+  assert.equal(validateExplanationFormat(
+    'Given: x = 1. Formula: y = 2x. Step 1: y = 2. Step 2: check. '
+    + 'Final answer: 2. Common mistake: sign error.'
+  ).ok, true);
+});
+
+test('validate: bina format ke missing sections saaf naam ke saath', () => {
+  const result = validateExplanationFormat(
+    'Step 1: Least count = 0.01 mm. Step 2: Reading = 2.42 mm. '
+    + 'Common mistake: sign of zero error.'
+  );
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.missing, ['Given', 'Concept/Formula', 'Final answer']);
+  assert.deepEqual(validateExplanationFormat('').missing, [
+    'Given', 'Concept/Formula', 'Step 1', 'Step 2', 'Final answer', 'Common mistake',
+  ]);
+  assert.equal(validateExplanationFormat('Just one paragraph answer.').ok, false);
+});
+
+test('validate: sections galat order mein hon toh outOfOrder', () => {
+  const result = validateExplanationFormat(
+    'Given: x = 1. Step 1: a. Step 2: b. Concept/Formula: y = 2x. '
+    + 'Final answer: 2. Common mistake: sign error.'
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.outOfOrder, true);
+  assert.deepEqual(result.missing, []);
+});
+
+test('wiring: har explanation jagah StepwiseExplanation use karti hai', () => {
+  const sites = [
+    'components/ResultsReview.js',
+    'components/PhotoUploadSolver.js',
+    'components/VoiceMentor.js',
+    'pages/quiz.js',
+    'pages/offline-quiz.js',
+    'pages/assessment.js',
+    'pages/revision.js',
+    'pages/photo-ai.js',
+    'pages/admin.js',
+  ];
+  for (const site of sites) {
+    assert.match(read(site), /StepwiseExplanation/, site);
+  }
+  // Quiz mein do jagah (instant check + submit review), photo-ai
+  // mein do tabs — dono par component hona chahiye.
+  assert.ok((read('pages/quiz.js').match(/<StepwiseExplanation/g) || []).length >= 2);
+  assert.ok((read('pages/photo-ai.js').match(/<StepwiseExplanation/g) || []).length >= 2);
+});
+
+test('wiring: explanation HTML render nahi hota (XSS raasta band)', () => {
+  for (const site of ['pages/quiz.js', 'pages/revision.js', 'components/StepwiseExplanation.js']) {
+    assert.doesNotMatch(read(site), /dangerouslySetInnerHTML=\{\{/, site);
+  }
+  const component = read('components/StepwiseExplanation.js');
+  assert.match(component, /<ol/);
+  assert.match(component, /aria-label="Solution steps"/);
+  assert.match(component, /--app-amber-soft/);
+  assert.match(component, /--app-teal-soft/);
+});
+
+test('admin: form mein format saaf, bina format submit par field ke paas error', () => {
+  const admin = read('pages/admin.js');
+  assert.match(admin, /Every explanation must be in proper step-wise detail/);
+  assert.match(admin, /Given, Concept\/Formula, Step 1, Step 2/);
+  assert.match(admin, /validateExplanationFormat\(q\.explanation\)/);
+  assert.match(admin, /explanation must be step-wise — missing/);
+  assert.match(admin, /id="admin-import-result"/);
+  assert.match(admin, /role=\{importError \? 'alert' : 'status'\}/);
+  assert.ok(EXPLANATION_FORMAT.includes('Common mistake'));
+  // Manual add wala placeholder bhi format batata hai, nakli form nahi.
+  const form = read('components/QuestionForm.js');
+  assert.match(form, /Given, Concept\/Formula, Step 1, Step 2/);
+  assert.doesNotMatch(form, /<form|onSubmit/);
+});
