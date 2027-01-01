@@ -21,7 +21,10 @@
 }
 
 
-/* ---------- Sidebar (safed) ---------- */
+/* ---------- Sidebar (safed, desktop) ----------
+   Upar brand, beech mein scroll hone wala MENU + WORKSPACE,
+   neeche chipka streak card + user row. Ek hi design system:
+   safed bg, navy #0B2A5B, blue #2563EB, amber sirf streak. */
 .sidebar {
     position: sticky;
     top: 0;
@@ -31,82 +34,283 @@
     flex: 0 0 252px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 22px 16px 18px;
+    padding: 20px 16px 16px;
     background: #FFFFFF;
     border-right: 1px solid var(--hairline);
-    overflow-y: auto;
+    overflow: hidden;
     z-index: 20;
 }
 
+/* Brand: 40px navy mark, naam + sub-line ek hi column mein,
+   nav ke icon column (12px inset) se aligned. */
 .logo {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 4px 8px 18px;
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--navy);
+    gap: 12px;
+    flex: 0 0 auto;
+    min-height: 60px;
+    padding: 2px 12px 18px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 12px;
     text-decoration: none;
-    min-height: 44px;
 }
 
 .logoMark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
     background: var(--navy);
     color: #FFFFFF;
     flex: 0 0 auto;
 }
 
-.logoIcon { width: 21px; height: 21px; }
+.logoIcon { width: 22px; height: 22px; }
+
+.logoText {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.logoName {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--navy);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.logoSub {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #52637A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Nav hissa andar scroll hota hai; patla scrollbar, aur
+   focus ring katne na paaye isliye 4px ki saans dono taraf. */
+.sideScroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin: 0 -4px;
+    padding: 2px 4px 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #C4D2E6 transparent;
+}
+
+.sideScroll::-webkit-scrollbar { width: 6px; }
+.sideScroll::-webkit-scrollbar-track { background: transparent; }
+.sideScroll::-webkit-scrollbar-thumb {
+    background: #C4D2E6;
+    border-radius: 999px;
+}
+.sideScroll::-webkit-scrollbar-thumb:hover { background: #A9BCD8; }
 
 .sideLabel {
-    margin: 14px 10px 8px;
+    margin: 2px 12px 8px;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.14em;
+    line-height: 1.4;
     color: #52637A;
 }
+
+.sideLabelSpaced { margin-top: 24px; }
 
 /* Sidebar ke andar persistent nav vertical hota hai */
 .sidebar :global(.app-nav) {
     flex-direction: column;
     align-items: stretch;
+    flex-wrap: nowrap;
     gap: 4px;
 }
 
 .sidebar :global(.app-nav-link) {
+    display: flex;
     width: 100%;
+    min-height: 44px;
+    gap: 12px;
     padding: 10px 12px;
     border-radius: 12px;
     font-size: 14.5px;
     font-weight: 600;
-    color: #475569;
+    line-height: 1.3;
+    color: #42546E;
+    text-decoration: none;
+    box-shadow: none;
 }
 
 .sidebar :global(.app-nav-link:hover) {
-    background: #F1F5FB;
+    background: #EEF3FA;
     color: var(--navy);
 }
 
-.sidebar :global(.app-nav-link[aria-current="page"]) {
+/* Active: navy pill, safed text, halki parchaai */
+.sidebar :global(.app-nav-link[aria-current="page"]),
+.sidebar :global(.app-nav-link[aria-current="page"]:hover) {
     background: var(--navy);
     color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 8px 18px -10px rgba(11, 42, 91, 0.55);
 }
 
+.sideNavIcon { flex: 0 0 auto; }
 
+.sideNavLabel {
+    min-width: 0;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
+/* Focus ring saaf dikhe — keyboard par bhi */
+.sidebar :global(.app-nav-link:focus-visible),
+.logo:focus-visible,
+.sideUser:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.55);
+    outline-offset: 2px;
+}
 
+/* Neeche chipka hissa: streak card + user row */
+.sideBottom {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding-top: 16px;
+}
 
+.sideStreak {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--navy);
+    color: #FFFFFF;
+    box-shadow: 0 10px 24px -14px rgba(11, 42, 91, 0.5);
+}
 
+.sideStreakIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.18);
+    color: #FBBF24;
+    flex: 0 0 auto;
+}
 
+.sideStreakText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
 
+.sideStreakValue {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
+.sideStreakSub {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #C7D6EE;
+}
+
+/* User row: avatar initial, pura naam (ellipsis), role */
+.sideUser {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 0.16s ease;
+}
+
+.sideUser:hover { background: #EEF3FA; }
+
+.sideAvatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    flex: 0 0 auto;
+}
+
+.sideUserText {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sideUserName {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sideUserRole {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #52637A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sideUserArrow {
+    color: #8496B3;
+    flex: 0 0 auto;
+}
+
+.sideUser:hover .sideUserArrow { color: var(--blue); }
 
 /* ---------- Main column ---------- */
 .container {
@@ -123,6 +327,7 @@
 .pillNavWrap { display: none; margin-bottom: 18px; }
 
 .pillNavWrap :global(.app-nav) {
+    flex-wrap: nowrap;
     gap: 6px;
     padding: 6px;
     background: #FFFFFF;
@@ -131,18 +336,38 @@
     box-shadow: var(--shadow);
     width: fit-content;
     max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
+.pillNavWrap :global(.app-nav)::-webkit-scrollbar { display: none; }
+
+/* Tablet pill: sidebar jaisi hi unchai, font aur rang */
 .pillNavWrap :global(.app-nav-link) {
+    min-height: 44px;
+    gap: 12px;
+    padding: 10px 16px;
     border-radius: 999px;
+    font-size: 14.5px;
     font-weight: 600;
-    color: #475569;
+    line-height: 1.3;
+    color: #42546E;
+    text-decoration: none;
+    box-shadow: none;
+    white-space: nowrap;
 }
 
-.pillNavWrap :global(.app-nav-link[aria-current="page"]) {
+.pillNavWrap :global(.app-nav-link:hover) {
+    background: #EEF3FA;
+    color: var(--navy);
+}
+
+.pillNavWrap :global(.app-nav-link[aria-current="page"]),
+.pillNavWrap :global(.app-nav-link[aria-current="page"]:hover) {
     background: var(--navy);
     color: #FFFFFF;
-    box-shadow: none;
+    font-weight: 600;
+    box-shadow: 0 6px 14px -8px rgba(11, 42, 91, 0.55);
 }
 
 /* Mobile bottom nav bhi safed */
@@ -153,6 +378,8 @@
 }
 
 .shell :global(.app-bottom-nav-link) { color: #52637A; font-weight: 600; }
+
+.shell :global(.app-bottom-nav-link span) { white-space: nowrap; }
 
 .shell :global(.app-bottom-nav-link[aria-current="page"]) {
     color: var(--blue);
@@ -1212,17 +1439,47 @@
 
 /* Sidebar / nav */
 :global(html[data-premium-theme='dark']) .sidebar { background: #0D1728; }
-:global(html[data-premium-theme='dark']) .logo { color: #EAF0FA; }
+:global(html[data-premium-theme='dark']) .logoName { color: #EAF0FA; }
+:global(html[data-premium-theme='dark']) .logoSub { color: #93A9C7; }
 :global(html[data-premium-theme='dark']) .logoMark { background: #1D4ED8; }
-:global(html[data-premium-theme='dark']) .sideLabel { color: #7E93B4; }
+:global(html[data-premium-theme='dark']) .sideLabel { color: #93A9C7; }
+:global(html[data-premium-theme='dark']) .sideScroll { scrollbar-color: #2A4066 transparent; }
+:global(html[data-premium-theme='dark']) .sideScroll::-webkit-scrollbar-thumb { background: #2A4066; }
+:global(html[data-premium-theme='dark']) .sideScroll::-webkit-scrollbar-thumb:hover { background: #3A5480; }
 :global(html[data-premium-theme='dark']) .sidebar :global(.app-nav-link),
 :global(html[data-premium-theme='dark']) .pillNavWrap :global(.app-nav-link) { color: #B9C9E0; }
-:global(html[data-premium-theme='dark']) .sidebar :global(.app-nav-link:hover) { background: #16243C; color: #EAF0FA; }
+:global(html[data-premium-theme='dark']) .sidebar :global(.app-nav-link:hover),
+:global(html[data-premium-theme='dark']) .pillNavWrap :global(.app-nav-link:hover) { background: #16243C; color: #EAF0FA; }
 :global(html[data-premium-theme='dark']) .sidebar :global(.app-nav-link[aria-current="page"]),
-:global(html[data-premium-theme='dark']) .pillNavWrap :global(.app-nav-link[aria-current="page"]) {
+:global(html[data-premium-theme='dark']) .sidebar :global(.app-nav-link[aria-current="page"]:hover),
+:global(html[data-premium-theme='dark']) .pillNavWrap :global(.app-nav-link[aria-current="page"]),
+:global(html[data-premium-theme='dark']) .pillNavWrap :global(.app-nav-link[aria-current="page"]:hover) {
     background: #2563EB;
     color: #FFFFFF;
+    box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.65);
 }
+:global(html[data-premium-theme='dark']) .sidebar :global(.app-nav-link:focus-visible),
+:global(html[data-premium-theme='dark']) .logo:focus-visible,
+:global(html[data-premium-theme='dark']) .sideUser:focus-visible {
+    outline-color: rgba(122, 167, 255, 0.85);
+}
+/* Streak card dark mein sidebar se alag dikhe: halka navy + kinara */
+:global(html[data-premium-theme='dark']) .sideStreak {
+    background: #12294E;
+    border: 1px solid #223F6E;
+    box-shadow: none;
+}
+:global(html[data-premium-theme='dark']) .sideStreakIcon {
+    background: rgba(245, 158, 11, 0.16);
+    color: #FBBF24;
+}
+:global(html[data-premium-theme='dark']) .sideStreakSub { color: #B9C9E0; }
+:global(html[data-premium-theme='dark']) .sideUser:hover { background: #16243C; }
+:global(html[data-premium-theme='dark']) .sideAvatar { background: #1D4ED8; }
+:global(html[data-premium-theme='dark']) .sideUserName { color: #EAF0FA; }
+:global(html[data-premium-theme='dark']) .sideUserRole { color: #93A9C7; }
+:global(html[data-premium-theme='dark']) .sideUserArrow { color: #7E93B4; }
+:global(html[data-premium-theme='dark']) .sideUser:hover .sideUserArrow { color: #7AA7FF; }
 :global(html[data-premium-theme='dark']) .pillNavWrap :global(.app-nav) { background: #111C30; }
 :global(html[data-premium-theme='dark']) .shell :global(.app-bottom-nav) {
     background: rgba(13, 23, 40, 0.97);

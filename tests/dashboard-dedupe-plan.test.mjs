@@ -24,9 +24,14 @@ test('photo doubt: sirf Photo AI Hub card, /solve aur /examiner route zinda', ()
   assert.ok(existsSync(join(root, 'pages/photo-ai.js')));
 });
 
-test('ek feature ek entry: header button, WORKSPACE, promo gaya', () => {
-  assert.ok(!layout.includes('WORKSPACE'));
-  assert.ok(!layout.includes('WORKSPACE_ITEMS'));
+test('sidebar proper: MENU + WORKSPACE asal routes, header button/promo gaya', () => {
+  // User ne 2026-12-31 ko sidebar proper manga: WORKSPACE
+  // section asal feature routes ke saath wapas aaya.
+  assert.ok(layout.includes('WORKSPACE'));
+  assert.ok(layout.includes('WORKSPACE_ITEMS'));
+  for (const href of ['/photo-ai', '/mock-test', '/questions', '/battle', '/leaderboard', '/store', '/wellness']) {
+    assert.ok(layout.includes(`href: '${href}'`), href);
+  }
   assert.ok(!layout.includes('headerActions'));
   assert.ok(!layout.includes('sidePromo'));
   assert.ok(!layout.includes('Practice now\n'));

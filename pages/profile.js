@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { gsap } from 'gsap';
-import { User, Calendar, Target, Edit, LogOut, Coins, Flame, BookOpenCheck, Crosshair, ShieldCheck, Settings2 } from 'lucide-react';
+import { User, Calendar, Target, Edit, LogOut, Coins, Flame, BookOpenCheck, Crosshair, ShieldCheck, Settings2, Lock, Check, MailCheck, MailWarning } from 'lucide-react';
 import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import {
     signOut, updateProfile, sendEmailVerification,
@@ -362,8 +362,8 @@ const ProfilePage = () => {
                 <title>My profile | JEE Solver</title>
             </Head>
 
-            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-8">
-                <div className="max-w-5xl mx-auto">
+            <main className="min-h-screen app-page-bg text-[var(--app-ink)] font-sans p-4 sm:p-6 lg:p-8">
+                <div className="mx-auto w-full" style={{ maxWidth: 'var(--app-container, 1120px)' }}>
                     <div className="profile-header">
                         <PageHeader
                             title="My profile"
@@ -372,273 +372,549 @@ const ProfilePage = () => {
                         />
                     </div>
 
-
-                    <section aria-label="Your progress" className="profile-card app-card p-5 sm:p-6 mb-6">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* Progress strip: chaar ek-jaise stat card, asal data.
+                        Mobile 2x2, badi screen par 4 ek kataar mein. */}
+                    <section aria-label="Your progress" className="profile-card app-card pf-stats-card">
+                        <div className="pf-stats-grid">
                             {[
-                                { label: 'JEE Coins', value: stats.coins, icon: Coins, chip: 'bg-[var(--app-amber-soft)] text-[var(--app-amber-text)]' },
-                                { label: 'Day streak', value: stats.streak, icon: Flame, chip: 'bg-[var(--app-amber-soft)] text-[var(--app-amber-text)]' },
-                                { label: 'Questions solved', value: stats.solved, icon: BookOpenCheck, chip: 'bg-[var(--app-blue-soft)] text-[var(--app-blue-text)]' },
-                                { label: 'Accuracy', value: stats.accuracy === null ? null : `${stats.accuracy}%`, icon: Crosshair, chip: 'bg-[var(--app-teal-soft)] text-[var(--app-teal)]' },
+                                { label: 'JEE Coins', value: stats.coins, icon: Coins, chip: 'pf-chip-amber' },
+                                { label: 'Day streak', value: stats.streak, icon: Flame, chip: 'pf-chip-amber' },
+                                { label: 'Questions solved', value: stats.solved, icon: BookOpenCheck, chip: 'pf-chip-blue' },
+                                { label: 'Accuracy', value: stats.accuracy === null ? null : `${stats.accuracy}%`, icon: Crosshair, chip: 'pf-chip-teal' },
                             ].map(({ label, value, icon: Icon, chip }) => (
-                                <div key={label} className="flex items-center gap-3 min-w-0">
-                                    <span className={`inline-flex items-center justify-center w-11 h-11 rounded-2xl shrink-0 ${chip}`}>
-                                        <Icon size={22} aria-hidden="true" />
+                                <div key={label} className="pf-stat">
+                                    <span className={`pf-stat-icon ${chip}`}>
+                                        <Icon size={21} aria-hidden="true" />
                                     </span>
-                                    <span className="min-w-0">
-                                        <span className="block text-2xl font-extrabold leading-none text-[var(--app-ink)]">{value === null ? '—' : value}</span>
-                                        <span className="block text-sm text-[var(--app-muted)] mt-1">{label}</span>
+                                    <span className="pf-stat-body">
+                                        <span className="pf-stat-value">{value === null ? '—' : value}</span>
+                                        <span className="pf-stat-label">{label}</span>
                                     </span>
                                 </div>
                             ))}
                         </div>
                     </section>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="profile-card app-card md:col-span-1 overflow-hidden flex flex-col items-center text-center">
-                            <div aria-hidden="true" className="w-full h-20 shrink-0" style={{ background: 'linear-gradient(120deg, var(--app-navy), var(--app-blue))' }} />
-                            <div className="px-5 sm:px-8 pb-6 flex flex-col items-center w-full">
-                            <div className="w-28 h-28 rounded-full bg-[var(--app-blue-soft)] ring-4 ring-[var(--app-card)] flex items-center justify-center mb-4" style={{ marginTop: -56 }}>
-                                {selectedAvatarOption?.icon ? (
-                                    <span aria-hidden="true" style={{ fontSize: '4rem' }}>{selectedAvatarOption.icon}</span>
-                                ) : (
-                                    <User size={64} className="text-[var(--app-ink)]" />
-                                )}
-                            </div>
-                            <h2 className="text-2xl font-bold text-[var(--app-ink)]" style={{ overflowWrap: 'anywhere' }}>{displayName}</h2>
-                            <p className="text-[var(--app-text)]" style={{ overflowWrap: 'anywhere' }}>{user.email}</p>
-                            <div className="flex flex-wrap justify-center gap-2 mt-3">
-                                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-[var(--app-teal-soft)] text-[var(--app-teal)]">
-                                    <ShieldCheck size={14} aria-hidden="true" /> {user.emailVerified ? 'Email verified' : 'Email not verified'}
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-[var(--app-blue-soft)] text-[var(--app-blue-text)]">
-                                    <Calendar size={14} aria-hidden="true" /> Member since {memberSince}
-                                </span>
-                            </div>
-                            <div className="mt-6 w-full">
-                                <h3 className="text-sm font-bold text-[var(--app-text)] mb-3">Avatar</h3>
-                                <div className="flex flex-col gap-2">
-                                    {AVATAR_OPTIONS.map((option) => {
-                                        const locked = option.id !== null && !isUnlocked(option.id);
-                                        const selected = selectedAvatar === option.id;
-                                        return locked ? (
-                                            <button
-                                                key={option.name}
-                                                type="button"
-                                                onClick={() => handleLockedAvatar(option)}
-                                                className="w-full min-h-[48px] py-3 px-4 rounded-full bg-[var(--app-card)] border border-[var(--app-border)] text-[var(--app-text)] font-semibold"
-                                                style={{ minHeight: 48 }}
-                                                aria-label={`${option.name} is locked. See how many coins it needs and how to unlock it.`}
-                                            >
-                                                <span aria-hidden="true">🔒 {option.icon}</span> {option.name} — locked, unlock in store
-                                            </button>
-                                        ) : (
-                                            <button
-                                                key={option.name}
-                                                type="button"
-                                                disabled={avatarBusy}
-                                                aria-pressed={selected}
-                                                aria-busy={avatarBusy}
-                                                onClick={() => handleSelectAvatar(option.id)}
-                                                style={{ minHeight: 48 }}
-                                                className={`w-full py-3 px-3 rounded-full font-semibold border ${selected ? 'bg-blue-600 text-[#FFFFFF] border-blue-400' : 'bg-[var(--app-card)] text-[var(--app-ink)] border-[var(--app-border)]'}`}
-                                            >
-                                                {option.icon ? <span aria-hidden="true">{option.icon} </span> : ''}{option.name}{selected ? ' (selected)' : ''}
-                                            </button>
-                                        );
-                                    })}
+
+                    {/* Santulan layout: baayein identity + notifications,
+                        daayein settings — lambi khaali column nahi.
+                        Mobile par kram: identity, settings, notifications. */}
+                    <div className="pf-layout">
+                        <div className="profile-card app-card pf-identity">
+                            <div aria-hidden="true" className="pf-banner" />
+                            <div className="pf-identity-body">
+                                <div className="pf-avatar">
+                                    {selectedAvatarOption?.icon ? (
+                                        <span aria-hidden="true" className="pf-avatar-emoji">{selectedAvatarOption.icon}</span>
+                                    ) : (
+                                        <User size={56} className="text-[var(--app-blue-text)]" aria-hidden="true" />
+                                    )}
                                 </div>
-                                {lockedAvatarMessage && (
-                                    <div role="status" className="text-sm text-[var(--app-amber-text)] mt-3" style={{ lineHeight: 1.6 }}>
-                                        <p>{lockedAvatarMessage}</p>
-                                        <button type="button" onClick={() => router.push('/store')} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
-                                            Open rewards store →
-                                        </button>
+                                <h2 className="pf-name" title={displayName}>{displayName}</h2>
+                                <p className="pf-email" title={user.email || undefined}>{user.email}</p>
+                                <div className="pf-chips">
+                                    <span className={`pf-chip ${user.emailVerified ? 'pf-chip-teal' : 'pf-chip-amber'}`}>
+                                        <ShieldCheck size={14} aria-hidden="true" /> {user.emailVerified ? 'Email verified' : 'Email not verified'}
+                                    </span>
+                                    <span className="pf-chip pf-chip-blue">
+                                        <Calendar size={14} aria-hidden="true" /> Member since {memberSince}
+                                    </span>
+                                </div>
+                                <div className="pf-avatar-block">
+                                    <h3 className="pf-subhead">Avatar</h3>
+                                    <div className="pf-avatar-list">
+                                        {AVATAR_OPTIONS.map((option) => {
+                                            const locked = option.id !== null && !isUnlocked(option.id);
+                                            const selected = selectedAvatar === option.id;
+                                            return locked ? (
+                                                <button
+                                                    key={option.name}
+                                                    type="button"
+                                                    onClick={() => handleLockedAvatar(option)}
+                                                    className="pf-avatar-option pf-avatar-locked"
+                                                    style={{ minHeight: 48 }}
+                                                    aria-label={`${option.name} is locked. See how many coins it needs and how to unlock it.`}
+                                                >
+                                                    <span className="pf-avatar-option-label">
+                                                        {option.icon ? <span aria-hidden="true">{option.icon}</span> : null}
+                                                        <span className="pf-ellipsis">{option.name}</span>
+                                                    </span>
+                                                    <span className="pf-locked-tag"><Lock size={13} aria-hidden="true" /> Locked</span>
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    key={option.name}
+                                                    type="button"
+                                                    disabled={avatarBusy}
+                                                    aria-pressed={selected}
+                                                    aria-busy={avatarBusy}
+                                                    onClick={() => handleSelectAvatar(option.id)}
+                                                    style={{ minHeight: 48 }}
+                                                    className={`pf-avatar-option${selected ? ' pf-avatar-selected' : ''}`}
+                                                >
+                                                    <span className="pf-avatar-option-label">
+                                                        {option.icon ? <span aria-hidden="true">{option.icon}</span> : null}
+                                                        <span className="pf-ellipsis">{option.name}{selected ? ' (selected)' : ''}</span>
+                                                    </span>
+                                                    {selected && <Check size={17} aria-hidden="true" className="shrink-0" />}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
-                                )}
-                                {unlockError && (
-                                    <div role="alert" className="text-sm text-[var(--app-amber-text)] mt-3">
-                                        <p>Your unlocks could not load, so an avatar may look locked even if you own it.</p>
-                                        <button type="button" onClick={() => refreshUnlocks()} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
-                                            Try loading unlocks again
-                                        </button>
-                                    </div>
-                                )}
-                                {avatarMessage && <p role="status" className="text-sm text-[var(--app-text)] mt-3">{avatarMessage}</p>}
-                            </div>
+                                    {lockedAvatarMessage && (
+                                        <div role="status" className="pf-note pf-note-amber">
+                                            <p>{lockedAvatarMessage}</p>
+                                            <button type="button" onClick={() => router.push('/store')} className="pf-text-btn" style={{ minHeight: 44 }}>
+                                                Open rewards store →
+                                            </button>
+                                        </div>
+                                    )}
+                                    {unlockError && (
+                                        <div role="alert" className="pf-note pf-note-amber">
+                                            <p>Your unlocks could not load, so an avatar may look locked even if you own it.</p>
+                                            <button type="button" onClick={() => refreshUnlocks()} className="pf-text-btn" style={{ minHeight: 44 }}>
+                                                Try loading unlocks again
+                                            </button>
+                                        </div>
+                                    )}
+                                    {avatarMessage && <p role="status" className="pf-note">{avatarMessage}</p>}
+                                </div>
                             </div>
                         </div>
 
-                        <div className="profile-card app-card md:col-span-2 p-5 sm:p-8">
-                            <h3 className="text-2xl font-bold text-[var(--app-ink)] mb-1 flex items-center gap-2"><Settings2 size={24} aria-hidden="true" className="text-[var(--app-blue-text)]" /> Study settings</h3>
-                            <p className="text-sm text-[var(--app-muted)] mb-6">Your daily goal and account basics.</p>
-                            <div className="space-y-6">
-                                <div className="flex items-center gap-4">
-                                    <Calendar className="text-[var(--app-blue-text)]" size={24} />
-                                    <div>
-                                        <p className="text-sm text-[var(--app-text)]">Member since</p>
-                                        <p className="text-lg font-semibold text-[var(--app-ink)]">{memberSince}</p>
-                                    </div>
-                                </div>
+                        <div className="profile-card app-card pf-settings">
+                            <div className="pf-section-head">
+                                <span className="pf-section-icon pf-chip-blue"><Settings2 size={20} aria-hidden="true" /></span>
+                                <span>
+                                    <h3 className="pf-section-title">Study settings</h3>
+                                    <p className="pf-section-sub">Your daily goal and account basics.</p>
+                                </span>
+                            </div>
 
-                                <div className="flex items-center gap-4">
-                                    <Target className="text-[var(--app-teal)]" size={24} />
-                                    <div>
-                                        {isEditing ? (
-                                            <>
-                                                <label htmlFor="daily-goal" className="text-sm text-[var(--app-text)]">Daily study goal (questions a day)</label>
-                                                <input
-                                                    id="daily-goal"
-                                                    type="number"
-                                                    inputMode="numeric"
-                                                    min="1"
-                                                    max="500"
-                                                    value={dailyGoal}
-                                                    onChange={(e) => { handleGoalChange(e); setGoalError(''); }}
-                                                    aria-invalid={goalError ? true : undefined}
-                                                    aria-describedby={goalError ? 'daily-goal-help daily-goal-error' : 'daily-goal-help'}
-                                                    style={{ minHeight: 48 }}
-                                                    className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 w-28 text-lg font-semibold text-[var(--app-ink)] block mt-1"
-                                                />
-                                                <p id="daily-goal-help" className="text-sm text-[var(--app-text)] mt-1">
-                                                    Between 1 and 500 questions a day. Pick a number you can hit on a school day.
-                                                </p>
-                                                {goalError && (
-                                                    <p id="daily-goal-error" role="alert" className="text-sm text-[var(--app-alert)] mt-1">{goalError}</p>
-                                                )}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <p className="text-sm text-[var(--app-text)]">Daily study goal</p>
-                                                <p className="text-lg font-semibold text-[var(--app-ink)]">{goalLoaded ? `${dailyGoal} questions a day` : 'Could not load — use Try again below'}</p>
-                                            </>
-                                        )}
-                                    </div>
+                            <div className="pf-row">
+                                <span className="pf-row-icon pf-chip-blue"><Calendar size={20} aria-hidden="true" /></span>
+                                <div className="pf-row-body">
+                                    <p className="pf-row-label">Member since</p>
+                                    <p className="pf-row-value">{memberSince}</p>
+                                </div>
+                            </div>
+
+                            <div className="pf-row pf-row-top">
+                                <span className="pf-row-icon pf-chip-teal"><Target size={20} aria-hidden="true" /></span>
+                                <div className="pf-row-body">
+                                    {isEditing ? (
+                                        <>
+                                            <label htmlFor="daily-goal" className="pf-row-label">Daily study goal (questions a day)</label>
+                                            <input
+                                                id="daily-goal"
+                                                type="number"
+                                                inputMode="numeric"
+                                                min="1"
+                                                max="500"
+                                                value={dailyGoal}
+                                                onChange={(e) => { handleGoalChange(e); setGoalError(''); }}
+                                                aria-invalid={goalError ? true : undefined}
+                                                aria-describedby={goalError ? 'daily-goal-help daily-goal-error' : 'daily-goal-help'}
+                                                style={{ minHeight: 48 }}
+                                                className="pf-input pf-input-goal"
+                                            />
+                                            <p id="daily-goal-help" className="pf-help">
+                                                Between 1 and 500 questions a day. Pick a number you can hit on a school day.
+                                            </p>
+                                            {goalError && (
+                                                <p id="daily-goal-error" role="alert" className="pf-help pf-help-alert">{goalError}</p>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p className="pf-row-label">Daily study goal</p>
+                                            <p className="pf-row-value">{goalLoaded ? `${dailyGoal} questions a day` : 'Could not load — use Try again below'}</p>
+                                        </>
+                                    )}
                                 </div>
                             </div>
 
                             {profileLoadError && (
-                                <div role="alert" className="text-sm mt-4 text-[var(--app-alert)]">
+                                <div role="alert" className="pf-note pf-note-alert">
                                     <p>{profileLoadError}</p>
-                                    <button type="button" onClick={retryProfileLoad} disabled={retryingProfile} aria-busy={retryingProfile} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
+                                    <button type="button" onClick={retryProfileLoad} disabled={retryingProfile} aria-busy={retryingProfile} className="pf-text-btn" style={{ minHeight: 44 }}>
                                         {retryingProfile ? 'Retrying…' : 'Try again'}
                                     </button>
                                 </div>
                             )}
                             {message && (
-                                <p role={messageIsError ? 'alert' : 'status'} className={`text-sm mt-4 ${messageIsError ? 'text-[var(--app-alert)]' : 'text-[var(--app-text)]'}`}>{message}</p>
+                                <p role={messageIsError ? 'alert' : 'status'} className={`pf-note${messageIsError ? ' pf-note-alert' : ''}`}>{message}</p>
                             )}
-                            <div className="mt-6 text-sm text-[var(--app-text)]" style={{ lineHeight: 1.7 }}>
-                                <p>
-                                    Email verification: {user.emailVerified
-                                        ? 'verified ✓'
-                                        : 'not verified yet. Verification is optional right now — your account keeps working either way.'}
-                                </p>
-                                {!user.emailVerified && (
-                                    <button type="button" onClick={handleResendVerification} disabled={verifyBusy} aria-busy={verifyBusy} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
-                                        {verifyBusy ? 'Sending…' : 'Resend verification link'}
-                                    </button>
-                                )}
-                                {verifyMessage && <p role="status">{verifyMessage}</p>}
-                            </div>
 
-                            <div className="mt-8 pt-6 border-t border-[var(--app-border)]">
-                                <h3 className="text-lg font-bold text-[var(--app-ink)] mb-3 flex items-center gap-2"><ShieldCheck size={20} aria-hidden="true" className="text-[var(--app-teal)]" /> Account &amp; security</h3>
-                                <h4 className="text-base font-bold text-[var(--app-ink)] mb-2">Display name</h4>
-                                <label htmlFor="display-name" className="text-sm text-[var(--app-text)]">Name shown on your profile and the leaderboard</label>
-                                <div className="flex flex-col sm:flex-row gap-3 mt-2">
-                                    <input
-                                        id="display-name"
-                                        type="text"
-                                        autoComplete="name"
-                                        maxLength={60}
-                                        value={nameInput}
-                                        onChange={(e) => { setNameInput(e.target.value); setNameMessage(''); }}
-                                        className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] flex-1"
-                                        style={{ minHeight: 48 }}
-                                    />
-                                    <button type="button" onClick={handleSaveName} disabled={nameBusy} aria-busy={nameBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-full" style={{ minHeight: 48 }}>
-                                        {nameBusy ? 'Saving…' : 'Save name'}
-                                    </button>
+                            <div className="pf-verify">
+                                <span className={`pf-row-icon ${user.emailVerified ? 'pf-chip-teal' : 'pf-chip-amber'}`}>
+                                    {user.emailVerified
+                                        ? <MailCheck size={20} aria-hidden="true" />
+                                        : <MailWarning size={20} aria-hidden="true" />}
+                                </span>
+                                <div className="pf-row-body">
+                                    <p className="pf-row-label">Email verification</p>
+                                    <p className="pf-verify-text">
+                                        {user.emailVerified
+                                            ? 'verified ✓'
+                                            : 'not verified yet. Verification is optional right now — your account keeps working either way.'}
+                                    </p>
+                                    {!user.emailVerified && (
+                                        <button type="button" onClick={handleResendVerification} disabled={verifyBusy} aria-busy={verifyBusy} className="pf-text-btn" style={{ minHeight: 44 }}>
+                                            {verifyBusy ? 'Sending…' : 'Resend verification link'}
+                                        </button>
+                                    )}
+                                    {verifyMessage && <p role="status" className="pf-verify-text">{verifyMessage}</p>}
                                 </div>
-                                {nameMessage && <p role="status" className="text-sm text-[var(--app-text)] mt-2">{nameMessage}</p>}
                             </div>
 
-                            <div className="mt-8 pt-6 border-t border-[var(--app-border)]">
-                                <h4 className="text-base font-bold text-[var(--app-ink)] mb-3">Change password</h4>
-                                {hasPasswordProvider ? (
-                                    <>
-                                        <p className="text-sm text-[var(--app-text)] mb-3">For safety, enter your current password first, then the new one (at least 8 characters).</p>
-                                        <div className="grid gap-3">
-                                            <div>
-                                                <label htmlFor="current-password" className="text-sm text-[var(--app-text)]">Current password</label>
-                                                <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMessage(''); }} className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] block w-full mt-1" style={{ minHeight: 48 }} />
-                                            </div>
-                                            <div>
-                                                <label htmlFor="new-password" className="text-sm text-[var(--app-text)]">New password</label>
-                                                <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordMessage(''); }} className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] block w-full mt-1" style={{ minHeight: 48 }} />
-                                            </div>
-                                            <div>
-                                                <label htmlFor="confirm-password" className="text-sm text-[var(--app-text)]">Confirm new password</label>
-                                                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); }} className="bg-[var(--app-card-2)] border border-[var(--app-border)] rounded-md px-3 py-2 text-[var(--app-ink)] block w-full mt-1" style={{ minHeight: 48 }} />
-                                            </div>
-                                            <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-[#FFFFFF] font-bold py-3 px-6 rounded-full sm:w-auto" style={{ minHeight: 48 }}>
-                                                {passwordBusy ? 'Changing…' : 'Change password'}
-                                            </button>
+                            <div className="pf-divider" />
+
+                            <div className="pf-section-head">
+                                <span className="pf-section-icon pf-chip-teal"><ShieldCheck size={20} aria-hidden="true" /></span>
+                                <span>
+                                    <h3 className="pf-section-title">Account &amp; security</h3>
+                                    <p className="pf-section-sub">Your name and sign-in password.</p>
+                                </span>
+                            </div>
+
+                            <h4 className="pf-subhead">Display name</h4>
+                            <label htmlFor="display-name" className="pf-field-label">Name shown on your profile and the leaderboard</label>
+                            <div className="pf-inline-form">
+                                <input
+                                    id="display-name"
+                                    type="text"
+                                    autoComplete="name"
+                                    maxLength={60}
+                                    value={nameInput}
+                                    onChange={(e) => { setNameInput(e.target.value); setNameMessage(''); }}
+                                    className="pf-input pf-input-grow"
+                                    style={{ minHeight: 48 }}
+                                />
+                                <button type="button" onClick={handleSaveName} disabled={nameBusy} aria-busy={nameBusy} className="pf-btn pf-btn-primary" style={{ minHeight: 48 }}>
+                                    {nameBusy ? 'Saving…' : 'Save name'}
+                                </button>
+                            </div>
+                            {nameMessage && <p role="status" className="pf-note">{nameMessage}</p>}
+
+                            <h4 className="pf-subhead pf-subhead-spaced">Change password</h4>
+                            {hasPasswordProvider ? (
+                                <>
+                                    <p className="pf-help pf-help-block">For safety, enter your current password first, then the new one (at least 8 characters).</p>
+                                    <div className="pf-password-grid">
+                                        <div className="pf-field pf-field-wide">
+                                            <label htmlFor="current-password" className="pf-field-label">Current password</label>
+                                            <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMessage(''); }} className="pf-input" style={{ minHeight: 48 }} />
                                         </div>
+                                        <div className="pf-field">
+                                            <label htmlFor="new-password" className="pf-field-label">New password</label>
+                                            <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordMessage(''); }} className="pf-input" style={{ minHeight: 48 }} />
+                                        </div>
+                                        <div className="pf-field">
+                                            <label htmlFor="confirm-password" className="pf-field-label">Confirm new password</label>
+                                            <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMessage(''); }} className="pf-input" style={{ minHeight: 48 }} />
+                                        </div>
+                                    </div>
+                                    <button type="button" onClick={handleChangePassword} disabled={passwordBusy} aria-busy={passwordBusy} className="pf-btn pf-btn-primary pf-btn-spaced" style={{ minHeight: 48 }}>
+                                        {passwordBusy ? 'Changing…' : 'Change password'}
+                                    </button>
+                                </>
+                            ) : (
+                                <p className="pf-help pf-help-block">This account signs in without a password, so there is no password to change here.</p>
+                            )}
+                            {passwordMessage && <p role="status" className="pf-note">{passwordMessage}</p>}
+                            <p className="pf-forgot">
+                                <button type="button" onClick={() => router.push('/login')} className="pf-text-btn pf-text-btn-left" style={{ minHeight: 44 }}>
+                                    Forgot your current password? Reset it from the login page
+                                </button>
+                            </p>
+
+                            <div className="pf-actions">
+                                {isEditing ? (
+                                    <>
+                                        <button type="button" onClick={handleUpdateProfile} disabled={saving} aria-busy={saving} className="pf-btn pf-btn-primary" style={{ minHeight: 48 }}>
+                                            {saving ? 'Saving…' : 'Save daily goal'}
+                                        </button>
+                                        <button type="button" onClick={() => { setDailyGoal(savedDailyGoal); setIsEditing(false); setMessage(''); }} disabled={saving} className="pf-btn pf-btn-secondary" style={{ minHeight: 48 }}>
+                                            Cancel
+                                        </button>
                                     </>
                                 ) : (
-                                    <p className="text-sm text-[var(--app-text)]">This account signs in without a password, so there is no password to change here.</p>
-                                )}
-                                {passwordMessage && <p role="status" className="text-sm text-[var(--app-text)] mt-2">{passwordMessage}</p>}
-                                <p className="text-sm text-[var(--app-text)] mt-2">
-                                    <button type="button" onClick={() => router.push('/login')} className="text-[var(--app-blue-text)] font-semibold" style={{ minHeight: 44 }}>
-                                        Forgot your current password? Reset it from the login page
+                                    <button type="button" disabled={!goalLoaded} onClick={() => setIsEditing(true)} className="pf-btn pf-btn-primary" style={{ minHeight: 48 }}>
+                                        <Edit size={17} aria-hidden="true" /> Edit daily goal
                                     </button>
-                                </p>
-                            </div>
+                                )}
 
-                            <div className="mt-10 pt-6 border-t border-[var(--app-border)] flex flex-col sm:flex-row gap-4">
-                                {isEditing ? (
-                                     <>
-                                     <button type="button" onClick={handleUpdateProfile} disabled={saving} className="w-full sm:w-auto bg-green-700 hover:bg-green-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 transition-all">
-                                        {saving ? 'Saving…' : 'Save daily goal'}
-                                    </button>
-                                     <button type="button" onClick={() => { setDailyGoal(savedDailyGoal); setIsEditing(false); setMessage(''); }} disabled={saving} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 transition-all">
-                                        Cancel
-                                    </button>
-                                     </>
-                                ) : (
-                                    <button type="button" disabled={!goalLoaded} onClick={() => setIsEditing(true)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-[#FFFFFF] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 transition-all">
-                                        <Edit size={18} aria-hidden="true" /> Edit daily goal
-                                    </button>
-                                )}
+                                <span className="pf-actions-spacer" />
 
                                 {confirmingLogout ? (
                                     <>
-                                        <span role="status" className="text-sm text-[var(--app-ink)] self-center">
+                                        <span role="status" className="pf-logout-ask">
                                             Log out? Your progress stays saved.
                                         </span>
-                                        <button type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy} className="w-full sm:w-auto bg-red-700 disabled:opacity-60 hover:bg-red-800 text-[#FFFFFF] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
-                                            <LogOut size={18} aria-hidden="true" /> {logoutBusy ? 'Logging out…' : 'Yes, log out'}
+                                        <button type="button" onClick={handleLogout} disabled={logoutBusy} aria-busy={logoutBusy} className="pf-btn pf-btn-danger" style={{ minHeight: 48 }}>
+                                            <LogOut size={17} aria-hidden="true" /> {logoutBusy ? 'Logging out…' : 'Yes, log out'}
                                         </button>
-                                        <button type="button" onClick={() => setConfirmingLogout(false)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] hover:bg-[var(--app-card)] text-[var(--app-ink)] font-bold py-3 px-6 rounded-full" style={{ minHeight: 48 }}>
+                                        <button type="button" onClick={() => setConfirmingLogout(false)} disabled={logoutBusy} className="pf-btn pf-btn-secondary" style={{ minHeight: 48 }}>
                                             Stay signed in
                                         </button>
                                     </>
                                 ) : (
-                                    <button type="button" onClick={() => setConfirmingLogout(true)} disabled={logoutBusy} className="w-full sm:w-auto bg-[var(--app-card)] border border-red-400/50 disabled:opacity-60 hover:bg-[var(--app-card)] text-[var(--app-alert)] font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
-                                        <LogOut size={18} aria-hidden="true" /> Log out
+                                    <button type="button" onClick={() => setConfirmingLogout(true)} disabled={logoutBusy} className="pf-btn pf-btn-danger-outline" style={{ minHeight: 48 }}>
+                                        <LogOut size={17} aria-hidden="true" /> Log out
                                     </button>
                                 )}
                             </div>
                         </div>
 
-                        <div className="profile-card app-card md:col-span-3 p-5 sm:p-8">
+                        <div className="profile-card app-card pf-notifications">
                             <NotificationPreferences />
                         </div>
                     </div>
                 </div>
             </main>
+
+            <style jsx>{`
+                .pf-stats-card { padding: 16px; margin-bottom: 20px; }
+                .pf-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+                .pf-stat {
+                    display: flex; align-items: center; gap: 12px; min-width: 0;
+                    padding: 14px; border: 1px solid var(--app-border);
+                    border-radius: 16px; background: var(--app-card-2);
+                }
+                .pf-stat-icon {
+                    display: inline-flex; align-items: center; justify-content: center;
+                    width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+                }
+                .pf-stat-body { min-width: 0; }
+                .pf-stat-value {
+                    display: block; font-size: 26px; line-height: 1.05; font-weight: 800;
+                    letter-spacing: -0.02em; color: var(--app-ink);
+                    font-variant-numeric: tabular-nums;
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                }
+                .pf-stat-label {
+                    display: block; margin-top: 3px; font-size: 13px; line-height: 1.3;
+                    font-weight: 600; color: var(--app-muted);
+                }
+                .pf-chip-blue { background: var(--app-blue-soft); color: var(--app-blue-text); }
+                .pf-chip-teal { background: var(--app-teal-soft); color: var(--app-teal); }
+                .pf-chip-amber { background: var(--app-amber-soft); color: var(--app-amber-text); }
+
+                .pf-layout { display: flex; flex-direction: column; gap: 20px; }
+                .pf-identity { order: 1; overflow: hidden; }
+                .pf-settings { order: 2; padding: 22px 20px; }
+                .pf-notifications { order: 3; padding: 22px 20px; }
+
+                .pf-banner {
+                    height: 88px; flex-shrink: 0;
+                    background:
+                        repeating-linear-gradient(to right, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 44px),
+                        linear-gradient(120deg, var(--app-navy), var(--app-blue));
+                }
+                .pf-identity-body {
+                    display: flex; flex-direction: column; align-items: center;
+                    text-align: center; padding: 0 22px 24px; min-width: 0;
+                }
+                .pf-avatar {
+                    width: 112px; height: 112px; margin-top: -56px; border-radius: 999px;
+                    background: var(--app-blue-soft);
+                    display: flex; align-items: center; justify-content: center;
+                    box-shadow: 0 0 0 5px var(--app-card), 0 0 0 7px var(--app-blue-soft);
+                }
+                .pf-avatar-emoji { font-size: 3.6rem; line-height: 1; }
+                .pf-name {
+                    margin-top: 18px; max-width: 100%;
+                    font-size: clamp(25px, 6vw, 30px); line-height: 1.15; font-weight: 800;
+                    letter-spacing: -0.02em; color: var(--app-ink);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                }
+                .pf-email {
+                    margin-top: 5px; max-width: 100%; font-size: 14.5px; line-height: 1.45;
+                    font-weight: 500; color: var(--app-muted);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                }
+                .pf-chips {
+                    display: flex; flex-wrap: wrap; justify-content: center;
+                    gap: 8px; margin-top: 14px; max-width: 100%;
+                }
+                .pf-chip {
+                    display: inline-flex; align-items: center; gap: 5px;
+                    min-height: 28px; padding: 4px 11px; border-radius: 999px;
+                    font-size: 12.5px; font-weight: 700; line-height: 1.3;
+                }
+                .pf-avatar-block { width: 100%; margin-top: 26px; text-align: left; }
+                .pf-avatar-list { display: flex; flex-direction: column; gap: 9px; margin-top: 11px; }
+                .pf-avatar-option {
+                    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                    width: 100%; padding: 10px 16px; border-radius: 999px;
+                    border: 1px solid var(--app-border); background: var(--app-card);
+                    color: var(--app-ink); font-size: 14.5px; font-weight: 600;
+                    cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
+                }
+                .pf-avatar-option:hover:not(:disabled) { border-color: var(--app-border-strong); background: var(--app-card-2); }
+                .pf-avatar-option:disabled { opacity: 0.6; cursor: default; }
+                .pf-avatar-selected {
+                    background: var(--app-blue); border-color: var(--app-blue); color: #FFFFFF;
+                }
+                .pf-avatar-selected:hover:not(:disabled) { background: var(--app-blue-hover); border-color: var(--app-blue-hover); }
+                .pf-avatar-locked { color: var(--app-muted); }
+                .pf-avatar-option-label {
+                    display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+                }
+                .pf-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .pf-locked-tag {
+                    display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+                    font-size: 12px; font-weight: 700; color: var(--app-amber-text);
+                }
+
+                .pf-section-head { display: flex; align-items: center; gap: 13px; margin-bottom: 8px; min-width: 0; }
+                .pf-section-icon {
+                    display: inline-flex; align-items: center; justify-content: center;
+                    width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+                }
+                .pf-section-title {
+                    font-size: 20px; line-height: 1.2; font-weight: 800;
+                    letter-spacing: -0.01em; color: var(--app-ink);
+                }
+                .pf-section-sub { margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--app-muted); }
+                .pf-subhead {
+                    font-size: 15.5px; line-height: 1.3; font-weight: 700; color: var(--app-ink);
+                }
+                .pf-subhead-spaced { margin-top: 28px; }
+                .pf-divider { height: 1px; background: var(--app-border); margin: 26px 0 22px; }
+
+                .pf-row {
+                    display: flex; align-items: center; gap: 14px;
+                    min-height: 64px; padding: 10px 0;
+                    border-bottom: 1px solid var(--app-border);
+                }
+                .pf-row-top { align-items: flex-start; }
+                .pf-row-top .pf-row-icon { margin-top: 2px; }
+                .pf-row-icon {
+                    display: inline-flex; align-items: center; justify-content: center;
+                    width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+                }
+                .pf-row-body { min-width: 0; flex: 1; }
+                .pf-row-label {
+                    display: block; font-size: 13px; line-height: 1.4;
+                    font-weight: 600; color: var(--app-muted);
+                }
+                .pf-row-value {
+                    margin-top: 2px; font-size: 17px; line-height: 1.35;
+                    font-weight: 700; color: var(--app-ink);
+                    overflow-wrap: anywhere;
+                }
+
+                .pf-verify {
+                    display: flex; align-items: flex-start; gap: 14px;
+                    margin-top: 18px; padding: 16px;
+                    border: 1px solid var(--app-border); border-radius: 16px;
+                    background: var(--app-card-2);
+                }
+                .pf-verify-text {
+                    margin-top: 2px; font-size: 14px; line-height: 1.55; color: var(--app-text);
+                    overflow-wrap: anywhere;
+                }
+
+                .pf-field-label {
+                    display: block; margin-top: 8px; font-size: 13.5px; line-height: 1.45;
+                    font-weight: 600; color: var(--app-text);
+                }
+                .pf-input {
+                    display: block; width: 100%; margin-top: 7px;
+                    padding: 10px 14px; border-radius: 12px;
+                    border: 1px solid var(--app-border); background: var(--app-card-2);
+                    color: var(--app-ink); font-size: 16px; font-weight: 600;
+                }
+                .pf-input:focus { border-color: var(--app-blue); outline: 2px solid var(--app-blue-soft); outline-offset: 0; }
+                .pf-input-goal { width: 132px; font-size: 18px; font-variant-numeric: tabular-nums; }
+                .pf-input-grow { flex: 1; min-width: 0; margin-top: 0; }
+                .pf-inline-form { display: flex; flex-direction: column; gap: 11px; margin-top: 9px; }
+                .pf-password-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+                .pf-field { min-width: 0; }
+                .pf-field .pf-field-label { margin-top: 0; }
+                .pf-help { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: var(--app-muted); }
+                .pf-help-block { margin-top: 6px; margin-bottom: 14px; }
+                .pf-help-alert { color: var(--app-alert); font-weight: 600; }
+                .pf-forgot { margin-top: 6px; }
+
+                .pf-btn {
+                    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                    padding: 11px 24px; border-radius: 999px; border: 1px solid transparent;
+                    font-size: 15px; font-weight: 700; line-height: 1.25; cursor: pointer;
+                    transition: background-color 0.15s ease, border-color 0.15s ease;
+                    white-space: nowrap;
+                }
+                .pf-btn:disabled { opacity: 0.55; cursor: default; }
+                .pf-btn-primary { background: var(--app-blue); color: #FFFFFF; }
+                .pf-btn-primary:hover:not(:disabled) { background: var(--app-blue-hover); }
+                .pf-btn-secondary {
+                    background: var(--app-card); border-color: var(--app-border); color: var(--app-ink);
+                }
+                .pf-btn-secondary:hover:not(:disabled) { background: var(--app-card-2); border-color: var(--app-border-strong); }
+                .pf-btn-danger { background: #B91C1C; color: #FFFFFF; }
+                .pf-btn-danger:hover:not(:disabled) { background: #991B1B; }
+                .pf-btn-danger-outline {
+                    background: var(--app-card); border-color: var(--app-alert); color: var(--app-alert);
+                }
+                .pf-btn-danger-outline:hover:not(:disabled) { background: var(--app-alert-soft); }
+                .pf-btn-spaced { margin-top: 16px; }
+                .pf-text-btn {
+                    display: inline-flex; align-items: center; padding: 6px 2px;
+                    background: none; border: none; cursor: pointer;
+                    font-size: 14px; font-weight: 700; color: var(--app-blue-text);
+                    text-align: left;
+                }
+                .pf-text-btn:disabled { opacity: 0.55; cursor: default; }
+                .pf-text-btn:hover:not(:disabled) { text-decoration: underline; }
+                .pf-avatar-option:focus-visible, .pf-btn:focus-visible, .pf-text-btn:focus-visible {
+                    outline: 2px solid var(--app-blue); outline-offset: 2px;
+                }
+
+                .pf-note {
+                    margin-top: 14px; font-size: 14px; line-height: 1.6; color: var(--app-text);
+                    overflow-wrap: anywhere;
+                }
+                .pf-note-amber { color: var(--app-amber-text); }
+                .pf-note-alert { color: var(--app-alert); }
+
+                .pf-actions {
+                    display: flex; flex-direction: column; gap: 11px;
+                    margin-top: 30px; padding-top: 22px;
+                    border-top: 1px solid var(--app-border);
+                }
+                .pf-actions .pf-btn { width: 100%; }
+                .pf-actions-spacer { display: none; }
+                .pf-logout-ask {
+                    font-size: 14px; font-weight: 600; color: var(--app-ink);
+                    align-self: center; text-align: center;
+                }
+
+                @media (min-width: 640px) {
+                    .pf-stats-card { padding: 20px; }
+                    .pf-settings, .pf-notifications { padding: 28px; }
+                    .pf-inline-form { flex-direction: row; align-items: stretch; }
+                    .pf-password-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                    .pf-field-wide { grid-column: span 2; }
+                    .pf-actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+                    .pf-actions .pf-btn { width: auto; }
+                    .pf-actions-spacer { display: block; flex: 1; }
+                    .pf-logout-ask { text-align: left; }
+                }
+                @media (min-width: 1024px) {
+                    .pf-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+                    .pf-layout {
+                        display: grid; gap: 24px; align-items: start;
+                        grid-template-columns: 348px minmax(0, 1fr);
+                    }
+                    .pf-identity { grid-column: 1; grid-row: 1; }
+                    .pf-notifications { grid-column: 1; grid-row: 2; }
+                    .pf-settings { grid-column: 2; grid-row: 1 / span 2; }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .pf-avatar-option, .pf-btn { transition: none; }
+                }
+            `}</style>
         </>
     );
 };

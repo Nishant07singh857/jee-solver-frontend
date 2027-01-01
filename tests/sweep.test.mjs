@@ -68,12 +68,12 @@ test('displayInitial never crashes on missing name', () => {
   assert.equal(displayInitial(undefined), '?');
 });
 
-test('bundled question bank schema: 562 questions, at least 3 per syllabus chapter', () => {
+test('bundled question bank schema: 662 questions, at least 3 per syllabus chapter', () => {
   const banks = ['physicsQuestions.json', 'chemistryQuestions.json', 'mathsQuestions.json']
     .map((name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8')));
   const all = banks.flatMap((bank) => Object.values(bank).flat());
-  assert.equal(all.length, 562);
-  assert.equal(new Set(all.map((q) => q.id)).size, 562);
+  assert.equal(all.length, 662);
+  assert.equal(new Set(all.map((q) => q.id)).size, 662);
   const bySubject = {};
   const byChapter = {};
   for (const q of all) {
@@ -83,7 +83,7 @@ test('bundled question bank schema: 562 questions, at least 3 per syllabus chapt
     // JEE-Advanced-only (Main-deleted) topics never ship to clients.
     assert.notEqual(q.syllabus, 'jee-advanced-only', `hidden topic shipped ${q.id}`);
   }
-  assert.deepEqual(bySubject, { Physics: 184, Chemistry: 198, Maths: 180 });
+  assert.deepEqual(bySubject, { Physics: 214, Chemistry: 238, Maths: 210 });
   assert.equal(Object.keys(byChapter).length, 54);
   assert.ok(Object.values(byChapter).every((n) => n >= 3), 'every chapter has at least 3 questions');
   for (const q of all) {

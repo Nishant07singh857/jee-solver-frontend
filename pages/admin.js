@@ -371,9 +371,8 @@ export default function AdminPage() {
       <aside className={styles.sidebar}>
         <Link href="/dashboard" className={styles.logoRow} aria-label="JEE Solver dashboard">
           <span className={styles.logoMark} aria-hidden="true">J</span>
-          <span>
+          <span className={styles.logoText}>
             <span className={styles.logoName}>JEE Solver</span>
-            <br />
             <span className={styles.logoSub}>Admin Panel</span>
           </span>
         </Link>
@@ -381,17 +380,24 @@ export default function AdminPage() {
           <>
             <p className={styles.navLabel}>MENU</p>
             <nav className={styles.navRow} aria-label="Admin sections">
-              <a href="#admin-overview" className={`${styles.navItem} ${styles.navItemActive}`}>
-                <Icon d={ICONS.grid} /> Overview
+              <a
+                href="#admin-overview"
+                className={`${styles.navItem} ${styles.navItemActive}`}
+                aria-current="true"
+              >
+                <Icon d={ICONS.grid} size={19} />
+                <span className={styles.navText}>Overview</span>
               </a>
               <a href="#admin-review-section" className={styles.navItem}>
-                <Icon d={ICONS.checkSquare} /> Question review
+                <Icon d={ICONS.checkSquare} size={19} />
+                <span className={styles.navText}>Question review</span>
                 {pendingCount !== null && pendingCount > 0 && (
                   <span className={styles.navBadge}>{pendingCount}</span>
                 )}
               </a>
               <a href="#admin-users-section" className={styles.navItem}>
-                <Icon d={ICONS.users} /> Users
+                <Icon d={ICONS.users} size={19} />
+                <span className={styles.navText}>Users</span>
                 {users && users.length > 0 && (
                   <span className={`${styles.navBadge} ${styles.navBadgeSoft}`}>
                     {users.length}
@@ -402,12 +408,17 @@ export default function AdminPage() {
           </>
         )}
         <p className={styles.navLabel}>WORKSPACE</p>
-        <nav className={styles.navRow} aria-label="Workspace">
+        <nav
+          className={`${styles.navRow} ${styles.navRowWorkspace}`}
+          aria-label="Workspace"
+        >
           <Link href="/dashboard" className={styles.navItem}>
-            <Icon d={ICONS.home} /> Dashboard
+            <Icon d={ICONS.home} size={19} />
+            <span className={styles.navText}>Dashboard</span>
           </Link>
           <Link href="/" className={styles.navItem}>
-            <Icon d={ICONS.layers} /> Home page
+            <Icon d={ICONS.layers} size={19} />
+            <span className={styles.navText}>Home page</span>
           </Link>
         </nav>
         <div className={styles.promo}>
