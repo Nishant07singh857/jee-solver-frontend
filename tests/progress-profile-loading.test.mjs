@@ -6,7 +6,7 @@ const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('progress: subject data gate attempts par hai, 0% accuracy par bhi chart', () => {
   const progress = src('pages/progress.js');
-  assert.ok(progress.includes('attempts: subjectStats.Physics.total'));
+  assert.ok(progress.includes('summarizeQuizResults(results)'));
   assert.ok(progress.includes('subjectPerformance.some(subject => (subject.attempts || 0) > 0)'));
   assert.ok(!progress.includes('subjectPerformance.some(subject => subject.accuracy > 0)'));
 });
