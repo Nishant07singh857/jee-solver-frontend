@@ -22,7 +22,7 @@ import { auth, db, isFirebaseInitialized } from '../lib/firebase';
 import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { normalizeSubject } from '../lib/quizContract';
+import { summarizeQuizResults } from '../lib/progressStats';
 import { lastSevenDaysActivity } from '../lib/weeklyActivity';
 import PageHeader from '../components/PageHeader';
 
@@ -128,137 +128,19 @@ const ProgressPage = () => {
                 ...doc.data()
             }));
             
-            // Calculate overall stats
-            let totalQuestions = 0;
-            let correctAnswers = 0;
-            const subjectStats = {
-                Physics: { total: 0, correct: 0 },
-                Chemistry: { total: 0, correct: 0 },
-                Maths: { total: 0, correct: 0 },
-                General: { total: 0, correct: 0 }
-            };
-            const topicStats = {
-                Physics: {},
-                Chemistry: {},
-                Maths: {},
-                General: {}
-            };
-            
-            // Process each quiz result with better error handling
-            results.forEach(result => {
-                if (result.questions && Array.isArray(result.questions)) {
-                    totalQuestions += result.questions.length;
-                    correctAnswers += result.correctAnswers || 0;
-                    
-                    result.questions.forEach(question => {
-                      // Flows audit #9: 'General' ko Chemistry mein
-                      // ginna jhooth tha — subject accuracy galat
-                      // hoti thi. General apna alag bucket hai;
-                      // anjaan subject bhi wahin jaata hai.
-                      const subject = normalizeSubject(question.subject || result.subject);
-                      const topic = question.topic || 'General';
-                      const isCorrect = question.isCorrect || false;
-                        
-                        // Update subject stats
-                        if (subjectStats[subject]) {
-                            subjectStats[subject].total++;
-                            if (isCorrect) subjectStats[subject].correct++;
-                        }
-                        
-                        // Update topic stats
-                        if (topicStats[subject]) {
-                            if (!topicStats[subject][topic]) {
-                                topicStats[subject][topic] = { total: 0, correct: 0 };
-                            }
-                            topicStats[subject][topic].total++;
-                            if (isCorrect) topicStats[subject][topic].correct++;
-                        }
-                    });
-                }
-            });
-            
-            // Calculate accuracy
-            const accuracy = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
-            
-            // Calculate subject performance with fallbacks
-            const subjectPerformanceData = [
-                { 
-                    name: 'Physics', 
-                    accuracy: subjectStats.Physics.total > 0 ? 
-                        Math.round((subjectStats.Physics.correct / subjectStats.Physics.total) * 100) : 0,
-                    attempts: subjectStats.Physics.total,
-                    color: '#2563EB'
-                },
-                { 
-                    name: 'Chemistry', 
-                    accuracy: subjectStats.Chemistry.total > 0 ? 
-                        Math.round((subjectStats.Chemistry.correct / subjectStats.Chemistry.total) * 100) : 0,
-                    attempts: subjectStats.Chemistry.total,
-                    color: '#22c55e'
-                },
-                {
-                    name: 'Maths',
-                    accuracy: subjectStats.Maths.total > 0 ?
-                        Math.round((subjectStats.Maths.correct / subjectStats.Maths.total) * 100) : 0,
-                    attempts: subjectStats.Maths.total,
-                    color: '#f97316'
-                },
-                ...(subjectStats.General.total > 0 ? [{
-                    name: 'General',
-                    accuracy: Math.round((subjectStats.General.correct / subjectStats.General.total) * 100),
-                    attempts: subjectStats.General.total,
-                    color: 'var(--app-muted)'
-                }] : []),
-            ];
-            
-            // Calculate topic performance for heatmap with better data
-            const heatmapData = {
-                Physics: [],
-                Chemistry: [],
-                Maths: [],
-                General: []
-            };
-            
-            Object.keys(topicStats).forEach(subject => {
-                Object.keys(topicStats[subject]).forEach(topic => {
-                    const stats = topicStats[subject][topic];
-                    const topicAccuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
-                    
-                    // Only show topics with at least 2 attempts and filter out "Unknown"
-                    if (stats.total >= 2 && topic !== 'Unknown' && topic !== 'General') {
-                        heatmapData[subject].push({
-                            topic: topic,
-                            score: topicAccuracy,
-                            attempts: stats.total,
-                            correct: stats.correct
-                        });
-                    }
-                });
-                
-                // Sort by score descending and limit to top 5
-                heatmapData[subject].sort((a, b) => b.score - a.score);
-                heatmapData[subject] = heatmapData[subject].slice(0, 5);
-                
-                // If no topics, add a placeholder
-                if (heatmapData[subject].length === 0) {
-                    heatmapData[subject].push({
-                        topic: 'Practice more to see topics',
-                        score: 0
-                    });
-                }
-            });
-            
+            // Hisaab lib/progressStats mein hai, test ke saath:
+            // 0% accuracy bhi asal data hai (chart attempts par
+            // dikhta hai), aur snapshot kata ho toh doc ka
+            // totalQuestions subject mein judta hai — dashboard
+            // aur profile wala hi total, teeno page ek number.
+            const summary = summarizeQuizResults(results);
+
             // Calculate weekly progress (last 7 days)
             const weeklyData = calculateWeeklyProgress(results);
             
-            setOverallStats({
-                totalQuestions,
-                correctAnswers,
-                accuracy
-            });
-
-            setSubjectPerformance(subjectPerformanceData);
-            setTopicHeatmapData(heatmapData);
+            setOverallStats(summary.overallStats);
+            setSubjectPerformance(summary.subjectPerformance);
+            setTopicHeatmapData(summary.topicHeatmapData);
             setWeeklyProgress(weeklyData);
             
         } catch (error) {
