@@ -112,11 +112,43 @@ const DashboardPage = () => {
     const [error, setError] = useState(() => (!isFirebaseInitialized || !auth || !db)
         ? 'Sign-in is unavailable on this deployment (Firebase is not configured), so your dashboard data cannot load.'
         : null);
+    // Streak/coins refresh fail ka chhota note — load error se alag
+    // state, taaki ek ke success se dusra chup-chaap na ude.
+    const [streakNote, setStreakNote] = useState(null);
+    // Pehla load ho chuka hai ya nahi: refresh par skeleton nahi
+    // aayega, aur data aaye bina error state nakli zero nahi
+    // dikhayegi.
+    const [hasLoadedData, setHasLoadedData] = useState(false);
+    const hasLoadedRef = useRef(false);
+    const logoutModalRef = useRef(null);
+    const logoutReturnFocusRef = useRef(null);
+
+    // Server streak + coins hi sach hain; newBalance bhi lo
+    // (pehle ignore hota tha, coins stale rehte the). Fail par
+    // chhota note error state mein — purana number chup-chaap
+    // taaza nahi banta.
+    const updateStreak = useCallback(async (currentUser) => {
+        try {
+            const response = await authFetch(
+                `${API_BASE_URL}/users/update-streak?uid=${currentUser.uid}`,
+                { method: 'POST' }
+            );
+            if (!response.ok) throw new Error('update-streak failed');
+            const d = await response.json();
+            if (typeof d.streak === 'number') setDailyStreak(d.streak);
+            if (typeof d.newBalance === 'number') setServerCoins(d.newBalance);
+            setStreakNote(null);
+        } catch {
+            setStreakNote('Your streak and coins could not refresh just now, so they may be out of date. Tap Retry to try again.');
+        }
+    }, []);
 
     const fetchUserData = useCallback(async (currentUser) => {
         if (!db) { setLoading(false); return; }
         try {
-            setLoading(true);
+            // Refresh (focus/wapas aana) par skeleton nahi: pehla
+            // load ho chuka ho toh purana data dikhta rahe.
+            if (!hasLoadedRef.current) setLoading(true);
             const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
             if (userDoc.exists()) {
                 setUserData(userDoc.data());
@@ -151,6 +183,9 @@ const DashboardPage = () => {
             weakTopics.sort((a, b) => a.accuracy - b.accuracy || b.attempts - a.attempts);
             setWeaknesses(weakTopics.slice(0, 3)); // Top 3 critical weaknesses
             setAttemptedTopics(attempted);
+            hasLoadedRef.current = true;
+            setHasLoadedData(true);
+            setError(null);
 
         } catch (error) {
             console.error('Error fetching user data:', error);
@@ -233,10 +268,15 @@ const DashboardPage = () => {
     }, [calculateStats]);
 
     useEffect(() => {
-        // Force loading to false after 3 seconds in case Firebase hangs
+        // 12s mein data na aaye toh imaandaar error state + retry.
+        // Pehle 3s par loading zabardasti band ho jaati thi aur
+        // nakli zero wala dashboard asal jaisa dikhta tha.
         const loadingTimer = setTimeout(() => {
-            setLoading(false);
-        }, 3000);
+            if (!hasLoadedRef.current) {
+                setLoading(false);
+                setError('Your dashboard data is taking too long to load. Please check your connection and try again.');
+            }
+        }, 12000);
 
         if (!isFirebaseInitialized || !auth || !db) {
             return () => clearTimeout(loadingTimer);
@@ -274,16 +314,7 @@ const DashboardPage = () => {
             if (now - lastRefreshAt < 5000) return;
             lastRefreshAt = now;
             fetchUserData(currentUser);
-            // Server streak + coins hi sach hain; newBalance bhi lo
-            // (pehle ignore hota tha, coins stale rehte the).
-            authFetch(`${API_BASE_URL}/users/update-streak?uid=${currentUser.uid}`, { method: 'POST' })
-                .then(r => (r.ok ? r.json() : null))
-                .then(d => {
-                    if (!d) return;
-                    if (typeof d.streak === 'number') setDailyStreak(d.streak);
-                    if (typeof d.newBalance === 'number') setServerCoins(d.newBalance);
-                })
-                .catch(() => {});
+            updateStreak(currentUser);
         };
         let realtimeUnsub = null;
         let realtimeUid = null;
@@ -319,7 +350,7 @@ const DashboardPage = () => {
             document.removeEventListener('visibilitychange', onVisible);
             window.removeEventListener('focus', onVisible);
         };
-    }, [router, fetchUserData, setupRealtimeUpdates]);
+    }, [router, fetchUserData, setupRealtimeUpdates, updateStreak]);
 
     // Premium light shell: staggered fade+rise CSS se DashboardLayout
     // mein hai (prefers-reduced-motion wahan respect hota hai).
@@ -328,10 +359,70 @@ const DashboardPage = () => {
         router.push(`/${path}`);
     };
     
+    // Retry streak + fetch dono chalata hai — streak note ka
+    // Retry sirf fetch chalaye toh note kabhi saaf nahi hota tha.
+    const handleRetryDashboard = useCallback(async () => {
+        setError(null);
+        setStreakNote(null);
+        const currentUser = auth?.currentUser;
+        if (currentUser) {
+            await Promise.allSettled([
+                fetchUserData(currentUser),
+                updateStreak(currentUser),
+            ]);
+        } else {
+            window.location.reload();
+        }
+    }, [fetchUserData, updateStreak]);
+
     // Logout galat tap se na ho (D5/G8): pehle confirm, phir action.
     const requestLogout = () => {
-        if (!logoutBusy) setConfirmingLogout(true);
+        if (logoutBusy) return;
+        // Band hone par focus yahin wapas aayega.
+        logoutReturnFocusRef.current = document.activeElement;
+        setConfirmingLogout(true);
     };
+
+    // Modal keyboard vyavhaar: Escape band kare, Tab andar hi
+    // ghume (focus trap), band hone par focus trigger par wapas.
+    useEffect(() => {
+        if (!confirmingLogout) return undefined;
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                setConfirmingLogout(false);
+                return;
+            }
+            if (event.key !== 'Tab' || !logoutModalRef.current) return;
+            const focusable = logoutModalRef.current.querySelectorAll(
+                'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            );
+            if (focusable.length === 0) {
+                event.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && (document.activeElement === first
+                || !logoutModalRef.current.contains(document.activeElement))) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last
+                || !logoutModalRef.current.contains(document.activeElement))) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            const target = logoutReturnFocusRef.current;
+            if (target && typeof target.focus === 'function'
+                && document.contains(target)) {
+                target.focus();
+            }
+        };
+    }, [confirmingLogout]);
 
     const handleLogout = async () => {
         if (logoutBusy) return;
@@ -420,15 +511,41 @@ const DashboardPage = () => {
         );
     }
 
+    // Data aaya hi nahi aur error hai: sirf error state + retry.
+    // Nakli zero wala poora dashboard asal jaisa nahi dikhega.
+    if (!hasLoadedData && error) {
+        return (
+            <main className={styles.loadingContainer}>
+                <Head>
+                    <title>Dashboard | JEE Solver</title>
+                </Head>
+                <div role="alert" style={{ width: 'min(560px, 92vw)', textAlign: 'center' }}>
+                    <h1 style={{ fontSize: '1.4rem' }}>Dashboard could not load</h1>
+                    <p className={styles.loadingText}>{error}</p>
+                    <button
+                        type="button"
+                        onClick={handleRetryDashboard}
+                        style={{ minHeight: 48, padding: '12px 28px', borderRadius: 999, border: 'none', background: 'var(--app-blue, #2563eb)', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 16 }}
+                    >
+                        Try again
+                    </button>
+                </div>
+            </main>
+        );
+    }
+
     return (
         <>
         <Head>
             <title>Dashboard | JEE Solver</title>
         </Head>
         <DashboardLayout
-            error={error}
-            setError={setError}
-            stats={{ ...stats, jeeCoins: resolveCoinBalance(serverCoins, userData) ?? 0 }}
+            error={error || streakNote}
+            setError={(value) => {
+                setError(value);
+                if (!value) setStreakNote(null);
+            }}
+            stats={{ ...stats, jeeCoins: resolveCoinBalance(serverCoins, userData) }}
             quizDates={quizDates}
             dailyStreak={dailyStreak}
             weaknesses={weaknesses}
@@ -436,12 +553,7 @@ const DashboardPage = () => {
             studentName={userData?.displayName || null}
             dailyGoal={dailyGoalProgress(todayQuestions, userData?.dailyGoal)}
             handleCardClick={handleCardClick}
-            onRetry={async () => {
-                setError(null);
-                const currentUser = auth?.currentUser;
-                if (currentUser) await fetchUserData(currentUser);
-                else window.location.reload();
-            }}
+            onRetry={handleRetryDashboard}
             handleLogout={requestLogout}
             logoutBusy={logoutBusy}
             isAdmin={isAdmin}
@@ -453,6 +565,7 @@ const DashboardPage = () => {
                 onClick={(e) => { if (e.target === e.currentTarget) setConfirmingLogout(false); }}
             >
                 <div
+                    ref={logoutModalRef}
                     role="dialog" aria-modal="true"
                     aria-labelledby="logout-confirm-title"
                     aria-describedby="logout-confirm-desc"

@@ -29,6 +29,7 @@ import Toast from '../components/Toast';
 import { useRouter } from 'next/router';
 import { setCurrentUid, clearClientSessionData } from '../lib/sessionCleanup';
 import { createAuthGateListener, needsAuthSdk } from '../lib/authGate';
+import { PUBLIC_ROUTES } from '../lib/seoRoutes';
 // Upar wali Dashboard/Practice/Progress navigation patti user ke
 // kehne par hata di gayi hai; feature tak pahunch dashboard ke
 // sidebar/feature cards se hai, bell dashboard top bar mein hai.
@@ -65,6 +66,14 @@ function MyApp({ Component, pageProps }) {
   const [authState, setAuthState] = useState(
     isFirebaseConfigured ? 'checking' : 'demo'
   );
+  // Sign-in check latak jaye (net atak gaya) toh page hamesha
+  // "Checking…" par na atke: 15s baad saaf message + reload.
+  const [gateSlow, setGateSlow] = useState(false);
+  useEffect(() => {
+    if (authState !== 'checking') return undefined;
+    const t = setTimeout(() => setGateSlow(true), 15000);
+    return () => clearTimeout(t);
+  }, [authState]);
 
   useEffect(() => { initErrorTracking(); }, []);
 
@@ -113,6 +122,8 @@ function MyApp({ Component, pageProps }) {
 
   const protectedTitle = PROTECTED_TITLES[router.pathname];
   const isProtected = Boolean(protectedTitle);
+  const isPublicRoute = PUBLIC_ROUTES.some((r) => r.path === router.pathname);
+  const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL || 'https://jee-solver-frontend.vercel.app').replace(/\/$/, '');
 
   // Guest protected route par hai toh login par bhejo, wapas aane ke
   // liye next ke saath (login safeInternalPath se honor karta hai).
@@ -140,6 +151,28 @@ function MyApp({ Component, pageProps }) {
         <link rel="apple-touch-icon" href="/icon.svg" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
         <meta name="description" content="JEE Solver — practice Physics, Chemistry and Maths with server-scored mocks, photo doubt solving and honest progress tracking." />
+        {/* SEO/share: public page par canonical + Open Graph +
+            Twitter card, taaki WhatsApp/X par link preview bane.
+            Protected aur login page noindex — woh search mein
+            nahi aane chahiye. Origin env se, warna asal deploy. */}
+        {isPublicRoute && (
+          <>
+            <link rel="canonical" href={`${siteOrigin}${router.pathname === '/' ? '/' : router.pathname}`} />
+            <meta property="og:type" content="website" />
+            <meta property="og:site_name" content="JEE Solver" />
+            <meta property="og:title" content="JEE Solver — JEE Mains practice, mocks and photo doubt solving" />
+            <meta property="og:description" content="Practice Physics, Chemistry and Maths with 1284 checked JEE Mains questions, server-scored mocks, photo doubt solving and honest progress tracking." />
+            <meta property="og:url" content={`${siteOrigin}${router.pathname === '/' ? '/' : router.pathname}`} />
+            <meta property="og:image" content={`${siteOrigin}/hero-illustration.jpeg`} />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta name="twitter:title" content="JEE Solver — JEE Mains practice, mocks and photo doubt solving" />
+            <meta name="twitter:description" content="Practice Physics, Chemistry and Maths with 1284 checked JEE Mains questions, server-scored mocks, photo doubt solving and honest progress tracking." />
+            <meta name="twitter:image" content={`${siteOrigin}/hero-illustration.jpeg`} />
+          </>
+        )}
+        {(isProtected || router.pathname === '/login') && (
+          <meta name="robots" content="noindex, nofollow" />
+        )}
         {gateClosed && <title>{protectedTitle}</title>}
       </Head>
       <a href="#main-content" className="skip-link">Skip to main content</a>
@@ -173,7 +206,22 @@ function MyApp({ Component, pageProps }) {
                 fontFamily: 'var(--font-sans)', padding: 24, textAlign: 'center',
               }}
             >
-              <p>{authState === 'guest' ? 'Taking you to sign in…' : 'Checking your sign-in…'}</p>
+              {authState === 'guest' ? (
+                <p>Taking you to sign in…</p>
+              ) : gateSlow && authState === 'checking' ? (
+                <div role="alert">
+                  <p>Sign-in check is taking too long. Your connection may be slow or the sign-in service may be unreachable.</p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    style={{ marginTop: 16, minHeight: 44, padding: '10px 22px', borderRadius: 12, border: 'none', background: 'var(--app-blue, #2563EB)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    Reload and try again
+                  </button>
+                </div>
+              ) : (
+                <p>Checking your sign-in…</p>
+              )}
             </main>
           ) : (
             <Component {...pageProps} />

@@ -21,6 +21,27 @@ const NotificationBell = () => {
   const bellRef = useRef(null);
   const panelHeadingRef = useRef(null);
   const [retrying, setRetrying] = useState(false);
+  // Ek item mark-read fail ka chhota note — isi component ki
+  // state. Hook fail par optimistic read ko rollback kar deta
+  // hai; woh read -> unread paltaav hi fail ka sanket hai.
+  const [markReadError, setMarkReadError] = useState('');
+  const pendingMarkRef = useRef(null);
+  const sawOptimisticReadRef = useRef(false);
+  const itemsRef = useRef(items);
+  useEffect(() => { itemsRef.current = items; }, [items]);
+  useEffect(() => {
+    const pendingId = pendingMarkRef.current;
+    if (!pendingId) return;
+    const current = items.find((n) => n.id === pendingId);
+    if (!current) return;
+    if (current.read) {
+      sawOptimisticReadRef.current = true;
+    } else if (sawOptimisticReadRef.current) {
+      pendingMarkRef.current = null;
+      sawOptimisticReadRef.current = false;
+      setMarkReadError('That notification could not be marked as read. It is still unread — please try again.');
+    }
+  }, [items]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -70,8 +91,31 @@ const NotificationBell = () => {
     }
   }, [markingAllRead, markAllError, unreadCount]);
 
-  const handleItemClick = (item) => {
-    markRead(item);
+  const handleItemClick = async (item) => {
+    if (!item.read) {
+      pendingMarkRef.current = item.id;
+      sawOptimisticReadRef.current = false;
+      setMarkReadError('');
+    }
+    const result = markRead(item);
+    if (item.link && item.link.startsWith('/') && !item.link.startsWith('//')) {
+      // Link wala item navigate karta hai; note yahan dikhega hi
+      // nahi, isliye intezaar mat karo.
+    } else {
+      // Panel khula rehta hai: fail ka note yahin dikhna chahiye.
+      // Rollback render se pehle ho gaya ho toh timeout par asal
+      // state dekh kar faisla karo.
+      await result;
+      setTimeout(() => {
+        if (pendingMarkRef.current !== item.id) return;
+        const current = itemsRef.current.find((n) => n.id === item.id);
+        pendingMarkRef.current = null;
+        sawOptimisticReadRef.current = false;
+        if (current && !current.read) {
+          setMarkReadError('That notification could not be marked as read. It is still unread — please try again.');
+        }
+      }, 0);
+    }
     if (item.link && item.link.startsWith('/') && !item.link.startsWith('//')) {
       setOpen(false);
       router.push(item.link);
@@ -190,9 +234,27 @@ const NotificationBell = () => {
             </div>
           )}
           {status === 'ready' && items.length === 0 && (
-            <p style={{ color: 'var(--app-muted)', margin: '6px' }}>
-              No notifications yet. Battle wins, streak milestones and
-              mock results will show up here.
+            <div style={{ margin: '6px' }}>
+              <p style={{ color: 'var(--app-muted)', margin: '0 0 10px' }}>
+                No notifications yet. Battle wins, streak milestones and
+                mock results will show up here.
+              </p>
+              <button
+                type="button"
+                onClick={() => { setOpen(false); router.push('/practice'); }}
+                style={{
+                  background: '#2563eb', color: '#fff', border: 'none',
+                  borderRadius: '8px', padding: '8px 16px', minHeight: 44,
+                  fontWeight: 700, cursor: 'pointer',
+                }}
+              >
+                Start practice
+              </button>
+            </div>
+          )}
+          {markReadError && (
+            <p role="alert" style={{ color: 'var(--app-alert)', margin: '6px', fontSize: '0.85rem' }}>
+              {markReadError}
             </p>
           )}
           {items.map((item) => (

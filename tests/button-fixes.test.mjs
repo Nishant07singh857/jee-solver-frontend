@@ -94,7 +94,7 @@ test('dev CSP: localhost:8000 sirf development + bina API URL ke', () => {
 
 test('dashboard update-streak: r.ok check, dead coin fallbacks nahi', () => {
   const dash = src('pages/dashboard.js');
-  assert.match(dash, /r\.ok \? r\.json\(\) : null/);
+  assert.match(dash, /if \(!response\.ok\) throw/); // audit round 2: fail par note, chup nahi
   assert.ok(!dash.includes('d.jeeCoins'));
   assert.ok(!dash.includes('d.coins'));
   assert.match(dash, /typeof d\.newBalance === 'number'/);
@@ -112,7 +112,7 @@ test('double-tap guards: revision, quiz bookmark, practice, retries', () => {
   }
   assert.match(src('components/NotificationBell.js'), /disabled=\{retrying\}/);
   assert.match(src('components/NotificationPreferences.js'), /disabled=\{retrying\}/);
-  assert.match(src('pages/leaderboard.js'), /disabled=\{loading\} aria-busy=\{loading\}/);
+  assert.match(src('pages/leaderboard.js'), /disabled=\{loading \|\| refreshing\} aria-busy=\{refreshing\}/);
   assert.match(src('pages/store.js'), /disabled=\{refreshing\}/);
 });
 

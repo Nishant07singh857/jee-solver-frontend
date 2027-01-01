@@ -35,6 +35,20 @@ const BattlePage = () => {
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [waitingSince, setWaitingSince] = useState(null);
     const [matchmaking, setMatchmaking] = useState(false);
+    // Error banner ka action error ki kism par hai: advance fail
+    // par Try again (advance dobara), sync fail par Reconnect.
+    const [errorKind, setErrorKind] = useState(null);
+    const errorKindRef = useRef(null);
+    const [syncNonce, setSyncNonce] = useState(0);
+    const [timerAnnouncement, setTimerAnnouncement] = useState('');
+    const timerAnnouncedForRef = useRef(null);
+    const [focusedOption, setFocusedOption] = useState({ question: null, option: 0 });
+    const optionButtonRefs = useRef([]);
+    const setBattleError = useCallback((message, kind = null) => {
+        errorKindRef.current = kind;
+        setErrorKind(kind);
+        setError(message);
+    }, []);
 
     const battleIdRef = useRef(null);
     const statusRef = useRef('finding');
@@ -71,7 +85,7 @@ const BattlePage = () => {
         if (matchmakingRef.current) return; // double-submit guard
         matchmakingRef.current = true;
         setMatchmaking(true);
-        setError('');
+        setBattleError('');
         try {
             const res = await apiPost(`${API_BASE_URL}/users/battle/matchmake`, {});
             const data = res.data;
@@ -81,7 +95,7 @@ const BattlePage = () => {
             applyBattle(data);
         } catch (err) {
             console.error('Matchmaking failed', err);
-            setError('Could not start matchmaking. Check your connection and try again.');
+            setBattleError('Could not start matchmaking. Check your connection and try again.');
             setStatus('finding');
             statusRef.current = 'finding';
             matchmakeStartedRef.current = false;
@@ -89,7 +103,7 @@ const BattlePage = () => {
             matchmakingRef.current = false;
             setMatchmaking(false);
         }
-    }, [applyBattle]);
+    }, [applyBattle, setBattleError]);
 
     // Auth + first matchmake (once; the server call is refresh-safe).
     useEffect(() => {
@@ -116,15 +130,19 @@ const BattlePage = () => {
         const unsubscribe = onSnapshot(
             doc(db, 'battles', battleId),
             (snap) => {
-                if (snap.exists()) applyBattle(snap.data());
+                if (snap.exists()) {
+                    applyBattle(snap.data());
+                    // Reconnect safal: sync error banner hatao.
+                    if (errorKindRef.current === 'sync') setBattleError('');
+                }
             },
             (err) => {
                 console.error('Battle sync failed', err);
-                setError('Live sync interrupted. Your answers are still scored by the server.');
+                setBattleError('Live sync interrupted. Your answers are still scored by the server.', 'sync');
             }
         );
         return unsubscribe;
-    }, [battleId, applyBattle]);
+    }, [battleId, applyBattle, syncNonce, setBattleError]);
 
     // Clock for the countdown / waiting elapsed display. The server
     // deadline is authoritative; this only renders time remaining.
@@ -148,6 +166,30 @@ const BattlePage = () => {
         battleData?.player1?.answered && battleData?.player2?.answered
     );
 
+    // Timer har second screen reader ko nahi sunata (role=status
+    // gaya): sirf aakhri 5 second par, har sawal ke liye ek baar,
+    // sr-only announce hota hai.
+    useEffect(() => {
+        if (status !== 'playing') return;
+        const key = `${battleIdRef.current}:${currentIndex}`;
+        if (timer > 5 && timerAnnouncedForRef.current !== key) {
+            setTimerAnnouncement('');
+        }
+        if (timer <= 5 && timer > 0 && timerAnnouncedForRef.current !== key) {
+            timerAnnouncedForRef.current = key;
+            setTimerAnnouncement(`Only ${timer} second${timer === 1 ? '' : 's'} left for this question.`);
+        }
+    }, [status, timer, currentIndex]);
+
+    // Roving tabindex: naya sawal pehle (ya chune hue) option se
+    // shuru — derived hai, effect se reset nahi hota.
+    const focusedOptionIndex = focusedOption.question === currentIndex
+        ? focusedOption.option
+        : (selectedOption ?? 0);
+    const setFocusedOptionIndex = (option) => {
+        setFocusedOption({ question: currentIndex, option });
+    };
+
     const advanceRetryRef = useRef(0);
     const advanceRef = useRef(null);
     const advance = useCallback(async () => {
@@ -156,6 +198,7 @@ const BattlePage = () => {
         try {
             const res = await apiPost(`${API_BASE_URL}/users/battle/${id}/advance`, {});
             advanceRetryRef.current = 0;
+            if (errorKindRef.current === 'advance') setBattleError('');
             applyBattle(res.data);
         } catch (err) {
             console.error('Battle advance failed', err);
@@ -174,11 +217,24 @@ const BattlePage = () => {
                     }
                 }, delay);
             } else {
-                setError('Connection problem — the battle could not move to the next question. Check your connection; your answers are scored by the server.');
+                setBattleError('Connection problem — the battle could not move to the next question. Check your connection; your answers are scored by the server.', 'advance');
             }
         }
-    }, [applyBattle]);
+    }, [applyBattle, setBattleError]);
     useEffect(() => { advanceRef.current = advance; }, [advance]);
+
+    // Banner ke action: advance fail par advance dobara (auto-retry
+    // ki ginati reset karke), sync fail par listener dobara lagao.
+    const retryAdvance = () => {
+        advanceRetryRef.current = 0;
+        advanceForRef.current = null;
+        setBattleError('');
+        advance();
+    };
+    const reconnectSync = () => {
+        setBattleError('');
+        setSyncNonce((nonce) => nonce + 1);
+    };
 
     // Ask the server to move on when the deadline passes or both
     // answers are locked and the reveal window has elapsed. The
@@ -211,7 +267,7 @@ const BattlePage = () => {
         if (!user || !battleData || status !== 'playing') return;
         if (myPlayer?.answered || selectedOption !== null || timer <= 0) return;
         setSelected({ index: currentIndex, option: optionIndex });
-        setError('');
+        setBattleError('');
         try {
             const res = await apiPost(
                 `${API_BASE_URL}/users/battle/${battleIdRef.current}/answer`,
@@ -223,12 +279,12 @@ const BattlePage = () => {
             if (res.data.battle) applyBattle(res.data.battle);
         } catch (err) {
             if (err?.response?.status === 410) {
-                setError('Time was up on the server, so that answer did not count.');
+                setBattleError('Time was up on the server, so that answer did not count.');
                 advanceForRef.current = null;
                 advance();
             } else {
                 setSelected({ index: null, option: null });
-                setError(apiErrorMessage(err, 'Could not record your answer. Please try again.'));
+                setBattleError(apiErrorMessage(err, 'Could not record your answer. Please try again.'));
             }
         }
     };
@@ -242,6 +298,28 @@ const BattlePage = () => {
             );
         }
     }, [battleData?.currentQuestionIndex, status]);
+
+    // Radio options: arrow-key se focus ghumta hai (roving
+    // tabindex), par jawab lock nahi hota — lock sirf Enter/Space
+    // ya tap se, kyunki ek tap hi final hai.
+    const onOptionsKeyDown = (event) => {
+        const count = battleData?.questions?.[currentIndex]?.options?.length || 0;
+        if (count === 0) return;
+        let next = null;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+            next = (focusedOptionIndex + 1) % count;
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+            next = (focusedOptionIndex - 1 + count) % count;
+        } else if (event.key === 'Home') {
+            next = 0;
+        } else if (event.key === 'End') {
+            next = count - 1;
+        }
+        if (next === null) return;
+        event.preventDefault();
+        setFocusedOptionIndex(next);
+        optionButtonRefs.current[next]?.focus();
+    };
 
     const exitBattle = async () => {
         // Playing battle chhodna forfeit hai — galti se tap par
@@ -358,6 +436,16 @@ const BattlePage = () => {
             {error && (
                 <div role="alert" style={{ maxWidth: '800px', margin: '20px auto 0', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.5)', borderRadius: '12px', padding: '12px 16px', color: 'var(--app-alert)' }}>
                     {error}
+                    {errorKind === 'advance' && (
+                        <button type="button" onClick={retryAdvance} style={{ display: 'block', minHeight: 44, marginTop: 10, padding: '10px 20px', borderRadius: 999, border: 'none', background: '#b91c1c', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                            Try again
+                        </button>
+                    )}
+                    {errorKind === 'sync' && (
+                        <button type="button" onClick={reconnectSync} style={{ display: 'block', minHeight: 44, marginTop: 10, padding: '10px 20px', borderRadius: 999, border: 'none', background: '#b91c1c', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                            Reconnect
+                        </button>
+                    )}
                 </div>
             )}
 
@@ -409,7 +497,7 @@ const BattlePage = () => {
                         <div className="player-card">
                             <div aria-hidden="true" className="p-avatar p1-av">{displayInitial(battleData.player1?.name)}</div>
                             <h2 style={{ overflowWrap: 'anywhere', fontSize: '1.1rem' }}>{battleData.player1.name} {user?.uid === battleData.player1.uid && '(You)'}</h2>
-                            <div className="score p1" aria-label={`${battleData.player1.name} score ${battleData.player1.score}`}>{battleData.player1.score}</div>
+                            <div className="score p1"><span aria-hidden="true">{battleData.player1.score}</span><span className="sr-only">{battleData.player1.name} score {battleData.player1.score}</span></div>
                             {battleData.player1.answered && status === 'playing' && (
                                 <p style={{ color: 'var(--app-teal)', fontWeight: 700 }}>
                                     <CheckCircle size={18} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Answered
@@ -420,7 +508,7 @@ const BattlePage = () => {
                         <div className="player-card">
                             <div aria-hidden="true" className="p-avatar p2-av">{displayInitial(battleData.player2?.name)}</div>
                             <h2 style={{ overflowWrap: 'anywhere', fontSize: '1.1rem' }}>{battleData.player2.name} {user?.uid === battleData.player2.uid && '(You)'}</h2>
-                            <div className="score p2" aria-label={`${battleData.player2.name} score ${battleData.player2.score}`}>{battleData.player2.score}</div>
+                            <div className="score p2"><span aria-hidden="true">{battleData.player2.score}</span><span className="sr-only">{battleData.player2.name} score {battleData.player2.score}</span></div>
                             {battleData.player2.answered && status === 'playing' && (
                                 <p style={{ color: 'var(--app-teal)', fontWeight: 700 }}>
                                     <CheckCircle size={18} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Answered
@@ -437,9 +525,10 @@ const BattlePage = () => {
 
                     {status === 'playing' && (
                         <div className="game-area">
-                            <p role="status" style={{ textAlign: 'center', fontWeight: 800, fontSize: timer <= 5 ? '1.4rem' : '1.05rem', color: timer <= 5 ? 'var(--app-alert)' : 'var(--app-ink)', margin: '0 0 8px' }}>
+                            <p style={{ textAlign: 'center', fontWeight: 800, fontSize: timer <= 5 ? '1.4rem' : '1.05rem', color: timer <= 5 ? 'var(--app-alert)' : 'var(--app-ink)', margin: '0 0 8px' }}>
                                 {timer} second{timer === 1 ? '' : 's'} left{timer <= 5 && timer > 0 ? ' — answer now or it counts as blank' : ''}
                             </p>
+                            <p role="status" aria-live="polite" className="sr-only">{timerAnnouncement}</p>
                             <div className="timer-bar" role="timer" aria-label={`${timer} seconds remaining`}>
                                 <div className="timer-fill" style={{ width: `${(timer / QUESTION_SECONDS) * 100}%` }}></div>
                             </div>
@@ -456,7 +545,7 @@ const BattlePage = () => {
                                     One tap locks your answer — it cannot be changed.
                                 </p>
 
-                                <div className="options-grid" role="radiogroup" aria-label="Answer options">
+                                <div className="options-grid" role="radiogroup" aria-label="Answer options" onKeyDown={onOptionsKeyDown}>
                                     {(battleData.questions?.[currentIndex]?.options || []).map((opt, i) => {
                                         let btnClass = 'option-btn';
                                         if (selectedOption === i) btnClass += ' selected';
@@ -469,6 +558,9 @@ const BattlePage = () => {
                                         return (
                                             <button type="button"
                                                 key={i}
+                                                ref={(el) => { optionButtonRefs.current[i] = el; }}
+                                                tabIndex={i === focusedOptionIndex ? 0 : -1}
+                                                onFocus={() => setFocusedOptionIndex(i)}
                                                 className={btnClass}
                                                 role="radio"
                                                 aria-checked={selectedOption === i}

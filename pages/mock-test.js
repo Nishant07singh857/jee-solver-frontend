@@ -30,10 +30,16 @@ import { toast } from '../lib/toast';
 const MockTestPage = () => {
     const authState = useAuthGuard();
     const router = useRouter();
-    const { itemState, isUnlocked } = useUnlocks({ enabled: isAuthReady(authState) });
+    const {
+        itemState, isUnlocked,
+        loading: unlockLoading, error: unlockError, refresh: refreshUnlocks,
+    } = useUnlocks({ enabled: isAuthReady(authState) });
     const hardMock = itemState('hard_mock');
     const hardMockUnlocked = isUnlocked('hard_mock');
     const hardMockAvailable = hardMock?.status === 'available';
+    // "Coming soon" sirf tab jab server sach mein wahi kahe —
+    // loading/error par woh dawa jhooth hoga (audit round 2).
+    const hardMockComingSoon = hardMock?.status === 'coming_soon';
 
     const [phase, setPhase] = useState('start'); // start | loading | test
     const [startError, setStartError] = useState('');
@@ -56,6 +62,17 @@ const MockTestPage = () => {
     const [confirmingLeave, setConfirmingLeave] = useState(false);
     const [confirmingDiscard, setConfirmingDiscard] = useState(false);
     const submitBtnRef = useRef(null);
+    const leaveBtnRef = useRef(null);
+    const closeLeave = useCallback(() => {
+        setConfirmingLeave(false);
+        leaveBtnRef.current?.focus();
+    }, []);
+    useEffect(() => {
+        if (!confirmingLeave) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') closeLeave(); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [confirmingLeave, closeLeave]);
     const questionHeadingRef = useRef(null);
     const navFocusRef = useRef(false);
     useEffect(() => {
@@ -156,7 +173,9 @@ const MockTestPage = () => {
             submittedRef.current = false;
             setPhase('test');
         } catch (err) {
-            setStartError(apiErrorMessage(err, 'The mock test could not start. Check your connection and try again — no attempt was used up.'));
+            // Timeout par attempt server par ban bhi sakta hai —
+            // pakka dawa nahi kar sakte ki attempt bacha hai.
+            setStartError(apiErrorMessage(err, 'We could not confirm whether your mock test started — an attempt may already exist on the server. Refresh this page to check before starting again.'));
             setPhase('start');
         }
     };
@@ -336,7 +355,21 @@ const MockTestPage = () => {
                         >
                             {phase === 'loading' ? 'Starting your test…' : 'Start mock test'}
                         </button>
-                        {hardMockAvailable && hardMockUnlocked ? (
+                        {unlockLoading ? (
+                            <div role="status" style={{ padding: '16px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-muted)', fontWeight: 600 }}>
+                                Checking unlock state…
+                            </div>
+                        ) : unlockError ? (
+                            <div role="alert" style={{ padding: '16px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-muted)', fontWeight: 600 }}>
+                                <p style={{ margin: '0 0 12px' }}>
+                                    Your unlock state could not load, so we cannot tell whether the advanced mock test is unlocked for you. The standard test above still works.
+                                </p>
+                                <button type="button" onClick={() => refreshUnlocks()}
+                                    style={{ minHeight: 48, padding: '12px 20px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                    Retry
+                                </button>
+                            </div>
+                        ) : hardMockAvailable && hardMockUnlocked ? (
                             <button type="button"
                                 onClick={() => startTest('advanced')}
                                 disabled={phase === 'loading'}
@@ -347,7 +380,7 @@ const MockTestPage = () => {
                         ) : (
                             <div style={{ padding: '16px', background: 'var(--app-card)', border: '1px solid var(--app-border)', borderRadius: '14px', color: 'var(--app-muted)', fontWeight: 600 }}>
                                 <Lock size={16} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
-                                Advanced mock test — {hardMockAvailable ? 'locked. You can unlock it in the rewards store, or start the standard test above.' : 'coming soon. The standard test above is ready now.'}
+                                Advanced mock test — {hardMockAvailable ? 'locked. You can unlock it in the rewards store, or start the standard test above.' : hardMockComingSoon ? 'coming soon. The standard test above is ready now.' : 'not available right now. The standard test above is ready now.'}
                                 {hardMockAvailable && (
                                     <>
                                         {' '}
@@ -445,7 +478,7 @@ const MockTestPage = () => {
                     <Clock size={24} aria-hidden="true" />
                     <span>{formatTime(timeLeft)}{timeLeft <= 300 && timeLeft > 0 ? ' — under 5 minutes left' : ''}</span>
                 </div>
-                <button type="button" onClick={() => setConfirmingLeave(true)}
+                <button type="button" ref={leaveBtnRef} onClick={() => setConfirmingLeave(true)}
                     style={{ minHeight: 48, padding: '10px 18px', borderRadius: 8, border: '1px solid var(--app-border)', background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                     Leave test
                 </button>
@@ -462,7 +495,7 @@ const MockTestPage = () => {
                         The timer keeps running while you are away, and the test auto-submits when it ends.
                     </p>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        <button type="button" autoFocus onClick={() => setConfirmingLeave(false)}
+                        <button type="button" autoFocus onClick={closeLeave}
                             style={{ minHeight: 48, padding: '12px 18px', borderRadius: 8, border: 'none', background: '#1e3a8a', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
                             Stay in test
                         </button>

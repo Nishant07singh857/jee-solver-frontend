@@ -55,10 +55,12 @@ test('subjectFromQuery is case-insensitive and validates', () => {
   assert.equal(subjectFromQuery('Biology'), null);
 });
 
-test('parseDailyGoal allows empty editing and clamps', () => {
+test('parseDailyGoal allows empty editing, asal value rakhta hai (clamp nahi)', () => {
   assert.equal(parseDailyGoal('', { max: 500 }), '');
-  assert.equal(parseDailyGoal('9999', { max: 500 }), 500);
-  assert.equal(parseDailyGoal('0', { max: 500 }), 1);
+  // Audit round 2: chup-chaap clamp band — 9999 likha toh 9999 hi
+  // rahega aur save par range error dikhega, jhootha 500 nahi banega.
+  assert.equal(parseDailyGoal('9999', { max: 500 }), 9999);
+  assert.equal(parseDailyGoal('0', { max: 500 }), 0);
   assert.equal(parseDailyGoal('abc', { max: 500 }), '');
 });
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { apiGet, apiPost } from '../lib/apiAuth';
@@ -67,25 +67,40 @@ export default function AssessmentPage() {
   const [meta, setMeta] = useState(null); // start response ke baaki fields
   const [history, setHistory] = useState(null);
   const [historyError, setHistoryError] = useState('');
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const historySeqRef = useRef(0);
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
   const [restoredCount, setRestoredCount] = useState(0);
 
   // Pichhle attempts (history) intro par dikhao; fail ho toh
   // imaandaar note (panel F8) — assessment shuru karna is par
   // nirbhar nahi hai.
+  const loadHistory = useCallback(async () => {
+    const seq = ++historySeqRef.current;
+    setHistoryLoading(true);
+    try {
+      const res = await apiGet(
+        `${API_BASE_URL}/users/assessment/history`, {},
+        { redirectOnAuthRequired: false }
+      );
+      if (seq !== historySeqRef.current) return;
+      setHistory(res.data);
+      setHistoryError('');
+    } catch {
+      if (seq !== historySeqRef.current) return;
+      setHistory(null);
+      setHistoryError('Your previous assessment history could not load. You can still start a new assessment.');
+    } finally {
+      if (seq === historySeqRef.current) setHistoryLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!isAuthReady(authState)) return undefined;
-    let cancelled = false;
-    apiGet(`${API_BASE_URL}/users/assessment/history`, {}, { redirectOnAuthRequired: false })
-      .then((res) => { if (!cancelled) { setHistory(res.data); setHistoryError(''); } })
-      .catch(() => {
-        if (!cancelled) {
-          setHistory(null);
-          setHistoryError('Your previous assessment history could not load. You can still start a new assessment.');
-        }
-      });
-    return () => { cancelled = true; };
-  }, [authState]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial server fetch
+    loadHistory();
+    return () => { historySeqRef.current += 1; };
+  }, [authState, loadHistory]);
 
   // Jawab localStorage mein bachte hain taaki resume par restore
   // hon (pehle resume mein mehnat jaati thi). Server attempt aur
@@ -245,7 +260,19 @@ export default function AssessmentPage() {
               You can leave questions blank; marking is shown before you submit.
             </p>
             {error && <p role="alert" style={{ color: 'var(--app-alert)', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 12, padding: '12px 16px' }}>{error}</p>}
-            {historyError && <p role="status" style={{ color: 'var(--app-text)', fontSize: '0.92rem' }}>Note: {historyError} You can still start a new assessment below.</p>}
+            {historyLoading && !history && !historyError && (
+              <p role="status" style={{ color: 'var(--app-text)', fontSize: '0.92rem' }}>
+                Loading your previous assessment history…
+              </p>
+            )}
+            {historyError && (
+              <div role="alert" style={{ color: 'var(--app-text)', fontSize: '0.92rem', margin: '12px 0' }}>
+                <p style={{ margin: '0 0 10px' }}>Note: {historyError}</p>
+                <button type="button" onClick={loadHistory} disabled={historyLoading} aria-busy={historyLoading} style={{ ...ghostBtn, padding: '10px 20px' }}>
+                  {historyLoading ? 'Retrying…' : 'Retry loading history'}
+                </button>
+              </div>
+            )}
             {history?.lastAssessment && (
               <div style={{ marginTop: 16, color: 'var(--app-text)', lineHeight: 1.7 }}>
                 <p style={{ margin: '0 0 6px' }}>
@@ -304,10 +331,12 @@ export default function AssessmentPage() {
               {questions.map((q, i) => (
                 <li key={q.id} style={{ scrollMarginTop: 176 }}>
                   <fieldset style={{ border: '1px solid var(--app-border)', borderRadius: 14, padding: '16px 18px', margin: 0 }}>
-                    <legend style={{ padding: '0 8px', color: 'var(--app-blue-text)', fontWeight: 700, fontSize: '0.85rem' }}>
-                      {q.subject}{q.topic ? ` · ${q.topic}` : ''}
+                    <legend style={{ padding: '0 8px', color: 'var(--app-ink)', fontWeight: 600, lineHeight: 1.6 }}>
+                      <span style={{ color: 'var(--app-blue-text)', fontWeight: 700, fontSize: '0.85rem', display: 'block' }}>
+                        Question {i + 1} of {questions.length} · {q.subject}{q.topic ? ` · ${q.topic}` : ''}
+                      </span>
+                      {q.question}
                     </legend>
-                    <p style={{ margin: '4px 0 14px', lineHeight: 1.6 }}>{q.question}</p>
                     <div style={{ display: 'grid', gap: 10 }}>
                       {(q.options || []).map((opt, oi) => (
                         <label key={oi} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 10, border: `1px solid ${answers[i] === oi ? '#818cf8' : 'var(--app-border)'}`, background: answers[i] === oi ? 'rgba(37, 99, 235,0.15)' : 'transparent', cursor: 'pointer' }}>

@@ -678,6 +678,10 @@ const PracticePage = () => {
                                 {topics.length === 0 ? (
                                     <div role="status" className="empty-topics">
                                         <p>No topics with questions for {selectedSubject.name} yet. Go back and pick another practice option.</p>
+                                        <button type="button" onClick={goBack}
+                                            style={{ minHeight: 48, marginTop: 16, padding: '12px 24px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                            Go back
+                                        </button>
                                     </div>
                                 ) : (
                                     <div className="topics-grid">
@@ -710,6 +714,10 @@ const PracticePage = () => {
                                 {pyqYears.length === 0 ? (
                                     <div role="status" className="empty-topics">
                                         <p>No previous-year questions for {selectedSubject.name} yet. Go back and pick another practice option.</p>
+                                        <button type="button" onClick={goBack}
+                                            style={{ minHeight: 48, marginTop: 16, padding: '12px 24px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                            Go back
+                                        </button>
                                     </div>
                                 ) : (
                                     <div className="years-grid">
@@ -744,6 +752,10 @@ const PracticePage = () => {
                                 {availableYears.length === 0 ? (
                                     <div role="status" style={{ textAlign: 'center', color: 'var(--app-muted)', padding: '2rem' }}>
                                         <p>No bank questions for {selectedSubject.name} yet.</p>
+                                        <button type="button" onClick={goBack}
+                                            style={{ minHeight: 48, marginTop: 16, padding: '12px 24px', borderRadius: 12, border: 'none', background: 'var(--app-blue)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                                            Go back
+                                        </button>
                                     </div>
                                 ) : (
                                     <div className="json-years-grid">

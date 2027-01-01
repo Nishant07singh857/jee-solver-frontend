@@ -329,6 +329,36 @@ export default function Home() {
         <>
             <Head>
                 <title>JEE Solver | Your AI-Powered Study Partner</title>
+                <meta
+                    name="description"
+                    content="JEE Solver — practise Physics, Chemistry and Maths for JEE Mains with 1284 checked questions, server-scored mock tests, photo doubt solving, a voice mentor and honest progress tracking."
+                />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            '@context': 'https://schema.org',
+                            '@graph': [
+                                {
+                                    '@type': 'WebSite',
+                                    name: 'JEE Solver',
+                                    url: `${(process.env.NEXT_PUBLIC_SITE_URL || 'https://jee-solver-frontend.vercel.app').replace(/\/$/, '')}/`,
+                                    description: 'JEE Mains practice for Physics, Chemistry and Maths with 1284 checked questions, server-scored mocks and photo doubt solving.',
+                                    inLanguage: 'en',
+                                },
+                                {
+                                    '@type': 'SoftwareApplication',
+                                    name: 'JEE Solver',
+                                    applicationCategory: 'EducationalApplication',
+                                    operatingSystem: 'Web',
+                                    url: `${(process.env.NEXT_PUBLIC_SITE_URL || 'https://jee-solver-frontend.vercel.app').replace(/\/$/, '')}/`,
+                                    description: 'Practise JEE Mains Physics, Chemistry and Maths with 1284 checked questions, server-scored mock tests, photo doubt solving and progress tracking.',
+                                    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+                                },
+                            ],
+                        }),
+                    }}
+                />
             </Head>
 
             <div>
@@ -347,7 +377,7 @@ export default function Home() {
                     <div className={`${styles['nav-container']}`}>
                         <Link href="/" className={`${styles['nav-logo']}`} aria-label="JEE Solver home">
                             <div className={`${styles['logo-icon']}`}>
-                                <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="14" cy="14" r="3" fill="currentColor"/>
                                     <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none"/>
                                     <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(60 14 14)"/>
@@ -367,7 +397,7 @@ export default function Home() {
                         <div className={`${styles['nav-actions']}`}>
                             <Link href={isLoggedIn ? '/dashboard' : '/login?mode=signup'} className={`${styles['btn-signup']}`}>
                                 <span>{isLoggedIn ? 'Go to dashboard' : 'Get started'}</span>
-                                <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                             </Link>
                         </div>
 
@@ -531,7 +561,7 @@ export default function Home() {
                             <Link href={isLoggedIn ? '/photo-ai' : '/login?next=%2Fphoto-ai'} className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="0" aria-label={isLoggedIn ? 'Photo doubt solver' : 'Photo doubt solver — sign in to open'} style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.blue}`}>
-                                        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <svg aria-hidden="true" focusable="false" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <rect x="4" y="7" width="24" height="18" rx="3" stroke="currentColor" strokeWidth="1.8"/>
                                             <circle cx="16" cy="16" r="5" stroke="currentColor" strokeWidth="1.8"/>
                                             <circle cx="16" cy="16" r="2" fill="currentColor"/>
@@ -553,7 +583,7 @@ export default function Home() {
                                 <div className={`${styles['feature-featured-bg']}`}></div>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.orange}`}>
-                                        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <svg aria-hidden="true" focusable="false" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M4 24l7-8 5 5 5-9 7 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                                             <circle cx="28" cy="7" r="3" fill="currentColor" opacity="0.4"/>
                                             <path d="M4 8h4M4 14h4M4 20h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.4"/>
@@ -579,7 +609,7 @@ export default function Home() {
                             <Link href={isLoggedIn ? '/revision?tab=mistakes' : '/login?next=%2Frevision%3Ftab%3Dmistakes'} className={`${styles['feature-card']}`} data-animate="fade-up" data-delay="300" aria-label={isLoggedIn ? 'Mistake bank and revision' : 'Mistake bank and revision — sign in to open'} style={{ textDecoration: 'none', display: 'block' }}>
                                 <div className={`${styles['fcard-top']}`}>
                                     <div className={`${styles['feature-icon-wrap']} ${styles.purple}`}>
-                                        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <svg aria-hidden="true" focusable="false" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <rect x="4" y="4" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.8"/>
                                             <rect x="18" y="4" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.8"/>
                                             <rect x="4" y="18" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.8"/>
@@ -664,7 +694,7 @@ export default function Home() {
                             <div>
                                 <div className={`${styles['nav-logo']}`} style={{marginBottom: '1rem'}}>
                                     <div className={`${styles['logo-icon']}`}>
-                                        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <svg aria-hidden="true" focusable="false" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <circle cx="14" cy="14" r="3" fill="currentColor"/>
                                             <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none"/>
                                             <ellipse cx="14" cy="14" rx="12" ry="5" stroke="currentColor" strokeWidth="1.5" fill="none" transform="rotate(60 14 14)"/>

@@ -346,16 +346,21 @@ const FormulasPage = () => {
               key={sub}
               role="tab"
               id={`formula-tab-${sub}`}
-              aria-selected={activeSubject === sub && !query}
+              aria-controls="formula-panel"
+              aria-selected={activeSubject === sub}
               tabIndex={activeSubject === sub ? 0 : -1}
               className={`tab ${activeSubject === sub && !query ? 'active' : ''}`}
               style={{ minHeight: 48 }}
               onClick={() => { setActiveSubject(sub); setSearch(''); }}
               onKeyDown={(e) => {
-                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                e.preventDefault();
                 const subs = Object.keys(FORMULAS);
-                const next = subs[(subs.indexOf(sub) + (e.key === 'ArrowRight' ? 1 : subs.length - 1)) % subs.length];
+                let next = null;
+                if (e.key === 'ArrowRight') next = subs[(subs.indexOf(sub) + 1) % subs.length];
+                else if (e.key === 'ArrowLeft') next = subs[(subs.indexOf(sub) + subs.length - 1) % subs.length];
+                else if (e.key === 'Home') next = subs[0];
+                else if (e.key === 'End') next = subs[subs.length - 1];
+                if (!next) return;
+                e.preventDefault();
                 setActiveSubject(next); setSearch('');
                 document.getElementById(`formula-tab-${next}`)?.focus();
               }}
@@ -375,7 +380,10 @@ const FormulasPage = () => {
         </p>
 
         {/* Formula Sections */}
-        <div className="sections">
+        <div
+          className="sections" role="tabpanel" id="formula-panel"
+          aria-labelledby={`formula-tab-${activeSubject}`}
+        >
           {filtered.map(section => (
             <div className="section-card" key={`${section.subject}-${section.topic}`} style={{ borderLeft: `4px solid ${section.color}` }}>
               <h2 style={{ margin: 0, fontSize: '1.1rem' }}>
@@ -395,8 +403,8 @@ const FormulasPage = () => {
                   {section.formulas.map((f, i) => (
                     <div className="formula-item" key={i}>
                       <div className="formula-name">{f.name}</div>
-                      <div className="formula-value" aria-label={`${f.name}: ${f.formula}`}>
-                        {f.formula}
+                      <div className="formula-value">
+                        <span className="sr-only">{f.name}: </span>{f.formula}
                       </div>
                       <button type="button" onClick={() => copyFormula(f)}
                         aria-label={`Copy ${f.name} formula`}

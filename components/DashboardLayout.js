@@ -621,8 +621,11 @@ export default function DashboardLayout({
   const statCards = [
     {
       icon: Coins, tone: 'statIconGold', title: 'JEE Coins',
-      value: stats.jeeCoins || 0, suffix: '',
-      sub: 'Spend them in the Rewards Store',
+      // Balance na mile toh null -> '—', nakli 0 kabhi nahi.
+      value: stats.jeeCoins ?? null, suffix: '',
+      sub: stats.jeeCoins == null
+        ? 'Your coin balance could not load yet'
+        : 'Spend them in the Rewards Store',
     },
     {
       icon: Flame, tone: 'statIconOrange', title: 'Day streak',
@@ -729,7 +732,7 @@ export default function DashboardLayout({
         </div>
       </aside>
 
-      <div className={styles.container}>
+      <main className={styles.container}>
         {error && (
           <div className={styles.errorBanner} role="alert">
             <p>{error}</p>
@@ -819,7 +822,11 @@ export default function DashboardLayout({
                   )}
                 </div>
                 <h3 className={styles.statCardTitle}>{title}</h3>
-                <p className={styles.statCardValue}><CountUp value={value} suffix={suffix} /></p>
+                <p className={styles.statCardValue}>
+                  {value === null || value === undefined
+                    ? '—'
+                    : <CountUp value={value} suffix={suffix} />}
+                </p>
                 <p className={styles.statSub}>{sub}</p>
               </div>
             ))}
@@ -842,7 +849,16 @@ export default function DashboardLayout({
 
         {normalizedQuery && visibleCards.length === 0 ? (
           <div className={styles.searchEmpty} role="status">
-            No feature matches “{query.trim()}”. Try “mock”, “photo” or “revision” — or clear the search to see all {allCards.length} features.
+            <p style={{ margin: '0 0 12px' }}>
+              No feature matches “{query.trim()}”. Try “mock”, “photo” or “revision” — or clear the search to see all {allCards.length} features.
+            </p>
+            <button
+              type="button"
+              className={styles.ghostBtn}
+              onClick={() => { setQuery(''); searchRef.current?.focus(); }}
+            >
+              Clear search
+            </button>
           </div>
         ) : (
           CARD_GROUPS.map((group) => {
@@ -885,7 +901,7 @@ export default function DashboardLayout({
           <p>© {new Date().getFullYear()} NISHANT SINGH RAGHUVANSHI</p>
         </footer>
         <div className="app-bottom-nav-spacer" aria-hidden="true" />
-      </div>
+      </main>
 
       {/* Mobile bottom navigation — 5 main section. */}
       <nav className="app-bottom-nav" aria-label="Main sections">
