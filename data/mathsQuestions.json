@@ -3095,6 +3095,546 @@
    "explanation": "Step 1: The semiperimeter is s = (13 + 14 + 15)/2 = 21, so by Heron's formula the area is sqrt(21 x 8 x 7 x 6) = sqrt(7056) = 84. Step 2: The circumradius is R = abc/(4 x area) = (13 x 14 x 15)/(4 x 84) = 2730/336. Step 3: Simplifying, R = 65/8. Common mistake: Using R = abc/(2 x area), or taking s = 42 instead of the semiperimeter 21.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261231_math_001",
+   "subject": "Maths",
+   "topic": "Binomial Theorem and Its Simple Applications",
+   "year": 2026,
+   "question": "The coefficient of x^8 in the expansion of (1+x)^8 (1+x^2)^4 is",
+   "options": [
+    "560",
+    "646",
+    "720",
+    "792"
+   ],
+   "correctAnswer": "646",
+   "hint": "Take x^(2k) from the second factor and the remaining power from the first.",
+   "explanation": "Step 1: The term x^(2k) from (1+x^2)^4 has coefficient C(4,k), so x^(8-2k) must come from (1+x)^8 with coefficient C(8,8-2k), for k=0,1,2,3,4. Step 2: The coefficient is C(4,0)C(8,8)+C(4,1)C(8,6)+C(4,2)C(8,4)+C(4,3)C(8,2)+C(4,4)C(8,0) = 1+112+420+112+1 = 646. Common mistake: Taking x^k instead of x^(2k) from (1+x^2)^4, which mixes up the parity of the powers.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_002",
+   "subject": "Maths",
+   "topic": "Binomial Theorem and Its Simple Applications",
+   "year": 2026,
+   "question": "The coefficient of x^6 in the expansion of (2x^2 - 1/x)^12 is",
+   "options": [
+    "29568",
+    "-59136",
+    "59136",
+    "118272"
+   ],
+   "correctAnswer": "59136",
+   "hint": "Write the general term and equate the exponent of x to 6.",
+   "explanation": "Step 1: The general term is T(r+1) = C(12,r)(2x^2)^(12-r)(-1/x)^r = C(12,r) 2^(12-r) (-1)^r x^(24-3r). Step 2: For x^6, 24-3r=6 gives r=6. Step 3: The coefficient is C(12,6) x 2^6 x (-1)^6 = 924 x 64 = 59136. Common mistake: Using 2^r instead of 2^(12-r), or dropping the sign (-1)^r before checking whether r is even.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_003",
+   "subject": "Maths",
+   "topic": "Binomial Theorem and Its Simple Applications",
+   "year": 2026,
+   "question": "The value of the sum over r=1 to 12 of r C(12,r) 3^(r-1) is",
+   "options": [
+    "4^11",
+    "12 x 4^10",
+    "12 x 3^11",
+    "12 x 4^11"
+   ],
+   "correctAnswer": "12 x 4^11",
+   "hint": "Differentiate (1+x)^12 and then choose x suitably.",
+   "explanation": "Step 1: From (1+x)^12 = sum C(12,r) x^r, differentiation gives 12(1+x)^11 = sum r C(12,r) x^(r-1). Step 2: Put x=3: the required sum is 12(1+3)^11 = 12 x 4^11. Common mistake: Putting x=3 before differentiating, or forgetting that differentiation reduces the exponent of (1+x) from 12 to 11.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_004",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "The number of distinct arrangements of the letters of the word BALLOON in which the two L's are not adjacent is",
+   "options": [
+    "720",
+    "900",
+    "1080",
+    "1260"
+   ],
+   "correctAnswer": "900",
+   "hint": "Subtract the arrangements where LL acts as a single block from the total.",
+   "explanation": "Step 1: BALLOON has 7 letters with L repeated twice and O repeated twice, so total arrangements = 7!/(2!2!) = 1260. Step 2: With the two L's together, treat LL as one block: 6 objects with O repeated twice give 6!/2! = 360. Step 3: Required number = 1260 - 360 = 900. Common mistake: Forgetting to divide by 2! for the repeated O's in either count.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_005",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "A path from (0,0) to (6,4) consists of unit steps only to the right or upward. The number of such paths that do not pass through the point (3,2) is",
+   "options": [
+    "100",
+    "160",
+    "110",
+    "210"
+   ],
+   "correctAnswer": "110",
+   "hint": "Count all paths, then subtract those forced through (3,2).",
+   "explanation": "Step 1: Every path has 10 steps, of which 6 are rightward, so total paths = C(10,6) = 210. Step 2: Paths through (3,2) need 3 right and 2 up steps to reach it, C(5,3)=10 ways, then 3 right and 2 up steps afterwards, another 10 ways, giving 100 paths. Step 3: Required paths = 210 - 100 = 110. Common mistake: Subtracting only one leg of the journey through (3,2) instead of multiplying the two legs.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_006",
+   "subject": "Maths",
+   "topic": "Permutations and Combinations",
+   "year": 2026,
+   "question": "The number of ways to distribute 10 identical candies among 4 children so that each child gets at least 1 candy and at most 4 candies is",
+   "options": [
+    "44",
+    "35",
+    "56",
+    "84"
+   ],
+   "correctAnswer": "44",
+   "hint": "Give one candy to each child first, then use inclusion-exclusion for the upper limit.",
+   "explanation": "Step 1: After giving 1 candy to each child, 6 identical candies remain to distribute with each child getting at most 3 more; write this as y1+y2+y3+y4=6 with 0<=yi<=3. Step 2: Without the upper limit there are C(6+4-1,3)=C(9,3)=84 solutions. Step 3: For a fixed child with yi>=4, set zi=yi-4; the remaining sum is 2, giving C(5,3)=10 solutions, and two children cannot both exceed the limit since 4+4>6. Step 4: By inclusion-exclusion the count is 84 - 4x10 = 44. Common mistake: Applying the upper limit of 4 to the reduced variables yi instead of 3.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_007",
+   "subject": "Maths",
+   "topic": "Sets, Relations and Functions",
+   "year": 2026,
+   "question": "Let A = {1,2,3,4}. The number of functions f from A to A such that f(f(x)) = f(x) for every x in A is",
+   "options": [
+    "35",
+    "64",
+    "41",
+    "85"
+   ],
+   "correctAnswer": "41",
+   "hint": "Such a function fixes every point of its image; count by the size of the image.",
+   "explanation": "Step 1: If y is in the image of f, say y=f(x), then f(y)=f(f(x))=f(x)=y, so f fixes its image pointwise. Step 2: Choose an image of size k in C(4,k) ways; the k image points are forced to map to themselves, and each of the remaining 4-k points can map to any of the k image points, giving k^(4-k) choices. Step 3: Sum over k=1 to 4: 4x1 + 6x4 + 4x3 + 1x1 = 4+24+12+1 = 41. Common mistake: Letting non-image points map anywhere in A, which can create new image points and break f(f(x))=f(x).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_008",
+   "subject": "Maths",
+   "topic": "Sets, Relations and Functions",
+   "year": 2026,
+   "question": "The range of the function f(x) = (x^2 - 4x + 7)/(x^2 + 2) for real x is",
+   "options": [
+    "[(9 - sqrt(57))/4, (9 + sqrt(57))/4]",
+    "((9 - sqrt(57))/4, (9 + sqrt(57))/4)",
+    "[0, 9/2]",
+    "(1, (9 + sqrt(57))/4]"
+   ],
+   "correctAnswer": "[(9 - sqrt(57))/4, (9 + sqrt(57))/4]",
+   "hint": "Set y equal to the expression and demand a real x, or locate the extrema from the derivative.",
+   "explanation": "Step 1: y = (x^2-4x+7)/(x^2+2) gives (y-1)x^2 + 4x + (2y-7) = 0. Step 2: For y not equal to 1, real x requires discriminant 16 - 4(y-1)(2y-7) >= 0, i.e. 2y^2 - 9y + 3 <= 0, so y lies between the roots (9 - sqrt(57))/4 and (9 + sqrt(57))/4; y=1 also occurs, at x=5/4. Step 3: The endpoints are attained because the discriminant is zero there, giving a real (double) x, so the range is the closed interval [(9 - sqrt(57))/4, (9 + sqrt(57))/4]. Common mistake: Excluding the endpoints, or forgetting to check the case y=1 where the equation becomes linear.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_009",
+   "subject": "Maths",
+   "topic": "Complex Numbers and Quadratic Equations",
+   "year": 2026,
+   "question": "If alpha and beta are the roots of x^2 - 6x + 13 = 0, then alpha^4 + beta^4 equals",
+   "options": [
+    "238",
+    "-82",
+    "-238",
+    "119"
+   ],
+   "correctAnswer": "-238",
+   "hint": "Use alpha+beta and alpha beta, or write the roots as 3+2i and 3-2i.",
+   "explanation": "Step 1: The roots are alpha = 3+2i and beta = 3-2i. Step 2: alpha^2 = 9 + 12i - 4 = 5+12i, so alpha^4 = (5+12i)^2 = 25 + 120i - 144 = -119+120i. Step 3: beta^4 is the conjugate -119-120i, hence alpha^4+beta^4 = -238. Common mistake: Assuming a sum of even powers of conjugate roots must be positive; the real part here is negative.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_010",
+   "subject": "Maths",
+   "topic": "Complex Numbers and Quadratic Equations",
+   "year": 2026,
+   "question": "Let omega = e^(2 pi i/3). Then (1 - omega + omega^2)^6 + (1 + omega - omega^2)^6 equals",
+   "options": [
+    "0",
+    "64",
+    "-128",
+    "128"
+   ],
+   "correctAnswer": "128",
+   "hint": "Use 1 + omega + omega^2 = 0 to simplify each base first.",
+   "explanation": "Step 1: Since 1+omega+omega^2=0, we have 1-omega+omega^2 = -2omega and 1+omega-omega^2 = -2omega^2. Step 2: (-2omega)^6 = 64 omega^6 = 64, because omega^3=1. Step 3: Similarly (-2omega^2)^6 = 64 omega^12 = 64, so the sum is 128. Common mistake: Expanding the sixth powers directly, or missing that (-2)^6 is positive 64.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_011",
+   "subject": "Maths",
+   "topic": "Matrices and Determinants",
+   "year": 2026,
+   "question": "Let A = [[3,1],[0,2]]. The (1,2) entry of A^10 is",
+   "options": [
+    "59049",
+    "1024",
+    "60073",
+    "58025"
+   ],
+   "correctAnswer": "58025",
+   "hint": "For a triangular matrix, look at how the off-diagonal entry builds up, or use a geometric sum.",
+   "explanation": "Step 1: For A = [[a,1],[0,b]] with a not equal to b, A^n = [[a^n, (a^n-b^n)/(a-b)],[0,b^n]], since the (1,2) entry is the sum a^(n-1)+a^(n-2)b+...+b^(n-1). Step 2: With a=3, b=2, n=10, the (1,2) entry is (3^10-2^10)/(3-2) = 59049-1024 = 58025. Common mistake: Reporting 3^10 (the diagonal entry) or the trace 3^10+2^10 instead of the off-diagonal entry.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_012",
+   "subject": "Maths",
+   "topic": "Matrices and Determinants",
+   "year": 2026,
+   "question": "A real 3x3 matrix A satisfies A^2 - 5A + 6I = 0 and trace(A) = 7. Then det(A) equals",
+   "options": [
+    "8",
+    "12",
+    "18",
+    "27"
+   ],
+   "correctAnswer": "12",
+   "hint": "The polynomial factors with distinct roots, so A is diagonalisable with eigenvalues among those roots.",
+   "explanation": "Step 1: A^2-5A+6I = (A-2I)(A-3I) = 0, so the minimal polynomial of A divides (x-2)(x-3), which has distinct linear factors; hence A is diagonalisable and every eigenvalue is 2 or 3. Step 2: Three eigenvalues, each 2 or 3, sum to trace(A)=7, so they must be 2,2,3. Step 3: det(A) is the product of eigenvalues: 2x2x3 = 12. Common mistake: Guessing eigenvalues 3,3,1 from the trace alone, ignoring that 1 cannot be an eigenvalue.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_013",
+   "subject": "Maths",
+   "topic": "Sequence and Series",
+   "year": 2026,
+   "question": "The sum of the first 10 terms of the series 3 + 5 + 9 + 17 + 33 + ... , where the k-th term is 2^k + 1, is",
+   "options": [
+    "2046",
+    "2056",
+    "3072",
+    "4094"
+   ],
+   "correctAnswer": "2056",
+   "hint": "Split the sum into a geometric part and a constant part.",
+   "explanation": "Step 1: The sum is sum over k=1 to 10 of (2^k+1) = (2+4+...+2^10) + 10. Step 2: The geometric sum is 2(2^10-1)/(2-1) = 2046. Step 3: Adding 10 gives 2056. Common mistake: Starting the geometric sum at 1 instead of 2, or forgetting the ten extra 1's.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_014",
+   "subject": "Maths",
+   "topic": "Sequence and Series",
+   "year": 2026,
+   "question": "Three positive numbers in geometric progression have sum 26 and product 216. The sum of their squares is",
+   "options": [
+    "324",
+    "364",
+    "436",
+    "676"
+   ],
+   "correctAnswer": "364",
+   "hint": "Call the numbers a/r, a, ar so the product gives the middle term directly.",
+   "explanation": "Step 1: Let the numbers be a/r, a, ar. Their product is a^3 = 216, so a = 6. Step 2: The sum gives a/r + ar = 20, and (a/r)(ar) = a^2 = 36. Step 3: (a/r)^2 + (ar)^2 = (a/r+ar)^2 - 2(a/r)(ar) = 400 - 72 = 328. Step 4: Adding a^2=36, the sum of squares is 364. Common mistake: Squaring the total sum 26 to get 676, which includes cross terms.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_015",
+   "subject": "Maths",
+   "topic": "Limit, Continuity and Differentiability",
+   "year": 2026,
+   "question": "The limit as x tends to infinity of ((x^2+3x+1)/(x^2-2x+5))^(2x) equals",
+   "options": [
+    "e^2",
+    "e^5",
+    "e^10",
+    "1"
+   ],
+   "correctAnswer": "e^10",
+   "hint": "Write the base as 1 plus a term of order 1/x and use the standard exponential limit.",
+   "explanation": "Step 1: (x^2+3x+1)/(x^2-2x+5) = 1 + (5x-4)/(x^2-2x+5), and (5x-4)/(x^2-2x+5) behaves like 5/x for large x. Step 2: Taking logarithms, 2x ln(1+(5x-4)/(x^2-2x+5)) tends to 2x x (5/x) = 10, using ln(1+t) ~ t. Step 3: Hence the limit is e^10. Common mistake: Concluding the limit is 1 because the base tends to 1, ignoring that the exponent grows.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_016",
+   "subject": "Maths",
+   "topic": "Limit, Continuity and Differentiability",
+   "year": 2026,
+   "question": "The limit as n tends to infinity of (1/n) times the sum over k=1 to n of k/(n+k) equals",
+   "options": [
+    "ln 2",
+    "1 - ln 2",
+    "1/2",
+    "2 - ln 2"
+   ],
+   "correctAnswer": "1 - ln 2",
+   "hint": "Rewrite each term using k/n and recognise a Riemann sum on [0,1].",
+   "explanation": "Step 1: k/(n+k) = (k/n)/(1+k/n), so the expression is (1/n) sum over k=1 to n of f(k/n) with f(x)=x/(1+x). Step 2: This Riemann sum tends to the integral of x/(1+x) from 0 to 1. Step 3: x/(1+x) = 1 - 1/(1+x), so the integral is [x - ln(1+x)] from 0 to 1 = 1 - ln 2. Common mistake: Treating k/(n+k) as tending to 1 for each k and answering 1, instead of scaling by n.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_017",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "The value of the integral from x=0 to 1 of x^3/(1+x^2) dx is",
+   "options": [
+    "(1 + ln 2)/2",
+    "(ln 2)/2",
+    "(1 - ln 2)/2",
+    "1/2"
+   ],
+   "correctAnswer": "(1 - ln 2)/2",
+   "hint": "Divide x^3 by 1+x^2 first.",
+   "explanation": "Step 1: x^3/(1+x^2) = x - x/(1+x^2). Step 2: The integral from 0 to 1 of x dx is 1/2. Step 3: The integral of x/(1+x^2) is (1/2)ln(1+x^2), which from 0 to 1 equals (1/2)ln 2. Step 4: The value is 1/2 - (ln 2)/2 = (1-ln 2)/2. Common mistake: Substituting u=1+x^2 on the whole integrand without first separating the polynomial part.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_018",
+   "subject": "Maths",
+   "topic": "Integral Calculus",
+   "year": 2026,
+   "question": "The value of the integral from x=-2 to 2 of |x^2 - 1| dx is",
+   "options": [
+    "2",
+    "8/3",
+    "3",
+    "4"
+   ],
+   "correctAnswer": "4",
+   "hint": "The integrand is even; split at x=1 where x^2-1 changes sign.",
+   "explanation": "Step 1: |x^2-1| is an even function, so the integral equals 2 times the integral from 0 to 2. Step 2: On [0,1], |x^2-1| = 1-x^2, whose integral is [x-x^3/3] from 0 to 1 = 2/3. Step 3: On [1,2], |x^2-1| = x^2-1, whose integral is [x^3/3-x] from 1 to 2 = 4/3. Step 4: The total is 2(2/3+4/3) = 4. Common mistake: Dropping the modulus and integrating x^2-1 over the whole interval, which wrongly cancels the part below the axis.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_019",
+   "subject": "Maths",
+   "topic": "Differential Equations",
+   "year": 2026,
+   "question": "The solution of dy/dx = e^(x-y) + x^2 e^(-y) with y(0)=0 satisfies y(ln 2) equal to",
+   "options": [
+    "ln(2 + (ln 2)^3/3)",
+    "ln 2 + (ln 2)^3/3",
+    "ln(1 + (ln 2)^3/3)",
+    "2 + (ln 2)^3/3"
+   ],
+   "correctAnswer": "ln(2 + (ln 2)^3/3)",
+   "hint": "Multiply through by e^y to separate the variables.",
+   "explanation": "Step 1: dy/dx = e^(-y)(e^x+x^2), so e^y dy = (e^x+x^2) dx. Step 2: Integrating, e^y = e^x + x^3/3 + C; y(0)=0 gives 1 = 1 + 0 + C, so C=0. Step 3: At x=ln 2, e^y = 2 + (ln 2)^3/3, hence y(ln 2) = ln(2 + (ln 2)^3/3). Common mistake: Forgetting to take the logarithm at the end and reporting e^y instead of y.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_020",
+   "subject": "Maths",
+   "topic": "Differential Equations",
+   "year": 2026,
+   "question": "The solution of (2xy+1) dx + (x^2+2y) dy = 0 passing through (0,2), taken on the branch with y>0, gives at x=1 the value of y equal to",
+   "options": [
+    "(-1 - sqrt(13))/2",
+    "(-1 + sqrt(13))/2",
+    "(1 + sqrt(13))/2",
+    "sqrt(13)/2"
+   ],
+   "correctAnswer": "(-1 + sqrt(13))/2",
+   "hint": "Check exactness and find a potential function.",
+   "explanation": "Step 1: With M=2xy+1 and N=x^2+2y, partial M/partial y = 2x = partial N/partial x, so the equation is exact. Step 2: A potential function is F(x,y) = x^2 y + x + y^2, since F_x = 2xy+1 and F_y = x^2+2y. Step 3: Through (0,2), F = 4, so x^2 y + x + y^2 = 4. Step 4: At x=1, y^2+y+1=4, i.e. y^2+y-3=0, and the branch with y>0 gives y = (-1+sqrt(13))/2. Common mistake: Keeping the negative root, which belongs to a different branch than the one through (0,2) with y>0.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_021",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "The circles x^2+y^2+4x-6y+4=0 and x^2+y^2-2x+4y+k=0 cut each other orthogonally. Then k equals",
+   "options": [
+    "-20",
+    "-12",
+    "4",
+    "20"
+   ],
+   "correctAnswer": "-20",
+   "hint": "Use the orthogonality condition 2g1g2+2f1f2 = c1+c2 for circles x^2+y^2+2gx+2fy+c=0.",
+   "explanation": "Step 1: For the first circle g1=2, f1=-3, c1=4; for the second g2=-1, f2=2, c2=k. Step 2: Orthogonality requires 2g1g2+2f1f2 = c1+c2, i.e. 2(2)(-1)+2(-3)(2) = 4+k. Step 3: -4-12 = 4+k gives k = -20 (and then the second circle has radius sqrt(1+4+20)=5, so it is a genuine circle). Common mistake: Reading g and f as the full coefficients 4, -6, -2, 4 instead of halving them.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_022",
+   "subject": "Maths",
+   "topic": "Co-ordinate Geometry",
+   "year": 2026,
+   "question": "The chord of the parabola y^2 = 8x whose midpoint is (2,1) has equation",
+   "options": [
+    "4x + y - 7 = 0",
+    "x - 4y + 2 = 0",
+    "4x - y + 7 = 0",
+    "4x - y - 7 = 0"
+   ],
+   "correctAnswer": "4x - y - 7 = 0",
+   "hint": "For a chord with midpoint (x1,y1), use T = S1.",
+   "explanation": "Step 1: For y^2=8x and midpoint (x1,y1)=(2,1), T = y y1 - 4(x+x1) = y - 4x - 8 and S1 = y1^2 - 8x1 = 1 - 16 = -15. Step 2: The chord is T = S1, i.e. y - 4x - 8 = -15. Step 3: Hence 4x - y - 7 = 0, which indeed passes through the midpoint (2,1) with slope 4. Common mistake: Using T=0, which gives the tangent at a point on the parabola, not a chord with given midpoint.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_023",
+   "subject": "Maths",
+   "topic": "Three-Dimensional Geometry",
+   "year": 2026,
+   "question": "The foot of the perpendicular from the point (4,3,4) to the line through the origin with direction ratios (1,2,2) is",
+   "options": [
+    "(1,2,2)",
+    "(2,4,4)",
+    "(4,3,4)",
+    "(3,6,6)"
+   ],
+   "correctAnswer": "(2,4,4)",
+   "hint": "Parametrise the line as (t,2t,2t) and impose perpendicularity.",
+   "explanation": "Step 1: A general point on the line is (t,2t,2t). Step 2: The vector from this point to (4,3,4) is (4-t, 3-2t, 4-2t), and it must be perpendicular to the direction (1,2,2): (4-t)+2(3-2t)+2(4-2t)=0. Step 3: This gives 18-9t=0, so t=2 and the foot is (2,4,4). Common mistake: Projecting only one coordinate, or using direction ratios that are not normalised in a formula that needs a unit vector.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_024",
+   "subject": "Maths",
+   "topic": "Three-Dimensional Geometry",
+   "year": 2026,
+   "question": "The plane through the line of intersection of the planes x+y+z=6 and 2x-y+z=3, and perpendicular to the plane x+2y-z=0, has equation",
+   "options": [
+    "5x - y + 3z - 12 = 0",
+    "5x + y + 3z - 12 = 0",
+    "x - y + 3z - 6 = 0",
+    "5x - y - 3z - 12 = 0"
+   ],
+   "correctAnswer": "5x - y + 3z - 12 = 0",
+   "hint": "Write the family of planes through the intersection line and impose perpendicularity of normals.",
+   "explanation": "Step 1: Planes through the intersection line are (x+y+z-6) + lambda(2x-y+z-3) = 0, with normal (1+2 lambda, 1-lambda, 1+lambda). Step 2: Perpendicularity to x+2y-z=0 means the normals are perpendicular: (1+2 lambda)+2(1-lambda)-(1+lambda)=0, i.e. 2-lambda=0, so lambda=2. Step 3: The plane is (x+y+z-6)+2(2x-y+z-3)=0, i.e. 5x - y + 3z - 12 = 0. Common mistake: Making the normal parallel to (1,2,-1) instead of perpendicular to it.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_025",
+   "subject": "Maths",
+   "topic": "Vector Algebra",
+   "year": 2026,
+   "question": "A unit vector perpendicular to both a = (2,1,-1) and b = (1,-1,2) is",
+   "options": [
+    "(1,5,-3)/sqrt(35)",
+    "(1,-5,3)/sqrt(35)",
+    "(1,-5,-3)/sqrt(35)",
+    "(5,-1,-3)/sqrt(35)"
+   ],
+   "correctAnswer": "(1,-5,-3)/sqrt(35)",
+   "hint": "Take the cross product a x b and normalise it.",
+   "explanation": "Step 1: a x b = (1x2-(-1)(-1), -((2)(2)-(-1)(1)), (2)(-1)-(1)(1)) = (1,-5,-3). Step 2: Its magnitude is sqrt(1+25+9) = sqrt(35). Step 3: So (1,-5,-3)/sqrt(35) is a unit vector perpendicular to both a and b. Common mistake: Sign errors in the middle component of the cross product, where the cofactor carries a minus sign.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_026",
+   "subject": "Maths",
+   "topic": "Vector Algebra",
+   "year": 2026,
+   "question": "Vectors a, b, c satisfy a+b+c = 0 with |a|=3, |b|=5 and |c|=7. The angle between a and b is",
+   "options": [
+    "30 degrees",
+    "45 degrees",
+    "60 degrees",
+    "90 degrees"
+   ],
+   "correctAnswer": "60 degrees",
+   "hint": "Write c = -(a+b) and square both sides.",
+   "explanation": "Step 1: c = -(a+b), so |c|^2 = |a|^2 + |b|^2 + 2 a.b. Step 2: 49 = 9 + 25 + 2 a.b gives a.b = 15/2. Step 3: cos(theta) = (a.b)/(|a||b|) = (15/2)/15 = 1/2, so theta = 60 degrees. Common mistake: Using c = a+b without the minus sign in a way that flips the sign of a.b and gives 120 degrees.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_027",
+   "subject": "Maths",
+   "topic": "Statistics and Probability",
+   "year": 2026,
+   "question": "For 10 observations the mean is 12 and the variance is 16. One observation was wrongly recorded as 20 instead of the correct value 10. The variance of the corrected data is",
+   "options": [
+    "7",
+    "9",
+    "11",
+    "16"
+   ],
+   "correctAnswer": "9",
+   "hint": "Recover the sum and sum of squares, correct both, then recompute the variance.",
+   "explanation": "Step 1: The recorded sum is 10x12=120, and the recorded sum of squares is 10(variance+mean^2)=10(16+144)=1600. Step 2: Correcting 20 to 10 reduces the sum to 110, so the corrected mean is 11, and reduces the sum of squares by 400-100=300 to 1300. Step 3: Corrected variance = 1300/10 - 11^2 = 130-121 = 9. Common mistake: Correcting the mean but not the sum of squares, or subtracting 10 instead of 300 from the sum of squares.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_028",
+   "subject": "Maths",
+   "topic": "Statistics and Probability",
+   "year": 2026,
+   "question": "A box contains 6 red and 4 blue balls. Three balls are drawn at random without replacement. Given that at least one of them is red, the probability that exactly two are red is",
+   "options": [
+    "1/2",
+    "15/58",
+    "10/29",
+    "15/29"
+   ],
+   "correctAnswer": "15/29",
+   "hint": "Divide the favourable count by the count of draws with at least one red.",
+   "explanation": "Step 1: Exactly two red can be drawn in C(6,2)xC(4,1) = 15x4 = 60 ways. Step 2: Draws with at least one red number C(10,3)-C(4,3) = 120-4 = 116. Step 3: The conditional probability is 60/116 = 15/29. Common mistake: Dividing by all 120 draws, which gives the unconditional probability 1/2 and ignores the given condition.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_029",
+   "subject": "Maths",
+   "topic": "Trigonometry",
+   "year": 2026,
+   "question": "If sin(theta) + cos(theta) = 1/2, then sin^3(theta) + cos^3(theta) equals",
+   "options": [
+    "5/16",
+    "11/16",
+    "-11/16",
+    "1/8"
+   ],
+   "correctAnswer": "11/16",
+   "hint": "Square the given sum to get sin(theta)cos(theta), then factor the sum of cubes.",
+   "explanation": "Step 1: Squaring, 1 + 2 sin(theta)cos(theta) = 1/4, so sin(theta)cos(theta) = -3/8. Step 2: sin^3+cos^3 = (sin+cos)(1 - sin cos) = (1/2)(1+3/8) = (1/2)(11/8) = 11/16. Common mistake: Using sin^2+cos^2 in place of 1 - sin cos in the factorisation, or getting the sign of sin(theta)cos(theta) wrong.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_math_030",
+   "subject": "Maths",
+   "topic": "Trigonometry",
+   "year": 2026,
+   "question": "Using principal values, the solution x in [-1,1] of cos^(-1)(x) - sin^(-1)(x) = pi/6 is",
+   "options": [
+    "-1/2",
+    "0",
+    "1/2",
+    "sqrt(3)/2"
+   ],
+   "correctAnswer": "1/2",
+   "hint": "Replace cos^(-1)(x) by pi/2 - sin^(-1)(x).",
+   "explanation": "Step 1: For x in [-1,1], cos^(-1)(x) + sin^(-1)(x) = pi/2, so cos^(-1)(x) = pi/2 - sin^(-1)(x). Step 2: The equation becomes pi/2 - 2 sin^(-1)(x) = pi/6, giving sin^(-1)(x) = pi/6. Step 3: Hence x = sin(pi/6) = 1/2, which lies in the domain. Common mistake: Applying cos to both sides term by term, or forgetting the factor 2 in front of sin^(-1)(x).",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
   }
  ],
  "2024": [

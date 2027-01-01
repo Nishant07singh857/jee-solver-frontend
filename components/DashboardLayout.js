@@ -49,15 +49,29 @@ const CARD_GROUPS = [
 
 const ADMIN_CARD = { path: 'admin', group: 'admin', icon: ShieldCheck, title: 'Admin Panel', badge: 'Admin', badgeColor: '#0B2A5B', description: 'Review pending questions, see platform counts and the user list.', cta: 'Open admin panel' };
 
-// Persistent navigation ke 5 main section — desktop par sidebar,
-// tablet par pill patti, mobile par bottom nav. Sidebar par
-// iske alawa koi shortcut nahi: feature ka ek hi entry card hai.
+// Persistent navigation ke 5 main section — desktop par sidebar
+// ke MENU mein, tablet par pill patti, mobile par bottom nav.
+// Teeno jagah yahi 5 item, yahi kram.
 const NAV_ITEMS = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
   { href: '/practice', icon: BookOpen, label: 'Practice' },
   { href: '/revision', icon: Layers, label: 'Revision' },
   { href: '/progress', icon: ChartColumn, label: 'Progress' },
   { href: '/profile', icon: User, label: 'Profile' },
+];
+
+// Sidebar ka WORKSPACE section — asal feature routes, taaki
+// desktop par har feature ek click par ho. Tablet/mobile par
+// ye nahi dikhta; wahan 5-item nav aur dashboard card hi entry
+// hain. Route band nahi hue, sirf sidebar se pahunch badhi hai.
+const WORKSPACE_ITEMS = [
+  { href: '/photo-ai', icon: Camera, label: 'Photo AI Hub' },
+  { href: '/mock-test', icon: Target, label: 'NTA Mock Test' },
+  { href: '/questions', icon: Library, label: 'Question Bank' },
+  { href: '/battle', icon: Swords, label: '1v1 Battle' },
+  { href: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
+  { href: '/store', icon: Store, label: 'Rewards Store' },
+  { href: '/wellness', icon: Wind, label: 'Wellness' },
 ];
 
 function prefersReducedMotion() {
@@ -600,9 +614,10 @@ export default function DashboardLayout({
     ? allCards.filter((card) => `${card.title} ${card.description}`.toLowerCase().includes(normalizedQuery))
     : allCards;
 
-  // Har metric ek hi jagah: coins yahan (topbar pill gaya),
-  // streak yahan (sidebar promo gaya), accuracy yahan (donut
-  // ab sirf daily goal ka hai).
+  // Coins aur accuracy ki ek hi jagah stat card hai (topbar
+  // pill gaya, donut sirf daily goal ka hai). Streak stat card
+  // ke saath sidebar ke neeche bhi dikhta hai — dono jagah wahi
+  // asal dailyStreak number, koi alag hisaab nahi.
   const statCards = [
     {
       icon: Coins, tone: 'statIconGold', title: 'JEE Coins',
@@ -628,45 +643,90 @@ export default function DashboardLayout({
     },
   ];
 
-  const navLinks = NAV_ITEMS.map(({ href, icon: Icon, label }) => (
+  // MENU, WORKSPACE aur tablet pill — ek hi link banawat,
+  // active haal pathname se (workspace route bhi pehchana
+  // jaata hai). Label alag span mein hai taaki lamba label
+  // ek line mein ellipsis se kate, layout na bigde.
+  const renderNavLinks = (items) => items.map(({ href, icon: Icon, label }) => (
     <Link
       key={href}
       href={href}
       className="app-nav-link"
       aria-current={pathname === href ? 'page' : undefined}
     >
-      <Icon size={18} aria-hidden="true" />
-      {label}
+      <Icon size={19} aria-hidden="true" className={styles.sideNavIcon} />
+      <span className={styles.sideNavLabel}>{label}</span>
     </Link>
   ));
 
   const todayLabel = new Intl.DateTimeFormat('en-IN', {
     weekday: 'long', day: 'numeric', month: 'long',
   }).format(new Date());
-  const firstName = typeof studentName === 'string' && studentName.trim()
-    ? studentName.trim().split(/\s+/)[0]
-    : null;
+  // Naam asal studentName se; na ho toh imaandaar fallback
+  // 'Student' — nakli naam kabhi nahi. Sidebar mein pura naam
+  // (ellipsis ke saath), topbar mein pehla naam.
+  const trimmedName = typeof studentName === 'string' ? studentName.trim() : '';
+  const displayName = trimmedName || 'Student';
+  const firstName = trimmedName ? trimmedName.split(/\s+/)[0] : null;
+  const avatarInitial = [...displayName][0].toUpperCase();
 
   return (
     <div className={styles.shell}>
-      {/* Sidebar: logo + main navigation. Koi shortcut/promo
-          nahi — feature aur streak/goal ki ek hi jagah hai. */}
+      {/* Sidebar (desktop): upar brand, beech mein scroll hone
+          wala MENU + WORKSPACE, neeche chipka streak card aur
+          user row. Tablet par pill nav, mobile par bottom nav
+          — wahi 5 main section. */}
       <aside className={styles.sidebar}>
-        <Link
-          href="/dashboard"
-          className={styles.logo}
-          aria-current={pathname === '/dashboard' ? 'page' : undefined}
-        >
-          <span className={styles.logoMark}>
+        <Link href="/dashboard" className={styles.logo} aria-label="JEE Solver — Study dashboard">
+          <span className={styles.logoMark} aria-hidden="true">
             <Brain className={styles.logoIcon} aria-hidden="true" />
           </span>
-          <span>JEE Solver</span>
+          <span className={styles.logoText}>
+            <span className={styles.logoName}>JEE Solver</span>
+            <span className={styles.logoSub}>Study dashboard</span>
+          </span>
         </Link>
 
-        <p className={styles.sideLabel}>MENU</p>
-        <nav className="app-nav" aria-label="Main sections">
-          {navLinks}
-        </nav>
+        <div className={styles.sideScroll}>
+          <p className={styles.sideLabel}>MENU</p>
+          <nav className="app-nav" aria-label="Main sections">
+            {renderNavLinks(NAV_ITEMS)}
+          </nav>
+
+          <p className={`${styles.sideLabel} ${styles.sideLabelSpaced}`}>WORKSPACE</p>
+          <nav className="app-nav" aria-label="Workspace">
+            {renderNavLinks(WORKSPACE_ITEMS)}
+          </nav>
+        </div>
+
+        <div className={styles.sideBottom}>
+          <div className={styles.sideStreak}>
+            <span className={styles.sideStreakIcon} aria-hidden="true">
+              <Flame size={20} aria-hidden="true" />
+            </span>
+            <span className={styles.sideStreakText}>
+              <span className={styles.sideStreakValue}>{dailyStreak || 0}-day streak</span>
+              <span className={styles.sideStreakSub}>
+                {dailyStreak > 0
+                  ? 'Keep it going today.'
+                  : 'Start with one quiz today.'}
+              </span>
+            </span>
+          </div>
+
+          <Link
+            href="/profile"
+            className={styles.sideUser}
+            aria-label={`Open your profile, ${displayName}`}
+          >
+            <span className={styles.sideAvatar} aria-hidden="true">{avatarInitial}</span>
+            <span className={styles.sideUserText}>
+              <span className={styles.sideUserName} title={displayName}>{displayName}</span>
+              <span className={styles.sideUserRole}>JEE Aspirant</span>
+            </span>
+            <ArrowRight size={16} aria-hidden="true" className={styles.sideUserArrow} />
+          </Link>
+        </div>
       </aside>
 
       <div className={styles.container}>
@@ -732,7 +792,7 @@ export default function DashboardLayout({
         {/* Tablet pill nav (sidebar chhupta hai toh ye dikhta hai) */}
         <div className={styles.pillNavWrap}>
           <nav className="app-nav" aria-label="Main sections">
-            {navLinks}
+            {renderNavLinks(NAV_ITEMS)}
           </nav>
         </div>
 

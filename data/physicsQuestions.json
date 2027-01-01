@@ -3113,6 +3113,546 @@
    "explanation": "Step 1: Least count = 1 mm − (9/10) mm = 0.1 mm = 0.01 cm. Step 2: Observed reading = 3.2 + 6 × 0.01 = 3.26 cm. Step 3: Correcting for zero error, true length = 3.26 − 0.02 = 3.24 cm. Common mistake: Adding the positive zero error instead of subtracting it.",
    "syllabus": "jee-main-2026",
    "source": "daily-2026-12-30"
+  },
+  {
+   "id": "daily_20261231_phy_001",
+   "subject": "Physics",
+   "topic": "Dual Nature of Matter and Radiation",
+   "year": 2026,
+   "question": "Light of wavelength 248 nm falls on a metal of work function 2.3 eV. Taking hc = 1240 eV·nm and the speed of an electron of kinetic energy 1 eV as 5.93×10^5 m/s, the maximum speed of the emitted photoelectrons is approximately:",
+   "options": [
+    "1.33×10^6 m/s",
+    "6.9×10^5 m/s",
+    "9.7×10^5 m/s",
+    "4.9×10^5 m/s"
+   ],
+   "correctAnswer": "9.7×10^5 m/s",
+   "hint": "First find the photon energy, then subtract the work function before using kinetic energy.",
+   "explanation": "Step 1: Photon energy E = hc/λ = 1240/248 = 5.0 eV. Step 2: Maximum kinetic energy Kmax = E − φ = 5.0 − 2.3 = 2.7 eV. Step 3: Since speed is proportional to √K, vmax = √2.7 × 5.93×10^5 ≈ 9.7×10^5 m/s. Common mistake: Using the full photon energy 5.0 eV as the electron kinetic energy and forgetting the work function.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_002",
+   "subject": "Physics",
+   "topic": "Dual Nature of Matter and Radiation",
+   "year": 2026,
+   "question": "An alpha particle (mass 4m, charge 2e) is accelerated from rest through a potential difference V, while a proton (mass m, charge e) is accelerated from rest through 4V. The ratio of the de Broglie wavelength of the alpha particle to that of the proton is:",
+   "options": [
+    "1/√2",
+    "1/2",
+    "√2",
+    "2"
+   ],
+   "correctAnswer": "1/√2",
+   "hint": "Write λ = h/√(2mqV) separately for the two particles, keeping both mass and charge.",
+   "explanation": "Step 1: For a particle accelerated through V, λ = h/√(2mqV). Step 2: For the alpha particle the quantity inside the root is proportional to (4m)(2e)(V) = 8meV. Step 3: For the proton it is (m)(e)(4V) = 4meV, so λ_alpha/λ_proton = √(4/8) = 1/√2. Common mistake: Using only the mass ratio and ignoring that the alpha particle carries twice the charge.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_003",
+   "subject": "Physics",
+   "topic": "Units and Measurements",
+   "year": 2026,
+   "question": "A quantity is calculated as Q = A²√B / C³. The maximum percentage errors in A, B and C are 1%, 4% and 2% respectively. The maximum percentage error in Q is:",
+   "options": [
+    "7%",
+    "13%",
+    "4%",
+    "10%"
+   ],
+   "correctAnswer": "10%",
+   "hint": "Each power multiplies the percentage error of that quantity; add the contributions for maximum error.",
+   "explanation": "Step 1: For a product of powers, percentage errors add after multiplication by the respective powers. Step 2: Contribution from A is 2×1% = 2%, from √B is (1/2)×4% = 2%, and from C³ in the denominator is 3×2% = 6%. Step 3: Maximum percentage error = 2% + 2% + 6% = 10%. Common mistake: Subtracting the denominator contribution, or forgetting that the square root halves the error in B.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_004",
+   "subject": "Physics",
+   "topic": "Units and Measurements",
+   "year": 2026,
+   "question": "The Stefan–Boltzmann law for a black body is E = σT⁴, where E is the energy radiated per unit area per unit time and T is absolute temperature. The dimensions of σ are:",
+   "options": [
+    "[M L² T⁻³ Θ⁻⁴]",
+    "[M T⁻³ Θ⁻⁴]",
+    "[M L⁻¹ T⁻³ Θ⁻⁴]",
+    "[M T⁻² Θ⁻⁴]"
+   ],
+   "correctAnswer": "[M T⁻³ Θ⁻⁴]",
+   "hint": "Divide the dimensions of power per unit area by T⁴; note the area cancels the length in power.",
+   "explanation": "Step 1: E is power per unit area, so [E] = [M L² T⁻³]/[L²] = [M T⁻³]. Step 2: From σ = E/T⁴, [σ] = [M T⁻³ Θ⁻⁴]. Common mistake: Keeping L² from the dimensions of power while forgetting to divide by area.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_005",
+   "subject": "Physics",
+   "topic": "Gravitation",
+   "year": 2026,
+   "question": "For a uniform Earth of radius R, g_h is the acceleration due to gravity at a height R/2 above the surface and g_d is its value at a depth R/2 below the surface. The ratio g_h/g_d is:",
+   "options": [
+    "8/9",
+    "9/8",
+    "4/9",
+    "1/2"
+   ],
+   "correctAnswer": "8/9",
+   "hint": "Outside Earth use the inverse-square law with distance from the centre; inside a uniform sphere g varies linearly with distance from the centre.",
+   "explanation": "Step 1: At height R/2 the distance from the centre is 3R/2, so g_h = g/(3/2)² = 4g/9. Step 2: At depth R/2 inside a uniform sphere, g_d = g(1 − (R/2)/R) = g/2. Step 3: The ratio is (4/9)/(1/2) = 8/9. Common mistake: Applying the inverse-square law inside Earth as well, instead of the linear variation for a uniform sphere.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_006",
+   "subject": "Physics",
+   "topic": "Gravitation",
+   "year": 2026,
+   "question": "A satellite moves in an elliptical orbit around Earth. Its distances from Earth's centre at perigee and apogee are 2R and 6R respectively, where R is Earth's radius. The ratio of its speed at perigee to its speed at apogee is:",
+   "options": [
+    "√3",
+    "1/3",
+    "9",
+    "3"
+   ],
+   "correctAnswer": "3",
+   "hint": "At perigee and apogee the velocity is perpendicular to the radius vector, so angular momentum conservation gives a simple relation.",
+   "explanation": "Step 1: Angular momentum about Earth's centre is conserved. Step 2: At the apsides velocity is perpendicular to the position vector, so m v_p (2R) = m v_a (6R). Step 3: Hence v_p/v_a = 6R/2R = 3. Common mistake: Using circular-orbit speed √(GM/r) at each point, which does not apply to an elliptical orbit.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_007",
+   "subject": "Physics",
+   "topic": "Properties of Solids and Liquids",
+   "year": 2026,
+   "question": "A soap bubble of radius 2.0 cm is formed from a solution of surface tension 0.030 N/m. The excess pressure inside the bubble over the outside atmospheric pressure is:",
+   "options": [
+    "3 Pa",
+    "6 Pa",
+    "1.5 Pa",
+    "12 Pa"
+   ],
+   "correctAnswer": "6 Pa",
+   "hint": "A soap bubble has two liquid surfaces; recall the factor this introduces compared with a liquid drop.",
+   "explanation": "Step 1: A soap bubble has an inner and an outer surface, so excess pressure Δp = 4T/r. Step 2: Δp = 4×0.030/0.020 = 6 Pa. Common mistake: Using Δp = 2T/r, which is the result for a single-surface liquid drop, not a soap bubble.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_008",
+   "subject": "Physics",
+   "topic": "Properties of Solids and Liquids",
+   "year": 2026,
+   "question": "A liquid flows steadily through a horizontal capillary tube under a pressure difference Δp. The tube is replaced by one of half the radius and twice the length, and the pressure difference is doubled. Assuming laminar flow, the new volume flow rate compared with the original is:",
+   "options": [
+    "1/8 of the original",
+    "1/4 of the original",
+    "1/16 of the original",
+    "1/32 of the original"
+   ],
+   "correctAnswer": "1/16 of the original",
+   "hint": "Use Poiseuille's law and track the powers of radius, length and pressure difference separately.",
+   "explanation": "Step 1: By Poiseuille's law, volume flow rate Q ∝ Δp r⁴/L. Step 2: The ratio is (2)×(1/2)⁴/(2) = 1/16. Common mistake: Treating flow rate as proportional to cross-sectional area r² rather than r⁴ for laminar capillary flow.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_009",
+   "subject": "Physics",
+   "topic": "Kinetic Theory of Gases",
+   "year": 2026,
+   "question": "For an ideal gas, the mean free path of its molecules is inversely proportional to the number density of molecules. A gas initially at 300 K has its temperature raised to 450 K while its pressure is doubled. Its mean free path becomes:",
+   "options": [
+    "3/2 times the initial value",
+    "1/2 times the initial value",
+    "4/3 times the initial value",
+    "3/4 times the initial value"
+   ],
+   "correctAnswer": "3/4 times the initial value",
+   "hint": "Express number density through the ideal gas equation in terms of pressure and temperature.",
+   "explanation": "Step 1: Number density n ∝ p/T from p = nkT, and mean free path λ ∝ 1/n ∝ T/p. Step 2: T increases by factor 450/300 = 3/2 and p by factor 2, so λ changes by (3/2)/2 = 3/4. Common mistake: Considering only the temperature change and ignoring that doubling the pressure raises the number density.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_010",
+   "subject": "Physics",
+   "topic": "Kinetic Theory of Gases",
+   "year": 2026,
+   "question": "A mixture contains 2 mol of a monoatomic ideal gas and 3 mol of a diatomic ideal gas (vibrational modes neglected). The ratio Cp/Cv for the mixture is:",
+   "options": [
+    "7/5",
+    "31/21",
+    "5/3",
+    "23/15"
+   ],
+   "correctAnswer": "31/21",
+   "hint": "Add the total heat capacities of the components; do not average the individual γ values.",
+   "explanation": "Step 1: Total Cv = 2×(3R/2) + 3×(5R/2) = 3R + 7.5R = 10.5R. Step 2: Total Cp = 2×(5R/2) + 3×(7R/2) = 5R + 10.5R = 15.5R. Step 3: Cp/Cv = 15.5/10.5 = 31/21 ≈ 1.48. Common mistake: Taking a mole-weighted average of the two γ values (5/3 and 7/5) instead of adding Cp and Cv separately.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_011",
+   "subject": "Physics",
+   "topic": "Electromagnetic Waves",
+   "year": 2026,
+   "question": "A plane electromagnetic wave in vacuum has rms electric field 60 V/m. Taking ε₀ = 8.85×10⁻¹² SI units and c = 3×10⁸ m/s, the average intensity of the wave is approximately:",
+   "options": [
+    "19 W/m²",
+    "4.8 W/m²",
+    "9.6 W/m²",
+    "2.4 W/m²"
+   ],
+   "correctAnswer": "9.6 W/m²",
+   "hint": "Average intensity can be written directly with the rms field; check whether a factor of one-half is still needed.",
+   "explanation": "Step 1: Average intensity I = cε₀E_rms², with no extra factor of 1/2 because the rms value is already used. Step 2: I = (3×10⁸)(8.85×10⁻¹²)(60)² ≈ 9.6 W/m². Common mistake: Inserting an additional 1/2, which belongs with the peak field formula I = (1/2)cε₀E₀².",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_012",
+   "subject": "Physics",
+   "topic": "Electromagnetic Waves",
+   "year": 2026,
+   "question": "A plane electromagnetic wave in vacuum propagates along the +z direction. Its magnetic field is along the +x direction with amplitude 2×10⁻⁷ T. Taking c = 3×10⁸ m/s, the electric field of the wave is:",
+   "options": [
+    "60 V/m along −y",
+    "60 V/m along +y",
+    "20 V/m along −y",
+    "60 V/m along +x"
+   ],
+   "correctAnswer": "60 V/m along −y",
+   "hint": "Use E₀ = cB₀ for the amplitude and the direction of E × B for the propagation direction.",
+   "explanation": "Step 1: E₀ = cB₀ = (3×10⁸)(2×10⁻⁷) = 60 V/m. Step 2: Propagation is along E × B, which must be +z while B is along +x; since (−ŷ) × x̂ = +ẑ, E is along −y. Common mistake: Placing E along +y, which would make E × B point along −z.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_013",
+   "subject": "Physics",
+   "topic": "Atoms and Nuclei",
+   "year": 2026,
+   "question": "In Bohr's model, let a₀ be the radius of the ground-state orbit of hydrogen and v₀ the electron speed in that orbit. For singly ionised helium (He⁺, Z = 2) in the n = 2 orbit, the orbital radius and electron speed are:",
+   "options": [
+    "a₀ and v₀",
+    "2a₀ and v₀",
+    "4a₀ and v₀/2",
+    "2a₀ and 2v₀"
+   ],
+   "correctAnswer": "2a₀ and v₀",
+   "hint": "Radius scales as n²/Z while speed scales as Z/n; apply both scalings with n = 2 and Z = 2.",
+   "explanation": "Step 1: Bohr radius r_n ∝ n²/Z, so for He⁺ with n = 2 and Z = 2, r = (4/2)a₀ = 2a₀. Step 2: Electron speed v_n ∝ Z/n, so v = (2/2)v₀ = v₀. Step 3: Hence the pair is 2a₀ and v₀. Common mistake: Using r ∝ n² alone, as for hydrogen, and forgetting the 1/Z factor for a hydrogen-like ion.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_014",
+   "subject": "Physics",
+   "topic": "Atoms and Nuclei",
+   "year": 2026,
+   "question": "The binding energy per nucleon is 1.1 MeV for deuterium (²H) and 7.0 MeV for helium-4 (⁴He). In the fusion reaction ²H + ²H → ⁴He, the energy released is approximately:",
+   "options": [
+    "11.8 MeV",
+    "28.0 MeV",
+    "5.9 MeV",
+    "23.6 MeV"
+   ],
+   "correctAnswer": "23.6 MeV",
+   "hint": "Convert binding energy per nucleon to total binding energy for each nucleus before comparing.",
+   "explanation": "Step 1: Total binding energy of two deuterium nuclei = 2×(2×1.1) = 4.4 MeV. Step 2: Total binding energy of helium-4 = 4×7.0 = 28.0 MeV. Step 3: Energy released = increase in total binding energy = 28.0 − 4.4 = 23.6 MeV. Common mistake: Subtracting binding energies per nucleon directly, 7.0 − 1.1, without multiplying by the number of nucleons.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_015",
+   "subject": "Physics",
+   "topic": "Electronic Devices",
+   "year": 2026,
+   "question": "A logic circuit produces output Y = (A + B)·(Ā + B), where + denotes OR, · denotes AND and Ā denotes NOT A. This output is equivalent to:",
+   "options": [
+    "B",
+    "A",
+    "A·B",
+    "Ā"
+   ],
+   "correctAnswer": "B",
+   "hint": "Check the four combinations of A and B, or expand the expression and use A·Ā = 0.",
+   "explanation": "Step 1: Expanding, Y = A·Ā + A·B + B·Ā + B·B. Step 2: A·Ā = 0 and B·B = B, so Y = A·B + B·Ā + B = B(A + Ā + 1) = B. Common mistake: Cancelling terms as in ordinary algebra instead of applying Boolean identities.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_016",
+   "subject": "Physics",
+   "topic": "Electronic Devices",
+   "year": 2026,
+   "question": "An LED has a forward voltage drop of 2.0 V and a maximum safe current of 20 mA. It is connected to a 5.0 V supply through a series resistor. The minimum resistance required, and the power dissipated in that resistor at 20 mA, are:",
+   "options": [
+    "250 Ω and 0.10 W",
+    "100 Ω and 0.040 W",
+    "150 Ω and 0.060 W",
+    "150 Ω and 0.30 W"
+   ],
+   "correctAnswer": "150 Ω and 0.060 W",
+   "hint": "The resistor must drop the supply voltage minus the LED drop at the stated current.",
+   "explanation": "Step 1: Voltage across the resistor = 5.0 − 2.0 = 3.0 V at 0.020 A, so R = 3.0/0.020 = 150 Ω. Step 2: Power in the resistor = I²R = (0.020)²×150 = 0.060 W. Common mistake: Using the full 5.0 V across the resistor, or computing resistor power as supply voltage times current.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_017",
+   "subject": "Physics",
+   "topic": "Experimental Skills",
+   "year": 2026,
+   "question": "In an experiment to measure Young's modulus, the load–extension graph for a wire of length 1.0 m and cross-sectional area 2.0 mm² is a straight line of slope 4.0×10⁵ N/m. Young's modulus of the wire material is:",
+   "options": [
+    "8.0×10¹⁰ Pa",
+    "4.0×10¹¹ Pa",
+    "2.0×10¹¹ Pa",
+    "1.0×10¹¹ Pa"
+   ],
+   "correctAnswer": "2.0×10¹¹ Pa",
+   "hint": "The slope of load versus extension is the force constant of the wire; relate it to Y through stress and strain.",
+   "explanation": "Step 1: Slope k = F/ΔL = 4.0×10⁵ N/m. Step 2: From Y = (F/A)/(ΔL/L) = kL/A. Step 3: Y = (4.0×10⁵)(1.0)/(2.0×10⁻⁶) = 2.0×10¹¹ Pa. Common mistake: Forgetting to convert the area from mm² to m², or inverting L and A.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_018",
+   "subject": "Physics",
+   "topic": "Experimental Skills",
+   "year": 2026,
+   "question": "A student measures g with a simple pendulum. The length is 1.00 m with maximum error 0.01 m. The time for 20 complete oscillations is 40.0 s with maximum error 0.2 s. The maximum percentage error in g is:",
+   "options": [
+    "2.0%",
+    "1.5%",
+    "3.0%",
+    "1.0%"
+   ],
+   "correctAnswer": "2.0%",
+   "hint": "Find the percentage error in the period from the total time first, then use g ∝ L/T².",
+   "explanation": "Step 1: Percentage error in length = 0.01/1.00 × 100 = 1%. Step 2: Percentage error in total time, and hence in period T, = 0.2/40.0 × 100 = 0.5%. Step 3: Since g ∝ L/T², maximum percentage error = 1% + 2×0.5% = 2.0%. Common mistake: Using 0.2 s as the error in a single period, or forgetting the factor 2 from T².",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_019",
+   "subject": "Physics",
+   "topic": "Magnetic Effects of Current and Magnetism",
+   "year": 2026,
+   "question": "A conducting strip of thickness 1.0 mm carries a current of 2.0 A in a magnetic field of 0.50 T perpendicular to the strip. The charge carrier density is 5.0×10²⁸ m⁻³ and e = 1.6×10⁻¹⁹ C. The Hall voltage across the strip is approximately:",
+   "options": [
+    "1.25×10⁻⁶ V",
+    "6.25×10⁻⁷ V",
+    "2.5×10⁻⁷ V",
+    "1.25×10⁻⁷ V"
+   ],
+   "correctAnswer": "1.25×10⁻⁷ V",
+   "hint": "Use V_H = IB/(net), with t the dimension along the magnetic field.",
+   "explanation": "Step 1: Hall voltage V_H = IB/(net). Step 2: V_H = (2.0×0.50)/[(5.0×10²⁸)(1.6×10⁻¹⁹)(1.0×10⁻³)] = 1.0/(8.0×10⁶) = 1.25×10⁻⁷ V. Common mistake: Using the strip width instead of its thickness, or dropping a power of ten in converting mm to m.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_020",
+   "subject": "Physics",
+   "topic": "Magnetic Effects of Current and Magnetism",
+   "year": 2026,
+   "question": "A wire carrying a current of 4.0 A is bent into a circular arc of radius 0.10 m subtending 270° at its centre, the current flowing clockwise as seen from the front. The magnetic field at the centre of the arc is approximately (μ₀ = 4π×10⁻⁷ SI units):",
+   "options": [
+    "2.5×10⁻⁵ T, into the page",
+    "1.9×10⁻⁵ T, into the page",
+    "1.9×10⁻⁵ T, out of the page",
+    "6.3×10⁻⁶ T, into the page"
+   ],
+   "correctAnswer": "1.9×10⁻⁵ T, into the page",
+   "hint": "An arc contributes the same fraction of the full-loop field as the fraction of the circle it covers.",
+   "explanation": "Step 1: A full loop would give B = μ₀I/(2R) = (4π×10⁻⁷×4.0)/(0.20) ≈ 2.5×10⁻⁵ T. Step 2: The arc is 270°/360° = 3/4 of a loop, so B = (3/4)×2.5×10⁻⁵ ≈ 1.9×10⁻⁵ T. Step 3: Clockwise current gives field into the page by the right-hand rule. Common mistake: Using the full-loop formula without the 3/4 factor.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_021",
+   "subject": "Physics",
+   "topic": "Laws of Motion",
+   "year": 2026,
+   "question": "A block of mass 4 kg rests on an incline of angle 37° (sin 37° = 0.6, cos 37° = 0.8) with coefficient of kinetic friction 0.25. It is connected by a light string over a frictionless pulley at the top of the incline to a hanging mass of 5 kg. Taking g = 10 m/s², the acceleration of the system and the tension in the string are:",
+   "options": [
+    "2 m/s² and 40 N",
+    "1 m/s² and 45 N",
+    "2 m/s² and 30 N",
+    "3 m/s² and 35 N"
+   ],
+   "correctAnswer": "2 m/s² and 40 N",
+   "hint": "First check which way the system moves, so friction acts in the correct direction, then write equations for both masses.",
+   "explanation": "Step 1: Hanging weight = 50 N; component of block's weight down the incline = 4×10×0.6 = 24 N and kinetic friction = 0.25×4×10×0.8 = 8 N. Step 2: Since 50 > 24 + 8, the hanging mass descends and the block slides up, with friction acting down the incline. Step 3: Net driving force = 50 − 24 − 8 = 18 N over total mass 9 kg gives a = 2 m/s². Step 4: For the hanging mass, 50 − T = 5×2, so T = 40 N. Common mistake: Taking friction up the incline without checking the direction of motion.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_022",
+   "subject": "Physics",
+   "topic": "Rotational Motion",
+   "year": 2026,
+   "question": "A uniform disc of mass M and radius R rotates freely about a fixed central axis perpendicular to its plane with angular speed ω. A small mass M/2, initially at rest, is dropped onto the disc and sticks to it at the rim. The new angular speed of the system is:",
+   "options": [
+    "ω/3",
+    "2ω/3",
+    "ω/2",
+    "ω/√2"
+   ],
+   "correctAnswer": "ω/2",
+   "hint": "There is no external torque about the axis, so angular momentum about the axis is conserved.",
+   "explanation": "Step 1: Initial angular momentum = I_disc ω = (1/2)MR²ω. Step 2: Final moment of inertia = (1/2)MR² + (M/2)R² = MR². Step 3: Conservation gives MR²ω' = (1/2)MR²ω, so ω' = ω/2. Common mistake: Conserving rotational kinetic energy instead of angular momentum in this inelastic sticking process.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_023",
+   "subject": "Physics",
+   "topic": "Optics",
+   "year": 2026,
+   "question": "In a Young's double slit experiment with slit separation 0.50 mm and screen distance 1.0 m, light containing wavelengths 450 nm and 600 nm is used. The smallest non-zero distance from the central maximum at which bright fringes of the two wavelengths coincide is:",
+   "options": [
+    "1.8 mm",
+    "3.6 mm",
+    "2.7 mm",
+    "7.2 mm"
+   ],
+   "correctAnswer": "3.6 mm",
+   "hint": "Coincidence requires the path difference to be a whole number of both wavelengths.",
+   "explanation": "Step 1: Bright fringes coincide where m₁λ₁ = m₂λ₂, i.e. m₁×450 = m₂×600. Step 2: The smallest non-zero solution is m₁ = 4 and m₂ = 3, giving path difference 1800 nm. Step 3: Position x = (path difference)×D/d = (1800×10⁻⁹)(1.0)/(0.50×10⁻³) = 3.6×10⁻³ m = 3.6 mm. Common mistake: Equating fringe widths instead of fringe positions, or taking m₁ = 3, m₂ = 4.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_024",
+   "subject": "Physics",
+   "topic": "Electrostatics",
+   "year": 2026,
+   "question": "A short electric dipole of moment p is placed at the origin along the x-axis. At a point far from the dipole on its axis, the electric field is E_axial; at a point at the same distance on its equatorial line, the field is E_equatorial. The relation between them is:",
+   "options": [
+    "E_axial = E_equatorial",
+    "E_axial = 2 E_equatorial, in the same direction",
+    "E_axial = −(1/2) E_equatorial",
+    "E_axial = −2 E_equatorial"
+   ],
+   "correctAnswer": "E_axial = −2 E_equatorial",
+   "hint": "Recall both magnitude and direction: on the axis the field is along p, on the equatorial line it is opposite to p.",
+   "explanation": "Step 1: On the axis at distance r, E_axial = 2kp/r³ along the dipole moment. Step 2: On the equatorial line at the same distance, E_equatorial = kp/r³ opposite to the dipole moment. Step 3: Hence E_axial = −2E_equatorial as vectors. Common mistake: Comparing only magnitudes and missing that the equatorial field points opposite to p.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_025",
+   "subject": "Physics",
+   "topic": "Oscillations and Waves",
+   "year": 2026,
+   "question": "A pipe closed at one end has length 0.85 m. Taking the speed of sound as 340 m/s, the pipe is sounded in its third harmonic together with a tuning fork of frequency 302 Hz. The beat frequency heard is:",
+   "options": [
+    "98 Hz",
+    "202 Hz",
+    "4 Hz",
+    "2 Hz"
+   ],
+   "correctAnswer": "2 Hz",
+   "hint": "A closed pipe supports only odd harmonics; find the third harmonic frequency before comparing with the fork.",
+   "explanation": "Step 1: Fundamental frequency of a closed pipe f₁ = v/(4L) = 340/(4×0.85) = 100 Hz. Step 2: The third harmonic is 3f₁ = 300 Hz. Step 3: Beat frequency = |302 − 300| = 2 Hz. Common mistake: Using v/(2L) as for an open pipe, or allowing even harmonics in a closed pipe.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_026",
+   "subject": "Physics",
+   "topic": "Electromagnetic Induction and Alternating Currents",
+   "year": 2026,
+   "question": "A series LCR circuit has R = 40 Ω, inductive reactance 70 Ω and capacitive reactance 40 Ω, and is connected to a 200 V (rms) AC source. The average power dissipated in the circuit is:",
+   "options": [
+    "640 W",
+    "1000 W",
+    "800 W",
+    "400 W"
+   ],
+   "correctAnswer": "640 W",
+   "hint": "Find the impedance and rms current first; only the resistor dissipates average power.",
+   "explanation": "Step 1: Net reactance = 70 − 40 = 30 Ω, so impedance Z = √(40² + 30²) = 50 Ω. Step 2: I_rms = 200/50 = 4 A. Step 3: Average power = I_rms²R = 16×40 = 640 W. Common mistake: Using P = V_rms I_rms = 800 W, which ignores the power factor R/Z = 0.8.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_027",
+   "subject": "Physics",
+   "topic": "Kinematics",
+   "year": 2026,
+   "question": "A projectile is launched so that its horizontal range is exactly twice its maximum height. Neglecting air resistance, tan θ, where θ is the angle of projection with the horizontal, equals:",
+   "options": [
+    "1",
+    "4",
+    "2",
+    "1/2"
+   ],
+   "correctAnswer": "2",
+   "hint": "Write range and maximum height in terms of launch speed and θ, then take their ratio.",
+   "explanation": "Step 1: Range R = u²sin2θ/g and maximum height H = u²sin²θ/(2g). Step 2: Their ratio R/H = 4/tan θ. Step 3: Setting R/H = 2 gives tan θ = 2. Common mistake: Using R/H = tan θ or similar from memory instead of deriving the ratio.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_028",
+   "subject": "Physics",
+   "topic": "Work, Energy and Power",
+   "year": 2026,
+   "question": "A spring of force constant 400 N/m is compressed by 0.20 m and used to launch a ball of mass 0.50 kg vertically upward. Neglecting air resistance and taking g = 10 m/s², the maximum height reached by the ball above its release point is:",
+   "options": [
+    "0.8 m",
+    "1.6 m",
+    "3.2 m",
+    "0.4 m"
+   ],
+   "correctAnswer": "1.6 m",
+   "hint": "Convert the elastic potential energy of the compressed spring into gravitational potential energy.",
+   "explanation": "Step 1: Elastic potential energy = (1/2)kx² = (1/2)(400)(0.20)² = 8 J. Step 2: At maximum height this becomes mgh = 0.50×10×h = 5h. Step 3: h = 8/5 = 1.6 m. Common mistake: Using kx² without the factor 1/2, which doubles the height.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_029",
+   "subject": "Physics",
+   "topic": "Thermodynamics",
+   "year": 2026,
+   "question": "One mole of a monoatomic ideal gas undergoes a process in which pressure is directly proportional to volume. The volume doubles from an initial state with p₁ = 1.0×10⁵ Pa and V₁ = 0.010 m³. The heat absorbed by the gas in the process is:",
+   "options": [
+    "1500 J",
+    "6000 J",
+    "4500 J",
+    "3000 J"
+   ],
+   "correctAnswer": "6000 J",
+   "hint": "Find work from the p–V graph area, internal energy change from the change in pV, then apply the first law.",
+   "explanation": "Step 1: Since p ∝ V, doubling V doubles p, so p₂V₂ = 4p₁V₁ = 4000 J while p₁V₁ = 1000 J. Step 2: Work done by the gas is the area under the straight p–V line, W = (1/2)(p₂V₂ − p₁V₁) = 1500 J. Step 3: For a monoatomic gas ΔU = (3/2)Δ(pV) = (3/2)(3000) = 4500 J. Step 4: Heat absorbed Q = ΔU + W = 6000 J. Common mistake: Treating the process as isothermal or adiabatic instead of using p ∝ V to find the final state.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
+  },
+  {
+   "id": "daily_20261231_phy_030",
+   "subject": "Physics",
+   "topic": "Current Electricity",
+   "year": 2026,
+   "question": "A 10 V battery of negligible internal resistance is connected in series with resistors of 100 Ω and 400 Ω. A voltmeter of resistance 400 Ω is connected across the 400 Ω resistor to measure its voltage. The voltmeter reading is approximately:",
+   "options": [
+    "8.0 V",
+    "5.0 V",
+    "10 V",
+    "6.7 V"
+   ],
+   "correctAnswer": "6.7 V",
+   "hint": "The voltmeter is in parallel with the 400 Ω resistor, so it changes the circuit it is measuring.",
+   "explanation": "Step 1: The voltmeter (400 Ω) in parallel with the 400 Ω resistor gives an equivalent resistance of 200 Ω. Step 2: Total circuit resistance = 100 + 200 = 300 Ω, so the current from the battery is 10/300 A. Step 3: Voltmeter reading = current × 200 Ω = 2000/300 ≈ 6.7 V. Common mistake: Ignoring the voltmeter's own resistance and reporting the unloaded value 8.0 V.",
+   "syllabus": "jee-main-2026",
+   "source": "daily-2026-12-31"
   }
  ],
  "2024": [
