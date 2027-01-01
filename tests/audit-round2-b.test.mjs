@@ -163,13 +163,13 @@ test('wellness/cosmicfocus: nested main ek, hero chips role group', () => {
   assert.match(cosmic, /heroChips\} role="group" aria-label="Current sound status"/);
 });
 
-test('index: apni meta description, JSON-LD, 1284, decorative svg aria-hidden', () => {
+test('index: apni meta description, JSON-LD, 1384, decorative svg aria-hidden', () => {
   const src = read('pages/index.js');
-  assert.match(src, /name="description"[\s\S]*?1284 checked questions/);
+  assert.match(src, /name="description"[\s\S]*?1384 checked questions/);
   assert.match(src, /application\/ld\+json/);
   assert.match(src, /'@type': 'WebSite'/);
   assert.match(src, /'@type': 'SoftwareApplication'/);
-  assert.match(src, />1284</);
+  assert.match(src, />1384</);
   const svgs = src.match(/<svg [^>]*>/g) || [];
   assert.ok(svgs.length >= 6);
   for (const svg of svgs) assert.match(svg, /aria-hidden="true"/, svg);
