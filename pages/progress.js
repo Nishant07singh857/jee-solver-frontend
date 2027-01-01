@@ -43,9 +43,9 @@ const ProgressPage = () => {
         accuracy: 0
     });
     const [subjectPerformance, setSubjectPerformance] = useState([
-        { name: 'Physics', accuracy: 0, color: '#2563EB' },
-        { name: 'Chemistry', accuracy: 0, color: '#22c55e' },
-        { name: 'Maths', accuracy: 0, color: '#f97316' },
+        { name: 'Physics', accuracy: 0, attempts: 0, color: '#2563EB' },
+        { name: 'Chemistry', accuracy: 0, attempts: 0, color: '#22c55e' },
+        { name: 'Maths', accuracy: 0, attempts: 0, color: '#f97316' },
     ]);
     const [topicHeatmapData, setTopicHeatmapData] = useState({
         Physics: [],
@@ -186,23 +186,27 @@ const ProgressPage = () => {
                     name: 'Physics', 
                     accuracy: subjectStats.Physics.total > 0 ? 
                         Math.round((subjectStats.Physics.correct / subjectStats.Physics.total) * 100) : 0,
-                    color: '#2563EB' 
+                    attempts: subjectStats.Physics.total,
+                    color: '#2563EB'
                 },
                 { 
                     name: 'Chemistry', 
                     accuracy: subjectStats.Chemistry.total > 0 ? 
                         Math.round((subjectStats.Chemistry.correct / subjectStats.Chemistry.total) * 100) : 0,
-                    color: '#22c55e' 
+                    attempts: subjectStats.Chemistry.total,
+                    color: '#22c55e'
                 },
                 {
                     name: 'Maths',
                     accuracy: subjectStats.Maths.total > 0 ?
                         Math.round((subjectStats.Maths.correct / subjectStats.Maths.total) * 100) : 0,
+                    attempts: subjectStats.Maths.total,
                     color: '#f97316'
                 },
                 ...(subjectStats.General.total > 0 ? [{
                     name: 'General',
                     accuracy: Math.round((subjectStats.General.correct / subjectStats.General.total) * 100),
+                    attempts: subjectStats.General.total,
                     color: 'var(--app-muted)'
                 }] : []),
             ];
@@ -1008,7 +1012,10 @@ const ProgressPage = () => {
                                 <BarChart2 className="text-[var(--app-amber-text)] w-5 h-5 sm:w-7 sm:h-7" />
                                 Subject performance (recent quizzes)
                             </h2>
-                            {subjectPerformance.some(subject => subject.accuracy > 0) ? (
+                             {/* 0% accuracy bhi asal data hai — gate attempts par hai,
+                                warna saare galat wale student ko 'No subject data yet'
+                                dikhta tha jabki topic data neeche maujood tha. */}
+                            {subjectPerformance.some(subject => (subject.attempts || 0) > 0) ? (
                                 <div className="trend-chart">
                                     <SubjectPerformanceChart data={subjectPerformance} />
                                 </div>
