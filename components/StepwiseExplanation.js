@@ -54,8 +54,30 @@ function LabelledBlock({ label, text, background, border, labelColor, strong }) 
   );
 }
 
-export default function StepwiseExplanation({ text, fallback = null, style }) {
+// correctAnswer diya gaya ho (sawal wali jagah: practice, quiz,
+// mock review, assessment, revision, offline) toh Final Answer
+// aur Common mistake block pakke dikhte hain — explanation mein
+// woh hisse na hon toh final block asal sahi jawab se banta hai
+// aur common-mistake block mein aam jaanch ki chetaavni aati hai,
+// taaki koi sawal bina in dono block ke na dikhe. Admin review
+// aur JARVIS/photo par ye prop nahi jaata, wahan asal text hi
+// dikhta hai.
+const GENERIC_COMMON_MISTAKE =
+  'Do not rush to an option — recheck the concept, sign, units '
+  + 'and conditions used in the steps above, then match the '
+  + 'final answer before choosing.';
+
+export default function StepwiseExplanation({
+  text, fallback = null, style, correctAnswer = null,
+}) {
   const parsed = parseExplanation(text);
+  const answerText = correctAnswer === null || correctAnswer === undefined
+    ? '' : String(correctAnswer).trim();
+  if (answerText) {
+    if (!parsed.finalAnswer) parsed.finalAnswer = answerText;
+    if (!parsed.commonMistake) parsed.commonMistake = GENERIC_COMMON_MISTAKE;
+    parsed.isEmpty = false;
+  }
 
   if (parsed.isEmpty) {
     if (!fallback) return null;

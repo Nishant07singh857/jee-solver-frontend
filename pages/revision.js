@@ -718,7 +718,7 @@ const RevisionPage = () => {
                                                 {mistake.explanation && (
                                                     <div className="mistake-explanation">
                                                         <Lightbulb size={14} style={{ color: 'var(--app-amber-text)', flexShrink: 0, marginTop: 4 }} aria-hidden="true" />
-                                                        <StepwiseExplanation text={mistake.explanation} style={{ flex: 1 }} />
+                                                        <StepwiseExplanation text={mistake.explanation} correctAnswer={mistake.correctAnswer} style={{ flex: 1 }} />
                                                     </div>
                                                 )}
 

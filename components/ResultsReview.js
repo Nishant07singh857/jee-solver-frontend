@@ -243,6 +243,7 @@ export function QuestionReviewCard({ entry, onChooseReason, reasonBusy, reasonEr
         <p style={{ margin: '0 0 8px' }}><strong>Solution:</strong></p>
         <StepwiseExplanation
           text={entry.explanation}
+          correctAnswer={entry.correctAnswer}
           fallback="Solution is not available for this question yet."
         />
       </div>
