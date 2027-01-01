@@ -58,7 +58,7 @@ const OFFLINE_MOBILE_CSS = `
 const OfflineQuizPage = () => {
     const router = useRouter();
     const [step, setStep] = useState('select'); // select | select_sets | quiz | result
-    // Sirf bundled local bank (662 sawal, teeno subject). Pehle ye page
+    // Sirf bundled local bank (762 sawal, teeno subject). Pehle ye page
     // Firestore `questions` collection padhta tha, lekin rules use
     // server-only rakhte hain (answer key wahan hai) — production mein
     // woh fetch hamesha permission-denied hota tha. Ab koi jhootha
@@ -468,7 +468,7 @@ const OfflineQuizPage = () => {
                             <strong style={{ color: 'var(--app-amber-text)', fontSize: '1rem' }}>Solution</strong>
                         </div>
                         <div className="offline-explanation" style={{ fontSize: '0.95rem' }}>
-                            <StepwiseExplanation text={q.explanation} />
+                            <StepwiseExplanation text={q.explanation} correctAnswer={q.correctAnswer} />
                         </div>
                     </div>
                 )}

@@ -415,7 +415,7 @@ export default function AssessmentPage() {
                         {r.explanation && (
                           <div style={{ marginTop: 8 }}>
                             <p style={{ margin: '0 0 8px', fontWeight: 700, color: 'var(--app-ink)' }}>Solution:</p>
-                            <StepwiseExplanation text={r.explanation} />
+                            <StepwiseExplanation text={r.explanation} correctAnswer={r.correctAnswer || opts[r.correctIndex]} />
                           </div>
                         )}
                       </li>

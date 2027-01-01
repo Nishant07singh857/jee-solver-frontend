@@ -1201,6 +1201,7 @@ const QuizPage = () => {
                                     <p style={{ margin: '0 0 8px' }}><strong>Solution:</strong></p>
                                     <StepwiseExplanation
                                         text={expl}
+                                        correctAnswer={r.correctAnswer || currentQuestion.options?.[r.correctIndex] || currentQuestion.correctAnswer}
                                         fallback="Solution is not available for this question yet."
                                     />
                                 </div>
@@ -1224,6 +1225,7 @@ const QuizPage = () => {
                                 <div className="explanation-content">
                                     <StepwiseExplanation
                                         text={expl}
+                                        correctAnswer={r?.correctAnswer || currentQuestion.options?.[r?.correctIndex] || currentQuestion.correctAnswer}
                                         fallback="Explanation is not available for this question yet."
                                     />
                                 </div>

@@ -190,3 +190,59 @@ test('admin: form mein format saaf, bina format submit par field ke paas error',
   assert.match(form, /Given, Concept\/Formula, Step 1, Step 2/);
   assert.doesNotMatch(form, /<form|onSubmit/);
 });
+
+test('parse: pool ke Hinglish markers — Aam galti aur Sahi jawab alag block', () => {
+  const parsed = parseExplanation(
+    'Step 1: Optical path (mu-1)t badh jata hai. '
+    + 'Step 2: Shift Delta y = (D/d)(mu-1)t = 6 mm. '
+    + 'Aam galti: lambda ko formula mein ghusana ya fringe width ko hi shift samajh lena. '
+    + 'Sahi jawab option 3 hai: 6 mm.'
+  );
+  assert.equal(parsed.steps.length, 2);
+  assert.match(parsed.commonMistake, /lambda ko formula/);
+  assert.match(parsed.finalAnswer, /6 mm/);
+
+  const variant = parseExplanation(
+    'Step 1: det(2A) = 8 x 5 = 40. Aam galtiyaan: sirf ek 2 bahar nikaalna. '
+    + 'Sahi option: 40.'
+  );
+  assert.match(variant.commonMistake, /sirf ek 2/);
+  assert.match(variant.finalAnswer, /40/);
+
+  const dhyan = parseExplanation(
+    'Step 1: Order n = 3 hai. Dhyan do, order usi matrix ka lena hai jiska adjoint hai.'
+  );
+  assert.match(dhyan.commonMistake, /order usi matrix/);
+});
+
+test('bank: har offline sawal ki explanation mein Final answer aur Common mistake parse hota hai', () => {
+  let total = 0;
+  for (const file of ['physicsQuestions.json', 'chemistryQuestions.json', 'mathsQuestions.json']) {
+    const data = JSON.parse(read(`data/${file}`));
+    for (const questions of Object.values(data)) {
+      for (const q of questions) {
+        total += 1;
+        const parsed = parseExplanation(q.explanation);
+        assert.ok(parsed.steps.length >= 2, `${q.id}: steps`);
+        assert.ok(parsed.finalAnswer, `${q.id}: final answer block`);
+        assert.ok(parsed.commonMistake, `${q.id}: common mistake block`);
+      }
+    }
+  }
+  assert.ok(total >= 700, `bank total ${total}`);
+});
+
+test('wiring: sawal wali har jagah correctAnswer jaata hai taaki dono block pakke dikhein', () => {
+  for (const site of [
+    'pages/quiz.js', 'components/ResultsReview.js', 'pages/assessment.js',
+    'pages/revision.js', 'pages/offline-quiz.js',
+  ]) {
+    assert.match(read(site), /correctAnswer=/, site);
+  }
+  const component = read('components/StepwiseExplanation.js');
+  assert.match(component, /GENERIC_COMMON_MISTAKE/);
+  assert.match(component, /if \(!parsed\.finalAnswer\) parsed\.finalAnswer = answerText/);
+  assert.match(component, /if \(!parsed\.commonMistake\) parsed\.commonMistake = GENERIC_COMMON_MISTAKE/);
+  // Admin review mein asal text hi dikhe, nakli block nahi.
+  assert.doesNotMatch(read('pages/admin.js'), /<StepwiseExplanation[^>]*correctAnswer=/);
+});
