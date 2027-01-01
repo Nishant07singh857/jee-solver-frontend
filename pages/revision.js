@@ -977,11 +977,11 @@ const RevisionPage = () => {
                             <div className="performance-card">
                                 <div className="card-header">
                                     <BarChart3 size={20} />
-                                    <h2>Subject performance</h2>
+                                    <h2>Weak subjects (below 70%)</h2>
                                 </div>
                                 <div className="subjects-list">
-                                    {weakSubjects.length > 0 ? (
-                                        weakSubjects.map((subject, idx) => {
+                                    {weakSubjects.filter(s => s.strength < 70).length > 0 ? (
+                                        weakSubjects.filter(s => s.strength < 70).map((subject, idx) => {
                                             const strength = subject.strength;
                                             let statusClass = 'critical';
                                             if (strength >= 60) statusClass = 'good';
@@ -1020,7 +1020,9 @@ const RevisionPage = () => {
                                         })
                                     ) : (
                                         <div className="no-data">
-                                            <p>Complete a few quizzes and your subject performance will appear here.</p>
+                                            <p>{weakSubjects.length > 0
+                                                ? 'No weak subjects right now — every subject you have practised is at 70% or above. Keep it up!'
+                                                : 'Complete a few quizzes and your weak subjects will appear here.'}</p>
                                             <button type="button" onClick={goToQuiz} className="primary-btn small">
                                                 Start practising
                                             </button>

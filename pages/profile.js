@@ -55,6 +55,9 @@ const ProfilePage = () => {
     // Load fail ho toh default goal ko asal saved goal mat dikhao:
     // goalLoaded false = number bharosa layak nahi, retry dikhao.
     const [goalLoaded, setGoalLoaded] = useState(false);
+    // Load chalte waqt 'Could not load' / dash nahi dikhna chahiye —
+    // woh sirf asal fail par. Tab tak saaf loading state.
+    const [profileLoading, setProfileLoading] = useState(true);
     const [profileLoadError, setProfileLoadError] = useState('');
     const [retryingProfile, setRetryingProfile] = useState(false);
     const [nameInput, setNameInput] = useState('');
@@ -74,6 +77,7 @@ const ProfilePage = () => {
     const [stats, setStats] = useState({ coins: null, streak: null, solved: null, accuracy: null });
 
     const loadProfile = useCallback(async (currentUser) => {
+        setProfileLoading(true);
         setProfileLoadError('');
         try {
             const snap = await getDoc(doc(db, 'users', currentUser.uid));
@@ -112,6 +116,8 @@ const ProfilePage = () => {
             console.error('Profile load failed:', err);
             setGoalLoaded(false);
             setProfileLoadError('Your saved profile details could not load, so your daily goal is not shown as a saved value below. Check your connection and try again.');
+        } finally {
+            setProfileLoading(false);
         }
     }, []);
 
@@ -387,7 +393,7 @@ const ProfilePage = () => {
                                         <Icon size={21} aria-hidden="true" />
                                     </span>
                                     <span className="pf-stat-body">
-                                        <span className="pf-stat-value">{value === null ? '—' : value}</span>
+                                        <span className="pf-stat-value">{profileLoading ? '…' : value === null ? '—' : value}</span>
                                         <span className="pf-stat-label">{label}</span>
                                     </span>
                                 </div>
@@ -527,13 +533,13 @@ const ProfilePage = () => {
                                     ) : (
                                         <>
                                             <p className="pf-row-label">Daily study goal</p>
-                                            <p className="pf-row-value">{goalLoaded ? `${dailyGoal} questions a day` : 'Could not load — use Try again below'}</p>
+                                            <p className="pf-row-value">{profileLoading ? 'Loading…' : goalLoaded ? `${dailyGoal} questions a day` : 'Could not load — use Try again below'}</p>
                                         </>
                                     )}
                                 </div>
                             </div>
 
-                            {profileLoadError && (
+                            {!profileLoading && profileLoadError && (
                                 <div role="alert" className="pf-note pf-note-alert">
                                     <p>{profileLoadError}</p>
                                     <button type="button" onClick={retryProfileLoad} disabled={retryingProfile} aria-busy={retryingProfile} className="pf-text-btn" style={{ minHeight: 44 }}>
