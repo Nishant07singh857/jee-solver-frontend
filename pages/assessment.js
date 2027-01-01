@@ -11,6 +11,7 @@ import { getCurrentUid } from '../lib/sessionCleanup';
 import { apiErrorMessage } from '../lib/backendError';
 import { toast } from '../lib/toast';
 import PageHeader from '../components/PageHeader';
+import StepwiseExplanation from '../components/StepwiseExplanation';
 
 // P3: assessment asal hai, bank ke balanced sample par server-scored.
 // Contract (backend assessment.py se field-by-field milaya gaya,
@@ -411,7 +412,12 @@ export default function AssessmentPage() {
                         <p style={{ margin: '0 0 4px', color: 'var(--app-text)' }}>Your answer: {fmt(r.selectedIndex)}</p>
                         <p style={{ margin: '0 0 4px', color: 'var(--app-teal)' }}>Correct answer: {r.correctIndex !== undefined && r.correctIndex !== null ? fmt(r.correctIndex) : r.correctAnswer}</p>
                         {r.hint && <p style={{ margin: '0 0 4px', color: 'var(--app-muted)', lineHeight: 1.6 }}>Hint: {r.hint}</p>}
-                        {r.explanation && <p style={{ margin: 0, color: 'var(--app-muted)', lineHeight: 1.6 }}>{r.explanation}</p>}
+                        {r.explanation && (
+                          <div style={{ marginTop: 8 }}>
+                            <p style={{ margin: '0 0 8px', fontWeight: 700, color: 'var(--app-ink)' }}>Solution:</p>
+                            <StepwiseExplanation text={r.explanation} />
+                          </div>
+                        )}
                       </li>
                     );
                   })}

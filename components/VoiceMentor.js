@@ -5,6 +5,7 @@ import { API_BASE_URL } from '../lib/config';
 import { gsap } from 'gsap';
 import { useUnlocks } from '../lib/useUnlocks';
 import { apiErrorMessage } from '../lib/backendError';
+import StepwiseExplanation from './StepwiseExplanation';
 
 
 const VoiceMentor = () => {
@@ -322,8 +323,8 @@ const VoiceMentor = () => {
                     </div>
 
                     <div role="status" aria-live="polite" style={{
-                        minHeight: '80px', 
-                        maxHeight: '120px', 
+                        minHeight: '80px',
+                        maxHeight: 'min(42vh, 320px)',
                         overflowY: 'auto', 
                         background: 'var(--app-card-2)', 
                         borderRadius: '12px', 
@@ -336,7 +337,7 @@ const VoiceMentor = () => {
                         ) : isProcessing ? (
                             <p style={{ fontStyle: 'italic', color: 'var(--app-amber-text)' }}>Analyzing your query...</p>
                         ) : aiResponse ? (
-                            <p>{aiResponse}</p>
+                            <StepwiseExplanation text={aiResponse} />
                         ) : (
                             <p style={{ color: 'var(--app-muted)' }}>Tap the orb and ask a question like &quot;Explain rotational mechanics&quot;, or type it below. Either way works.</p>
                         )}

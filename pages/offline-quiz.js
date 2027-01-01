@@ -10,6 +10,7 @@ import { apiPost } from '../lib/apiAuth';
 import { API_BASE_URL } from '../lib/config';
 import { buildOfflineResultPayload, newAttemptId } from '../lib/quizResultRecord';
 import PageHeader from '../components/PageHeader';
+import StepwiseExplanation from '../components/StepwiseExplanation';
 
 // Flatten local JSON questions as fallback
 const getLocalFallback = () => [physicsQuestions, chemistryQuestions, mathsQuestions]
@@ -466,10 +467,8 @@ const OfflineQuizPage = () => {
                             <BookOpen size={18} style={{ color: 'var(--app-amber-text)' }} />
                             <strong style={{ color: 'var(--app-amber-text)', fontSize: '1rem' }}>Solution</strong>
                         </div>
-                        <div className="offline-explanation" style={{ color: 'var(--app-text)', lineHeight: 1.75, fontSize: '0.95rem' }}>
-                            {q.explanation.split('\n').map((line, i) => (
-                                <p key={i} style={{ margin: '0.25rem 0' }}>{line}</p>
-                            ))}
+                        <div className="offline-explanation" style={{ fontSize: '0.95rem' }}>
+                            <StepwiseExplanation text={q.explanation} />
                         </div>
                     </div>
                 )}

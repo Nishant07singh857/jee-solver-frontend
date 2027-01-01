@@ -12,6 +12,7 @@ import { apiErrorMessage } from '../lib/backendError';
 import { API_BASE_URL } from '../lib/config';
 import { useAuthGuard, isAuthReady } from '../lib/useAuthGuard';
 import PageHeader from './PageHeader';
+import StepwiseExplanation from './StepwiseExplanation';
 import {
     validatePhotoFile, validatePhotoDimensions, PHOTO_ACCEPT, responseErrorMessage,
 } from '../lib/photoValidation';
@@ -500,7 +501,7 @@ const PhotoUploadSolver = ({
                                     </div>
                                     <div className="solution-content">
                                         <div className="solution-text">
-                                            {solution}
+                                            <StepwiseExplanation text={solution} />
                                         </div>
                                     </div>
                                     <div className="solution-footer">
@@ -998,7 +999,6 @@ const PhotoUploadSolver = ({
                     color: var(--app-ink);
                     line-height: 1.8;
                     font-size: 0.95rem;
-                    white-space: pre-wrap;
                     overflow-wrap: anywhere;
                     min-width: 0;
                 }

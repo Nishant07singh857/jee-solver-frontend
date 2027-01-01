@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false, loading: () => <p role="status" style={{ color: 'var(--app-text)', padding: 16 }}>Loading rough pad…</p> });
 import { apiPost } from '../lib/apiAuth';
 import { toast } from '../lib/toast';
-import { sanitizeHtml } from '../lib/sanitize';
+import StepwiseExplanation from '../components/StepwiseExplanation';
 import { API_BASE_URL } from '../lib/config';
 // Firestore lazy hai: quiz first-load mein Firebase chunk nahi
 // aata; bookmarks/mistake-bank/result-save par load hota hai.
@@ -1197,10 +1197,13 @@ const QuizPage = () => {
                                 <p style={{ margin: '0 0 6px', fontWeight: 800, fontSize: '1.05rem', color: 'var(--app-ink)' }}>
                                     {r.isCorrect ? '✓ Correct!' : `✗ Not quite — correct answer: ${r.correctAnswer || currentQuestion.options?.[r.correctIndex] || ''}`}
                                 </p>
-                                <p style={{ margin: 0, color: 'var(--app-ink)', lineHeight: 1.7 }}>
-                                    <strong>Solution:</strong>{' '}
-                                    {expl ? expl.replace(/\*\*/g, '') : 'Solution is not available for this question yet.'}
-                                </p>
+                                <div style={{ color: 'var(--app-ink)' }}>
+                                    <p style={{ margin: '0 0 8px' }}><strong>Solution:</strong></p>
+                                    <StepwiseExplanation
+                                        text={expl}
+                                        fallback="Solution is not available for this question yet."
+                                    />
+                                </div>
                             </div>
                         );
                     })()}
@@ -1218,12 +1221,12 @@ const QuizPage = () => {
                                         ✗ Correct answer: {r?.correctAnswer || currentQuestion.options?.[r?.correctIndex] || currentQuestion.correctAnswer || ''}
                                     </p>
                                 )}
-                                <div
-                                    className="explanation-content"
-                                    dangerouslySetInnerHTML={{
-                                        __html: sanitizeHtml(expl ? expl.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br />') : 'Explanation is not available for this question yet.')
-                                    }}
-                                />
+                                <div className="explanation-content">
+                                    <StepwiseExplanation
+                                        text={expl}
+                                        fallback="Explanation is not available for this question yet."
+                                    />
+                                </div>
                             </>
                         );
                     })()}

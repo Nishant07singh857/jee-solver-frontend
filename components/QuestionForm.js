@@ -13,6 +13,13 @@ const QuestionForm = () => (
       and approval. Use <strong>Browse Questions</strong> to see the
       current bank, or <strong>Practice</strong> to attempt them.
     </p>
+    <p style={{ color: 'var(--app-muted)' }}>
+      When new questions are added through the admin import, every
+      explanation must be in proper step-wise detail, in this order:
+      <strong> Given, Concept/Formula, Step 1, Step 2 and further steps,
+      Final answer, Common mistake.</strong> An explanation without this
+      format is rejected with a clear error next to the field.
+    </p>
   </div>
 );
 
