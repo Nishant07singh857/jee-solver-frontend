@@ -215,6 +215,34 @@ test('parse: pool ke Hinglish markers — Aam galti aur Sahi jawab alag block', 
   assert.match(dhyan.commonMistake, /order usi matrix/);
 });
 
+test('parse: Aam galti beech-step mein ghule nahi — comma, bracket, dash, hai ki', () => {
+  // Live check wala asal fail: Physics Quick Quiz ke work-function
+  // sawal mein steps 1-6 dikhe, lekin "Aam galti:" aakhri step ke
+  // andar ghula raha aur Final Answer / Common mistake block
+  // dikhe hi nahi. Pakke markers ab kisi bhi seema par alag
+  // block bante hain.
+  const comma = parseExplanation(
+    'Step 1: E = hc/lambda = 6.2 eV. Step 2: Kmax = E - phi. '
+    + 'Step 6: Kmax = 2.2 eV, Aam galti: work function ghatana bhool jaate hain.'
+  );
+  assert.equal(comma.steps.length, 3);
+  assert.doesNotMatch(comma.steps[2], /Aam galti/);
+  assert.match(comma.commonMistake, /work function ghatana/);
+
+  const bracket = parseExplanation(
+    'Step 1: E = 6.2 eV. Step 6: Kmax = 2.2 eV (Aam galti: phi nahi ghataya)'
+  );
+  assert.doesNotMatch(bracket.steps[1], /Aam galti|\(/);
+  assert.match(bracket.commonMistake, /phi nahi ghataya/);
+
+  const haiKi = parseExplanation(
+    'Step 1: E = 6.2 eV. Step 6: jawab 2.2 eV hai Aam galti hai ki '
+    + 'student photon energy ko hi Kmax maan leta hai, final answer: 2.2 eV'
+  );
+  assert.match(haiKi.commonMistake, /photon energy/);
+  assert.match(haiKi.finalAnswer, /2\.2 eV/);
+});
+
 test('bank: har offline sawal ki explanation mein Final answer aur Common mistake parse hota hai', () => {
   let total = 0;
   for (const file of ['physicsQuestions.json', 'chemistryQuestions.json', 'mathsQuestions.json']) {
