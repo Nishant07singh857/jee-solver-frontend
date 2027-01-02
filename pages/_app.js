@@ -161,12 +161,12 @@ function MyApp({ Component, pageProps }) {
             <meta property="og:type" content="website" />
             <meta property="og:site_name" content="JEE Solver" />
             <meta property="og:title" content="JEE Solver — JEE Mains practice, mocks and photo doubt solving" />
-            <meta property="og:description" content="Practice Physics, Chemistry and Maths with 1384 checked JEE Mains questions, server-scored mocks, photo doubt solving and honest progress tracking." />
+            <meta property="og:description" content="Practice Physics, Chemistry and Maths with 1484 checked JEE Mains questions, server-scored mocks, photo doubt solving and honest progress tracking." />
             <meta property="og:url" content={`${siteOrigin}${router.pathname === '/' ? '/' : router.pathname}`} />
             <meta property="og:image" content={`${siteOrigin}/hero-illustration.jpeg`} />
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content="JEE Solver — JEE Mains practice, mocks and photo doubt solving" />
-            <meta name="twitter:description" content="Practice Physics, Chemistry and Maths with 1384 checked JEE Mains questions, server-scored mocks, photo doubt solving and honest progress tracking." />
+            <meta name="twitter:description" content="Practice Physics, Chemistry and Maths with 1484 checked JEE Mains questions, server-scored mocks, photo doubt solving and honest progress tracking." />
             <meta name="twitter:image" content={`${siteOrigin}/hero-illustration.jpeg`} />
           </>
         )}
