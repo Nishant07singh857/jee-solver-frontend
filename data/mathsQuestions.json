@@ -4175,6 +4175,636 @@
       "explanation": "Given: sin(theta) + sin^2(theta) = 1.\nConcept/Formula: cos^2(theta) = 1 - sin^2(theta), and from the given equation 1 - sin^2(theta) = sin(theta).\nStep 1: cos^2(theta) = 1 - sin^2(theta) = sin(theta), using sin(theta) = 1 - sin^2(theta) from the given equation.\nStep 2: cos^4(theta) = [cos^2(theta)]^2 = sin^2(theta).\nStep 3: cos^2(theta) + cos^4(theta) = sin(theta) + sin^2(theta) = 1 by the given equation.\nFinal answer: 1\nCommon mistake: Trying to solve for theta first, or writing cos^4(theta) = 1 - sin^4(theta).",
       "syllabus": "jee-main-2026",
       "source": "daily-2027-01-01"
+    },
+    {
+      "id": "daily_20270102_math_001",
+      "subject": "Maths",
+      "topic": "Sets, Relations and Functions",
+      "year": 2026,
+      "question": "The number of onto functions f from {1, 2, 3, 4, 5} to {1, 2, 3} such that f(1) is not equal to f(2) is",
+      "options": [
+        "150",
+        "114",
+        "96",
+        "120"
+      ],
+      "correctAnswer": "114",
+      "hint": "Count all onto functions and subtract those with f(1) = f(2).",
+      "explanation": "Given: f maps a 5-element set onto a 3-element set, with f(1) != f(2).\nConcept/Formula: Onto functions from m elements to n elements = n! S(m, n), where S is a Stirling number of the second kind.\nStep 1: All onto functions = 3! x S(5, 3) = 6 x 25 = 150.\nStep 2: If f(1) = f(2), merge 1 and 2 into one element, giving onto functions from 4 elements to 3 elements: 3! x S(4, 3) = 6 x 6 = 36.\nStep 3: Required number = 150 - 36 = 114.\nFinal answer: 114\nCommon mistake: Forgetting to subtract the cases where f(1) = f(2), or merging them but still counting 5 domain elements.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_002",
+      "subject": "Maths",
+      "topic": "Sets, Relations and Functions",
+      "year": 2026,
+      "question": "The fundamental period of f(x) = |sin x| + |cos x| is",
+      "options": [
+        "pi/4",
+        "pi",
+        "pi/2",
+        "2pi"
+      ],
+      "correctAnswer": "pi/2",
+      "hint": "Check how sin and cos swap under a shift of pi/2.",
+      "explanation": "Given: f(x) = |sin x| + |cos x| for real x.\nConcept/Formula: The fundamental period is the smallest positive T with f(x + T) = f(x) for all x.\nStep 1: f(x + pi/2) = |sin(x + pi/2)| + |cos(x + pi/2)| = |cos x| + |-sin x| = |cos x| + |sin x| = f(x), so pi/2 is a period.\nStep 2: Any smaller candidate fails; for example f(0) = 1 while f(pi/4) = sqrt(2), and in fact f attains its minimum 1 exactly at multiples of pi/2, so no period smaller than pi/2 can work.\nStep 3: Hence the smallest positive period is pi/2.\nFinal answer: pi/2\nCommon mistake: Taking the period of |sin x| alone, which is pi, and missing that the two terms swap after pi/2.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_003",
+      "subject": "Maths",
+      "topic": "Sets, Relations and Functions",
+      "year": 2026,
+      "question": "Let A = {x in Z : x^2 < 50} and B = {x in Z : |x - 3| <= 4}. Then the number of elements in the symmetric difference A triangle B is",
+      "options": [
+        "6",
+        "9",
+        "12",
+        "15"
+      ],
+      "correctAnswer": "6",
+      "hint": "List both sets of integers explicitly first.",
+      "explanation": "Given: A = {x in Z : x^2 < 50} and B = {x in Z : |x - 3| <= 4}.\nConcept/Formula: A triangle B = (A - B) union (B - A), the elements in exactly one of the sets.\nStep 1: x^2 < 50 gives -7 <= x <= 7, so A = {-7, -6, ..., 7} with 15 elements.\nStep 2: |x - 3| <= 4 gives -1 <= x <= 7, so B = {-1, 0, ..., 7} with 9 elements.\nStep 3: B is contained in A, so A triangle B = A - B = {-7, -6, -5, -4, -3, -2}, which has 6 elements.\nFinal answer: 6\nCommon mistake: Including x = -8 or 8 in A even though 64 is not less than 50, or counting the common elements as well.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_004",
+      "subject": "Maths",
+      "topic": "Complex Numbers and Quadratic Equations",
+      "year": 2026,
+      "question": "If alpha and beta are the roots of z^2 - 2z + 2 = 0, then alpha^10 + beta^10 equals",
+      "options": [
+        "64",
+        "32i",
+        "-64",
+        "0"
+      ],
+      "correctAnswer": "0",
+      "hint": "Write the roots in polar form; they are conjugates with modulus sqrt(2).",
+      "explanation": "Given: alpha and beta are the roots of z^2 - 2z + 2 = 0.\nConcept/Formula: For conjugate roots, alpha^10 + beta^10 = 2 Re(alpha^10).\nStep 1: By the quadratic formula, z = [2 +- sqrt(4 - 8)]/2 = 1 +- i, so alpha = 1 + i and beta = 1 - i.\nStep 2: (1 + i)^2 = 2i, so (1 + i)^10 = ((1 + i)^2)^5 = (2i)^5 = 32 i^5 = 32i.\nStep 3: Similarly (1 - i)^10 = -32i, the conjugate of 32i.\nStep 4: alpha^10 + beta^10 = 32i - 32i = 0.\nFinal answer: 0\nCommon mistake: Computing only alpha^10 and reporting 32i, forgetting the conjugate root contributes -32i.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_005",
+      "subject": "Maths",
+      "topic": "Complex Numbers and Quadratic Equations",
+      "year": 2026,
+      "question": "Both roots of the equation x^2 - 2a x + (a^2 - 1) = 0 lie strictly between -2 and 4 if and only if a belongs to",
+      "options": [
+        "(0, 3)",
+        "(-3, 1)",
+        "(-1, 3)",
+        "(-2, 4)"
+      ],
+      "correctAnswer": "(-1, 3)",
+      "hint": "Factorise the quadratic; the roots are simple expressions in a.",
+      "explanation": "Given: x^2 - 2a x + (a^2 - 1) = 0, and both roots must lie in (-2, 4).\nConcept/Formula: x^2 - 2a x + a^2 - 1 = (x - a)^2 - 1 = (x - a - 1)(x - a + 1).\nStep 1: The roots are x = a + 1 and x = a - 1.\nStep 2: The smaller root must exceed -2: a - 1 > -2 gives a > -1.\nStep 3: The larger root must be below 4: a + 1 < 4 gives a < 3.\nStep 4: Combining, -1 < a < 3.\nFinal answer: (-1, 3)\nCommon mistake: Applying the interval condition to only one root, or using non-strict inequalities at the endpoints.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_006",
+      "subject": "Maths",
+      "topic": "Complex Numbers and Quadratic Equations",
+      "year": 2026,
+      "question": "A complex number z satisfies |z - 2i| = |z + 2|. The minimum possible value of |z - 3| is",
+      "options": [
+        "3/sqrt(2)",
+        "sqrt(2)",
+        "5/sqrt(2)",
+        "3"
+      ],
+      "correctAnswer": "3/sqrt(2)",
+      "hint": "The locus is a straight line; find the perpendicular distance from the point 3 to it.",
+      "explanation": "Given: |z - 2i| = |z + 2|, so z is equidistant from 2i and -2.\nConcept/Formula: The locus is the perpendicular bisector of the segment joining (0, 2) and (-2, 0); the minimum of |z - 3| is the distance from (3, 0) to this line.\nStep 1: With z = x + iy, x^2 + (y - 2)^2 = (x + 2)^2 + y^2 gives -4y + 4 = 4x + 4, so y = -x, i.e. x + y = 0.\nStep 2: Distance from (3, 0) to the line x + y = 0 is |3 + 0|/sqrt(1^2 + 1^2) = 3/sqrt(2).\nStep 3: This distance is attained at the foot of the perpendicular, so it is the minimum.\nFinal answer: 3/sqrt(2)\nCommon mistake: Treating the locus as a circle, or measuring the distance to the origin instead of to the point (3, 0).",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_007",
+      "subject": "Maths",
+      "topic": "Matrices and Determinants",
+      "year": 2026,
+      "question": "Let A be a 3x3 matrix with det(A) = 3. Then det(2 adj(A)) equals",
+      "options": [
+        "36",
+        "18",
+        "108",
+        "72"
+      ],
+      "correctAnswer": "72",
+      "hint": "Use det(adj(A)) = (det A)^(n-1) and det(kM) = k^n det(M) for an n x n matrix.",
+      "explanation": "Given: A is 3x3 and det(A) = 3.\nConcept/Formula: det(adj(A)) = (det A)^(n - 1) and det(kM) = k^n det(M) for n x n matrices.\nStep 1: det(adj(A)) = 3^(3 - 1) = 3^2 = 9.\nStep 2: adj(A) is 3x3, so det(2 adj(A)) = 2^3 x det(adj(A)) = 8 x 9 = 72.\nFinal answer: 72\nCommon mistake: Multiplying by 2 only once instead of 2^3, since the scalar multiplies every row.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_008",
+      "subject": "Maths",
+      "topic": "Matrices and Determinants",
+      "year": 2026,
+      "question": "A real 2x2 matrix A has trace(A) = 5 and det(A) = 6. Then trace(A^3) equals",
+      "options": [
+        "30",
+        "35",
+        "45",
+        "25"
+      ],
+      "correctAnswer": "35",
+      "hint": "The eigenvalues are the roots of t^2 - (trace) t + det = 0.",
+      "explanation": "Given: A is 2x2 with trace 5 and determinant 6.\nConcept/Formula: Eigenvalues lambda satisfy lambda^2 - (trace A) lambda + det A = 0, and trace(A^k) = lambda_1^k + lambda_2^k.\nStep 1: lambda^2 - 5 lambda + 6 = 0 gives (lambda - 2)(lambda - 3) = 0, so the eigenvalues are 2 and 3.\nStep 2: trace(A^3) = 2^3 + 3^3 = 8 + 27 = 35.\nFinal answer: 35\nCommon mistake: Cubing the trace, 5^3, or using trace(A^3) = (trace A)^3 - 3 det(A) trace(A) with a sign error.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_009",
+      "subject": "Maths",
+      "topic": "Matrices and Determinants",
+      "year": 2026,
+      "question": "Let A(theta) = [[cos theta, -sin theta], [sin theta, cos theta]]. The smallest positive value of theta for which A(theta)^6 = I is",
+      "options": [
+        "pi/3",
+        "pi/2",
+        "2pi/3",
+        "pi/6"
+      ],
+      "correctAnswer": "pi/3",
+      "hint": "A(theta) is a rotation through theta, so its powers add the angles.",
+      "explanation": "Given: A(theta) is the rotation matrix through angle theta, and A(theta)^6 = I.\nConcept/Formula: A(theta)^n = A(n theta), and A(phi) = I exactly when phi is a multiple of 2pi.\nStep 1: A(theta)^6 = A(6 theta).\nStep 2: A(6 theta) = I requires 6 theta = 2k pi for an integer k.\nStep 3: The smallest positive theta comes from k = 1: theta = 2pi/6 = pi/3.\nFinal answer: pi/3\nCommon mistake: Setting 6 theta = pi, which gives A(6 theta) = -I, not I.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_010",
+      "subject": "Maths",
+      "topic": "Permutations and Combinations",
+      "year": 2026,
+      "question": "Seven distinct people, including A and B, sit around a round table. The number of seating arrangements, up to rotation, in which A and B sit next to each other is",
+      "options": [
+        "120",
+        "360",
+        "720",
+        "240"
+      ],
+      "correctAnswer": "240",
+      "hint": "Tie A and B into a single block, then arrange around the circle.",
+      "explanation": "Given: 7 distinct people around a round table, arrangements counted up to rotation, A and B adjacent.\nConcept/Formula: m distinct objects around a circle can be arranged in (m - 1)! ways.\nStep 1: Treat A and B as one block; then there are 6 units to arrange around the table: (6 - 1)! = 120 ways.\nStep 2: Inside the block, A and B can sit in 2 orders.\nStep 3: Total arrangements = 120 x 2 = 240.\nFinal answer: 240\nCommon mistake: Using 6! for the circular arrangement instead of (6 - 1)!, or forgetting the 2 internal orders of the block.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_011",
+      "subject": "Maths",
+      "topic": "Permutations and Combinations",
+      "year": 2026,
+      "question": "Five distinct letters are placed at random into five addressed envelopes, one letter per envelope. The number of placements in which exactly two letters go into their correct envelopes is",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ],
+      "correctAnswer": "20",
+      "hint": "Choose which two letters are correct; the rest must form a derangement.",
+      "explanation": "Given: 5 letters, 5 addressed envelopes, exactly 2 letters correctly placed.\nConcept/Formula: Choose the correct letters, then derange the remaining letters so none is correct.\nStep 1: Choose the 2 correct letters in C(5, 2) = 10 ways.\nStep 2: The remaining 3 letters must all be wrong: the number of derangements of 3 is D_3 = 2 (the two cyclic shifts).\nStep 3: Total placements = 10 x 2 = 20.\nFinal answer: 20\nCommon mistake: Arranging the remaining 3 letters in 3! = 6 ways, which allows more letters to be correct.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_012",
+      "subject": "Maths",
+      "topic": "Permutations and Combinations",
+      "year": 2026,
+      "question": "The number of right-angled triangles whose vertices are among the vertices of a regular hexagon is",
+      "options": [
+        "20",
+        "8",
+        "12",
+        "16"
+      ],
+      "correctAnswer": "12",
+      "hint": "A right angle on a circle subtends a diameter as hypotenuse.",
+      "explanation": "Given: Triangles formed by 3 of the 6 vertices of a regular hexagon.\nConcept/Formula: An angle in a semicircle is a right angle, so the hypotenuse must be a diameter of the circumcircle.\nStep 1: The hexagon has 3 diameters joining opposite vertices.\nStep 2: For each diameter, the third vertex can be any of the remaining 4 vertices, and each choice gives a right-angled triangle.\nStep 3: Each right-angled triangle has exactly one hypotenuse, so there is no double counting: total = 3 x 4 = 12.\nFinal answer: 12\nCommon mistake: Counting all C(6, 3) = 20 triangles, most of which are not right-angled.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_013",
+      "subject": "Maths",
+      "topic": "Binomial Theorem and Its Simple Applications",
+      "year": 2026,
+      "question": "The coefficient of x^4 in the expansion of (1 + 2x)^6 (1 - x)^4 is",
+      "options": [
+        "87",
+        "-63",
+        "63",
+        "-87"
+      ],
+      "correctAnswer": "-87",
+      "hint": "Multiply the two expansions term by term, pairing powers that add to 4.",
+      "explanation": "Given: Coefficient of x^4 in (1 + 2x)^6 (1 - x)^4.\nConcept/Formula: The coefficient is the sum over r of (coefficient of x^r in the first factor) x (coefficient of x^(4-r) in the second factor).\nStep 1: Coefficients of x^0 to x^4 in (1 + 2x)^6 are 1, 12, 60, 160, 240.\nStep 2: Coefficients of x^4, x^3, x^2, x^1, x^0 in (1 - x)^4 are 1, -4, 6, -4, 1.\nStep 3: Pairing them: 1(1) + 12(-4) + 60(6) + 160(-4) + 240(1) = 1 - 48 + 360 - 640 + 240 = -87.\nFinal answer: -87\nCommon mistake: Dropping the alternating signs from (1 - x)^4, which flips the sign of the answer.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_014",
+      "subject": "Maths",
+      "topic": "Binomial Theorem and Its Simple Applications",
+      "year": 2026,
+      "question": "The term independent of x in the expansion of (2x - 1/x^2)^9 is",
+      "options": [
+        "5376",
+        "-5376",
+        "2688",
+        "-2688"
+      ],
+      "correctAnswer": "-5376",
+      "hint": "Write the general term and set the power of x to zero.",
+      "explanation": "Given: Expansion of (2x - 1/x^2)^9.\nConcept/Formula: The general term is T_(r+1) = C(9, r) (2x)^(9-r) (-1/x^2)^r.\nStep 1: The power of x in T_(r+1) is (9 - r) - 2r = 9 - 3r.\nStep 2: For the independent term, 9 - 3r = 0 gives r = 3.\nStep 3: T_4 = C(9, 3) (2x)^6 (-1/x^2)^3 = 84 x 64 x (-1) = -5376.\nFinal answer: -5376\nCommon mistake: Forgetting the factor 2^6 from (2x)^6, or losing the negative sign from (-1)^3.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_015",
+      "subject": "Maths",
+      "topic": "Binomial Theorem and Its Simple Applications",
+      "year": 2026,
+      "question": "The number of distinct terms in the expansion of (a + b + c)^10 is",
+      "options": [
+        "120",
+        "55",
+        "66",
+        "78"
+      ],
+      "correctAnswer": "66",
+      "hint": "Each term is a^r b^s c^t with r + s + t = 10; count the solutions.",
+      "explanation": "Given: Expansion of (a + b + c)^10.\nConcept/Formula: Terms correspond to non-negative integer solutions of r + s + t = 10, counted by stars and bars as C(10 + 3 - 1, 3 - 1).\nStep 1: Number of solutions = C(12, 2).\nStep 2: C(12, 2) = (12 x 11)/2 = 66.\nFinal answer: 66\nCommon mistake: Using 11, the number of terms for a binomial, or C(13, 2) by adding one too many in stars and bars.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_016",
+      "subject": "Maths",
+      "topic": "Sequence and Series",
+      "year": 2026,
+      "question": "In an arithmetic progression, the 6th term is 1/10 and the 10th term is 1/6. The 60th term of the progression is",
+      "options": [
+        "1/2",
+        "2",
+        "1",
+        "1/60"
+      ],
+      "correctAnswer": "1",
+      "hint": "The gap between the 10th and 6th terms is 4 common differences; find the common difference first, then the first term.",
+      "explanation": "Given: An AP has a_6 = 1/10 and a_10 = 1/6; find a_60.\nConcept/Formula: For an AP with first term a and common difference d, a_n = a + (n - 1)d, so a_10 - a_6 = 4d.\nStep 1: 4d = a_10 - a_6 = 1/6 - 1/10 = (5 - 3)/30 = 1/15, so d = 1/60.\nStep 2: a_6 = a + 5d gives 1/10 = a + 5/60 = a + 1/12, so a = 1/10 - 1/12 = (6 - 5)/60 = 1/60.\nStep 3: a_60 = a + 59d = 1/60 + 59/60 = 60/60 = 1.\nFinal answer: 1\nCommon mistake: Taking a_10 - a_6 = 3d instead of 4d, or using a_60 = a + 60d instead of a + 59d.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_017",
+      "subject": "Maths",
+      "topic": "Sequence and Series",
+      "year": 2026,
+      "question": "A sequence satisfies a_1 = 1 and a_(n+1) = a_n/(2 + a_n) for n >= 1. Then a_10 equals",
+      "options": [
+        "1/1023",
+        "1/1024",
+        "1/511",
+        "1/2047"
+      ],
+      "correctAnswer": "1/1023",
+      "hint": "Take reciprocals: 1/a_(n+1) = 2/a_n + 1, and look for a shifted quantity that doubles each time.",
+      "explanation": "Given: a_1 = 1 and a_(n+1) = a_n/(2 + a_n) for n >= 1; find a_10.\nConcept/Formula: Inverting the recurrence turns it into a linear recurrence for b_n = 1/a_n + 1.\nStep 1: 1/a_(n+1) = (2 + a_n)/a_n = 2/a_n + 1.\nStep 2: Add 1 to both sides: 1/a_(n+1) + 1 = 2/a_n + 2 = 2(1/a_n + 1), so with b_n = 1/a_n + 1 we get b_(n+1) = 2 b_n.\nStep 3: b_1 = 1/a_1 + 1 = 2, so b_n = 2 x 2^(n-1) = 2^n, giving 1/a_n = 2^n - 1.\nStep 4: For n = 10, 1/a_10 = 2^10 - 1 = 1024 - 1 = 1023, so a_10 = 1/1023.\nFinal answer: 1/1023\nCommon mistake: Forgetting the shift by 1 and treating 1/a_n itself as doubling, which gives the wrong value 1/1024.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_018",
+      "subject": "Maths",
+      "topic": "Sequence and Series",
+      "year": 2026,
+      "question": "A sequence satisfies a_1 = 2 and a_(n+1) = a_n + 2n for n >= 1. Then a_10 equals",
+      "options": [
+        "110",
+        "82",
+        "90",
+        "92"
+      ],
+      "correctAnswer": "92",
+      "hint": "Add up all the increments from a_1 to a_10.",
+      "explanation": "Given: a_1 = 2 and a_(n+1) - a_n = 2n.\nConcept/Formula: a_10 = a_1 + sum of increments (a_(n+1) - a_n) for n = 1 to 9.\nStep 1: The increments are 2, 4, 6, ..., 18.\nStep 2: Their sum = 2(1 + 2 + ... + 9) = 2 x 45 = 90.\nStep 3: a_10 = 2 + 90 = 92.\nFinal answer: 92\nCommon mistake: Summing increments up to n = 10 instead of n = 9, which overshoots to a_11.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_019",
+      "subject": "Maths",
+      "topic": "Limit, Continuity and Differentiability",
+      "year": 2026,
+      "question": "The value of lim (x -> 0) (tan x - sin x)/x^3 is",
+      "options": [
+        "1/2",
+        "1",
+        "1/6",
+        "1/3"
+      ],
+      "correctAnswer": "1/2",
+      "hint": "Use the series expansions of tan x and sin x up to the x^3 term.",
+      "explanation": "Given: Limit of (tan x - sin x)/x^3 as x -> 0.\nConcept/Formula: tan x = x + x^3/3 + O(x^5) and sin x = x - x^3/6 + O(x^5).\nStep 1: tan x - sin x = (x + x^3/3) - (x - x^3/6) + O(x^5) = x^3/3 + x^3/6 + O(x^5) = x^3/2 + O(x^5).\nStep 2: Dividing by x^3 gives 1/2 + O(x^2), which tends to 1/2 as x -> 0.\nFinal answer: 1/2\nCommon mistake: Using tan x = x + x^3/6, confusing its series with that of sin x.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_020",
+      "subject": "Maths",
+      "topic": "Limit, Continuity and Differentiability",
+      "year": 2026,
+      "question": "If f(x) = x^x for x > 0, then f'(2) equals",
+      "options": [
+        "4",
+        "4 ln 2",
+        "4(1 + ln 2)",
+        "2(1 + ln 2)"
+      ],
+      "correctAnswer": "4(1 + ln 2)",
+      "hint": "Take logarithms first: ln f(x) = x ln x, then differentiate.",
+      "explanation": "Given: f(x) = x^x for x > 0.\nConcept/Formula: Logarithmic differentiation: if ln f = x ln x then f'/f = ln x + 1.\nStep 1: ln f(x) = x ln x, so f'(x)/f(x) = ln x + x(1/x) = ln x + 1.\nStep 2: f'(x) = x^x (ln x + 1).\nStep 3: At x = 2, f'(2) = 2^2 (ln 2 + 1) = 4(1 + ln 2).\nFinal answer: 4(1 + ln 2)\nCommon mistake: Treating x^x as a power function only, giving x.x^(x-1) = 4, or as an exponential only, giving x^x ln x.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_021",
+      "subject": "Maths",
+      "topic": "Limit, Continuity and Differentiability",
+      "year": 2026,
+      "question": "The number of points of inflection of the curve y = x^4 - 4x^3 is",
+      "options": [
+        "3",
+        "0",
+        "1",
+        "2"
+      ],
+      "correctAnswer": "2",
+      "hint": "Inflection points occur where the second derivative changes sign.",
+      "explanation": "Given: y = x^4 - 4x^3.\nConcept/Formula: Points of inflection are where y'' = 0 and y'' changes sign.\nStep 1: y' = 4x^3 - 12x^2 and y'' = 12x^2 - 24x = 12x(x - 2).\nStep 2: y'' = 0 at x = 0 and x = 2.\nStep 3: y'' is positive for x < 0, negative for 0 < x < 2, and positive for x > 2, so it changes sign at both x = 0 and x = 2.\nStep 4: Hence there are 2 points of inflection.\nFinal answer: 2\nCommon mistake: Counting stationary points (where y' = 0) instead of sign changes of y''.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_022",
+      "subject": "Maths",
+      "topic": "Integral Calculus",
+      "year": 2026,
+      "question": "The value of the integral from x = 0 to pi/4 of ln(1 + tan x) dx is",
+      "options": [
+        "(pi/4) ln 2",
+        "(pi/8) ln 2",
+        "pi/8",
+        "(pi/16) ln 2"
+      ],
+      "correctAnswer": "(pi/8) ln 2",
+      "hint": "Use the property integral from 0 to a of f(x) dx = integral from 0 to a of f(a - x) dx with a = pi/4, and simplify tan(pi/4 - x).",
+      "explanation": "Given: I = integral from 0 to pi/4 of ln(1 + tan x) dx.\nConcept/Formula: The king property: integral from 0 to a of f(x) dx = integral from 0 to a of f(a - x) dx; also tan(pi/4 - x) = (1 - tan x)/(1 + tan x).\nStep 1: Applying the king property with a = pi/4, I = integral from 0 to pi/4 of ln(1 + tan(pi/4 - x)) dx.\nStep 2: 1 + tan(pi/4 - x) = 1 + (1 - tan x)/(1 + tan x) = [(1 + tan x) + (1 - tan x)]/(1 + tan x) = 2/(1 + tan x).\nStep 3: So ln(1 + tan(pi/4 - x)) = ln 2 - ln(1 + tan x), and therefore I = integral from 0 to pi/4 of (ln 2 - ln(1 + tan x)) dx = (pi/4) ln 2 - I.\nStep 4: Hence 2I = (pi/4) ln 2, so I = (pi/8) ln 2.\nFinal answer: (pi/8) ln 2\nCommon mistake: Stopping at 2I = (pi/4) ln 2 and reporting (pi/4) ln 2 without dividing by 2.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_023",
+      "subject": "Maths",
+      "topic": "Integral Calculus",
+      "year": 2026,
+      "question": "The value of the integral from x = 0 to ln 2 of sqrt(e^x - 1) dx is",
+      "options": [
+        "pi/2",
+        "2 - pi/4",
+        "1",
+        "2 - pi/2"
+      ],
+      "correctAnswer": "2 - pi/2",
+      "hint": "Substitute t = sqrt(e^x - 1), so e^x = t^2 + 1 and dx = 2t/(t^2 + 1) dt.",
+      "explanation": "Given: I = integral from 0 to ln 2 of sqrt(e^x - 1) dx.\nConcept/Formula: Substitution t = sqrt(e^x - 1) gives e^x = t^2 + 1 and, differentiating, e^x dx = 2t dt, so dx = 2t/(t^2 + 1) dt.\nStep 1: When x = 0, t = sqrt(1 - 1) = 0; when x = ln 2, t = sqrt(2 - 1) = 1.\nStep 2: I = integral from t = 0 to 1 of t x [2t/(t^2 + 1)] dt = integral from 0 to 1 of 2t^2/(t^2 + 1) dt.\nStep 3: Write 2t^2/(t^2 + 1) = 2 - 2/(t^2 + 1), so I = [2t - 2 arctan t] from 0 to 1.\nStep 4: I = (2 - 2 arctan 1) - 0 = 2 - 2(pi/4) = 2 - pi/2.\nFinal answer: 2 - pi/2\nCommon mistake: Substituting t = sqrt(e^x - 1) but keeping dx unchanged, or forgetting to change the limits to t = 0 and t = 1.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_024",
+      "subject": "Maths",
+      "topic": "Differential Equations",
+      "year": 2026,
+      "question": "The solution of dy/dx = y cos x with y(0) = 2 satisfies y(pi/2) equal to",
+      "options": [
+        "e",
+        "2e",
+        "e^2",
+        "2"
+      ],
+      "correctAnswer": "2e",
+      "hint": "Separate the variables: dy/y = cos x dx.",
+      "explanation": "Given: dy/dx = y cos x, y(0) = 2.\nConcept/Formula: Separation of variables: dy/y = cos x dx.\nStep 1: Integrating, ln|y| = sin x + C.\nStep 2: y(0) = 2 gives ln 2 = 0 + C, so C = ln 2 and y = 2 e^(sin x).\nStep 3: y(pi/2) = 2 e^(sin(pi/2)) = 2 e^1 = 2e.\nFinal answer: 2e\nCommon mistake: Integrating cos x as -sin x, or forgetting to use the initial condition to fix C.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_025",
+      "subject": "Maths",
+      "topic": "Differential Equations",
+      "year": 2026,
+      "question": "The solution of dy/dx + 2y = e^(-x) with y(0) = 0 satisfies y(ln 2) equal to",
+      "options": [
+        "3/8",
+        "1/8",
+        "1/2",
+        "1/4"
+      ],
+      "correctAnswer": "1/4",
+      "hint": "Use the integrating factor e^(2x).",
+      "explanation": "Given: dy/dx + 2y = e^(-x), y(0) = 0.\nConcept/Formula: For dy/dx + P y = Q, the integrating factor is e^(integral P dx) = e^(2x).\nStep 1: Multiplying by e^(2x): d/dx (y e^(2x)) = e^(2x) e^(-x) = e^x.\nStep 2: Integrating, y e^(2x) = e^x + C; y(0) = 0 gives C = -1, so y = e^(-x) - e^(-2x).\nStep 3: At x = ln 2, e^(-x) = 1/2 and e^(-2x) = 1/4, so y = 1/2 - 1/4 = 1/4.\nFinal answer: 1/4\nCommon mistake: Using integrating factor e^(-2x), or setting C = 0 despite the initial condition.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_026",
+      "subject": "Maths",
+      "topic": "Co-ordinate Geometry",
+      "year": 2026,
+      "question": "The length of the common chord of the circles x^2 + y^2 = 25 and (x - 3)^2 + y^2 = 16 is",
+      "options": [
+        "4",
+        "6",
+        "8",
+        "10"
+      ],
+      "correctAnswer": "8",
+      "hint": "Subtract the circle equations to get the chord line, then find its endpoints.",
+      "explanation": "Given: Circles x^2 + y^2 = 25 and (x - 3)^2 + y^2 = 16.\nConcept/Formula: The common chord lies on the radical axis, found by subtracting the two circle equations.\nStep 1: Subtracting: x^2 - (x - 3)^2 = 25 - 16 = 9, so 6x - 9 = 9 and x = 3.\nStep 2: On x = 3, the first circle gives 9 + y^2 = 25, so y^2 = 16 and y = 4 or y = -4.\nStep 3: The chord joins (3, 4) and (3, -4), so its length is 8.\nFinal answer: 8\nCommon mistake: Reporting the half-chord length 4 as the full chord length.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_027",
+      "subject": "Maths",
+      "topic": "Co-ordinate Geometry",
+      "year": 2026,
+      "question": "The tangent to the parabola y^2 = 12x at the point (3, 6) forms a triangle with the coordinate axes. Its area is",
+      "options": [
+        "9/2",
+        "6",
+        "3",
+        "9"
+      ],
+      "correctAnswer": "9/2",
+      "hint": "The tangent at (x1, y1) to y^2 = 4a x is y y1 = 2a(x + x1).",
+      "explanation": "Given: Parabola y^2 = 12x, point of tangency (3, 6).\nConcept/Formula: Tangent to y^2 = 4a x at (x1, y1) is y y1 = 2a(x + x1); here 4a = 12 so a = 3.\nStep 1: Tangent: 6y = 6(x + 3), i.e. y = x + 3.\nStep 2: It meets the x-axis at (-3, 0) and the y-axis at (0, 3).\nStep 3: The triangle with the axes has legs 3 and 3, so its area = (1/2)(3)(3) = 9/2.\nFinal answer: 9/2\nCommon mistake: Using a = 12 instead of a = 3 in the tangent formula.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_028",
+      "subject": "Maths",
+      "topic": "Three-Dimensional Geometry",
+      "year": 2026,
+      "question": "The acute angle between the planes x + y = 5 and x + z = 7 is",
+      "options": [
+        "45 degrees",
+        "60 degrees",
+        "90 degrees",
+        "30 degrees"
+      ],
+      "correctAnswer": "60 degrees",
+      "hint": "Find the angle between the normals to the two planes.",
+      "explanation": "Given: Planes x + y = 5 and x + z = 7.\nConcept/Formula: cos theta = |n1 . n2| / (|n1| |n2|), where n1, n2 are the plane normals.\nStep 1: Normals are n1 = (1, 1, 0) and n2 = (1, 0, 1).\nStep 2: n1 . n2 = 1, and |n1| = |n2| = sqrt(2), so cos theta = 1/(sqrt(2) sqrt(2)) = 1/2.\nStep 3: theta = 60 degrees.\nFinal answer: 60 degrees\nCommon mistake: Using direction ratios of lines in the planes instead of the normals, or forgetting the modulus for the acute angle.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_029",
+      "subject": "Maths",
+      "topic": "Three-Dimensional Geometry",
+      "year": 2026,
+      "question": "The points (0, 0, 0), (1, 1, 0), (0, 1, 1) and (1, 0, k) are coplanar if k equals",
+      "options": [
+        "2",
+        "1",
+        "0",
+        "-1"
+      ],
+      "correctAnswer": "-1",
+      "hint": "Coplanarity means the volume of the tetrahedron they form is zero.",
+      "explanation": "Given: Four points (0, 0, 0), (1, 1, 0), (0, 1, 1), (1, 0, k) are coplanar.\nConcept/Formula: The scalar triple product of the three edge vectors from one point must be zero.\nStep 1: Edge vectors from the origin are (1, 1, 0), (0, 1, 1) and (1, 0, k).\nStep 2: Their determinant is |1 1 0; 0 1 1; 1 0 k| = 1(k - 0) - 1(0 - 1) + 0 = k + 1.\nStep 3: Coplanarity requires k + 1 = 0, so k = -1.\nFinal answer: -1\nCommon mistake: Sign error in expanding the determinant, giving k - 1 = 0 and k = 1.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_030",
+      "subject": "Maths",
+      "topic": "Vector Algebra",
+      "year": 2026,
+      "question": "Vectors a and b satisfy |a| = 2, |b| = 3, |a x b| = 3 sqrt(3) and a . b < 0. The angle between a and b is",
+      "options": [
+        "60 degrees",
+        "90 degrees",
+        "120 degrees",
+        "150 degrees"
+      ],
+      "correctAnswer": "120 degrees",
+      "hint": "Use |a x b| = |a| |b| sin theta, then use the sign of the dot product to pick the quadrant.",
+      "explanation": "Given: |a| = 2, |b| = 3, |a x b| = 3 sqrt(3), and a . b < 0.\nConcept/Formula: |a x b| = |a| |b| sin theta and a . b = |a| |b| cos theta, with theta in [0, pi].\nStep 1: sin theta = (3 sqrt(3))/(2 x 3) = sqrt(3)/2, so theta = 60 degrees or 120 degrees.\nStep 2: a . b < 0 means cos theta < 0, so theta is obtuse.\nStep 3: Hence theta = 120 degrees.\nFinal answer: 120 degrees\nCommon mistake: Stopping at sin theta = sqrt(3)/2 and answering 60 degrees without using the sign of a . b.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_031",
+      "subject": "Maths",
+      "topic": "Vector Algebra",
+      "year": 2026,
+      "question": "Let a = (1, 0, 1), b = (0, 1, 1) and c = (2, 3, 5). If c = x a + y b for real numbers x and y, then x + y equals",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "4"
+      ],
+      "correctAnswer": "5",
+      "hint": "Compare components of c with x a + y b.",
+      "explanation": "Given: a = (1, 0, 1), b = (0, 1, 1), c = (2, 3, 5), and c = x a + y b.\nConcept/Formula: Equate corresponding components.\nStep 1: x a + y b = (x, y, x + y).\nStep 2: Equating with (2, 3, 5) gives x = 2 and y = 3, and consistently x + y = 5 matches the third component.\nStep 3: x + y = 2 + 3 = 5.\nFinal answer: 5\nCommon mistake: Solving using only the third component, which gives one equation in two unknowns.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_032",
+      "subject": "Maths",
+      "topic": "Statistics and Probability",
+      "year": 2026,
+      "question": "Five observations are 3, 5, 8, x and y, with x < y. Their mean is 7 and their variance is 58/5. Then y - x equals",
+      "options": [
+        "5",
+        "9",
+        "7",
+        "11"
+      ],
+      "correctAnswer": "7",
+      "hint": "The mean gives x + y and the variance gives x^2 + y^2; combine them through (y - x)^2 = 2(x^2 + y^2) - (x + y)^2.",
+      "explanation": "Given: Observations 3, 5, 8, x, y with x < y, mean 7 and variance 58/5; find y - x.\nConcept/Formula: Mean = (sum of observations)/5 and variance = (sum of squares)/5 - (mean)^2.\nStep 1: From the mean, (3 + 5 + 8 + x + y)/5 = 7, so x + y = 35 - 16 = 19.\nStep 2: From the variance, (9 + 25 + 64 + x^2 + y^2)/5 - 49 = 58/5, so (98 + x^2 + y^2)/5 = 49 + 58/5 = 303/5, giving x^2 + y^2 = 303 - 98 = 205.\nStep 3: (y - x)^2 = 2(x^2 + y^2) - (x + y)^2 = 2(205) - 19^2 = 410 - 361 = 49.\nStep 4: Since y > x, y - x = sqrt(49) = 7.\nFinal answer: 7\nCommon mistake: Using variance = (sum of squares)/5 without subtracting the square of the mean, which corrupts x^2 + y^2.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_033",
+      "subject": "Maths",
+      "topic": "Statistics and Probability",
+      "year": 2026,
+      "question": "Two fair dice are thrown. Given that the sum of the numbers shown is 8, the probability that both numbers are even is",
+      "options": [
+        "1/2",
+        "4/5",
+        "2/5",
+        "3/5"
+      ],
+      "correctAnswer": "3/5",
+      "hint": "List all outcomes with sum 8 and count how many have both entries even.",
+      "explanation": "Given: Two fair dice, conditioned on the sum being 8.\nConcept/Formula: Conditional probability = favourable outcomes within the condition / total outcomes satisfying the condition.\nStep 1: Outcomes with sum 8: (2, 6), (3, 5), (4, 4), (5, 3), (6, 2) - 5 outcomes.\nStep 2: Of these, both entries are even in (2, 6), (4, 4), (6, 2) - 3 outcomes.\nStep 3: Required probability = 3/5.\nFinal answer: 3/5\nCommon mistake: Dividing by all 36 outcomes instead of conditioning on the 5 outcomes with sum 8.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_034",
+      "subject": "Maths",
+      "topic": "Trigonometry",
+      "year": 2026,
+      "question": "The value of cos 20 degrees cos 40 degrees cos 80 degrees is",
+      "options": [
+        "sqrt(3)/8",
+        "1/4",
+        "1/8",
+        "1/16"
+      ],
+      "correctAnswer": "1/8",
+      "hint": "Multiply and divide by sin 20 degrees and use the double-angle formula repeatedly.",
+      "explanation": "Given: P = cos 20 cos 40 cos 80 (angles in degrees).\nConcept/Formula: sin 2t = 2 sin t cos t, applied repeatedly.\nStep 1: Multiply numerator and denominator by sin 20: P = (sin 20 cos 20 cos 40 cos 80)/sin 20.\nStep 2: sin 20 cos 20 = (1/2) sin 40; then (1/2) sin 40 cos 40 = (1/4) sin 80; then (1/4) sin 80 cos 80 = (1/8) sin 160.\nStep 3: sin 160 = sin(180 - 20) = sin 20, so P = (1/8) sin 20 / sin 20 = 1/8.\nFinal answer: 1/8\nCommon mistake: Losing one factor of 1/2 in the repeated double-angle steps, giving 1/4.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_math_035",
+      "subject": "Maths",
+      "topic": "Trigonometry",
+      "year": 2026,
+      "question": "A triangle has sides 3, 5 and 7. Its largest angle is",
+      "options": [
+        "120 degrees",
+        "135 degrees",
+        "90 degrees",
+        "105 degrees"
+      ],
+      "correctAnswer": "120 degrees",
+      "hint": "The largest angle is opposite the longest side; use the cosine rule.",
+      "explanation": "Given: Triangle sides 3, 5, 7; largest angle opposite the side of length 7.\nConcept/Formula: Cosine rule: c^2 = a^2 + b^2 - 2ab cos C.\nStep 1: 7^2 = 3^2 + 5^2 - 2(3)(5) cos C, so 49 = 9 + 25 - 30 cos C.\nStep 2: 30 cos C = 34 - 49 = -15, so cos C = -1/2.\nStep 3: C = 120 degrees.\nFinal answer: 120 degrees\nCommon mistake: Applying the cosine rule to the wrong side, or dropping the negative sign and answering 60 degrees.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
     }
   ],
   "2024": [

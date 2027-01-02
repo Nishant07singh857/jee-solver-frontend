@@ -4193,6 +4193,546 @@
       "explanation": "Given: Initial fundamental frequency 200 Hz; tension multiplied by 4; length multiplied by 1/2.\nConcept/Formula: For a stretched string, f = (1/2L) sqrt(T/mu), so f is proportional to sqrt(T)/L.\nStep 1: Tension factor: sqrt(4) = 2, so this alone doubles the frequency.\nStep 2: Length factor: halving L doubles 1/L, so this also doubles the frequency.\nStep 3: Combined factor = 2 x 2 = 4, giving new frequency = 4 x 200 = 800 Hz.\nFinal answer: 800 Hz\nCommon mistake: Treating frequency as proportional to tension itself instead of its square root.",
       "syllabus": "jee-main-2026",
       "source": "daily-2027-01-01"
+    },
+    {
+      "id": "daily_20270102_phy_001",
+      "subject": "Physics",
+      "topic": "Units and Measurements",
+      "year": 2026,
+      "question": "Heat flows through a slab according to Q/t = K A (delta T)/d, where Q is the heat energy transferred in time t, A is the area, delta T is the temperature difference and d is the thickness. If Theta denotes the dimension of temperature, the dimensional formula of the thermal conductivity K is:",
+      "options": [
+        "[M L^2 T^-3 Theta^-1]",
+        "[M L T^-2 Theta^-1]",
+        "[M L T^-3 Theta^-1]",
+        "[M L^-1 T^-3 Theta^-1]"
+      ],
+      "correctAnswer": "[M L T^-3 Theta^-1]",
+      "hint": "Rearrange the equation for K and use the dimensions of energy per unit time.",
+      "explanation": "Given: Q/t = K A (delta T)/d, with [Q/t] = [M L^2 T^-3], [A] = [L^2], [delta T] = [Theta] and [d] = [L].\nConcept/Formula: K = (Q/t) d/(A delta T), so [K] = [Q/t][d]/([A][delta T]).\nStep 1: [K] = [M L^2 T^-3][L]/([L^2][Theta]).\nStep 2: Cancelling powers of L gives [K] = [M L T^-3 Theta^-1].\nFinal answer: [M L T^-3 Theta^-1]\nCommon mistake: Forgetting the thickness d in the numerator, which leaves an extra power of L.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_002",
+      "subject": "Physics",
+      "topic": "Units and Measurements",
+      "year": 2026,
+      "question": "The dimensional formula of the permittivity of free space, epsilon_0, in terms of mass M, length L, time T and electric current A is:",
+      "options": [
+        "[M^-1 L^-3 T^4 A^2]",
+        "[M^-1 L^-3 T^2 A^2]",
+        "[M L^-3 T^4 A^-2]",
+        "[M^-1 L^3 T^4 A^2]"
+      ],
+      "correctAnswer": "[M^-1 L^-3 T^4 A^2]",
+      "hint": "Use Coulomb's law: F = q1 q2 / (4 pi epsilon_0 r^2), with charge = current x time.",
+      "explanation": "Given: Coulomb's law F = q1 q2/(4 pi epsilon_0 r^2); [F] = [M L T^-2], [q] = [A T], [r] = [L].\nConcept/Formula: epsilon_0 = q1 q2/(4 pi F r^2), so [epsilon_0] = [q]^2/([F][r]^2).\nStep 1: [q]^2 = [A^2 T^2] and [F][r]^2 = [M L T^-2][L^2] = [M L^3 T^-2].\nStep 2: [epsilon_0] = [A^2 T^2]/[M L^3 T^-2] = [M^-1 L^-3 T^4 A^2].\nFinal answer: [M^-1 L^-3 T^4 A^2]\nCommon mistake: Forgetting that charge has dimensions of current x time, which gives the T^4 factor.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_003",
+      "subject": "Physics",
+      "topic": "Kinematics",
+      "year": 2026,
+      "question": "A river 400 m wide flows with a current of 3 m/s. A boat whose speed relative to water is 5 m/s is steered so that it crosses the river along the shortest possible path (straight across). The time taken to cross is:",
+      "options": [
+        "80 s",
+        "100 s",
+        "133 s",
+        "57 s"
+      ],
+      "correctAnswer": "100 s",
+      "hint": "For the shortest path the boat must head partly upstream; only the component across the river carries it over.",
+      "explanation": "Given: River width = 400 m, current speed = 3 m/s, boat speed relative to water = 5 m/s, path straight across.\nConcept/Formula: The upstream component of the boat's velocity cancels the current, so the component across the river is sqrt(v_boat^2 - v_current^2).\nStep 1: Component across = sqrt(5^2 - 3^2) = sqrt(25 - 9) = sqrt(16) = 4 m/s.\nStep 2: Time = width / component across = 400/4 = 100 s.\nFinal answer: 100 s\nCommon mistake: Using 400/5 = 80 s, which is the minimum-time crossing, not the shortest-path crossing.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_004",
+      "subject": "Physics",
+      "topic": "Kinematics",
+      "year": 2026,
+      "question": "A balloon is rising vertically with a constant speed of 10 m/s. When it is 75 m above the ground, a stone is dropped from it. Taking g = 10 m/s^2 and neglecting air resistance, the stone reaches the ground after:",
+      "options": [
+        "3 s",
+        "4 s",
+        "6 s",
+        "5 s"
+      ],
+      "correctAnswer": "5 s",
+      "hint": "The dropped stone initially moves upward with the balloon's velocity.",
+      "explanation": "Given: Initial velocity of stone = 10 m/s upward, height = 75 m, g = 10 m/s^2 downward.\nConcept/Formula: Taking downward as positive, s = u t + (1/2) g t^2 with u = -10 m/s and s = 75 m.\nStep 1: 75 = -10 t + (1/2)(10) t^2, i.e. 75 = -10 t + 5 t^2.\nStep 2: Dividing by 5: t^2 - 2 t - 15 = 0, so (t - 5)(t + 3) = 0, giving t = 5 s (positive root).\nFinal answer: 5 s\nCommon mistake: Taking the initial velocity as zero, which ignores that the stone shares the balloon's upward motion.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_005",
+      "subject": "Physics",
+      "topic": "Laws of Motion",
+      "year": 2026,
+      "question": "A block of mass 4 kg rests on a horizontal table with coefficient of kinetic friction 0.25. It is connected by a light inextensible string passing over a smooth pulley to a hanging mass of 2 kg. Taking g = 10 m/s^2, the acceleration of the system is:",
+      "options": [
+        "1.67 m/s^2",
+        "2.50 m/s^2",
+        "3.33 m/s^2",
+        "0.83 m/s^2"
+      ],
+      "correctAnswer": "1.67 m/s^2",
+      "hint": "Write Newton's second law for the whole system: driving force minus friction, divided by total mass.",
+      "explanation": "Given: Table mass = 4 kg, hanging mass = 2 kg, mu_k = 0.25, g = 10 m/s^2.\nConcept/Formula: a = (hanging weight - kinetic friction)/(total mass), friction = mu_k x normal reaction.\nStep 1: Hanging weight = 2 x 10 = 20 N; friction = 0.25 x 4 x 10 = 10 N.\nStep 2: a = (20 - 10)/(4 + 2) = 10/6 = 1.67 m/s^2.\nFinal answer: 1.67 m/s^2\nCommon mistake: Dividing the net force by only one of the masses instead of the total mass being accelerated.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_006",
+      "subject": "Physics",
+      "topic": "Laws of Motion",
+      "year": 2026,
+      "question": "A block of mass 2 kg rests on top of a block of mass 4 kg, which lies on a smooth horizontal floor. The coefficient of static friction between the two blocks is 0.3. A horizontal force is applied to the lower block. Taking g = 10 m/s^2, the maximum force for which the two blocks move together without slipping is:",
+      "options": [
+        "18 N",
+        "12 N",
+        "24 N",
+        "6 N"
+      ],
+      "correctAnswer": "18 N",
+      "hint": "The upper block is accelerated only by friction, which caps the common acceleration.",
+      "explanation": "Given: Upper mass = 2 kg, lower mass = 4 kg, mu_s = 0.3 between blocks, floor smooth, g = 10 m/s^2.\nConcept/Formula: Maximum acceleration of the upper block = mu_s g; the applied force accelerates the total mass at this rate.\nStep 1: a_max = mu_s g = 0.3 x 10 = 3 m/s^2.\nStep 2: F_max = (2 + 4) x a_max = 6 x 3 = 18 N.\nFinal answer: 18 N\nCommon mistake: Using only the lower block's mass, or taking the friction force on the upper block (6 N) as the applied force.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_007",
+      "subject": "Physics",
+      "topic": "Work, Energy and Power",
+      "year": 2026,
+      "question": "A particle of mass 2 kg moves along the x-axis under a force F = (6x^2 - 4x) N, where x is in metres. At x = 0 its speed is 3 m/s. Its speed at x = 2 m is:",
+      "options": [
+        "3.61 m/s",
+        "4.12 m/s",
+        "5.00 m/s",
+        "2.24 m/s"
+      ],
+      "correctAnswer": "4.12 m/s",
+      "hint": "Work done by a variable force is the integral of F dx; then apply the work-energy theorem.",
+      "explanation": "Given: m = 2 kg, F = 6x^2 - 4x (N), initial speed at x = 0 is 3 m/s, final position x = 2 m.\nConcept/Formula: W = integral of F dx from 0 to 2; W = (1/2) m v^2 - (1/2) m u^2.\nStep 1: W = [2x^3 - 2x^2] from 0 to 2 = (16 - 8) - 0 = 8 J.\nStep 2: (1/2)(2) v^2 = (1/2)(2)(3^2) + 8, so v^2 = 9 + 8 = 17 and v = sqrt(17) = 4.12 m/s.\nFinal answer: 4.12 m/s\nCommon mistake: Multiplying the force at x = 2 m by the distance instead of integrating the variable force.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_008",
+      "subject": "Physics",
+      "topic": "Rotational Motion",
+      "year": 2026,
+      "question": "A uniform disc of radius 0.60 m is pivoted about a fixed horizontal axis through a point on its rim, the axis being perpendicular to the plane of the disc. For small oscillations in its own plane, taking g = 10 m/s^2, the period of oscillation is approximately:",
+      "options": [
+        "1.88 s",
+        "1.54 s",
+        "1.09 s",
+        "2.18 s"
+      ],
+      "correctAnswer": "1.88 s",
+      "hint": "It is a physical pendulum: use the moment of inertia about the rim point and the distance of the centre of mass from the pivot.",
+      "explanation": "Given: Disc radius R = 0.60 m, pivot at the rim, centre of mass at distance R from the pivot, g = 10 m/s^2.\nConcept/Formula: Period of a physical pendulum T = 2 pi sqrt(I/(M g d)), with I about the rim = (1/2) M R^2 + M R^2 = (3/2) M R^2 and d = R.\nStep 1: T = 2 pi sqrt((3/2) M R^2/(M g R)) = 2 pi sqrt(3R/(2g)).\nStep 2: T = 2 pi sqrt(3 x 0.60/(2 x 10)) = 2 pi sqrt(0.09) = 2 pi x 0.30 = 1.88 s.\nFinal answer: 1.88 s\nCommon mistake: Treating it as a simple pendulum of length R, or using the moment of inertia about the centre without the parallel-axis term.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_009",
+      "subject": "Physics",
+      "topic": "Rotational Motion",
+      "year": 2026,
+      "question": "A uniform disc of mass M and radius R rotates with angular speed omega about a fixed axis through its centre perpendicular to its plane. A thin ring of the same mass M and radius R, initially at rest, is dropped coaxially onto the disc and sticks to it. The final angular speed of the combination is:",
+      "options": [
+        "omega/2",
+        "omega/3",
+        "2 omega/3",
+        "omega/4"
+      ],
+      "correctAnswer": "omega/3",
+      "hint": "No external torque acts about the axis, so angular momentum is conserved.",
+      "explanation": "Given: Disc mass M, radius R, initial angular speed omega; ring mass M, radius R, initially at rest.\nConcept/Formula: Conservation of angular momentum: I_disc omega = (I_disc + I_ring) omega_final.\nStep 1: I_disc = (1/2) M R^2 and I_ring = M R^2, so initial angular momentum = (1/2) M R^2 omega.\nStep 2: omega_final = ((1/2) M R^2 omega)/((1/2) M R^2 + M R^2) = (1/2)/(3/2) omega = omega/3.\nFinal answer: omega/3\nCommon mistake: Conserving kinetic energy instead of angular momentum; the sticking is inelastic, so energy is lost.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_010",
+      "subject": "Physics",
+      "topic": "Gravitation",
+      "year": 2026,
+      "question": "Two satellites A and B move in circular orbits of radii R and 4R respectively about the Earth, where R is measured from the Earth's centre. The ratio of the angular momentum per unit mass of satellite B to that of satellite A is:",
+      "options": [
+        "1/2",
+        "1",
+        "2",
+        "4"
+      ],
+      "correctAnswer": "2",
+      "hint": "For a circular orbit, angular momentum per unit mass is v r, and orbital speed falls as 1/sqrt(r).",
+      "explanation": "Given: Circular orbit radii r_A = R and r_B = 4R about the Earth.\nConcept/Formula: Orbital speed v = sqrt(GM/r), so angular momentum per unit mass L/m = v r = sqrt(GM r), proportional to sqrt(r).\nStep 1: (L/m)_B/(L/m)_A = sqrt(r_B/r_A) = sqrt(4R/R) = sqrt(4).\nStep 2: sqrt(4) = 2.\nFinal answer: 2\nCommon mistake: Using only the speed ratio (1/2) and forgetting the extra factor of r in angular momentum.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_011",
+      "subject": "Physics",
+      "topic": "Properties of Solids and Liquids",
+      "year": 2026,
+      "question": "A spherical drop of liquid of radius 1.0 mm splits into 8 identical smaller drops. If the surface tension of the liquid is 0.070 N/m, the increase in surface energy is approximately:",
+      "options": [
+        "4.4 x 10^-7 J",
+        "8.8 x 10^-7 J",
+        "1.8 x 10^-6 J",
+        "Zero, since the volume is unchanged"
+      ],
+      "correctAnswer": "8.8 x 10^-7 J",
+      "hint": "Volume conservation gives the radius of each small drop; surface energy is surface tension times total area.",
+      "explanation": "Given: Initial radius R = 1.0 mm = 10^-3 m, number of drops = 8, surface tension sigma = 0.070 N/m.\nConcept/Formula: 8 x (4/3) pi r^3 = (4/3) pi R^3 gives r = R/2; surface energy = sigma x total surface area.\nStep 1: Initial area = 4 pi R^2; final area = 8 x 4 pi (R/2)^2 = 8 pi R^2, so the area increases by 4 pi R^2.\nStep 2: Increase in energy = sigma x 4 pi R^2 = 0.070 x 4 x 3.14 x (10^-3)^2 = 8.8 x 10^-7 J.\nFinal answer: 8.8 x 10^-7 J\nCommon mistake: Assuming the total surface area stays the same because the total volume is conserved.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_012",
+      "subject": "Physics",
+      "topic": "Thermodynamics",
+      "year": 2026,
+      "question": "One mole of a monoatomic ideal gas undergoes a polytropic process pV^2 = constant. The molar heat capacity of the gas in this process is:",
+      "options": [
+        "3R/2",
+        "5R/2",
+        "R/2",
+        "-R/2"
+      ],
+      "correctAnswer": "R/2",
+      "hint": "For a polytropic process pV^n = constant, C = Cv + R/(1 - n).",
+      "explanation": "Given: Monoatomic ideal gas, so Cv = 3R/2; polytropic index n = 2.\nConcept/Formula: Molar heat capacity in a polytropic process C = Cv + R/(1 - n).\nStep 1: R/(1 - n) = R/(1 - 2) = -R.\nStep 2: C = 3R/2 - R = R/2.\nFinal answer: R/2\nCommon mistake: Using Cp = 5R/2 in place of Cv, or dropping the sign of (1 - n).",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_013",
+      "subject": "Physics",
+      "topic": "Kinetic Theory of Gases",
+      "year": 2026,
+      "question": "A vessel contains equal masses of helium (molar mass 4 g/mol) and oxygen (molar mass 32 g/mol) at the same temperature. The ratio of the partial pressure of helium to that of oxygen is:",
+      "options": [
+        "1 : 8",
+        "1 : 2",
+        "2 : 1",
+        "8 : 1"
+      ],
+      "correctAnswer": "8 : 1",
+      "hint": "At the same volume and temperature, partial pressure is proportional to the number of moles.",
+      "explanation": "Given: Equal masses m of helium (M = 4 g/mol) and oxygen (M = 32 g/mol), same V and T.\nConcept/Formula: p = nRT/V with n = m/M, so for equal mass, volume and temperature, p is proportional to 1/M.\nStep 1: n_He/n_O2 = (m/4)/(m/32) = 32/4 = 8.\nStep 2: p_He/p_O2 = n_He/n_O2 = 8, so the ratio is 8 : 1.\nFinal answer: 8 : 1\nCommon mistake: Taking the ratio of molar masses directly (4 : 32) instead of the ratio of mole numbers.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_014",
+      "subject": "Physics",
+      "topic": "Oscillations and Waves",
+      "year": 2026,
+      "question": "A spring of force constant k is cut into two parts whose lengths are in the ratio 1 : 2. The two parts are then connected in parallel and a mass is attached. Compared with the period of oscillation of the same mass on the original spring, the new period is:",
+      "options": [
+        "1/2 times",
+        "3/sqrt(2) times",
+        "sqrt(2)/3 times",
+        "2/3 times"
+      ],
+      "correctAnswer": "sqrt(2)/3 times",
+      "hint": "Force constant is inversely proportional to length; in parallel the constants add.",
+      "explanation": "Given: Original spring constant k, cut into lengths L/3 and 2L/3, parts connected in parallel.\nConcept/Formula: k is proportional to 1/length; for parallel springs k_eq = k1 + k2; period T is proportional to 1/sqrt(k).\nStep 1: k1 = 3k (length L/3) and k2 = 3k/2 (length 2L/3), so k_eq = 3k + 1.5k = 4.5k = 9k/2.\nStep 2: T_new/T_old = sqrt(k/k_eq) = sqrt(2/9) = sqrt(2)/3.\nFinal answer: sqrt(2)/3 times\nCommon mistake: Treating the parts as being in series, or assuming each part keeps the original constant k.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_015",
+      "subject": "Physics",
+      "topic": "Oscillations and Waves",
+      "year": 2026,
+      "question": "A sound source emitting a frequency of 600 Hz and an observer move towards each other, each with speed 20 m/s relative to the ground. If the speed of sound in still air is 340 m/s, the frequency heard by the observer is:",
+      "options": [
+        "675 Hz",
+        "640 Hz",
+        "600 Hz",
+        "533 Hz"
+      ],
+      "correctAnswer": "675 Hz",
+      "hint": "Both motions raise the observed frequency: use (v + v_observer)/(v - v_source).",
+      "explanation": "Given: Source frequency = 600 Hz, source speed = 20 m/s towards observer, observer speed = 20 m/s towards source, speed of sound = 340 m/s.\nConcept/Formula: Doppler effect: f' = f (v + v_o)/(v - v_s) when source and observer approach each other.\nStep 1: f' = 600 x (340 + 20)/(340 - 20) = 600 x 360/320.\nStep 2: f' = 600 x 1.125 = 675 Hz.\nFinal answer: 675 Hz\nCommon mistake: Adding the two speeds and using a single correction, or putting the observer's speed in the denominator.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_016",
+      "subject": "Physics",
+      "topic": "Electrostatics",
+      "year": 2026,
+      "question": "A solid insulating sphere of radius R carries a uniform volume charge distribution. The magnitude of the electric field at its surface is E0. The magnitude of the electric field at a distance R/2 from the centre is:",
+      "options": [
+        "E0/4",
+        "E0",
+        "2E0",
+        "E0/2"
+      ],
+      "correctAnswer": "E0/2",
+      "hint": "Inside a uniformly charged solid sphere the field grows linearly with distance from the centre.",
+      "explanation": "Given: Uniformly charged solid sphere of radius R, field at the surface (r = R) is E0, field required at r = R/2.\nConcept/Formula: By Gauss's law, inside the sphere the enclosed charge is proportional to r^3, so E(r) is proportional to r^3/r^2 = r.\nStep 1: E(R/2)/E(R) = (R/2)/R = 1/2.\nStep 2: E(R/2) = E0/2.\nFinal answer: E0/2\nCommon mistake: Applying the outside-sphere 1/r^2 dependence inside the sphere, which would wrongly give 4E0.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_017",
+      "subject": "Physics",
+      "topic": "Electrostatics",
+      "year": 2026,
+      "question": "An electric dipole of dipole moment 4.0 x 10^-6 C m is placed in a uniform electric field of 5.0 x 10^4 N/C, with its dipole moment initially at 60 degrees to the field. The work done by an external agent in rotating it quasi-statically, in the plane of the field, until its dipole moment makes 120 degrees with the field is:",
+      "options": [
+        "0.10 J",
+        "0.20 J",
+        "0.35 J",
+        "Zero"
+      ],
+      "correctAnswer": "0.20 J",
+      "hint": "The potential energy of a dipole is U = -p E cos(theta); the external work equals the increase in U.",
+      "explanation": "Given: p = 4.0 x 10^-6 C m, E = 5.0 x 10^4 N/C, initial angle 60 degrees, final angle 120 degrees.\nConcept/Formula: Work done by the external agent W = U_final - U_initial = -pE cos(120 degrees) + pE cos(60 degrees) = pE[cos(60 degrees) - cos(120 degrees)].\nStep 1: cos(60 degrees) - cos(120 degrees) = 0.5 - (-0.5) = 1.0.\nStep 2: W = 4.0 x 10^-6 x 5.0 x 10^4 x 1.0 = 0.20 J.\nFinal answer: 0.20 J\nCommon mistake: Using W = pE[cos(120 degrees) - cos(60 degrees)], which gives the work done by the field instead of by the external agent.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_018",
+      "subject": "Physics",
+      "topic": "Current Electricity",
+      "year": 2026,
+      "question": "An infinite ladder network is built by repeating one unit: a 2 ohm resistor in series with the input lead, followed by a 2 ohm resistor connected across the line (a shunt), then the next identical unit, and so on indefinitely. The equivalent resistance between the input terminals is approximately:",
+      "options": [
+        "3.24 ohm",
+        "2.00 ohm",
+        "4.00 ohm",
+        "1.24 ohm"
+      ],
+      "correctAnswer": "3.24 ohm",
+      "hint": "Removing the first unit leaves the same infinite network, so call the equivalent resistance R and write an equation for it.",
+      "explanation": "Given: Each unit has a 2 ohm series resistor and a 2 ohm shunt resistor, repeated infinitely; let the equivalent resistance be R.\nConcept/Formula: After the first series resistor, the 2 ohm shunt is in parallel with the rest of the ladder, whose resistance is again R, so R = 2 + (2R)/(2 + R).\nStep 1: Multiplying out, R(2 + R) = 2(2 + R) + 2R, i.e. R^2 - 2R - 4 = 0.\nStep 2: R = [2 + sqrt(4 + 16)]/2 = 1 + sqrt(5) = 3.24 ohm, taking the positive root.\nFinal answer: 3.24 ohm\nCommon mistake: Taking the negative root 1 - sqrt(5), or assuming the infinite ladder simply adds up to the resistance of one unit.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_019",
+      "subject": "Physics",
+      "topic": "Current Electricity",
+      "year": 2026,
+      "question": "Two bulbs rated 100 W and 25 W at 220 V are connected in series across a 220 V supply. Assuming their resistances stay at the rated values, the power dissipated in the 25 W bulb is approximately:",
+      "options": [
+        "4 W",
+        "20 W",
+        "25 W",
+        "16 W"
+      ],
+      "correctAnswer": "16 W",
+      "hint": "Find each bulb's resistance from its rating, then use the common series current.",
+      "explanation": "Given: Bulb ratings 100 W and 25 W at 220 V, connected in series across 220 V.\nConcept/Formula: Resistance R = V^2/P_rated; in series the same current flows, and power in a bulb = I^2 R.\nStep 1: R_100 = 220^2/100 = 484 ohm and R_25 = 220^2/25 = 1936 ohm; total = 2420 ohm, so I = 220/2420 = 1/11 A.\nStep 2: Power in the 25 W bulb = I^2 R_25 = (1/121) x 1936 = 16 W.\nFinal answer: 16 W\nCommon mistake: Assuming each bulb still dissipates its rated power, or that the 100 W bulb dissipates more in series; the higher-resistance (25 W) bulb takes the larger share.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_020",
+      "subject": "Physics",
+      "topic": "Magnetic Effects of Current and Magnetism",
+      "year": 2026,
+      "question": "At a place where the true angle of dip is 60 degrees, a dip needle is constrained to move in a vertical plane that makes an angle of 30 degrees with the magnetic meridian. The apparent angle of dip shown by the needle is approximately:",
+      "options": [
+        "45 degrees",
+        "54.7 degrees",
+        "63.4 degrees",
+        "75 degrees"
+      ],
+      "correctAnswer": "63.4 degrees",
+      "hint": "The vertical component of the Earth's field is unchanged, but only the component of the horizontal field lying in the plane acts on the needle.",
+      "explanation": "Given: True dip delta = 60 degrees, angle between the vertical plane and the magnetic meridian theta = 30 degrees.\nConcept/Formula: tan(apparent dip) = B_V/(B_H cos theta) = tan(delta)/cos theta.\nStep 1: tan(apparent dip) = tan(60 degrees)/cos(30 degrees) = sqrt(3)/(sqrt(3)/2) = 2.\nStep 2: Apparent dip = arctan(2) = 63.4 degrees.\nFinal answer: 63.4 degrees\nCommon mistake: Multiplying by cos theta instead of dividing, which gives a dip smaller than the true dip; the apparent dip is always larger.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_021",
+      "subject": "Physics",
+      "topic": "Magnetic Effects of Current and Magnetism",
+      "year": 2026,
+      "question": "A square loop of side 0.20 m carries a current of 5.0 A. Taking mu_0 = 4 pi x 10^-7 SI units, the magnitude of the magnetic field at the centre of the loop is approximately:",
+      "options": [
+        "0.71 x 10^-5 T",
+        "1.41 x 10^-5 T",
+        "5.66 x 10^-5 T",
+        "2.83 x 10^-5 T"
+      ],
+      "correctAnswer": "2.83 x 10^-5 T",
+      "hint": "Each side is a finite straight wire at distance a/2 from the centre, subtending 45 degrees on either side of the perpendicular.",
+      "explanation": "Given: Square loop side a = 0.20 m, current I = 5.0 A, distance from each side to the centre d = a/2 = 0.10 m.\nConcept/Formula: Field due to one finite wire B_one = (mu_0 I/(4 pi d))(sin 45 degrees + sin 45 degrees); the four sides give equal fields in the same direction, so B = 4 B_one = 2 sqrt(2) mu_0 I/(pi a).\nStep 1: B = 2 x 1.414 x 4 pi x 10^-7 x 5.0/(pi x 0.20).\nStep 2: B = 2.83 x 10^-5 T.\nFinal answer: 2.83 x 10^-5 T\nCommon mistake: Using the circular-loop formula mu_0 I/(2R) with R = a/2, or counting only one side of the square.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_022",
+      "subject": "Physics",
+      "topic": "Electromagnetic Induction and Alternating Currents",
+      "year": 2026,
+      "question": "Two coils have a mutual inductance of 0.050 H. The secondary coil, of resistance 5.0 ohm, forms a closed circuit. The current in the primary coil is reduced from 4.0 A to zero. The magnitude of the total charge that flows through the secondary coil during this change is:",
+      "options": [
+        "0.010 C",
+        "0.040 C",
+        "0.20 C",
+        "1.0 C"
+      ],
+      "correctAnswer": "0.040 C",
+      "hint": "Integrate the induced emf over time: the total charge depends only on the change in primary current, not on how fast it changes.",
+      "explanation": "Given: Mutual inductance M = 0.050 H, secondary resistance R = 5.0 ohm, primary current change delta I = 4.0 A - 0 = 4.0 A.\nConcept/Formula: Induced emf in the secondary e = M |dI/dt|, and charge Q = integral of (e/R) dt = M delta I/R.\nStep 1: Q = 0.050 x 4.0/5.0.\nStep 2: Q = 0.040 C.\nFinal answer: 0.040 C\nCommon mistake: Trying to find the emf first without knowing the time taken; the charge is independent of the rate of change of current.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_023",
+      "subject": "Physics",
+      "topic": "Electromagnetic Induction and Alternating Currents",
+      "year": 2026,
+      "question": "A series LCR circuit has L = 0.10 H, C = 10 microF and R = 10 ohm. The quality factor (Q-factor) of the circuit at resonance is:",
+      "options": [
+        "100",
+        "1",
+        "0.1",
+        "10"
+      ],
+      "correctAnswer": "10",
+      "hint": "Q = (1/R) sqrt(L/C) for a series resonant circuit.",
+      "explanation": "Given: L = 0.10 H, C = 10 microF = 10^-5 F, R = 10 ohm.\nConcept/Formula: Q-factor at resonance Q = (1/R) sqrt(L/C).\nStep 1: sqrt(L/C) = sqrt(0.10/10^-5) = sqrt(10^4) = 100 ohm.\nStep 2: Q = 100/10 = 10.\nFinal answer: 10\nCommon mistake: Using Q = R sqrt(C/L), which is the parallel-resonance expression and gives 0.1.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_024",
+      "subject": "Physics",
+      "topic": "Electromagnetic Waves",
+      "year": 2026,
+      "question": "Sunlight of intensity 1360 W/m^2 falls normally on a perfectly absorbing surface. Taking c = 3 x 10^8 m/s, the radiation pressure on the surface is approximately:",
+      "options": [
+        "9.1 x 10^-6 Pa",
+        "4.5 x 10^-6 Pa",
+        "2.3 x 10^-6 Pa",
+        "4.5 x 10^-3 Pa"
+      ],
+      "correctAnswer": "4.5 x 10^-6 Pa",
+      "hint": "For a perfectly absorbing surface, radiation pressure = intensity/c.",
+      "explanation": "Given: Intensity I = 1360 W/m^2, perfectly absorbing surface, c = 3 x 10^8 m/s.\nConcept/Formula: Radiation pressure on an absorbing surface P = I/c (for a perfect reflector it would be 2I/c).\nStep 1: P = 1360/(3 x 10^8) Pa.\nStep 2: P = 4.53 x 10^-6 Pa, approximately 4.5 x 10^-6 Pa.\nFinal answer: 4.5 x 10^-6 Pa\nCommon mistake: Using 2I/c, which applies to a perfectly reflecting surface, not an absorbing one.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_025",
+      "subject": "Physics",
+      "topic": "Optics",
+      "year": 2026,
+      "question": "A point object is placed in air 10 cm in front of a convex spherical refracting surface of radius of curvature 10 cm separating air (refractive index 1.0) from glass (refractive index 1.5), the centre of curvature lying inside the glass. The image formed by refraction at this single surface is:",
+      "options": [
+        "Virtual, 30 cm in front of the surface",
+        "Real, 30 cm behind the surface",
+        "Virtual, 10 cm in front of the surface",
+        "Real, 60 cm behind the surface"
+      ],
+      "correctAnswer": "Virtual, 30 cm in front of the surface",
+      "hint": "Use the single-surface refraction formula mu_2/v - mu_1/u = (mu_2 - mu_1)/R with the sign convention that distances in front of the surface are negative.",
+      "explanation": "Given: Object distance u = -10 cm, radius of curvature R = +10 cm (centre inside the glass), mu_1 = 1.0 (air), mu_2 = 1.5 (glass).\nConcept/Formula: mu_2/v - mu_1/u = (mu_2 - mu_1)/R, i.e. 1.5/v - 1.0/(-10) = (1.5 - 1.0)/10.\nStep 1: 1.5/v + 0.10 = 0.05, so 1.5/v = -0.05.\nStep 2: v = 1.5/(-0.05) = -30 cm; the negative sign means the image is virtual and 30 cm in front of the surface, on the same side as the object.\nFinal answer: Virtual, 30 cm in front of the surface\nCommon mistake: Dropping the sign of u or of v and reporting a real image behind the surface.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_026",
+      "subject": "Physics",
+      "topic": "Optics",
+      "year": 2026,
+      "question": "In a Young's double-slit experiment the fringe width is 0.50 mm with light of wavelength 600 nm. A thin transparent sheet of refractive index 1.5 and thickness 6.0 micrometre is placed in front of one slit. The shift of the central fringe is:",
+      "options": [
+        "1.25 mm",
+        "5.0 mm",
+        "0.50 mm",
+        "2.5 mm"
+      ],
+      "correctAnswer": "2.5 mm",
+      "hint": "The sheet introduces an extra optical path (mu - 1)t; divide by the wavelength to get the shift in fringes.",
+      "explanation": "Given: Fringe width beta = 0.50 mm, wavelength lambda = 600 nm, sheet mu = 1.5, thickness t = 6.0 micrometre.\nConcept/Formula: Shift in number of fringes N = (mu - 1) t/lambda; shift in distance = N x beta.\nStep 1: N = (1.5 - 1) x 6.0 x 10^-6/(600 x 10^-9) = 0.5 x 6.0 x 10^-6/(6.0 x 10^-7) = 5 fringes.\nStep 2: Shift = 5 x 0.50 mm = 2.5 mm.\nFinal answer: 2.5 mm\nCommon mistake: Using mu t instead of (mu - 1) t for the extra optical path, which overcounts the shift.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_027",
+      "subject": "Physics",
+      "topic": "Dual Nature of Matter and Radiation",
+      "year": 2026,
+      "question": "An X-ray tube operates at 20 kV. Taking hc = 1240 eV nm, the minimum wavelength of the X-rays produced is approximately:",
+      "options": [
+        "0.062 nm",
+        "0.62 nm",
+        "6.2 nm",
+        "0.0062 nm"
+      ],
+      "correctAnswer": "0.062 nm",
+      "hint": "The most energetic photon carries the full electron energy eV: lambda_min = hc/(eV).",
+      "explanation": "Given: Tube voltage V = 20 kV = 20000 V, so maximum photon energy = 20000 eV; hc = 1240 eV nm.\nConcept/Formula: lambda_min = hc/E_max.\nStep 1: lambda_min = 1240/20000 nm.\nStep 2: lambda_min = 0.062 nm.\nFinal answer: 0.062 nm\nCommon mistake: Converting 20 kV to 20 eV instead of 20000 eV, which shifts the answer by a factor of 1000.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_028",
+      "subject": "Physics",
+      "topic": "Atoms and Nuclei",
+      "year": 2026,
+      "question": "The binding energy per nucleon is about 7.6 MeV for uranium-235 and about 8.5 MeV for the fission fragments. The energy released in the fission of one uranium-235 nucleus is approximately:",
+      "options": [
+        "0.9 MeV",
+        "21 MeV",
+        "212 MeV",
+        "1786 MeV"
+      ],
+      "correctAnswer": "212 MeV",
+      "hint": "Energy released equals the increase in total binding energy of all 235 nucleons.",
+      "explanation": "Given: Binding energy per nucleon rises from 7.6 MeV (U-235) to 8.5 MeV (fragments); total nucleons = 235.\nConcept/Formula: Energy released = (number of nucleons) x (increase in binding energy per nucleon).\nStep 1: Increase per nucleon = 8.5 - 7.6 = 0.9 MeV.\nStep 2: Energy released = 235 x 0.9 = 211.5 MeV, approximately 212 MeV.\nFinal answer: 212 MeV\nCommon mistake: Reporting only the per-nucleon gain (0.9 MeV), or multiplying the full 7.6 MeV by 235.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_029",
+      "subject": "Physics",
+      "topic": "Electronic Devices",
+      "year": 2026,
+      "question": "In a common-emitter transistor amplifier, the current gain beta is 50, the collector load resistance is 2 kilo-ohm and the input resistance is 1 kilo-ohm. The magnitude of the voltage gain of the amplifier is:",
+      "options": [
+        "25",
+        "50",
+        "100",
+        "200"
+      ],
+      "correctAnswer": "100",
+      "hint": "Voltage gain = beta x (collector load resistance)/(input resistance).",
+      "explanation": "Given: beta = 50, collector load Rc = 2 kilo-ohm, input resistance Rin = 1 kilo-ohm.\nConcept/Formula: Voltage gain Av = beta Rc/Rin for a common-emitter amplifier.\nStep 1: Rc/Rin = 2 kilo-ohm/1 kilo-ohm = 2.\nStep 2: Av = 50 x 2 = 100.\nFinal answer: 100\nCommon mistake: Taking the voltage gain equal to the current gain beta, ignoring the resistance ratio.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_phy_030",
+      "subject": "Physics",
+      "topic": "Experimental Skills",
+      "year": 2026,
+      "question": "In a spherometer, the three legs form an equilateral triangle of side 6.0 cm. Placed on a convex spherical surface, the central screw reads a sagitta (height of the spherical cap) of 0.30 cm. The radius of curvature of the surface is:",
+      "options": [
+        "10.15 cm",
+        "20.00 cm",
+        "20.15 cm",
+        "40.30 cm"
+      ],
+      "correctAnswer": "20.15 cm",
+      "hint": "The legs lie on a circle of radius l/sqrt(3); relate that radius, the sagitta and the radius of curvature by Pythagoras.",
+      "explanation": "Given: Side of the equilateral triangle of legs l = 6.0 cm, sagitta h = 0.30 cm.\nConcept/Formula: The legs lie on a circle of radius a = l/sqrt(3), and R = (a^2 + h^2)/(2h) = l^2/(6h) + h/2.\nStep 1: l^2/(6h) = 6.0^2/(6 x 0.30) = 36/1.8 = 20.00 cm.\nStep 2: R = 20.00 + 0.30/2 = 20.00 + 0.15 = 20.15 cm.\nFinal answer: 20.15 cm\nCommon mistake: Dropping the h/2 term and reporting 20.00 cm, or using l itself as the radius of the circle through the legs.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
     }
   ],
   "2024": [

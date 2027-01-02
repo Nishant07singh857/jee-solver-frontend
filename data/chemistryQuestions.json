@@ -4877,6 +4877,636 @@
       "explanation": "Given: Cl-, Br- and I- solutions treated with AgNO3, precipitates tested with aqueous ammonia.\nConcept/Formula: Ag+ + X- -> AgX(s); ammonia dissolves AgX by forming [Ag(NH3)2]+, which is possible only when Ksp is not too small.\nStep 1: AgCl is white and dissolves in dilute ammonia as [Ag(NH3)2]Cl.\nStep 2: AgBr is pale yellow and dissolves only sparingly, in concentrated ammonia.\nStep 3: AgI is yellow and, with the smallest Ksp, does not dissolve even in concentrated ammonia.\nFinal answer: AgCl white, soluble in dilute NH3; AgBr pale yellow, sparingly soluble in concentrated NH3; AgI yellow, insoluble in NH3\nCommon mistake: Reversing the trend and making AgI the most soluble in ammonia, whereas solubility decreases Cl > Br > I.",
       "syllabus": "jee-main-2026",
       "source": "daily-2027-01-01"
+    },
+    {
+      "id": "daily_20270102_chem_001",
+      "subject": "Chemistry",
+      "topic": "Some Basic Concepts in Chemistry",
+      "year": 2026,
+      "question": "A 2.44 g sample of BaCl2.xH2O on heating to constant mass loses 0.36 g of water. Taking BaCl2 = 208 g mol-1 and H2O = 18 g mol-1, the value of x is:",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": "2",
+      "hint": "Compare moles of water lost with moles of anhydrous residue.",
+      "explanation": "Given: Mass of hydrate = 2.44 g; mass of water lost = 0.36 g; residue = 2.08 g.\nConcept/Formula: Moles = mass/molar mass; x = moles of water per mole of BaCl2.\nStep 1: Moles of water lost = 0.36/18 = 0.020 mol.\nStep 2: Mass of anhydrous BaCl2 = 2.44 - 0.36 = 2.08 g.\nStep 3: Moles of BaCl2 = 2.08/208 = 0.010 mol.\nStep 4: x = 0.020/0.010 = 2.\nFinal answer: x = 2\nCommon mistake: Dividing the total hydrate mass by 208 instead of using the residue mass.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_002",
+      "subject": "Chemistry",
+      "topic": "Some Basic Concepts in Chemistry",
+      "year": 2026,
+      "question": "1.25 g of impure CaCO3 (impurity inert to acid) is treated with 50.0 mL of 0.500 M HCl. The excess acid requires 20.0 mL of 0.250 M NaOH for neutralisation. The percentage purity of CaCO3 (molar mass 100 g mol-1) is:",
+      "options": [
+        "60%",
+        "70%",
+        "80%",
+        "90%"
+      ],
+      "correctAnswer": "80%",
+      "hint": "Find acid consumed by difference, then use CaCO3 + 2HCl stoichiometry.",
+      "explanation": "Given: Sample = 1.25 g; HCl taken = 50.0 mL of 0.500 M; back titre = 20.0 mL of 0.250 M NaOH.\nConcept/Formula: Back titration: acid consumed = acid taken - acid left; 1 mol CaCO3 consumes 2 mol HCl.\nStep 1: HCl taken = 0.0500 x 0.500 = 0.0250 mol = 25.0 mmol.\nStep 2: Excess HCl = NaOH used = 0.0200 x 0.250 = 0.00500 mol = 5.00 mmol.\nStep 3: HCl consumed by CaCO3 = 25.0 - 5.00 = 20.0 mmol.\nStep 4: Moles of CaCO3 = 20.0/2 = 10.0 mmol = 0.0100 mol, mass = 0.0100 x 100 = 1.00 g.\nStep 5: Percentage purity = (1.00/1.25) x 100 = 80%.\nFinal answer: 80%\nCommon mistake: Forgetting the 2:1 HCl:CaCO3 ratio or ignoring the back titre.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_003",
+      "subject": "Chemistry",
+      "topic": "Atomic Structure",
+      "year": 2026,
+      "question": "Iron (Z = 26) forms Fe2+ by losing two electrons. The ground-state electronic configurations of Fe and Fe2+ are respectively:",
+      "options": [
+        "[Ar] 3d6 4s2 and [Ar] 3d4 4s2",
+        "[Ar] 3d8 and [Ar] 3d6",
+        "[Ar] 3d6 4s2 and [Ar] 3d6",
+        "[Ar] 3d5 4s1 and [Ar] 3d5"
+      ],
+      "correctAnswer": "[Ar] 3d6 4s2 and [Ar] 3d6",
+      "hint": "The 4s subshell fills before 3d in the neutral atom, but its electrons are removed first on ionisation.",
+      "explanation": "Given: Fe has atomic number 26; Fe2+ has 24 electrons.\nConcept/Formula: Aufbau filling for the neutral atom, but on forming a transition-metal cation the ns electrons (highest principal quantum number) are removed before (n-1)d electrons.\nStep 1: Neutral Fe: [Ar] accounts for 18 electrons, leaving 8 electrons.\nStep 2: These fill as 4s2 3d6, so Fe is [Ar] 3d6 4s2 (18 + 6 + 2 = 26 electrons).\nStep 3: Ionisation removes the two 4s electrons first, not 3d electrons.\nStep 4: Fe2+ is therefore [Ar] 3d6 (18 + 6 = 24 electrons).\nFinal answer: Fe is [Ar] 3d6 4s2 and Fe2+ is [Ar] 3d6\nCommon mistake: Removing 3d electrons because 3d was filled last, giving the wrong [Ar] 3d4 4s2 for Fe2+.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_004",
+      "subject": "Chemistry",
+      "topic": "Atomic Structure",
+      "year": 2026,
+      "question": "A metal has threshold wavelength 400 nm for photoelectric emission. Light of wavelength 200 nm falls on it. The maximum kinetic energy of the emitted electrons is (hc = 1240 eV nm):",
+      "options": [
+        "1.55 eV",
+        "6.20 eV",
+        "9.30 eV",
+        "3.10 eV"
+      ],
+      "correctAnswer": "3.10 eV",
+      "hint": "Photon energy minus work function; both from 1240/lambda in eV.",
+      "explanation": "Given: Threshold wavelength = 400 nm; incident wavelength = 200 nm; hc = 1240 eV nm.\nConcept/Formula: Einstein: KE(max) = hc/lambda - hc/lambda0.\nStep 1: Work function = 1240/400 = 3.10 eV.\nStep 2: Photon energy = 1240/200 = 6.20 eV.\nStep 3: KE(max) = 6.20 - 3.10 = 3.10 eV.\nFinal answer: 3.10 eV\nCommon mistake: Reporting the full photon energy 6.20 eV and forgetting the work function.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_005",
+      "subject": "Chemistry",
+      "topic": "Chemical Bonding and Molecular Structure",
+      "year": 2026,
+      "question": "Which statement about NO3- and NO2- is correct?",
+      "options": [
+        "Both are linear with bond order 1.5",
+        "NO3- is pyramidal and NO2- is linear",
+        "NO3- is trigonal planar, O-N-O angle 120 degrees, bond order 4/3; NO2- is bent, angle about 115 degrees, bond order 1.5",
+        "NO2- has the larger bond angle because it has a lone pair on nitrogen"
+      ],
+      "correctAnswer": "NO3- is trigonal planar, O-N-O angle 120 degrees, bond order 4/3; NO2- is bent, angle about 115 degrees, bond order 1.5",
+      "hint": "Count electron domains on N and use resonance bond orders.",
+      "explanation": "Given: NO3- has N bonded to 3 O atoms with no lone pair on N; NO2- has N bonded to 2 O atoms with one lone pair on N.\nConcept/Formula: VSEPR geometry plus resonance-averaged bond order = total bond pairs / number of links.\nStep 1: NO3-: 3 bonding domains, no lone pair, so trigonal planar, angle 120 degrees.\nStep 2: NO3- resonance: 4 bond pairs shared over 3 N-O links, bond order = 4/3.\nStep 3: NO2-: 2 bonds + 1 lone pair, so bent; lone pair compresses the angle to about 115 degrees.\nStep 4: NO2- resonance: 3 bond pairs over 2 links, bond order = 1.5.\nFinal answer: NO3- trigonal planar, 120 degrees, bond order 4/3; NO2- bent, about 115 degrees, bond order 1.5\nCommon mistake: Ignoring the lone pair on nitrogen in NO2- and calling it linear.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_006",
+      "subject": "Chemistry",
+      "topic": "Chemical Bonding and Molecular Structure",
+      "year": 2026,
+      "question": "Although fluorine is far more electronegative than hydrogen, the dipole moment of NH3 (1.47 D) is greater than that of NF3 (0.24 D). The best explanation is:",
+      "options": [
+        "In NH3 the lone-pair moment reinforces the N-H bond moments, whereas in NF3 it opposes the N-F bond moments",
+        "N-F bonds are non-polar",
+        "NF3 is planar, so its bond moments cancel exactly",
+        "Hydrogen bonding increases the dipole moment of a single NH3 molecule"
+      ],
+      "correctAnswer": "In NH3 the lone-pair moment reinforces the N-H bond moments, whereas in NF3 it opposes the N-F bond moments",
+      "hint": "Compare directions of bond moments and the lone-pair moment in the pyramidal molecules.",
+      "explanation": "Given: Both NH3 and NF3 are pyramidal; mu(NH3) = 1.47 D, mu(NF3) = 0.24 D.\nConcept/Formula: Net dipole is the vector sum of bond moments and the lone-pair moment.\nStep 1: In NH3, N is more electronegative than H, so bond moments point towards N, same sense as the lone-pair moment; they add.\nStep 2: In NF3, F is more electronegative than N, so bond moments point away from N towards F, opposite to the lone-pair moment; they largely cancel.\nStep 3: Hence mu(NH3) >> mu(NF3) despite the larger N-F bond polarity.\nFinal answer: Lone-pair moment reinforces N-H moments but opposes N-F moments\nCommon mistake: Looking only at bond polarity and ignoring vector addition with the lone pair.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_007",
+      "subject": "Chemistry",
+      "topic": "Chemical Thermodynamics",
+      "year": 2026,
+      "question": "The enthalpy of hydrogenation of cyclohexene to cyclohexane is -120 kJ mol-1, while that of benzene to cyclohexane is -208 kJ mol-1. The resonance stabilisation energy of benzene is closest to:",
+      "options": [
+        "152 kJ mol-1",
+        "88 kJ mol-1",
+        "248 kJ mol-1",
+        "568 kJ mol-1"
+      ],
+      "correctAnswer": "152 kJ mol-1",
+      "hint": "Compare benzene with a hypothetical ring containing three isolated C=C bonds like that in cyclohexene.",
+      "explanation": "Given: Delta H(hydrogenation) of cyclohexene = -120 kJ mol-1 for one C=C bond; for benzene = -208 kJ mol-1 for three C=C bonds.\nConcept/Formula: Resonance stabilisation = expected enthalpy of hydrogenation for three isolated double bonds minus the actual value, in magnitude.\nStep 1: Expected value for three isolated C=C bonds = 3 x (-120) = -360 kJ mol-1.\nStep 2: Actual hydrogenation of benzene releases only 208 kJ mol-1, i.e. Delta H = -208 kJ mol-1.\nStep 3: Benzene is more stable than the hypothetical localised structure by (-208) - (-360) = 152 kJ mol-1.\nFinal answer: 152 kJ mol-1\nCommon mistake: Subtracting only one cyclohexene value, 208 - 120 = 88 kJ mol-1, instead of comparing with three double bonds.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_008",
+      "subject": "Chemistry",
+      "topic": "Chemical Thermodynamics",
+      "year": 2026,
+      "question": "1 mol of N2 and 1 mol of O2, both ideal gases at the same temperature and pressure, are mixed at constant temperature and pressure. The entropy change of mixing is closest to (R = 8.314 J K-1 mol-1):",
+      "options": [
+        "0 J K-1",
+        "11.5 J K-1",
+        "5.76 J K-1",
+        "23.1 J K-1"
+      ],
+      "correctAnswer": "11.5 J K-1",
+      "hint": "Each gas effectively expands to twice its volume.",
+      "explanation": "Given: 1 mol N2 + 1 mol O2 mixed at constant T and P; mole fractions 0.5 each.\nConcept/Formula: delta S(mix) = -R sum n_i ln x_i for ideal gases.\nStep 1: delta S = -R[1 x ln 0.5 + 1 x ln 0.5] = -2R ln 0.5 = 2R ln 2.\nStep 2: 2 x 8.314 x 0.693 = 11.5 J K-1.\nFinal answer: 11.5 J K-1\nCommon mistake: Counting only one gas, giving R ln 2 = 5.76 J K-1.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_009",
+      "subject": "Chemistry",
+      "topic": "Solutions",
+      "year": 2026,
+      "question": "1.00 g of a polymer dissolved in water to make 100 mL of solution shows an osmotic pressure of 2.46 x 10^-2 atm at 300 K. The molar mass of the polymer is closest to (R = 0.0821 L atm K-1 mol-1):",
+      "options": [
+        "1.0 x 10^4 g mol-1",
+        "1.0 x 10^3 g mol-1",
+        "5.0 x 10^3 g mol-1",
+        "1.0 x 10^5 g mol-1"
+      ],
+      "correctAnswer": "1.0 x 10^4 g mol-1",
+      "hint": "Use pi = CRT and convert concentration to molar mass.",
+      "explanation": "Given: Mass = 1.00 g; volume = 0.100 L; pi = 2.46 x 10^-2 atm; T = 300 K.\nConcept/Formula: Osmotic pressure pi = (n/V)RT, n = mass/molar mass.\nStep 1: C = pi/(RT) = 0.0246/(0.0821 x 300) = 0.0246/24.63 = 1.00 x 10^-3 mol L-1.\nStep 2: Moles in 0.100 L = 1.00 x 10^-4 mol.\nStep 3: Molar mass = 1.00 g / 1.00 x 10^-4 mol = 1.0 x 10^4 g mol-1.\nFinal answer: 1.0 x 10^4 g mol-1\nCommon mistake: Forgetting to convert 100 mL to 0.100 L.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_010",
+      "subject": "Chemistry",
+      "topic": "Solutions",
+      "year": 2026,
+      "question": "A mixture of two volatile liquids A and B has mole fraction of A equal to 0.40. Pure vapour pressures are pA = 100 torr and pB = 60 torr. Assuming ideal behaviour, the mole fraction of A in the vapour is closest to:",
+      "options": [
+        "0.40",
+        "0.63",
+        "0.53",
+        "0.76"
+      ],
+      "correctAnswer": "0.53",
+      "hint": "Partial pressure of A divided by total vapour pressure.",
+      "explanation": "Given: xA = 0.40, xB = 0.60; pA(pure) = 100 torr, pB(pure) = 60 torr.\nConcept/Formula: Raoult's law: p_i = x_i p_i(pure); yA = pA/(pA + pB).\nStep 1: pA = 0.40 x 100 = 40 torr.\nStep 2: pB = 0.60 x 60 = 36 torr.\nStep 3: Total pressure = 76 torr.\nStep 4: yA = 40/76 = 0.53.\nFinal answer: 0.53\nCommon mistake: Assuming vapour composition equals liquid composition, 0.40.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_011",
+      "subject": "Chemistry",
+      "topic": "Equilibrium",
+      "year": 2026,
+      "question": "The pH of 0.10 M aqueous NaCN is closest to (Ka of HCN = 5.0 x 10^-10, Kw = 1.0 x 10^-14):",
+      "options": [
+        "9.15",
+        "10.15",
+        "12.15",
+        "11.15"
+      ],
+      "correctAnswer": "11.15",
+      "hint": "CN- hydrolyses; Kh = Kw/Ka, then [OH-] = sqrt(Kh x C).",
+      "explanation": "Given: C = 0.10 M NaCN; Ka(HCN) = 5.0 x 10^-10; Kw = 1.0 x 10^-14.\nConcept/Formula: Salt of weak acid and strong base: Kh = Kw/Ka; [OH-] = sqrt(Kh C).\nStep 1: Kh = 1.0 x 10^-14 / 5.0 x 10^-10 = 2.0 x 10^-5.\nStep 2: CN- + H2O ⇌ HCN + OH-, so [OH-] = sqrt(2.0 x 10^-5 x 0.10) = sqrt(2.0 x 10^-6) = 1.41 x 10^-3 M.\nStep 3: pOH = -log(1.41 x 10^-3) = 2.85.\nStep 4: pH = 14.00 - 2.85 = 11.15.\nFinal answer: 11.15\nCommon mistake: Treating NaCN as a neutral salt like NaCl and answering pH 7, or using Ka directly for [H+].",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_012",
+      "subject": "Chemistry",
+      "topic": "Equilibrium",
+      "year": 2026,
+      "question": "For N2(g) + 3H2(g) ⇌ 2NH3(g), Kc = 0.50 L2 mol-2 at 500 K. Kp at 500 K is closest to (R = 0.0821 L atm K-1 mol-1):",
+      "options": [
+        "1.2 x 10^-2 atm-2",
+        "3.0 x 10^-4 atm-2",
+        "0.50 atm-2",
+        "8.4 x 10^2 atm-2"
+      ],
+      "correctAnswer": "3.0 x 10^-4 atm-2",
+      "hint": "Kp = Kc(RT)^delta n with delta n = -2.",
+      "explanation": "Given: Kc = 0.50; T = 500 K; delta n(gas) = 2 - 4 = -2.\nConcept/Formula: Kp = Kc (RT)^delta n.\nStep 1: RT = 0.0821 x 500 = 41.05 L atm mol-1.\nStep 2: (RT)^-2 = 1/(41.05)^2 = 1/1685 = 5.93 x 10^-4.\nStep 3: Kp = 0.50 x 5.93 x 10^-4 = 3.0 x 10^-4 atm-2.\nFinal answer: 3.0 x 10^-4 atm-2\nCommon mistake: Using delta n = +2, which inverts the (RT) factor.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_013",
+      "subject": "Chemistry",
+      "topic": "Redox Reactions and Electrochemistry",
+      "year": 2026,
+      "question": "A cell reaction transferring 2 electrons has standard EMF E = 0.295 V at 298 K. Its equilibrium constant K is closest to (2.303 RT/F = 0.0591 V at 298 K):",
+      "options": [
+        "1 x 10^5",
+        "1 x 10^15",
+        "1 x 10^10",
+        "1 x 10^20"
+      ],
+      "correctAnswer": "1 x 10^10",
+      "hint": "log K = nE/0.0591.",
+      "explanation": "Given: n = 2; E(standard) = 0.295 V; 2.303RT/F = 0.0591 V.\nConcept/Formula: log10 K = n E(standard) / 0.0591 at 298 K.\nStep 1: log K = 2 x 0.295/0.0591 = 0.590/0.0591 = 9.98, about 10.\nStep 2: K = 10^10 = 1 x 10^10.\nFinal answer: 1 x 10^10\nCommon mistake: Forgetting n = 2, which gives log K about 5.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_014",
+      "subject": "Chemistry",
+      "topic": "Redox Reactions and Electrochemistry",
+      "year": 2026,
+      "question": "In peroxomonosulphuric acid, H2SO5 (Caro's acid), the oxidation state of sulphur and the number of peroxo (O-O) linkages are respectively:",
+      "options": [
+        "+8 and 0",
+        "+6 and 2",
+        "+4 and 1",
+        "+6 and 1"
+      ],
+      "correctAnswer": "+6 and 1",
+      "hint": "One O-O peroxo linkage means two oxygens are -1 each, not -2.",
+      "explanation": "Given: H2SO5 contains one peroxo O-O linkage; H is +1.\nConcept/Formula: Oxidation states sum to zero; peroxo oxygen is -1, other oxygens -2.\nStep 1: Let oxidation state of S be x.\nStep 2: 2(+1) + x + 2(-1) + 3(-2) = 0.\nStep 3: 2 + x - 2 - 6 = 0, so x = +6.\nStep 4: Sulphur cannot exceed +6 (group 16), confirming one peroxo linkage.\nFinal answer: +6 and 1 peroxo linkage\nCommon mistake: Treating all five oxygens as -2 and getting the impossible +8 for sulphur.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_015",
+      "subject": "Chemistry",
+      "topic": "Chemical Kinetics",
+      "year": 2026,
+      "question": "For a reaction between A and B, doubling [A] at constant [B] makes the rate four times, while doubling [B] at constant [A] leaves the rate unchanged. The rate law is:",
+      "options": [
+        "rate = k[A]^2",
+        "rate = k[A][B]",
+        "rate = k[A]^2[B]",
+        "rate = k[B]^2"
+      ],
+      "correctAnswer": "rate = k[A]^2",
+      "hint": "Order in each reactant from how rate responds to its concentration.",
+      "explanation": "Given: Rate x4 when [A] x2; rate unchanged when [B] x2.\nConcept/Formula: rate = k[A]^m[B]^n; 2^m = 4 and 2^n = 1.\nStep 1: 2^m = 4 gives m = 2.\nStep 2: 2^n = 1 gives n = 0.\nStep 3: Rate law: rate = k[A]^2, overall order 2.\nFinal answer: rate = k[A]^2\nCommon mistake: Including B in the rate law just because it appears in the balanced equation.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_016",
+      "subject": "Chemistry",
+      "topic": "Chemical Kinetics",
+      "year": 2026,
+      "question": "A second-order reaction A -> products has k = 0.50 L mol-1 min-1. If [A] initially is 0.20 mol L-1, [A] after 10 min is:",
+      "options": [
+        "0.050 mol L-1",
+        "0.10 mol L-1",
+        "0.13 mol L-1",
+        "0.15 mol L-1"
+      ],
+      "correctAnswer": "0.10 mol L-1",
+      "hint": "Integrated second-order law: 1/[A] - 1/[A]0 = kt.",
+      "explanation": "Given: k = 0.50 L mol-1 min-1; [A]0 = 0.20 mol L-1; t = 10 min.\nConcept/Formula: Second order: 1/[A] = 1/[A]0 + kt.\nStep 1: 1/[A]0 = 1/0.20 = 5.0 L mol-1.\nStep 2: kt = 0.50 x 10 = 5.0 L mol-1.\nStep 3: 1/[A] = 5.0 + 5.0 = 10 L mol-1, so [A] = 0.10 mol L-1.\nFinal answer: 0.10 mol L-1\nCommon mistake: Using the first-order exponential decay formula instead.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_017",
+      "subject": "Chemistry",
+      "topic": "Classification of Elements and Periodicity in Properties",
+      "year": 2026,
+      "question": "Which observation is best explained by the inert-pair effect?",
+      "options": [
+        "Fluorine has lower electron gain enthalpy magnitude than chlorine",
+        "Li resembles Mg diagonally",
+        "Ionisation enthalpy of N exceeds that of O",
+        "Pb(II) compounds are more stable than Pb(IV) compounds, and Tl(I) is more stable than Tl(III)"
+      ],
+      "correctAnswer": "Pb(II) compounds are more stable than Pb(IV) compounds, and Tl(I) is more stable than Tl(III)",
+      "hint": "Down groups 13-15 the ns2 pair becomes reluctant to bond.",
+      "explanation": "Given: In heavy p-block elements the ns2 electrons are held tightly and participate less in bonding.\nConcept/Formula: Inert-pair effect: lower oxidation state (two less than group maximum) gains stability down the group.\nStep 1: For Pb (group 14), +2 keeps the 6s2 pair intact and is more stable than +4.\nStep 2: For Tl (group 13), +1 is more stable than +3 for the same reason.\nStep 3: The other options arise from small size/repulsion, diagonal relationship and half-filled subshell stability respectively.\nFinal answer: Pb(II) more stable than Pb(IV); Tl(I) more stable than Tl(III)\nCommon mistake: Attributing every periodic anomaly to the inert-pair effect.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_018",
+      "subject": "Chemistry",
+      "topic": "Classification of Elements and Periodicity in Properties",
+      "year": 2026,
+      "question": "The correct order of first ionisation enthalpies of B, C, N, O and F is:",
+      "options": [
+        "B < C < N < O < F",
+        "C < B < O < N < F",
+        "B < C < O < N < F",
+        "B < O < C < N < F"
+      ],
+      "correctAnswer": "B < C < O < N < F",
+      "hint": "General rise across the period, but N has a half-filled 2p3 subshell.",
+      "explanation": "Given: Elements B to F across period 2; N has configuration 2p3 (half-filled), O is 2p4.\nConcept/Formula: Ionisation enthalpy rises with nuclear charge, with a dip at O because removing an electron from paired 2p4 relieves repulsion and leaves half-filled 2p3.\nStep 1: General trend: B < C < N and O < F.\nStep 2: N (2p3) resists losing an electron, so its IE exceeds that of O (2p4).\nStep 3: Combining: B < C < O < N < F.\nFinal answer: B < C < O < N < F\nCommon mistake: Assuming a strictly increasing order across the period and missing the N/O anomaly.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_019",
+      "subject": "Chemistry",
+      "topic": "p-Block Elements",
+      "year": 2026,
+      "question": "Which statement about boric acid, B(OH)3, is correct?",
+      "options": [
+        "It is a tribasic proton donor releasing three H+ ions",
+        "It is a monobasic Lewis acid: B(OH)3 + 2H2O ⇌ [B(OH)4]- + H3O+",
+        "It is a strong acid because boron is highly electronegative",
+        "It acts as a Lewis base through its oxygen lone pairs in water"
+      ],
+      "correctAnswer": "It is a monobasic Lewis acid: B(OH)3 + 2H2O ⇌ [B(OH)4]- + H3O+",
+      "hint": "Boron has an incomplete octet and accepts OH- instead of donating H+.",
+      "explanation": "Given: B(OH)3 has trigonal planar boron with an empty p orbital (incomplete octet).\nConcept/Formula: Lewis acidity: electron-deficient B accepts OH- from water, releasing H3O+.\nStep 1: B accepts OH- to complete its octet as tetrahedral [B(OH)4]-.\nStep 2: B(OH)3 + 2H2O ⇌ [B(OH)4]- + H3O+, so only one proton equivalent is produced.\nStep 3: Hence it is monobasic, and acidic by Lewis, not Bronsted, behaviour.\nFinal answer: Monobasic Lewis acid forming [B(OH)4]-\nCommon mistake: Counting three OH groups and calling it tribasic.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_020",
+      "subject": "Chemistry",
+      "topic": "p-Block Elements",
+      "year": 2026,
+      "question": "Xenon tetrafluoride is hydrolysed completely: 6XeF4 + 12H2O -> 4Xe + 2XeO3 + 24HF + 3O2. In this reaction xenon undergoes:",
+      "options": [
+        "Disproportionation, with Xe in XeO3 in +6 oxidation state",
+        "Only oxidation",
+        "Only reduction",
+        "No change in oxidation state"
+      ],
+      "correctAnswer": "Disproportionation, with Xe in XeO3 in +6 oxidation state",
+      "hint": "Xe starts at +4 and ends both lower (0) and higher (+6).",
+      "explanation": "Given: XeF4 has Xe in +4 state; products include Xe (0) and XeO3.\nConcept/Formula: Disproportionation: same element is both oxidised and reduced.\nStep 1: In XeF4, Xe is +4.\nStep 2: In XeO3, x + 3(-2) = 0 gives x = +6, so some Xe is oxidised from +4 to +6.\nStep 3: The rest is reduced from +4 to Xe(0).\nStep 4: Simultaneous oxidation and reduction of Xe is disproportionation.\nFinal answer: Disproportionation; Xe in XeO3 is +6\nCommon mistake: Seeing Xe(0) formation and calling it only reduction.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_021",
+      "subject": "Chemistry",
+      "topic": "d- and f-Block Elements",
+      "year": 2026,
+      "question": "Among V, Cr, Mn and Zn, the metal with the lowest enthalpy of atomisation, and the correct reason, is:",
+      "options": [
+        "Mn, because its half-filled 3d5 shell makes metallic bonding weakest of all",
+        "Zn, because its filled 3d10 4s2 configuration has no unpaired d electrons to strengthen metallic bonding",
+        "Cr, because its half-filled 3d5 shell is especially stable in the solid",
+        "V, because it has the fewest d electrons of the four metals"
+      ],
+      "correctAnswer": "Zn, because its filled 3d10 4s2 configuration has no unpaired d electrons to strengthen metallic bonding",
+      "hint": "Enthalpy of atomisation rises with the number of unpaired d electrons available for metallic bonding.",
+      "explanation": "Given: Configurations are V [Ar] 3d3 4s2, Cr [Ar] 3d5 4s1, Mn [Ar] 3d5 4s2 and Zn [Ar] 3d10 4s2.\nConcept/Formula: Enthalpy of atomisation of transition metals depends largely on unpaired d electrons contributing to metallic bonding; it is low when the d subshell is completely filled.\nStep 1: V, Cr and Mn all have several unpaired 3d electrons that participate in strong metallic bonding.\nStep 2: Zn has a completely filled 3d10 subshell and filled 4s2, so no unpaired d electrons are available.\nStep 3: Metallic bonding in Zn is therefore weakest, giving the lowest enthalpy of atomisation (about 126 kJ mol-1) and a soft, low-melting metal.\nFinal answer: Zn, because of its filled 3d10 4s2 configuration with no unpaired d electrons\nCommon mistake: Choosing Mn only because of its half-filled 3d5 shell; Mn is relatively low but still well above Zn.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_022",
+      "subject": "Chemistry",
+      "topic": "d- and f-Block Elements",
+      "year": 2026,
+      "question": "KMnO4 is intensely purple even though Mn(VII) is d0. The colour is due to:",
+      "options": [
+        "d-d transitions within the Mn 3d orbitals",
+        "Metal-to-ligand charge transfer to oxygen",
+        "Presence of unpaired electrons on Mn",
+        "Ligand-to-metal charge transfer from O 2p to empty Mn 3d orbitals"
+      ],
+      "correctAnswer": "Ligand-to-metal charge transfer from O 2p to empty Mn 3d orbitals",
+      "hint": "d0 means no d-d transition is possible; charge transfer is intense.",
+      "explanation": "Given: In MnO4-, Mn is +7 with configuration 3d0; the ion is diamagnetic yet deep purple.\nConcept/Formula: Charge-transfer transitions are allowed and intense, unlike weak d-d bands.\nStep 1: With no d electrons, d-d transition cannot occur.\nStep 2: An electron is promoted from filled oxygen 2p orbitals to empty Mn 3d orbitals: ligand-to-metal charge transfer (LMCT).\nStep 3: This allowed transition absorbs strongly in the visible region, giving the purple colour.\nFinal answer: Ligand-to-metal charge transfer (O 2p to Mn 3d)\nCommon mistake: Assuming all transition-metal colours come from d-d transitions.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_023",
+      "subject": "Chemistry",
+      "topic": "Co-ordination Compounds",
+      "year": 2026,
+      "question": "[FeF6]3- has 5 unpaired electrons while [Fe(CN)6]3- has 1 unpaired electron. The spin-only magnetic moments are respectively close to:",
+      "options": [
+        "1.73 BM and 5.92 BM",
+        "5.92 BM and 1.73 BM",
+        "4.90 BM and 2.83 BM",
+        "5.92 BM and 5.92 BM"
+      ],
+      "correctAnswer": "5.92 BM and 1.73 BM",
+      "hint": "mu = sqrt(n(n+2)) BM; F- is weak field, CN- is strong field.",
+      "explanation": "Given: Fe(III) is d5 in both; n = 5 for [FeF6]3-, n = 1 for [Fe(CN)6]3-.\nConcept/Formula: Spin-only moment mu = sqrt(n(n+2)) BM.\nStep 1: For n = 5: mu = sqrt(5 x 7) = sqrt(35) = 5.92 BM (high spin, weak-field F-).\nStep 2: For n = 1: mu = sqrt(1 x 3) = sqrt(3) = 1.73 BM (low spin, strong-field CN-).\nFinal answer: 5.92 BM and 1.73 BM\nCommon mistake: Swapping weak-field and strong-field ligands, or using mu = n directly.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_024",
+      "subject": "Chemistry",
+      "topic": "Co-ordination Compounds",
+      "year": 2026,
+      "question": "Which pair represents linkage isomers?",
+      "options": [
+        "[Co(NH3)5(NO2)]Cl2 and [Co(NH3)5(ONO)]Cl2",
+        "[Co(NH3)5Cl]SO4 and [Co(NH3)5(SO4)]Cl",
+        "[Pt(NH3)2Cl2] cis and trans forms",
+        "[Cr(H2O)6]Cl3 and [Cr(H2O)5Cl]Cl2.H2O"
+      ],
+      "correctAnswer": "[Co(NH3)5(NO2)]Cl2 and [Co(NH3)5(ONO)]Cl2",
+      "hint": "Ambidentate NO2- can bind through N (nitro) or O (nitrito).",
+      "explanation": "Given: NO2- is ambidentate: it can coordinate through nitrogen or through oxygen.\nConcept/Formula: Linkage isomerism arises when an ambidentate ligand binds through different donor atoms.\nStep 1: [Co(NH3)5(NO2)]2+ has Co-N bond (nitro); [Co(NH3)5(ONO)]2+ has Co-O bond (nitrito): linkage isomers.\nStep 2: The sulphate/chloride pair is ionisation isomerism; cis/trans is geometrical; the chromium pair is hydrate isomerism.\nFinal answer: [Co(NH3)5(NO2)]Cl2 and [Co(NH3)5(ONO)]Cl2\nCommon mistake: Confusing linkage isomerism with ionisation or hydrate isomerism.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_025",
+      "subject": "Chemistry",
+      "topic": "Purification and Characterisation of Organic Compounds",
+      "year": 2026,
+      "question": "In Carius estimation, 0.40 g of an organic compound gave 0.574 g of AgCl. The percentage of chlorine in the compound is closest to (AgCl = 143.5 g mol-1, Cl = 35.5 g mol-1):",
+      "options": [
+        "17.8%",
+        "47.3%",
+        "71.0%",
+        "35.5%"
+      ],
+      "correctAnswer": "35.5%",
+      "hint": "Mass of Cl = mass of AgCl x 35.5/143.5.",
+      "explanation": "Given: Sample = 0.40 g; AgCl formed = 0.574 g.\nConcept/Formula: %Cl = (35.5/143.5) x (mass of AgCl/mass of sample) x 100.\nStep 1: Mass of Cl = 0.574 x 35.5/143.5 = 0.574 x 0.2474 = 0.142 g.\nStep 2: %Cl = 0.142/0.40 x 100 = 35.5%.\nFinal answer: 35.5%\nCommon mistake: Using the full AgCl mass as chlorine mass.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_026",
+      "subject": "Chemistry",
+      "topic": "Purification and Characterisation of Organic Compounds",
+      "year": 2026,
+      "question": "Ethanol and water form an azeotrope containing about 95% ethanol boiling at 78.2 degrees C. This means that:",
+      "options": [
+        "Pure ethanol can be obtained by repeated simple distillation of the azeotrope",
+        "Ethanol and water do not mix in the liquid phase",
+        "The azeotrope distils unchanged in composition, so ordinary fractional distillation cannot give 100% ethanol",
+        "The azeotrope has a higher boiling point than both pure components"
+      ],
+      "correctAnswer": "The azeotrope distils unchanged in composition, so ordinary fractional distillation cannot give 100% ethanol",
+      "hint": "An azeotrope has identical liquid and vapour compositions.",
+      "explanation": "Given: Ethanol-water azeotrope: about 95% ethanol, bp 78.2 degrees C, below that of pure ethanol (78.4 degrees C) and water.\nConcept/Formula: At the azeotropic composition vapour and liquid have the same composition (minimum-boiling azeotrope).\nStep 1: On boiling, vapour formed has the same 95% ethanol composition as the liquid.\nStep 2: Condensing and redistilling therefore changes nothing; composition stays fixed.\nStep 3: Hence 100% ethanol cannot be obtained by ordinary fractional distillation; special methods are needed.\nFinal answer: Azeotrope distils unchanged; ordinary distillation cannot give pure ethanol\nCommon mistake: Assuming enough fractionating plates can always separate any mixture completely.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_027",
+      "subject": "Chemistry",
+      "topic": "Some Basic Principles of Organic Chemistry",
+      "year": 2026,
+      "question": "Which species is aromatic?",
+      "options": [
+        "Cyclopentadienyl anion, C5H5-",
+        "Cyclopentadienyl cation, C5H5+",
+        "Cyclobutadiene, C4H4",
+        "Cycloheptatrienyl anion, C7H7-"
+      ],
+      "correctAnswer": "Cyclopentadienyl anion, C5H5-",
+      "hint": "Count pi electrons: aromatic needs cyclic, planar, conjugated 4n+2 pi electrons.",
+      "explanation": "Given: All species are cyclic and conjugated; pi electron counts differ.\nConcept/Formula: Huckel rule: aromatic if pi electrons = 4n+2 (n = 0,1,2...), planar and fully conjugated.\nStep 1: C5H5- : 2 pi bonds (4 e-) + lone pair in p orbital (2 e-) = 6 pi electrons = 4(1)+2, aromatic.\nStep 2: C5H5+ has 4 pi electrons and C4H4 has 4 pi electrons: antiaromatic counts.\nStep 3: C7H7- has 8 pi electrons, not a 4n+2 count.\nFinal answer: Cyclopentadienyl anion, C5H5- (6 pi electrons)\nCommon mistake: Counting only pi bonds and forgetting the lone pair contributes 2 pi electrons in the anion.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_028",
+      "subject": "Chemistry",
+      "topic": "Some Basic Principles of Organic Chemistry",
+      "year": 2026,
+      "question": "The correct order of basic strength of the following anilines in aqueous solution is:",
+      "options": [
+        "p-nitroaniline > aniline > p-toluidine > p-anisidine",
+        "p-anisidine > p-toluidine > aniline > p-nitroaniline",
+        "aniline > p-anisidine > p-toluidine > p-nitroaniline",
+        "p-toluidine > p-anisidine > p-nitroaniline > aniline"
+      ],
+      "correctAnswer": "p-anisidine > p-toluidine > aniline > p-nitroaniline",
+      "hint": "Electron-donating para substituents raise basicity; NO2 strongly lowers it.",
+      "explanation": "Given: Para substituents: -OCH3 (strong +R donor), -CH3 (weak donor), -H, -NO2 (strong -R/-I acceptor).\nConcept/Formula: Basicity of aniline depends on availability of the nitrogen lone pair; donors increase it, acceptors decrease it.\nStep 1: p-OCH3 donates by resonance most strongly, so p-anisidine is the strongest base.\nStep 2: p-CH3 donates weakly, so p-toluidine > aniline.\nStep 3: p-NO2 withdraws the lone pair by resonance into the ring, making p-nitroaniline by far the weakest.\nStep 4: Order: p-anisidine > p-toluidine > aniline > p-nitroaniline.\nFinal answer: p-anisidine > p-toluidine > aniline > p-nitroaniline\nCommon mistake: Treating -OCH3 as electron-withdrawing because oxygen is electronegative, ignoring its +R donation at para position.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_029",
+      "subject": "Chemistry",
+      "topic": "Hydrocarbons",
+      "year": 2026,
+      "question": "Buta-1,3-diene reacts with one equivalent of HBr. The major product at low temperature (kinetic control) and the major product at higher temperature (thermodynamic control) are respectively:",
+      "options": [
+        "1-bromobut-2-ene and 3-bromobut-1-ene",
+        "3-bromobut-1-ene in both cases",
+        "1-bromobut-2-ene in both cases",
+        "3-bromobut-1-ene and 1-bromobut-2-ene"
+      ],
+      "correctAnswer": "3-bromobut-1-ene and 1-bromobut-2-ene",
+      "hint": "Protonation gives a resonance-stabilised allylic cation; bromide can attack at two positions, and only one product has the more substituted double bond.",
+      "explanation": "Given: Buta-1,3-diene + 1 equivalent HBr; temperature decides kinetic versus thermodynamic control.\nConcept/Formula: Electrophilic addition through an allylic carbocation, with 1,2-addition favoured kinetically and 1,4-addition giving the more substituted, more stable alkene.\nStep 1: Protonation of a terminal carbon gives the resonance-stabilised allylic cation CH3-CH(+)-CH=CH2 <-> CH3-CH=CH-CH2(+).\nStep 2: At low temperature bromide attacks the nearer, more substituted cationic carbon faster, giving the 1,2-product 3-bromobut-1-ene, which has a terminal double bond.\nStep 3: At higher temperature the products equilibrate through the same allylic cation, so the more stable internal-alkene 1,4-product 1-bromobut-2-ene dominates.\nFinal answer: 3-bromobut-1-ene at low temperature and 1-bromobut-2-ene at higher temperature\nCommon mistake: Applying simple Markovnikov addition and expecting a single product at all temperatures.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_030",
+      "subject": "Chemistry",
+      "topic": "Hydrocarbons",
+      "year": 2026,
+      "question": "But-2-yne is reduced (i) with H2/Lindlar catalyst and (ii) with Na/liquid NH3. The major products are respectively:",
+      "options": [
+        "trans-but-2-ene and cis-but-2-ene",
+        "Both give butane",
+        "Both give cis-but-2-ene",
+        "cis-but-2-ene and trans-but-2-ene"
+      ],
+      "correctAnswer": "cis-but-2-ene and trans-but-2-ene",
+      "hint": "Lindlar gives syn addition (cis); dissolving metal gives anti addition (trans).",
+      "explanation": "Given: But-2-yne, CH3-C≡C-CH3, partially reduced to but-2-ene by two methods.\nConcept/Formula: Catalytic hydrogenation on Lindlar catalyst is syn; Na/liquid NH3 reduction is anti.\nStep 1: Syn addition of H2 on Lindlar catalyst places both H on the same side: cis-but-2-ene.\nStep 2: Dissolving-metal reduction proceeds through the more stable trans vinyl anion: trans-but-2-ene.\nStep 3: Neither reagent under these conditions reduces further to butane.\nFinal answer: cis-but-2-ene (Lindlar) and trans-but-2-ene (Na/NH3)\nCommon mistake: Swapping syn and anti addition outcomes.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_031",
+      "subject": "Chemistry",
+      "topic": "Organic Compounds Containing Halogens",
+      "year": 2026,
+      "question": "2-Bromobutane is heated with (i) alcoholic KOH and (ii) a bulky strong base such as potassium tert-butoxide. The major alkene products are respectively:",
+      "options": [
+        "But-2-ene and but-1-ene",
+        "But-1-ene and but-2-ene",
+        "But-2-ene in both cases",
+        "But-1-ene in both cases"
+      ],
+      "correctAnswer": "But-2-ene and but-1-ene",
+      "hint": "Saytzeff product with small base; Hofmann product with bulky base.",
+      "explanation": "Given: 2-Bromobutane, CH3-CHBr-CH2-CH3, undergoes dehydrohalogenation.\nConcept/Formula: Saytzeff rule: more substituted alkene predominates; bulky base abstracts the less hindered proton (Hofmann).\nStep 1: Alcoholic KOH removes a beta-H preferentially from C-3 side giving the more substituted but-2-ene as major product.\nStep 2: Bulky tert-butoxide cannot easily reach the internal protons and removes a terminal proton, giving but-1-ene as major product.\nFinal answer: But-2-ene with alcoholic KOH; but-1-ene with bulky base\nCommon mistake: Applying Saytzeff rule even with a bulky base.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_032",
+      "subject": "Chemistry",
+      "topic": "Organic Compounds Containing Oxygen",
+      "year": 2026,
+      "question": "Which pair is correctly distinguished by the iodoform test (I2/NaOH, warm)?",
+      "options": [
+        "Methanol gives yellow CHI3; ethanol does not",
+        "Pentan-3-one gives yellow CHI3; pentan-2-one does not",
+        "Ethanol gives yellow CHI3; methanol does not",
+        "Acetone does not give the test"
+      ],
+      "correctAnswer": "Ethanol gives yellow CHI3; methanol does not",
+      "hint": "Iodoform test needs a CH3-CO- group or CH3-CH(OH)- group.",
+      "explanation": "Given: Ethanol has CH3-CH(OH)- which is oxidised in situ to CH3-CHO; methanol has no CH3-CO/CH3-CHOH unit.\nConcept/Formula: Iodoform test is positive for methyl ketones and alcohols oxidisable to them (CH3CH(OH)-).\nStep 1: Ethanol is oxidised to acetaldehyde, CH3CHO, which has the CH3-CO- unit and gives yellow CHI3 precipitate.\nStep 2: Methanol oxidises to formaldehyde/formic acid with no CH3-CO unit, so no iodoform.\nStep 3: Similarly pentan-2-one is positive and pentan-3-one negative; acetone is positive.\nFinal answer: Ethanol positive, methanol negative\nCommon mistake: Thinking any alcohol gives iodoform, or that only ketones respond.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_033",
+      "subject": "Chemistry",
+      "topic": "Organic Compounds Containing Nitrogen",
+      "year": 2026,
+      "question": "Coupling of benzene diazonium chloride with phenol and with aniline is best carried out respectively in:",
+      "options": [
+        "strongly acidic medium in both cases",
+        "strongly alkaline medium in both cases",
+        "weakly alkaline medium (pH about 9-10) for phenol and weakly acidic medium (pH about 4-5) for aniline",
+        "weakly acidic medium for phenol and weakly alkaline medium for aniline"
+      ],
+      "correctAnswer": "weakly alkaline medium (pH about 9-10) for phenol and weakly acidic medium (pH about 4-5) for aniline",
+      "hint": "Phenol couples fastest as phenoxide, but aniline must not be protonated to the deactivating anilinium ion; very strong alkali destroys the diazonium ion.",
+      "explanation": "Given: Benzene diazonium chloride is a weak electrophile, so the coupling partner must be strongly activated.\nConcept/Formula: Azo coupling needs an electron-rich aromatic ring while keeping the diazonium ion intact.\nStep 1: In weakly alkaline medium (pH about 9-10) phenol is converted to phenoxide, which is far more reactive towards electrophilic substitution, so coupling is fast.\nStep 2: In strongly alkaline medium the diazonium ion is converted to unreactive diazohydroxide/diazotate, so coupling stops; hence only weak alkali is used for phenol.\nStep 3: Aniline couples in weakly acidic medium (pH about 4-5), where enough free aniline remains; in strong acid it becomes anilinium ion, which is deactivating and meta-directing.\nFinal answer: Weakly alkaline (pH about 9-10) for phenol and weakly acidic (pH about 4-5) for aniline\nCommon mistake: Assuming stronger alkali always speeds up coupling, or using strong acid for aniline and protonating it to anilinium.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_034",
+      "subject": "Chemistry",
+      "topic": "Biomolecules",
+      "year": 2026,
+      "question": "Sucrose is a non-reducing sugar whereas maltose and lactose are reducing sugars because:",
+      "options": [
+        "Sucrose contains no hydroxyl groups",
+        "Sucrose is not hydrolysed by dilute acid",
+        "Maltose and lactose contain free carboxylic acid groups",
+        "In sucrose the anomeric carbons of both glucose and fructose are involved in the glycosidic linkage, leaving no free aldehyde/keto group"
+      ],
+      "correctAnswer": "In sucrose the anomeric carbons of both glucose and fructose are involved in the glycosidic linkage, leaving no free aldehyde/keto group",
+      "hint": "Reducing sugar needs a free anomeric carbon that can open to aldehyde/ketone.",
+      "explanation": "Given: Sucrose = glucose + fructose linked C1 of glucose to C2 of fructose; maltose/lactose retain one free anomeric carbon.\nConcept/Formula: A sugar reduces Tollens/Fehling reagent only if a free hemiacetal (anomeric) group can open to the carbonyl form.\nStep 1: In sucrose both anomeric carbons (glucose C-1 and fructose C-2) form the glycosidic bond.\nStep 2: No free aldehyde or alpha-hydroxy ketone can form, so sucrose is non-reducing.\nStep 3: Maltose and lactose each keep one free anomeric carbon, so they are reducing.\nFinal answer: Both anomeric carbons are locked in sucrose's glycosidic linkage\nCommon mistake: Calling sucrose non-reducing merely because it is a disaccharide; maltose is also a disaccharide.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
+    },
+    {
+      "id": "daily_20270102_chem_035",
+      "subject": "Chemistry",
+      "topic": "Principles Related to Practical Chemistry",
+      "year": 2026,
+      "question": "A salt solution gives a yellow precipitate with potassium iodide solution. The precipitate dissolves on heating and separates on cooling as golden-yellow spangles. The cation present is:",
+      "options": [
+        "Ag+",
+        "Pb2+",
+        "Cu2+",
+        "Zn2+"
+      ],
+      "correctAnswer": "Pb2+",
+      "hint": "The yellow iodide is sparingly soluble in cold water but appreciably soluble in hot water, unlike silver iodide.",
+      "explanation": "Given: Yellow precipitate with KI; it dissolves on heating and recrystallises on cooling as golden-yellow spangles.\nConcept/Formula: Confirmatory test for Pb2+ through the temperature-dependent solubility of lead(II) iodide.\nStep 1: Pb2+ + 2I- -> PbI2, a yellow precipitate.\nStep 2: PbI2 is sparingly soluble in cold water but dissolves appreciably in hot water.\nStep 3: On cooling, it separates as characteristic golden-yellow spangles, confirming Pb2+.\nStep 4: AgI is also yellow, but it does not dissolve appreciably on heating in water, so silver is ruled out.\nFinal answer: Pb2+\nCommon mistake: Calling every yellow iodide precipitate AgI and ignoring the hot-water solubility and golden spangles.",
+      "syllabus": "jee-main-2026",
+      "source": "daily-2027-01-02"
     }
   ],
   "2024": [
